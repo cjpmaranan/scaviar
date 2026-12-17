@@ -494,6 +494,58 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .top.dark,.tbar.dark{background:#000!important}
 .shutter i{background:var(--pearl)!important;box-shadow:var(--pearlsh)!important}
 .modes button.on{background:rgba(255,255,255,.16)!important;color:#fff!important}
+
+/* ================= REVAMP v4 — depth, colour families, motion ================= */
+/* large titles (iOS-style) that fold into the bar when you scroll */
+.ltitle{font:700 32px/1.1 Onest,sans-serif;letter-spacing:-.035em;padding:6px 20px 4px;color:var(--ink)}
+.tabpane.lt .top h1{opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+.tabpane.lt.scrolled .top h1{opacity:1;transform:none}
+.tabpane .top{transition:box-shadow .2s,background .2s}
+.tabpane.scrolled .top{box-shadow:0 1px 0 var(--line)}
+/* home: a taller, calmer hero with a breathing pearl */
+.brand{font-size:24px}
+.hero{min-height:150px;padding:20px;border-radius:30px;background:linear-gradient(180deg,#FFFFFF 0%,#FBFAF7 100%)}
+.hero .pf{width:116px;height:116px}
+.hero .pf .pearl{width:80px;height:80px;animation:breathe 5.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:var(--pearlsh)}50%{transform:scale(1.035);box-shadow:inset -7px -11px 18px rgba(104,96,128,.22),inset 5px 7px 12px rgba(255,255,255,.95),0 14px 30px rgba(156,122,60,.22),0 2px 4px rgba(29,31,36,.08)}}
+.hero b{font-size:23px;white-space:nowrap}
+.hero{gap:14px;padding:18px 16px}
+.hero .pf{width:100px!important;height:100px!important}
+.hero .pf .pearl{width:70px!important;height:70px!important}
+.hero small{font-size:14.5px}
+.hero .cta{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--gold)}
+.nav .fab>span{transition:transform .15s ease}
+.nav .fab:active>span{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.hero .pf .pearl{animation:none}}
+/* thumbnails in file lists */
+.fthumb{width:40px;height:52px;border-radius:7px;overflow:hidden;position:relative;flex-shrink:0;background:#fff;box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(29,31,36,.08)}
+.fthumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.fthumb span{position:absolute;left:3px;bottom:3px;font-size:8px;font-weight:700;letter-spacing:.03em;padding:1px 4px;border-radius:4px;background:#A43A27;color:#fff}
+.fthumb span.tJPG{background:#2F6378}.fthumb span.tDOC{background:#2F4F8A}.fthumb span.tTXT{background:#5B606B}
+/* colour families: each tool group and folder gets a quiet tint so the eye can find its place */
+.tg{--tint:#F5EFE2;--tone:#8A6A2E}.tr{--tint:#F8EDEA;--tone:#A43A27}.tb{--tint:#EAF0F7;--tone:#2F558A}.tv{--tint:#EEECF7;--tone:#5A4A9A}.tt{--tint:#E9F3F1;--tone:#2D6E63}.ta{--tint:#F1F1EC;--tone:#4C5059}
+.tsec .tool i{background:var(--tint);color:var(--tone)}
+.fcard i.fi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--tint);color:var(--tone)}
+.fcard i.fi svg{width:24px;height:24px}
+.fcard{min-height:126px;justify-content:space-between}
+/* empty states */
+.empty i.pearl{width:76px;height:76px;margin:0 auto 14px;display:grid;place-items:center;color:var(--gd)}
+.empty i.pearl span{position:relative;z-index:1;width:28px;height:28px;display:block}
+.empty i.pearl svg{width:28px;height:28px}
+/* motion that answers an action: pushed screens slide in, sheets spring */
+.screen.on{animation:scrIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes scrIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#main.screen.on{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:.6}to{opacity:1}}
+.tabpane.on{animation:fadeIn .16s ease}
+.sheet{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+.list .frow:active{background:var(--bg)}
+/* doc screen: pages as paper */
+.pgrid{gap:14px;padding:6px 16px 120px}
+.pg img{box-shadow:0 0 0 1px var(--line),0 8px 20px rgba(29,31,36,.10)}
+.pg.add{border:1.5px dashed var(--dash);border-radius:12px;background:transparent}
+.savebar .btn{border-radius:14px}
+@media (prefers-reduced-motion:reduce){.screen.on,.tabpane.on,#main.screen.on{animation:none}}
 </style>
 </head>
 <body>
@@ -519,7 +571,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
     <div class="top"><div class="brand"><img src="icon.png" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <button class="hero" id="heroScan" aria-label="Scan a document"><span class="pf"><span class="pearl"></span></span><span class="ht"><b>Scan a document</b><small>Edges found, pages cleaned, saved to your Drive.</small></span></button>
+      <button class="hero" id="heroScan" aria-label="Scan a document"><span class="pf"><span class="pearl"></span></span><span class="ht"><b>Scan a document</b><small>Edges found, pages cleaned, saved to your Drive.</small><span class="cta">Tap the pearl to start</span></span></button>
       <div class="stats" id="stats"></div>
       <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
       <div id="draftBox"></div>
@@ -528,17 +580,17 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
       <div id="recent"></div>
     </div>
   </div>
-  <div class="tabpane" data-t="files">
+  <div class="tabpane lt" data-t="files">
     <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden" aria-label="Back"></button><h1 id="fTitle">Scaviar</h1><button class="ib g" id="fNew" data-ic="plus" aria-label="New folder"></button></div>
-    <div class="scroll"><div id="filesBox"></div></div>
+    <div class="scroll"><h2 class="ltitle" id="fTitleL">Files</h2><div id="filesBox"></div></div>
   </div>
-  <div class="tabpane" data-t="tools">
+  <div class="tabpane lt" data-t="tools">
     <div class="top"><h1>Tools</h1></div>
-    <div class="scroll" id="toolsBox"></div>
+    <div class="scroll"><h2 class="ltitle">Tools</h2><div id="toolsBox"></div></div>
   </div>
-  <div class="tabpane" data-t="me">
+  <div class="tabpane lt" data-t="me">
     <div class="top"><h1>Me</h1></div>
-    <div class="scroll" id="meBox"></div>
+    <div class="scroll"><h2 class="ltitle">Me</h2><div id="meBox"></div></div>
   </div>
   <nav class="nav">
     <button data-t="home"><span data-ic="home"></span>Home</button>
@@ -1675,7 +1727,7 @@ function show(id) {
 }
 let TAB = 'home';
 function tab(t) {
-  TAB = t;
+  TAB = t; requestAnimationFrame(() => { const sc = $(`.tabpane[data-t="${t}"] .scroll`); if (sc) sc.dispatchEvent(new Event('scroll')); });
   $$('.tabpane').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 'home') loadHome();
@@ -1696,7 +1748,7 @@ const QUICK = [
 function renderQuick() {
   $('#quick').replaceChildren(...QUICK.map(([l, i, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {html: ic(i)}), l)));
 }
-const emptyBox = (icon, title, text) => `<div class="empty"><i>${ic(icon)}</i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+const emptyBox = (icon, title, text) => `<div class="empty"><i class="pearl"><span>${ic(icon)}</span></i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
 const skeleton = n => `<div class="list">${'<div class="skel"></div>'.repeat(n)}</div>`;
 function renderDraftBanner() {
   const box = $('#draftBox'); box.innerHTML = '';
@@ -1708,6 +1760,7 @@ function renderDraftBanner() {
     h('button', {class:'ib', html: ic('trash'), onclick: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); renderDraftBanner(); } }})));
 }
 let HQ = '';
+let THUMBS = {}; DB.get('thumbs').then(v => { if (v) { THUMBS = v; if (AUTH && TAB === 'home') loadHome(); } }).catch(() => {});
 let WEEKN = null;
 function renderStats() {
   const total = CATS.reduce((a, c) => a + (c.count || 0), 0);
@@ -1728,7 +1781,8 @@ async function loadHome() {
 function kindOf(m) { return /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /document/.test(m) ? 'DOC' : /text/.test(m) ? 'TXT' : 'FILE'; }
 function fileRow(f) {
   const k = kindOf(f.mime);
-  return h('div', {class:'frow'}, h('div', {class:'ftype t' + k}, k),
+  const th = THUMBS[f.id];
+  return h('div', {class:'frow'}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
     h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '))),
     h('button', {class:'ib', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)}));
 }
@@ -1759,7 +1813,7 @@ async function loadFiles() {
   const box = $('#filesBox');
   $('#fBack').style.visibility = FCAT ? 'visible' : 'hidden';
   $('#fNew').style.visibility = FCAT ? 'hidden' : 'visible';
-  $('#fTitle').textContent = FCAT || 'Scaviar';
+  $('#fTitle').textContent = FCAT || 'Files'; $('#fTitleL').textContent = FCAT || 'Files';
   if (FCAT) {
     box.innerHTML = '<div style="height:12px"></div>' + skeleton(4);
     try { const r = await api('list', {category: FCAT}); renderFiles(box, r.files, ['folder', 'This folder is empty', 'Scans you save here will show up in this list.']); box.prepend(h('div', {style:'height:12px'})); } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
@@ -1768,12 +1822,14 @@ async function loadFiles() {
   renderCats();
   try { const r = await api('categories'); CATS = r.categories; saveCats(); if (r.rootUrl && AUTH) { AUTH.rootUrl = r.rootUrl; localStorage.setItem('ms_auth', JSON.stringify(AUTH)); } if (!FCAT) renderCats(); } catch (e) { if (!CATS.length) box.innerHTML = emptyBox('close', 'Couldn\'t load folders', e.message); }
 }
+function folderIcon(n) { n = n.toLowerCase(); return /bill|utilit|meralco/.test(n) ? 'doc' : /id|passport|license/.test(n) ? 'id' : /note|school|class/.test(n) ? 'text' : /receipt|expense/.test(n) ? 'download' : /work|office|job/.test(n) ? 'apps' : /book/.test(n) ? 'book' : /sign|contract/.test(n) ? 'sign' : 'folder'; }
+function folderTone(n) { const tones = ['tg', 'tb', 'tr', 'tv', 'tt', 'ta']; let h2 = 0; for (const ch of n) h2 = (h2 * 31 + ch.charCodeAt(0)) >>> 0; return tones[h2 % tones.length]; }
 function renderCats() {
   const box = $('#filesBox');
   if (!CATS.length) { box.innerHTML = '<div style="height:12px"></div>' + skeleton(3); return; }
   box.replaceChildren(h('div', {class:'fgrid'},
     CATS.map(c => h('button', {class:'fcard', onclick: () => { FCAT = c.name; loadFiles(); }},
-      h('i', {html: ic('folder')}), h('span', {}, h('b', {}, c.name), h('small', {}, c.count != null ? `${c.count} file${c.count === 1 ? '' : 's'}` : '')))),
+      h('i', {class:'fi ' + folderTone(c.name), html: ic(folderIcon(c.name))}), h('span', {}, h('b', {}, c.name), h('small', {}, c.count != null ? `${c.count} file${c.count === 1 ? '' : 's'}` : '')))),
     h('button', {class:'fcard add', onclick: () => newCategory()}, h('i', {html: ic('plus')}), 'New folder')));
 }
 async function newCategory() {
@@ -1929,7 +1985,8 @@ function renderTools() {
       ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
   const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
-  const secs = S.map(([title, items]) => h('div', {class:'tsec'}, h('h3', {}, title),
+  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
+  const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg')}, h('h3', {}, title),
     h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', title: d, 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d))))));
   const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
   q.oninput = () => { const t = q.value.trim().toLowerCase(); let any = false;
@@ -2913,6 +2970,7 @@ async function runExport(o, target) {
       const r = await sendOrQueue('saveDoc', {name: o.name, category: o.cat, text: text || '(no text found)'});
       if (r.queued) queued++; else saved.push(r.file);
     }
+    try { const fp = DOC.pages[0]; if (fp && fp.proc && saved.length) { const tc = await blobToCanvas(fp.proc, 160), du = tc.toDataURL('image/jpeg', .7); saved.forEach(f => f && f.id && (THUMBS[f.id] = du)); const ks = Object.keys(THUMBS); ks.slice(0, Math.max(0, ks.length - 300)).forEach(k => delete THUMBS[k]); DB.set('thumbs', THUMBS).catch(() => {}); } } catch (e) {}
     busy(false);
     await clearDoc();
     const body = h('div', {},
@@ -3014,6 +3072,7 @@ async function init() {
   try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
   if (AUTH) { goHome(); flushQueue(); } else show('login');
   setTimeout(() => $('#splash').classList.add('hide'), 1400);
+  $$('.tabpane .scroll').forEach(sc => sc.addEventListener('scroll', () => sc.parentElement.classList.toggle('scrolled', sc.scrollTop > 28), {passive: true}));
   setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
 }
 init();
