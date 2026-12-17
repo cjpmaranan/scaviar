@@ -308,7 +308,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 <!-- MAIN -->
 <section id="main" class="screen">
   <div class="tabpane" data-t="home">
-    <div class="top"><div class="brand"><img src="icon.png" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open My Scans in Drive"></button></div>
+    <div class="top"><div class="brand"><img src="icon.png" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button></div>
     <div class="scroll">
       <div class="greet"><h2 id="greetT">Welcome</h2><p id="greetD"></p></div>
       <button class="hero" id="heroScan">
@@ -323,7 +323,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     </div>
   </div>
   <div class="tabpane" data-t="files">
-    <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden" aria-label="Back"></button><h1 id="fTitle">My Scans</h1><button class="ib g" id="fNew" data-ic="plus" aria-label="New folder"></button></div>
+    <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden" aria-label="Back"></button><h1 id="fTitle">Scaviar</h1><button class="ib g" id="fNew" data-ic="plus" aria-label="New folder"></button></div>
     <div class="scroll"><div id="filesBox"></div></div>
   </div>
   <div class="tabpane" data-t="tools">
@@ -996,7 +996,7 @@ async function loadFiles() {
   const box = $('#filesBox');
   $('#fBack').style.visibility = FCAT ? 'visible' : 'hidden';
   $('#fNew').style.visibility = FCAT ? 'hidden' : 'visible';
-  $('#fTitle').textContent = FCAT || 'My Scans';
+  $('#fTitle').textContent = FCAT || 'Scaviar';
   if (FCAT) {
     box.innerHTML = '<div style="height:12px"></div>' + skeleton(4);
     try { const r = await api('list', {category: FCAT}); renderFiles(box, r.files, ['folder', 'This folder is empty', 'Scans you save here will show up in this list.']); box.prepend(h('div', {style:'height:12px'})); } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
@@ -1047,7 +1047,7 @@ function renderTools() {
       ['QR from Photo', 'qr', 'Read a saved screenshot', () => importImages('qr')]]],
     ['Sign & Organize', [
       ['My Signatures', 'sign', 'Draw and save signatures', openSigs],
-      ['Open in Drive', 'folder', 'Your My Scans folder', openDrive]]]
+      ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
   $('#toolsBox').replaceChildren(...S.map(([title, items]) => h('div', {class:'tsec'}, h('h3', {}, title),
     h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d)))))));
@@ -1063,7 +1063,7 @@ async function renderMe() {
   const grp = (t, rows) => h('div', {class:'grp'}, h('h3', {}, t), h('div', {class:'box'}, rows));
   b.replaceChildren(
     h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
-      h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › My Scans')),
+      h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar')),
       h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
@@ -1680,7 +1680,7 @@ async function saveTextAs(kind) {
     const r = kind === 'doc' ? await sendOrQueue('saveDoc', {name: cleanName(name), category: cat, text})
                              : await sendOrQueue('uploadFile', {name: cleanName(name) + '.txt', mime: 'text/plain', category: cat, data: await blobToB64(new Blob([text], {type: 'text/plain'}))});
     busy(false);
-    toast(r.queued ? 'Saved offline — uploads when you\'re online' : `Saved to My Scans › ${cat}`);
+    toast(r.queued ? 'Saved offline — uploads when you\'re online' : `Saved to Scaviar › ${cat}`);
     ST.lastCat = cat; saveST();
   } catch (e) { busy(false); toast(e.message); }
 }
@@ -1811,7 +1811,7 @@ async function runExport(o, target) {
     busy(false);
     await clearDoc();
     const body = h('div', {},
-      h('p', {style:'margin-bottom:12px;color:#4A4F57'}, queued ? `You're offline — ${queued} file${queued > 1 ? 's are' : ' is'} waiting and will upload automatically when you're back online.` : `Saved to My Scans › ${o.cat}`),
+      h('p', {style:'margin-bottom:12px;color:#4A4F57'}, queued ? `You're offline — ${queued} file${queued > 1 ? 's are' : ' is'} waiting and will upload automatically when you're back online.` : `Saved to Scaviar › ${o.cat}`),
       saved.map(f => h('button', {class:'mi', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'ftype t' + kindOf(f.mime), style:'width:34px;height:40px;font-size:10px'}, kindOf(f.mime)), h('span', {style:'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.name), h('span', {html: ic('open')}))),
       h('button', {class:'btn p full', style:'margin-top:14px', onclick: () => closeS()}, 'Done'));
     const closeS = sheet(queued ? 'Saved offline' : 'Saved to Drive ✓', body, () => goHome());
