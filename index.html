@@ -901,7 +901,14 @@ function edgeStep(F, a, b, lo = .02, hi = .98, N = 80) { // → [strength, cover
     const x1 = Math.round(px + nx * k), y1 = Math.round(py + ny * k), x2 = Math.round(px - nx * k), y2 = Math.round(py - ny * k);
     if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || x1 >= F.w || x2 >= F.w || y1 >= F.h || y2 >= F.h) continue;
     const i1 = (y1 * F.w + x1) * 3, i2 = (y2 * F.w + x2) * 3, e0 = F.d[i1] - F.d[i2], e1 = F.d[i1 + 1] - F.d[i2 + 1], e2 = F.d[i1 + 2] - F.d[i2 + 2];
-    v[i] = Math.min(40, Math.sqrt(e0 * e0 + e1 * e1 + e2 * e2)); if (v[i] > 8) cov++;
+    let sv = Math.sqrt(e0 * e0 + e1 * e1 + e2 * e2);
+    // a page edge is a STEP (stays different further out); a printed/ruled line or margin line is a thin stroke (same paper on both sides)
+    const X1 = Math.round(px + nx * k * 2.5), Y1 = Math.round(py + ny * k * 2.5), X2 = Math.round(px - nx * k * 2.5), Y2 = Math.round(py - ny * k * 2.5);
+    if (X1 >= 0 && Y1 >= 0 && X2 >= 0 && Y2 >= 0 && X1 < F.w && X2 < F.w && Y1 < F.h && Y2 < F.h) {
+      const j1 = (Y1 * F.w + X1) * 3, j2 = (Y2 * F.w + X2) * 3, f0 = F.d[j1] - F.d[j2], f1 = F.d[j1 + 1] - F.d[j2 + 1], f2 = F.d[j1 + 2] - F.d[j2 + 2];
+      sv = Math.min(sv, Math.sqrt(f0 * f0 + f1 * f1 + f2 * f2) * 1.15);
+    }
+    v[i] = Math.min(40, sv); if (v[i] > 8) cov++;
   }
   v.sort(); let m = 0; const top = Math.floor(N * .6); for (let i = N - top; i < N; i++) m += v[i];
   return [m / top, cov / N];
@@ -1024,7 +1031,7 @@ function paperLight(src) { // per-channel lighting measured on the PAPER only (i
   // 2) paper mask: bright for its area AND colourless
   const b0 = new cv.Mat(), k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.dilate(Y, b0, k); k.delete(); cv.medianBlur(b0, b0, 21);
   const col = new cv.Mat(H, W, cv.CV_8UC1), cl = col.data;
-  for (let i = 0, j = 0; i < n; i++, j += 3) { const ca = ld[j + 1] - 128, cb = ld[j + 2] - 128; cl[i] = ca * ca + cb * cb >= 81 ? 255 : 0; }
+  for (let i = 0, j = 0; i < n; i++, j += 3) { const ca = ld[j + 1] - 128, cb = ld[j + 2] - 128; cl[i] = ca * ca + cb * cb >= 42 ? 255 : 0; }
   const kc = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(11, 11)), kd = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5));
   cv.morphologyEx(col, col, cv.MORPH_CLOSE, kc); cv.dilate(col, col, kd); kc.delete(); kd.delete();
   const M = new cv.Mat(H, W, cv.CV_32F), md = M.data32F, bd = b0.data;
@@ -1055,6 +1062,7 @@ function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (p
   for (let i = 0; i < 256; i++) { const y = Math.min(1, Math.max(0, (i - bp) / (wp - bp))); c[i] = Math.round(Math.pow(y, 1.35) * 255); }
   return c;
 }
+const inCorner = (x, y, w, h, W, H) => (x + w < .14 * W || x > .86 * W) && (y + h < .14 * H || y > .86 * H) && w < .12 * W && h < .12 * H;
 function cleanEdges(Lc, A, B) { // softcopy finish: page-edge shadows, curled corners and border lines → white
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.threshold(sm, ink, 165, 255, cv.THRESH_BINARY_INV);
@@ -1073,11 +1081,29 @@ function cleanEdges(Lc, A, B) { // softcopy finish: page-edge shadows, curled co
         ((touchH || touchV) && a > .002 * W * H && fill > .35) ||                                                    // dark corner blobs
         ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H)) || // thin fold/edge lines
         (touchV && touchH && fill > .2 && a > .002 * W * H) ||
-        (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H))) kill[i] = 1;
+        (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H)) ||
+        (inCorner(x, y, w, hh, W, H) && fill > .25 && a > .0003 * W * H)) kill[i] = 1;                          // push-pins, clips, tape in the corners
+  }
+  // colour objects that are not part of the page: pins/clips in the corners, fingers/hands coming in from the edge
+  let objKill = null;
+  if (A) {
+    const a2 = new cv.Mat(), b2 = new cv.Mat(), om = new cv.Mat(sm.rows, sm.cols, cv.CV_8UC1), ol = new cv.Mat(), os = new cv.Mat(), oc = new cv.Mat();
+    cv.resize(A, a2, new cv.Size(W, H), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(W, H), 0, 0, cv.INTER_AREA);
+    const ad = a2.data, bd3 = b2.data, omd = om.data; for (let i = 0; i < W * H; i++) { const x = ad[i] - 128, y = bd3[i] - 128; omd[i] = x * x + y * y > 324 ? 255 : 0; }
+    const on = cv.connectedComponentsWithStats(om, ol, os, oc, 8, cv.CV_32S), od = os.data32S, old2 = ol.data32S, sa = new Float64Array(on), sb = new Float64Array(on);
+    for (let i = 0; i < W * H; i++) { const c = old2[i]; if (c) { sa[c] += ad[i] - 128; sb[c] += bd3[i] - 128; } }
+    const ok = new Uint8Array(on);
+    for (let i = 1; i < on; i++) {
+      const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
+      const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
+      if ((inCorner(x, y, w, hh, W, H) && a > .0003 * W * H) || (touch && skin && a > .003 * W * H)) ok[i] = 1;
+    }
+    objKill = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
+    [a2, b2, om, ol, os, oc].forEach(x => x.delete());
   }
   const mask = new cv.Mat(H, W, cv.CV_8UC1), md = mask.data, ld = lab.data32S, b = Math.max(2, Math.round(.006 * Math.max(W, H)));
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; md[i] = (kill[ld[i]] || x < b || y < b || x >= W - b || y >= H - b) ? 255 : 0; }
-  const k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3)); cv.dilate(mask, mask, k); k.delete();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; md[i] = (kill[ld[i]] || (objKill && objKill[i]) || x < b || y < b || x >= W - b || y >= H - b) ? 255 : 0; }
+  const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(7, 7)); cv.dilate(mask, mask, k); k.delete(); // include soft halos/shadows
   const big = new cv.Mat(); cv.resize(mask, big, new cv.Size(Lc.cols, Lc.rows), 0, 0, cv.INTER_NEAREST);
   const bd = big.data, L = Lc.data, Ad = A && A.data, Bd = B && B.data;
   for (let i = 0; i < bd.length; i++) if (bd[i]) { L[i] = 255; if (Ad) { Ad[i] = 128; Bd[i] = 128; } }
@@ -1095,9 +1121,10 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
   const curve = new Uint8Array(256); const wp = o.white || 232, gm = o.gamma || 1.6, sb = o.sat || 1.15;
   for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // gentle curve (colour areas, whiteboard)
+  const ccurve = new Uint8Array(256); for (let i = 0; i < 256; i++) ccurve[i] = Math.round(Math.pow(Math.min(1, i / wp), 1.1) * 255); // colour keeps its true lightness (pink stays pink)
   const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
   const Ld = Lc.data, Ad0 = A.data, Bd0 = B.data;
-  if (snap) for (let i = 0; i < Ld.length; i++) { const a = Ad0[i] - 128, b = Bd0[i] - 128, k = Math.min(1, Math.sqrt(a * a + b * b) / 10); Ld[i] = Math.round(snap[Ld[i]] * (1 - k) + curve[Ld[i]] * k); }
+  if (snap) for (let i = 0; i < Ld.length; i++) { const a = Ad0[i] - 128, b = Bd0[i] - 128, k = Math.min(1, Math.sqrt(a * a + b * b) / 10); Ld[i] = Math.round(snap[Ld[i]] * (1 - k) + ccurve[Ld[i]] * k); }
   else for (let i = 0; i < Ld.length; i++) Ld[i] = curve[Ld[i]];
   const sc = Math.max(Lc.cols, Lc.rows) / 3000;
   sharpen(Lc, .45, 6 * sc);   // clarity
