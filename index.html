@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Scaviar">
-<meta name="theme-color" content="#F6F2EA">
+<meta name="theme-color" content="#F4F4F1">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Scaviar</title>
 <style>
 :root{--line2:#EFE8DA;--topbg:rgba(246,242,234,.9);--navbg:rgba(255,253,249,.86);--navt:#958C7B;--btn:#17150F;--btnt:#F7F1E3;--togoff:#DCD4C4;--chipt:#7A5622;--cardsolid:#fff;--stage:radial-gradient(100% 80% at 50% 30%,#F2ECE1,#E4DCCB);--loginbg:radial-gradient(90% 60% at 50% 0%,#FFFCF4 0%,#F6F2EA 70%);--skel1:#FFFDF9;--skel2:#F3ECDF;--dash:#D7C9AC;--bg:#F6F2EA;--bg2:#EEE7D9;--card:#FFFDF9;--ink:#17150F;--ink2:#4A443A;--s:#7E7667;--line:#E6DDCC;--gold:#A87B33;--gold2:#D4AC5E;--goldl:#F3E6C4;--goldbg:#F6EDD8;--dark:#121114;--red:#C8443A;--g:#A87B33;--gd:#8A6427;--gl:#F6EDD8;--t:#17150F;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--serif:"Cormorant Garamond",Georgia,serif;--r:18px;--sh:0 1px 2px rgba(60,45,20,.05),0 6px 20px rgba(60,45,20,.06)}
@@ -346,10 +346,158 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 .pgpick .pp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
 .pgpick .pp span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:8px;padding:1px 7px}
 .idprev{border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
+
+/* ================= REVAMP v3 — "Pearl & Porcelain" =================
+   Cool porcelain surfaces, one typeface (Onest), gilt only for state & brand,
+   and a single memorable element: the nacre pearl that you press to scan. */
+:root{--bg:#F4F4F1;--bg2:#EBEBE6;--card:#FFFFFF;--cardsolid:#FFFFFF;--ink:#1D1F24;--ink2:#4C5059;--s:#80848D;--line:#E2E2DC;--line2:#EEEEEA;
+ --gold:#9C7A3C;--gold2:#C9A867;--goldl:#EFE6D3;--goldbg:#F5EFE2;--g:#9C7A3C;--gd:#7E6230;--gl:#F5EFE2;--chipt:#6E5426;--t:#1D1F24;
+ --btn:#1D1F24;--btnt:#FFFFFF;--togoff:#D9D9D3;--navbg:rgba(255,255,255,.92);--navt:#8A8E96;--topbg:rgba(244,244,241,.92);
+ --loginbg:#F4F4F1;--skel1:#F7F7F4;--skel2:#ECECE7;--dash:#CFCFC7;--stage:#E9E9E4;--red:#B9432F;
+ --serif:Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--r:16px;--sh:none;
+ --pearl:radial-gradient(circle at 33% 27%,#fff 0 7%,rgba(255,255,255,.65) 14%,rgba(255,255,255,0) 30%),radial-gradient(circle at 72% 80%,rgba(160,186,196,.45),rgba(160,186,196,0) 50%),conic-gradient(from 200deg at 50% 50%,#ECE6F3,#F6F0E4,#E2EEEF,#EEE5F2,#F4ECDC,#ECE6F3);
+ --pearlsh:inset -7px -11px 18px rgba(104,96,128,.22),inset 5px 7px 12px rgba(255,255,255,.95),0 10px 22px rgba(29,31,36,.16),0 2px 4px rgba(29,31,36,.08)}
+html,body{font:15px/1.45 Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
+button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
+.top{background:var(--topbg);min-height:54px}
+.top h1{font:600 17px/1.2 Onest,sans-serif;letter-spacing:-.01em}
+.brand{font:650 21px/1 Onest,sans-serif;letter-spacing:-.02em;gap:9px}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 1px 3px rgba(29,31,36,.18)}
+.ib{color:var(--ink)} .ib:active{background:rgba(29,31,36,.07)}
+/* pearl */
+.pearl{display:block;border-radius:50%;background:var(--pearl);box-shadow:var(--pearlsh);position:relative;flex-shrink:0}
+.pearl:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 62%,rgba(255,255,255,.55) 70%,rgba(255,255,255,0) 76%)}
+/* home hero: the pearl inside the Scaviar frame */
+.hero{margin:10px 16px 4px;border-radius:28px;background:var(--card);color:var(--ink);padding:18px 20px 18px 18px;box-shadow:none;border:1px solid var(--line);gap:18px;min-height:132px}
+.hero:after{display:none}
+.hero .pf{position:relative;width:104px;height:104px;display:grid;place-items:center;flex-shrink:0}
+.hero .pf:before,.hero .pf:after{content:"";position:absolute;inset:0;border:2.5px solid var(--gold2);border-radius:22px;-webkit-mask:conic-gradient(#000 0 0) top left/28px 28px no-repeat,conic-gradient(#000 0 0) top right/28px 28px no-repeat,conic-gradient(#000 0 0) bottom left/28px 28px no-repeat,conic-gradient(#000 0 0) bottom right/28px 28px no-repeat;mask:conic-gradient(#000 0 0) top left/28px 28px no-repeat,conic-gradient(#000 0 0) top right/28px 28px no-repeat,conic-gradient(#000 0 0) bottom left/28px 28px no-repeat,conic-gradient(#000 0 0) bottom right/28px 28px no-repeat}
+.hero .pf:after{display:none}
+.hero .pf .pearl{width:70px;height:70px;transition:transform .18s ease}
+.hero:active .pf .pearl{transform:scale(.92)}
+.hero .ht{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.hero b{font:650 24px/1.12 Onest,sans-serif;letter-spacing:-.025em;color:var(--ink)}
+.hero small{font-size:14px;color:var(--s);line-height:1.35;max-width:22ch}
+.hero .go,.hero svg.art{display:none}
+/* summary line instead of stat cards */
+.stats{display:block;margin:12px 20px 0;color:var(--s);font-size:14px}
+.stats b{color:var(--ink);font-weight:600}
+/* quick actions: round icon buttons, no cards */
+.quick{gap:6px;padding:6px 12px 2px;justify-content:space-between}
+.qt{flex:1 1 0;flex-direction:column;gap:7px;background:none;border:0;box-shadow:none;padding:6px 2px;font-size:12.5px;font-weight:500;color:var(--ink2);min-width:0}
+.qt i{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.qt i svg{width:23px;height:23px}
+.search{margin:14px 16px 2px;background:var(--bg2);border:0;border-radius:14px;box-shadow:none;height:46px}
+.search svg{color:var(--s)} .search input::placeholder{color:var(--s)}
+.sec-h{padding:22px 20px 8px}
+.sec-h>span{font:650 19px/1.2 Onest,sans-serif;letter-spacing:-.02em}
+.sec-h button{color:var(--gold);font-size:14px}
+.grp-h{font:600 13px/1.2 Onest,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--s)!important;padding:14px 20px 6px!important}
+/* lists: one white sheet with hairlines, not a stack of cards */
+.list{margin:0 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:none}
+.frow{background:transparent;border-bottom:1px solid var(--line2);padding:11px 4px 11px 12px;gap:12px}
+.ftype{width:40px;height:48px;border-radius:8px;font-size:9.5px;letter-spacing:.04em;background:var(--bg2);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.ftype:after{display:none}
+.ftype.tPDF{background:#F7ECE9;color:#A43A27;box-shadow:inset 0 0 0 1px #EBD3CC}
+.ftype.tJPG{background:#EAF1F4;color:#2F6378;box-shadow:inset 0 0 0 1px #D3E2E8}
+.ftype.tDOC{background:#EAEFF8;color:#2F4F8A;box-shadow:inset 0 0 0 1px #D4DEEF}
+.ftype.tTXT{background:var(--bg2);color:var(--ink2)}
+.fname{font-weight:550;font-size:15px;letter-spacing:-.01em}
+.fmeta{color:var(--s);font-size:12.5px}
+.fmeta .sep{display:inline-block;width:3px}
+.draft{margin:12px 16px 0;border-radius:18px;background:var(--goldbg);border:1px solid var(--goldl);box-shadow:none}
+.empty{color:var(--s)} .empty b{font:600 17px/1.3 Onest,sans-serif;color:var(--ink)}
+/* buttons */
+.btn{height:50px;border-radius:14px;font-weight:600;letter-spacing:0}
+.btn.p{background:var(--ink);color:#fff;box-shadow:none}
+.btn.o{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn.sm{height:38px;border-radius:11px;padding:0 14px}
+/* tools: compact icon grid, 4 across, searchable */
+.tsearch{margin:6px 16px 4px}
+.tsec{padding:4px 12px 2px}
+.tsec h3{font:650 16px/1.2 Onest,sans-serif;letter-spacing:-.01em;padding:16px 8px 8px;color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 6px}
+.tool{background:none;border:0;box-shadow:none;padding:6px 2px 8px;align-items:center;text-align:center;gap:7px;border-radius:14px}
+.tool:active{background:var(--bg)}
+.tool i{width:46px;height:46px;border-radius:14px;background:var(--bg);display:grid;place-items:center;color:var(--gd)}
+.tool i svg{width:23px;height:23px}
+.tool b{font-weight:550;font-size:12px;line-height:1.2;color:var(--ink);display:block}
+.tool small{display:none}
+.tool.hide{display:none}
+.tsec.hide{display:none}
+.tnone{padding:40px 20px;text-align:center;color:var(--s)}
+/* folders */
+.fgrid{gap:10px;padding:14px 16px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:none;min-height:118px;padding:14px}
+.fcard i{width:40px;height:34px;color:var(--gold2)}
+.fcard b{font:600 15px/1.2 Onest,sans-serif;letter-spacing:-.01em}
+.fcard small{color:var(--s)}
+.fcard.add{background:transparent;border:1.5px dashed var(--dash);color:var(--s)}
+/* bottom bar with the pearl */
+.nav{left:12px;right:12px;height:66px;background:var(--navbg);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 30px rgba(29,31,36,.10)}
+.nav button{color:var(--navt);font-size:11px;font-weight:550}
+.nav button.on{color:var(--ink)}
+.nav button.on:not(.fab)>span{background:var(--bg2)!important}
+.nav .fab{background:none!important;box-shadow:none!important}
+.nav .fab>span{width:62px!important;height:62px!important;border-radius:50%!important;background:var(--pearl)!important;box-shadow:var(--pearlsh)!important;margin-top:-26px;display:grid;place-items:center;border:3px solid #fff}
+.nav .fab svg{display:none}
+/* settings (Me) */
+.grp{margin:10px 16px}
+.grp h3{font:600 13px/1.2 Onest,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--s)!important;padding:12px 4px 7px!important}
+.grp .box{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.row{border-bottom:1px solid var(--line2)}
+.row .v{color:var(--gold)}
+.tog input:checked+span{background:var(--ink)!important}
+.me-card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none!important;border-radius:22px!important}
+.me-card .fname{color:var(--ink)!important;font:650 19px/1.2 Onest,sans-serif!important}
+.me-card .fmeta{color:var(--s)!important}
+.me-card .btn.o{color:var(--ink)!important;border-color:var(--line)!important;background:var(--bg)!important}
+.tabpane .scroll{padding-bottom:calc(var(--sb) + 120px)}
+.avatar{background:var(--pearl)!important;box-shadow:var(--pearlsh)!important;color:var(--ink)!important;font:650 19px/1 Onest,sans-serif!important}
+/* sheets, dialogs, form controls */
+.sheet{border-radius:24px 24px 0 0}
+.sheet .sh span{font:650 19px/1.2 Onest,sans-serif;letter-spacing:-.02em}
+.lbl{font:600 13px/1.2 Onest,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--s)!important}
+.field span{font-size:13px;font-weight:600;color:var(--s);text-transform:none;letter-spacing:0}
+.field input,.field select,.field textarea{border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.field input:focus,.field textarea:focus{border-color:var(--gold2);background:#fff}
+.seg{background:var(--bg2);border-radius:12px}
+.seg button{border-radius:9px;font-weight:550}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(29,31,36,.12)}
+.ck{border-radius:11px;border:1px solid var(--line);font-weight:550}
+.ck.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.ck.on svg{color:#fff}
+.chip{border-radius:10px;background:var(--goldbg);color:var(--chipt)}
+.dlg{border-radius:20px} .dlg h4{font:650 18px/1.3 Onest,sans-serif}
+.mi{font-weight:500}
+#toast{border-radius:14px;background:var(--ink);font-weight:500}
+/* login & splash */
+.login{background:var(--bg);padding-top:calc(var(--st) + 56px)}
+.login .logo{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 24px rgba(29,31,36,.14)}
+.login h2{font:650 34px/1.1 Onest,sans-serif!important;letter-spacing:-.03em}
+.login p.sub{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;color:var(--s)!important;font-weight:500}
+#splash{background:var(--bg)!important}
+#splash b{font:650 30px/1 Onest,sans-serif!important;letter-spacing:-.03em!important;color:var(--ink)!important}
+#splash small{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:var(--s)!important}
+/* document & editor */
+.dochead .nm{font:650 20px/1.2 Onest,sans-serif;letter-spacing:-.02em}
+.pg{border-radius:14px}
+.pg img{border-radius:10px;box-shadow:0 1px 2px rgba(29,31,36,.10),0 6px 16px rgba(29,31,36,.08)}
+.savebar{background:var(--card);border-top:1px solid var(--line)}
+.tbar:not(.dark){background:var(--card);border-top:1px solid var(--line)}
+.tb{font-weight:550;font-size:11.5px}
+.tb.on{color:var(--ink)}
+.stage{background:var(--stage)}
+/* dark screens: true black, gilt handles, pearl shutter */
+.dark{background:#000!important}
+.top.dark,.tbar.dark{background:#000!important}
+.shutter i{background:var(--pearl)!important;box-shadow:var(--pearlsh)!important}
+.modes button.on{background:rgba(255,255,255,.16)!important;color:#fff!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon.png" alt=""><b>Scaviar</b><small>EVERY PAGE IS PRECIOUS</small></div>
+<div id="splash" aria-hidden="true"><img src="icon.png" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
@@ -371,10 +519,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     <div class="top"><div class="brand"><img src="icon.png" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <button class="hero" id="heroScan">
-        <span class="ht"><b>Scan a document</b><small>Finds the edges · Enhances · Saves to Drive</small><span class="go"><span data-ic="camera"></span>Start scanning</span></span>
-        <svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DC9C"/><stop offset=".5" stop-color="#C89A4D"/><stop offset="1" stop-color="#8A6427"/></linearGradient><radialGradient id="hp" cx="36%" cy="30%" r="76%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#F7F2E9"/><stop offset=".75" stop-color="#DED2BC"/><stop offset="1" stop-color="#9C8C70"/></radialGradient></defs><g fill="none" stroke="url(#hg)" stroke-width="9" stroke-linecap="round"><path d="M40 78V58a16 16 0 0 1 16-16h20"/><path d="M124 42h20a16 16 0 0 1 16 16v20"/><path d="M160 122v20a16 16 0 0 1-16 16h-20"/><path d="M76 158H56a16 16 0 0 1-16-16v-20"/></g><circle cx="100" cy="100" r="32" fill="url(#hp)"/><ellipse cx="89" cy="87" rx="9" ry="7" fill="#fff"/><path d="M134 58l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="#E8CB84"/></svg>
-      </button>
+      <button class="hero" id="heroScan" aria-label="Scan a document"><span class="pf"><span class="pearl"></span></span><span class="ht"><b>Scan a document</b><small>Edges found, pages cleaned, saved to your Drive.</small></span></button>
       <div class="stats" id="stats"></div>
       <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
       <div id="draftBox"></div>
@@ -1546,7 +1691,7 @@ const QUICK = [
   ['Import', 'gallery', () => importImages('doc')],
   ['To Text', 'text', () => startScan('ocr')],
   ['Book', 'book', () => startScan('book')],
-  ['QR Code', 'qr', () => startScan('qr')]
+  ['All tools', 'apps', () => tab('tools')]
 ];
 function renderQuick() {
   $('#quick').replaceChildren(...QUICK.map(([l, i, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {html: ic(i)}), l)));
@@ -1566,8 +1711,8 @@ let HQ = '';
 let WEEKN = null;
 function renderStats() {
   const total = CATS.reduce((a, c) => a + (c.count || 0), 0);
-  const st = [[total, 'Saved files'], [CATS.length, 'Folders'], [WEEKN == null ? '–' : WEEKN, 'This week']];
-  $('#stats').replaceChildren(...st.map(([n, l]) => h('div', {class:'stat'}, h('b', {}, String(n)), h('small', {}, l))));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  $('#stats').replaceChildren(h('b', {}, plural(total, 'file')), ` in ${plural(CATS.length, 'folder')}`, WEEKN ? `, ${WEEKN} added this week` : '');
 }
 async function loadHome() {
   renderQuick(); renderDraftBanner();
@@ -1584,7 +1729,7 @@ function kindOf(m) { return /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /d
 function fileRow(f) {
   const k = kindOf(f.mime);
   return h('div', {class:'frow'}, h('div', {class:'ftype t' + k}, k),
-    h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(' · '))),
+    h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '))),
     h('button', {class:'ib', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)}));
 }
 function renderFiles(box, files, empty, group) {
@@ -1783,8 +1928,14 @@ function renderTools() {
       ['My Signatures', 'sign', 'Draw and save signatures', openSigs],
       ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
-  $('#toolsBox').replaceChildren(...S.map(([title, items]) => h('div', {class:'tsec'}, h('h3', {}, title),
-    h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d)))))));
+  const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
+  const secs = S.map(([title, items]) => h('div', {class:'tsec'}, h('h3', {}, title),
+    h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', title: d, 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d))))));
+  const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
+  q.oninput = () => { const t = q.value.trim().toLowerCase(); let any = false;
+    secs.forEach(sec => { let vis = 0; sec.querySelectorAll('.tool').forEach(b => { const on = !t || b.dataset.k.includes(t); b.classList.toggle('hide', !on); if (on) vis++; }); sec.classList.toggle('hide', !vis); if (vis) any = true; });
+    none.style.display = any ? 'none' : ''; };
+  $('#toolsBox').replaceChildren(h('div', {class:'search tsearch'}, h('span', {html: ic('search')}), q), ...secs, none);
 }
 
 /* ================= me / settings ================= */
@@ -1799,7 +1950,7 @@ async function renderMe() {
     h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
       h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar')),
       h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
-    grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Auto-straighten pages (level & un-curl text)', 'straight', true), tog('Clean page edges (remove shadows & curls at the border)', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
+    grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Straighten & un-curl pages', 'straight', true), tog('Clean page edges', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
