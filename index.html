@@ -520,7 +520,7 @@ const LIBS = {
   tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
 };
 const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W']];
-const QUAL = {high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
+const QUAL = {best:{max:4000,q:.95,label:'Best'},high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
 const SIZES = {a4:[595.28,841.89],letter:[612,792],legal:[612,1008]};
 const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_sim','English + Chinese'],['eng+jpn','English + Japanese'],['eng+kor','English + Korean'],['eng+spa','English + Spanish']];
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
@@ -645,9 +645,10 @@ const ask = (title, o = {}) => dialog(Object.assign({title, input: true, ok: 'Sa
 const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, text, ok, danger});
 
 /* ================= settings, auth, server ================= */
-const DEF = {api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
+const DEF = {quality:'best',api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
 let ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ms_set') || '{}'));
 if (!ST.api) ST.api = SERVER_URL;
+if (!ST.qMig) { ST.quality = 'best'; ST.qMig = 1; localStorage.setItem('ms_set', JSON.stringify(ST)); }
 const saveST = () => localStorage.setItem('ms_set', JSON.stringify(ST));
 
 let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
@@ -867,7 +868,7 @@ function warpMat(src, q) {
   const w = Math.max(10, Math.round(Math.max(d(q[0], q[1]), d(q[3], q[2])))), hh = Math.max(10, Math.round(Math.max(d(q[0], q[3]), d(q[1], q[2]))));
   const s = cv.matFromArray(4, 1, cv.CV_32FC2, q.flat()), t = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, w - 1, 0, w - 1, hh - 1, 0, hh - 1]);
   const M = cv.getPerspectiveTransform(s, t), out = new cv.Mat();
-  cv.warpPerspective(src, out, M, new cv.Size(w, hh), cv.INTER_LINEAR, cv.BORDER_REPLICATE, new cv.Scalar());
+  cv.warpPerspective(src, out, M, new cv.Size(w, hh), cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar());
   s.delete(); t.delete(); M.delete();
   return out;
 }
@@ -881,25 +882,37 @@ function bgOf(ch) { // smooth estimate of the paper's lighting
   return bg;
 }
 function flattenCh(ch) { const cv = window.cv, bg = bgOf(ch), o = new cv.Mat(); cv.divide(ch, bg, o, 255, -1); bg.delete(); return o; }
+function sharpen(m, amount, sigma) { // unsharp mask: crisper text without halos
+  const cv = window.cv, bl = new cv.Mat();
+  cv.GaussianBlur(m, bl, new cv.Size(0, 0), sigma || Math.max(.8, Math.max(m.cols, m.rows) / 2600));
+  cv.addWeighted(m, 1 + amount, bl, -amount, 0, m); bl.delete();
+}
 function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
-  if (f === 'lighten') { src.convertTo(out, -1, 1.12, 26); return out; }
-  if (f === 'gray') { cv.cvtColor(src, out, cv.COLOR_RGB2GRAY); return out; }
-  if (f === 'noshadow' || f === 'magic') {
-    const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
+  const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
     for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
-    cv.merge(rv, out); mv.delete(); rv.delete();
-    if (f === 'magic') {
-      out.convertTo(out, -1, 1.22, -34);
-      const hsv = new cv.Mat(); cv.cvtColor(out, hsv, cv.COLOR_RGB2HSV);
-      const hv = new cv.MatVector(); cv.split(hsv, hv); const s = hv.get(1); s.convertTo(s, -1, 1.3, 0); hv.set(1, s);
-      cv.merge(hv, hsv); cv.cvtColor(hsv, out, cv.COLOR_HSV2RGB); s.delete(); hv.delete(); hsv.delete();
-    }
+    cv.merge(rv, out); mv.delete(); rv.delete(); };
+  if (f === 'lighten') { src.convertTo(out, -1, 1.1, 24); sharpen(out, .3); return out; }
+  if (f === 'gray') { // clean grayscale: even lighting, deep text, white paper
+    const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
+    const fl = flattenCh(g); fl.convertTo(out, -1, 1.2, -30); sharpen(out, .5); g.delete(); fl.delete(); return out;
+  }
+  if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
+  if (f === 'magic') {
+    flat3();
+    out.convertTo(out, -1, 1.2, -32);
+    const hsv = new cv.Mat(); cv.cvtColor(out, hsv, cv.COLOR_RGB2HSV);
+    const hv = new cv.MatVector(); cv.split(hsv, hv); const sat = hv.get(1); sat.convertTo(sat, -1, 1.28, 0); hv.set(1, sat);
+    cv.merge(hv, hsv); cv.cvtColor(hsv, out, cv.COLOR_HSV2RGB); sat.delete(); hv.delete(); hsv.delete();
+    sharpen(out, .6);
     return out;
   }
-  if (f === 'bw') {
+  if (f === 'bw') { // crisp black & white: block size follows the page size, smoothed so letters aren't jagged
     const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
-    const fl = flattenCh(g); cv.adaptiveThreshold(fl, out, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 31, 12);
+    const fl = flattenCh(g); cv.GaussianBlur(fl, fl, new cv.Size(3, 3), 0);
+    let bs = Math.round(Math.min(fl.cols, fl.rows) / 45); bs = Math.max(15, bs | 1);
+    cv.adaptiveThreshold(fl, out, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, bs, 14);
+    cv.medianBlur(out, out, 3);
     g.delete(); fl.delete(); return out;
   }
   src.copyTo(out); return out;
@@ -934,8 +947,9 @@ async function _getWarp(p) {
   cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
   let w = rgb;
   if (!isFull(p)) { w = warpMat(rgb, p.corners); rgb.delete(); }
-  const mx = 3000;
-  if (Math.max(w.cols, w.rows) > mx) { const f = mx / Math.max(w.cols, w.rows), r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
+  const mx = 4000, mn = 2000, L = Math.max(w.cols, w.rows);
+  if (L > mx) { const f = mx / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
+  else if (L < mn) { const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_CUBIC); w.delete(); w = r; } // small photo: upscale so text stays crisp
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
   return w;
@@ -947,7 +961,7 @@ function renderPage(p) {
     const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
     const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete();
     const r = rotateCanvas(c, p.rot);
-    p.proc = await canvasToBlob(r, 'image/jpeg', .92); p.pw = r.width; p.ph = r.height;
+    p.proc = await canvasToBlob(r, 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
     await refreshView(p);
   });
 }
@@ -1202,7 +1216,7 @@ async function openCamera(mode, keepId) {
   needCV().catch(e => toast(e.message));
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 4096}, height: {ideal: 3072}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 4032}, height: {ideal: 3024}, aspectRatio: {ideal: 4 / 3}}});
     if (CUR !== 'cam') { s.getTracks().forEach(t => t.stop()); return; }
     CAM.stream = s; CAM.track = s.getVideoTracks()[0];
     const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
@@ -1302,6 +1316,22 @@ function handleQuad(q, sw) {
   if (ST.auto && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { CAM.armed = false; CAM.stable = 0; capture(); }
 }
 function setRing(f) { const c = document.querySelector('#shutter .ring circle'); if (c) c.style.strokeDashoffset = String(257 * (1 - f)); }
+function frameSharpness(canvas) {
+  const cv = window.cv; if (!cv || !cv.Mat) return 0;
+  const s = scaleCanvas(canvas, 640), m = cv.imread(s), g = new cv.Mat(), L = new cv.Mat(), mean = new cv.Mat(), sd = new cv.Mat();
+  cv.cvtColor(m, g, cv.COLOR_RGBA2GRAY); cv.Laplacian(g, L, cv.CV_64F); cv.meanStdDev(L, mean, sd);
+  const v = sd.data64F[0] * sd.data64F[0]; [m, g, L, mean, sd].forEach(x => x.delete()); return v;
+}
+async function sharpestFrame(v) { // grabs 3 frames ~80 ms apart and keeps the least blurry one
+  let best = null, bestS = -1;
+  for (let i = 0; i < 3; i++) {
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    let sc = 0; try { sc = frameSharpness(c); } catch (e) {}
+    if (sc > bestS) { bestS = sc; best = c; }
+    if (i < 2) await sleep(80);
+  }
+  return best;
+}
 async function capture() {
   const v = $('#video');
   if (CAM.busy || !v.videoWidth) return;
@@ -1309,7 +1339,7 @@ async function capture() {
   const fx = $('#flashfx'); fx.style.transition = 'none'; fx.style.opacity = .8; requestAnimationFrame(() => { fx.style.transition = 'opacity .3s'; fx.style.opacity = 0; });
   if (navigator.vibrate) navigator.vibrate(30);
   try {
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    const c = await sharpestFrame(v);
     const q = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
     const blob = await canvasToBlob(c, 'image/jpeg', .93);
     await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode);
@@ -1378,7 +1408,7 @@ function importImages(mode) {
     try {
       for (const [i, f] of files.entries()) {
         busy(`Importing ${i + 1}/${files.length}…`);
-        const c = await blobToCanvas(f, 3200), b = await canvasToBlob(c, 'image/jpeg', .93);
+        const c = await blobToCanvas(f, 4096), b = await canvasToBlob(c, 'image/jpeg', .93);
         let q = null;
         if (mode !== 'qr') { try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} }
         ps.push(newPage(b, c.width, c.height, q));
@@ -1807,7 +1837,7 @@ async function ocrBlob(blob, onP) {
     TWlang = ST.ocrLang;
   }
   ocrProg = onP;
-  const c = await blobToCanvas(blob, 2400);
+  const c = await blobToCanvas(blob, 3000);
   const {data} = await TW.recognize(c);
   ocrProg = null;
   return {text: (data.text || '').trim(), w: c.width, h: c.height, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: [w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1]}))};
@@ -2000,7 +2030,7 @@ function wire() {
     if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { await finishID(); return; }
     if (DOC.pages.length) { stopCamera(); show('doc'); renderDoc(); }
   };
-  $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 3200); let q = null; try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
+  $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 4096); let q = null; try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
   // crop
   initCropDrag();
   $('#crBack').onclick = () => CR.o && CR.o.onBack ? CR.o.onBack() : goHome();
