@@ -238,12 +238,10 @@ input[type=range]{flex:1;accent-color:var(--g);height:30px}
     <img class="logo" src="icon.png" alt="Scaviar">
     <h2>Scaviar</h2>
     <p class="sub">Every page is precious.</p>
-    <label class="field" id="apiField"><span>Server link (Apps Script web app URL)</span><input id="lgApi" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
     <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
     <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
     <div class="err" id="lgErr"></div>
     <button class="btn p full" id="lgBtn">Sign in</button>
-    <button class="linkbtn" id="lgChange" style="display:block;margin:14px auto 0">Change server link</button>
   </div>
 </section>
 
@@ -394,6 +392,7 @@ input[type=range]{flex:1;accent-color:var(--g);height:30px}
 'use strict';
 /* ================= config ================= */
 const APP_VERSION = '1.0';
+const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   pdf:  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
@@ -526,8 +525,9 @@ const ask = (title, o = {}) => dialog(Object.assign({title, input: true, ok: 'Sa
 const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, text, ok, danger});
 
 /* ================= settings, auth, server ================= */
-const DEF = {api:'', filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
+const DEF = {api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
 let ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ms_set') || '{}'));
+if (!ST.api) ST.api = SERVER_URL;
 const saveST = () => localStorage.setItem('ms_set', JSON.stringify(ST));
 let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
 let CATS = JSON.parse(localStorage.getItem('ms_cats') || '[]');
@@ -559,10 +559,8 @@ async function flushQueue() {
 }
 
 async function doLogin() {
-  const api0 = $('#lgApi').value.trim(), user = $('#lgUser').value.trim(), pass = $('#lgPass').value;
+  const user = $('#lgUser').value.trim(), pass = $('#lgPass').value;
   $('#lgErr').textContent = '';
-  if (api0) { ST.api = api0; saveST(); }
-  if (!ST.api) { $('#lgErr').textContent = 'Paste your server link first.'; return; }
   if (!user || !pass) { $('#lgErr').textContent = 'Enter your username and password.'; return; }
   $('#lgBtn').disabled = true; $('#lgBtn').textContent = 'Signing in…';
   try {
@@ -572,13 +570,12 @@ async function doLogin() {
     CATS = r.categories || []; saveCats();
     $('#lgPass').value = '';
     show('main'); tab('home'); flushQueue();
-  } catch (e) { $('#lgErr').textContent = isNetErr(e) ? 'Can\'t reach the server. Check the link and your internet.' : e.message; }
+  } catch (e) { $('#lgErr').textContent = isNetErr(e) ? 'Can\'t reach the server. Check your internet.' : e.message; }
   finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Sign in'; }
 }
 function signOut(expired) {
   if (!expired && AUTH) api('logout').catch(() => {});
   AUTH = null; localStorage.removeItem('ms_auth');
-  $('#apiField').style.display = ST.api ? 'none' : '';
   show('login');
   if (expired) $('#lgErr').textContent = 'Your session ended. Please sign in again.';
 }
@@ -1740,7 +1737,6 @@ async function runExport(o, target) {
 function wire() {
   fillIcons();
   $('#lgBtn').onclick = doLogin;
-  $('#lgChange').onclick = () => { $('#apiField').style.display = ''; $('#lgApi').value = ST.api || ''; $('#lgApi').focus(); };
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; tab(b.dataset.t); });
   $('#fab').onclick = () => startScan('doc');
@@ -1811,8 +1807,6 @@ function wire() {
 
 async function init() {
   wire();
-  $('#lgApi').value = ST.api || '';
-  $('#apiField').style.display = ST.api ? 'none' : '';
   try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
   if (AUTH) { goHome(); flushQueue(); } else show('login');
   setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
