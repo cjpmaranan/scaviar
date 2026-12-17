@@ -291,8 +291,8 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 /* round 2 */
 #splash{position:fixed;inset:0;z-index:200;background:var(--loginbg);background-color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash img{width:104px;height:104px;border-radius:26px;box-shadow:0 14px 30px rgba(124,84,32,.28);animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
-#splash b{font:700 40px/1 var(--serif);letter-spacing:.03em;color:var(--ink);margin-top:8px}
+#splash img{width:132px;height:132px;border-radius:32px;box-shadow:0 14px 30px rgba(124,84,32,.28);animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
+#splash b{font:700 46px/1 var(--serif);letter-spacing:.03em;color:var(--ink);margin-top:8px}
 #splash small{font-size:11px;font-weight:600;letter-spacing:.32em;color:var(--gold)}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 .nav button:not(.fab)>span{display:grid;place-items:center;padding:4px 16px;border-radius:14px;transition:background .2s}
@@ -363,7 +363,6 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     <div class="top"><div class="brand"><img src="icon.png" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <div class="greet"><h2 id="greetT">Welcome</h2><p id="greetD"></p></div>
       <button class="hero" id="heroScan">
         <span class="ht"><b>Scan a document</b><small>Finds the edges · Enhances · Saves to Drive</small><span class="go"><span data-ic="camera"></span>Start scanning</span></span>
         <svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DC9C"/><stop offset=".5" stop-color="#C89A4D"/><stop offset="1" stop-color="#8A6427"/></linearGradient><radialGradient id="hp" cx="36%" cy="30%" r="76%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#F7F2E9"/><stop offset=".75" stop-color="#DED2BC"/><stop offset="1" stop-color="#9C8C70"/></radialGradient></defs><g fill="none" stroke="url(#hg)" stroke-width="9" stroke-linecap="round"><path d="M40 78V58a16 16 0 0 1 16-16h20"/><path d="M124 42h20a16 16 0 0 1 16 16v20"/><path d="M160 122v20a16 16 0 0 1-16 16h-20"/><path d="M76 158H56a16 16 0 0 1-16-16v-20"/></g><circle cx="100" cy="100" r="32" fill="url(#hp)"/><ellipse cx="89" cy="87" rx="9" ry="7" fill="#fff"/><path d="M134 58l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="#E8CB84"/></svg>
@@ -993,11 +992,6 @@ const QUICK = [
 function renderQuick() {
   $('#quick').replaceChildren(...QUICK.map(([l, i, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {html: ic(i)}), l)));
 }
-function renderGreeting() {
-  const hr = new Date().getHours(), name = AUTH && AUTH.username ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : '';
-  $('#greetT').textContent = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '');
-  $('#greetD').textContent = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});
-}
 const emptyBox = (icon, title, text) => `<div class="empty"><i>${ic(icon)}</i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
 const skeleton = n => `<div class="list">${'<div class="skel"></div>'.repeat(n)}</div>`;
 function renderDraftBanner() {
@@ -1017,7 +1011,7 @@ function renderStats() {
   $('#stats').replaceChildren(...st.map(([n, l]) => h('div', {class:'stat'}, h('b', {}, String(n)), h('small', {}, l))));
 }
 async function loadHome() {
-  renderGreeting(); renderQuick(); renderDraftBanner();
+  renderQuick(); renderDraftBanner();
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? `Results for “${HQ}”` : 'Recent';
   if (!AUTH) return;
@@ -2021,7 +2015,7 @@ async function init() {
   wire();
   try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
   if (AUTH) { goHome(); flushQueue(); } else show('login');
-  setTimeout(() => $('#splash').classList.add('hide'), 350);
+  setTimeout(() => $('#splash').classList.add('hide'), 1400);
   setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
 }
 init();
