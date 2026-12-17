@@ -934,6 +934,64 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .nav .fab>span{background:radial-gradient(ellipse 34% 20% at 37% 27%,rgba(255,255,255,.9),rgba(255,255,255,0) 72%),radial-gradient(circle at 74% 74%,rgba(62,138,128,.45),rgba(62,138,128,0) 46%),radial-gradient(circle at 72% 22%,rgba(126,95,168,.42),rgba(126,95,168,0) 42%),radial-gradient(circle at 40% 34%,#5C6068 0%,#2B2D33 25%,#121317 62%,#050507 100%)!important;
  box-shadow:inset -4px -7px 12px rgba(0,0,0,.45),0 0 0 1.5px rgba(212,170,92,.9),0 10px 22px rgba(20,15,5,.35)!important;position:relative}
 .nav .fab>span:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 72%,#fff 0 3.5%,rgba(255,255,255,.3) 6%,rgba(255,255,255,0) 10%)}
+
+/* ===================== v7 "Ivory & Caviar": light home, the logo's pearl, the whole app in view ===================== */
+.tabpane.home .top.stagebar{position:sticky;background:rgba(244,244,241,.86)!important;-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px)}
+.tabpane.home.scrolled .top.stagebar{background:rgba(244,244,241,.92)!important;box-shadow:0 1px 0 var(--line)!important}
+.stagebar .brand{color:var(--ink)}.stagebar .brand img{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.08)}.stagebar .ib{color:var(--ink2)}
+.hm{padding:4px 16px 0}
+.hm-hi h2{font:700 30px/1.1 Onest,sans-serif;letter-spacing:-.035em;color:var(--ink)}
+.hm-hi p{color:var(--ink2);font-size:14.5px;margin:6px 0 16px}
+.sc-mark{position:relative;display:grid;place-items:center;flex-shrink:0;width:96px;height:96px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22190%20190%20644%20644%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23F6E1A6%22/%3E%3Cstop%20offset%3D%22.28%22%20stop-color%3D%22%23D2A253%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23F3D894%22/%3E%3Cstop%20offset%3D%22.74%22%20stop-color%3D%22%23BD8B3E%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2393672A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%2246%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M214%20380%20V282%20Q214%20214%20282%20214%20H380%22/%3E%3Cpath%20d%3D%22M644%20214%20H742%20Q810%20214%20810%20282%20V380%22/%3E%3Cpath%20d%3D%22M810%20644%20V742%20Q810%20810%20742%20810%20H644%22/%3E%3Cpath%20d%3D%22M380%20810%20H282%20Q214%20810%20214%20742%20V644%22/%3E%3C/g%3E%3Cpath%20d%3D%22M742%20246%20Q748%20284%20786%20290%20Q748%20296%20742%20334%20Q736%20296%20698%20290%20Q736%20284%20742%20246Z%22%20fill%3D%22url%28%23g%29%22/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.sc-mark .pearl{width:60px;height:60px;background:radial-gradient(ellipse 34% 20% at 37% 27%,rgba(255,255,255,.9),rgba(255,255,255,0) 72%),radial-gradient(circle at 74% 74%,rgba(62,138,128,.45),rgba(62,138,128,0) 46%),radial-gradient(circle at 72% 22%,rgba(126,95,168,.42),rgba(126,95,168,0) 42%),radial-gradient(circle at 40% 34%,#5C6068 0%,#2B2D33 25%,#121317 62%,#050507 100%)!important;box-shadow:inset 0 0 0 1.5px rgba(201,214,226,.18),inset -5px -8px 14px rgba(0,0,0,.45),0 10px 18px rgba(30,24,14,.3)!important}
+.sc-mark .pearl:after{background:radial-gradient(circle at 70% 72%,#fff 0 3.4%,rgba(255,255,255,.35) 5.5%,rgba(255,255,255,0) 9%)!important}
+.sc-mark.sm{width:58px;height:58px}.sc-mark.sm .pearl{width:36px;height:36px}
+.scancard{display:flex;align-items:center;gap:16px;width:100%;padding:18px 16px 18px 18px;border-radius:26px;background:#fff;text-align:left;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 30px rgba(60,48,26,.10);position:relative;overflow:hidden}
+.scancard:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 0% 50%,rgba(228,201,142,.16),rgba(228,201,142,0) 70%);pointer-events:none}
+.scancard:active{transform:scale(.985)}
+.scancard .sc-mark .pearl{animation:breatheB 5.5s ease-in-out infinite}
+.sc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.sc-t b{font:700 21px/1.15 Onest,sans-serif;letter-spacing:-.025em;color:var(--ink)}.sc-t small{color:var(--ink2);font-size:13.5px;line-height:1.4}
+.sc-go{width:38px;height:38px;border-radius:50%;background:#16151B;color:#E4C98E;display:grid;place-items:center;flex-shrink:0}.sc-go svg{width:22px;height:22px}
+.hm .quick{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}.hm .quick::-webkit-scrollbar{display:none}
+.hm .qt{flex:1 0 auto;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 14px;border-radius:14px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.04);white-space:nowrap}
+.hm .qt i{width:20px;height:20px;background:none!important;box-shadow:none!important;border:0!important;color:var(--gold)}.hm .qt i svg{width:20px;height:20px}
+#hmAlerts:empty{display:none}
+.vban.wait .vbi{color:#9DB8F0}
+.hm-sh{margin-top:22px!important}
+.studio{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.stile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:116px;padding:14px;border-radius:22px;text-align:left;color:#fff}
+.stile i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);margin-bottom:auto}.stile i svg{width:21px;height:21px}
+.stile b{font:700 16.5px/1.2 Onest,sans-serif;letter-spacing:-.02em;margin-top:10px}.stile small{font-size:12.5px;opacity:.78;line-height:1.3}
+.st-art{position:absolute;right:-18px;bottom:-22px;width:104px;height:104px;opacity:.13;pointer-events:none}.st-art svg{width:104px;height:104px}
+.stile:active{transform:scale(.97)}
+.st-sign{background:linear-gradient(145deg,#2C4A7E,#16264A)}
+.st-design{background:linear-gradient(145deg,#6B4C9A,#3A2659)}
+.st-photo{background:linear-gradient(145deg,#B0506F,#6E2440)}
+.st-vault{background:linear-gradient(145deg,#2F6E62,#163C36)}
+.tabpane.home .search.lift{margin-top:2px}
+/* tools: readable rows */
+.tjump{gap:8px;padding:0 16px 12px}
+.tsec h3{display:flex;align-items:center;gap:8px}.tsec h3 span{font-size:12px;font-weight:600;color:var(--ink2);background:rgba(0,0,0,.05);border-radius:9px;padding:2px 7px}
+.tcard{margin:0 16px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04)}
+.trow{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;width:100%;padding:11px 14px!important;text-align:left;border-bottom:1px solid var(--line2);background:none!important;min-height:0!important;border-radius:0!important;box-shadow:none!important}
+.trow:last-child{border-bottom:0}.trow:active{background:rgba(0,0,0,.03)!important}
+.trow>i{width:38px!important;height:38px!important;border-radius:12px!important;display:grid;place-items:center;flex-shrink:0;background:var(--tint)!important;color:var(--tone)!important;margin:0!important}.trow>i svg{width:20px;height:20px}
+.trow .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.trow .tt b{font-size:15px;font-weight:600;color:var(--ink)}.trow .tt small{font-size:12.5px;color:var(--ink2);display:block!important}
+.trow .tc{width:18px;height:18px;color:#C3C1BA;flex-shrink:0}.trow .tc svg{width:18px;height:18px}
+.tools{display:none}
+.tf.dark .sc-mark{margin-bottom:auto}
+/* files: shortcuts */
+.fshort{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 4px}
+.fshort button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:#fff;font-size:12px;font-weight:600;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04)}
+.fshort i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tone)}.fshort i svg{width:20px;height:20px}
+.sc-mark{width:84px;height:84px}.sc-mark .pearl{width:52px;height:52px}
+.scancard{gap:14px;padding:16px 14px 16px 16px}.sc-t b{font-size:20px;white-space:nowrap}
+.hm .quick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow:visible}
+.hm .qt{flex-direction:column;height:auto;padding:10px 2px 9px;gap:5px;font-size:11.5px;border-radius:16px}
+.hm .qt i{width:22px;height:22px}.hm .qt i svg{width:22px;height:22px}
+.st-art{opacity:.1}
+.tf.dark{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px rgba(60,48,26,.10)!important}
+.tf.dark b{color:var(--ink)!important}.tf.dark small{color:var(--ink2)!important}
 </style>
 </head>
 <body>
@@ -957,10 +1015,15 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
     <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <section class="stage-h">
-        <button class="hero" id="heroScan" aria-label="Scan a document"><span class="pf"><span class="pearl"></span></span><span class="ht"><b>Scan a document</b><small>Tap the pearl. Scaviar finds the edges, cleans the page and saves it to your Drive.</small></span></button>
+      <section class="hm">
+        <div class="hm-hi"><h2 id="hmHello">Hello</h2><p id="hmDate"></p></div>
+        <button class="scancard" id="heroScan" aria-label="Scan a document"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Scan a document</b><small>Auto edges, clean page, saved to Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
       </section>
+      <div id="hmAlerts"></div>
+      <div class="sec-h hm-sh"><span>Studio</span></div>
+      <div class="studio" id="studio"></div>
+      <div class="sec-h hm-sh"><span>Your files</span></div>
       <div class="search lift"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
       <div class="stats" id="stats"></div>
       <div id="draftBox"></div>
@@ -2221,6 +2284,27 @@ const QUICK = [
 ];
 function renderQuick() {
   $('#quick').replaceChildren(...QUICK.map(([l, i, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {html: ic(i)}), l)));
+  const hr = new Date().getHours(), nm = ST.myName || (AUTH && AUTH.username ? AUTH.username.replace(/^\w/, c => c.toUpperCase()) : '');
+  $('#hmHello').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${nm ? ', ' + nm.split(' ')[0] : ''}`;
+  $('#hmDate').textContent = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});
+  renderStudio();
+}
+const STUDIO = [
+  ['Sign & Send', 'sign', 'Get signatures on any PDF', 'st-sign', () => esRequests()],
+  ['Design', 'design', 'Posts, invites, posters', 'st-design', () => designHome()],
+  ['Photo', 'photo', 'Looks, light & healing', 'st-photo', () => photoOpen()],
+  ['Vault', 'shield', 'IDs & expiry reminders', 'st-vault', () => vaultOpen()]];
+function renderStudio() {
+  $('#studio').replaceChildren(...STUDIO.map(([l, i, d, c, fn]) => h('button', {class: 'stile ' + c, onclick: fn}, h('span', {class: 'st-art', html: ic(i)}), h('i', {html: ic(i)}), h('b', {}, l), h('small', {}, d))));
+}
+async function renderAlerts() { // things that need you: signatures waiting (Vault expiries & unsaved scans show in their own banners)
+  const box = $('#hmAlerts'); if (!box || !AUTH) return;
+  try {
+    const r = await api('envList'), w = r.envelopes.filter(e => e.status === 'sent'), fin = r.envelopes.filter(e => e.status === 'signed');
+    box.innerHTML = '';
+    if (fin.length) box.append(h('button', {class: 'vban', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `${fin.length} signed document${fin.length > 1 ? 's' : ''} ready to finish`), h('small', {}, 'Everyone signed. Tap to make the signed copy.')), h('span', {class: 'vgo', html: ic('next')})));
+    if (w.length) box.append(h('button', {class: 'vban wait', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `Waiting for ${w.length} signature${w.length > 1 ? 's' : ''}`), h('small', {}, w.slice(0, 2).map(e => e.name).join(', ') + (w.length > 2 ? ` and ${w.length - 2} more` : ''))), h('span', {class: 'vgo', html: ic('next')})));
+  } catch (e) {}
 }
 const emptyBox = (icon, title, text) => `<div class="empty"><i class="pearl"><span>${ic(icon)}</span></i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
 const skeleton = n => `<div class="list">${'<div class="skel"></div>'.repeat(n)}</div>`;
@@ -2244,7 +2328,7 @@ function renderStats() {
   $('#stats').replaceChildren(h('b', {}, plural(total, 'file')), ` in ${plural(CATS.length, 'folder')}`, WEEKN ? `, ${WEEKN} added this week` : '');
 }
 async function loadHome() {
-  renderQuick(); renderDraftBanner();
+  renderQuick(); renderDraftBanner(); renderAlerts();
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? `Results for “${HQ}”` : 'Recent';
   if (!AUTH) return;
@@ -2338,9 +2422,15 @@ function folderTone(n) { const tones = ['tg', 'tb', 'tr', 'tv', 'tt', 'ta']; let
 function renderCats() {
   const box = $('#filesBox');
   if (!CATS.length) { box.innerHTML = '<div style="height:12px"></div>' + skeleton(3); return; }
-  box.replaceChildren(h('div', {class:'fgrid'},
+  const last = n => { const f = (LASTFILES || []).find(x => x.category === n); return f ? ' · ' + fmtShort(f.date).replace(/^Today .*/, 'today') : ''; };
+  box.replaceChildren(h('div', {class:'fshort'},
+      h('button', {onclick: () => esRequests()}, h('i', {class:'tb', html: ic('sign')}), 'Signing'),
+      h('button', {onclick: () => sharedLinks()}, h('i', {class:'tv', html: ic('link')}), 'Shared links'),
+      h('button', {onclick: () => vaultOpen()}, h('i', {class:'tt', html: ic('shield')}), 'Vault'),
+      h('button', {onclick: () => designHome()}, h('i', {class:'tp', html: ic('design')}), 'Designs')),
+    h('div', {class:'fgrid'},
     CATS.map(c => h('button', {class:'fcard', onclick: () => { FCAT = c.name; loadFiles(); }},
-      folderArt(c), h('span', {}, h('b', {}, c.name), h('small', {}, c.count != null ? (c.count ? `${c.count} file${c.count === 1 ? '' : 's'}` : 'Empty') : '')))),
+      folderArt(c), h('span', {}, h('b', {}, c.name), h('small', {}, c.count != null ? (c.count ? `${c.count} file${c.count === 1 ? '' : 's'}${last(c.name)}` : 'Empty') : '')))),
     h('button', {class:'fcard add', onclick: () => newCategory()}, h('i', {html: ic('plus')}), 'New folder')));
   const tags = allTags(); if (tags.length) box.prepend(h('div', {class:'phstrip vchips ftags'}, tags.map(t => h('button', {class:'vchip', onclick: () => tagView(t)}, '#' + t))));
 }
@@ -4216,19 +4306,22 @@ function renderTools() {
   ];
   const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
   const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Design: 'tv', Vault: 'tt', 'Sign & Send': 'tb', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
-  const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg')}, h('h3', {}, title),
-    h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', title: d, 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d))))));
+  const ORDER = ['Scan', 'PDF Tools', 'Sign & Send', 'Convert', 'Edit', 'Design', 'Photo', 'Text', 'Vault', 'QR', 'Sign & Organize'];
+  S.sort((a, b) => (ORDER.indexOf(a[0]) + 99) % 99 - (ORDER.indexOf(b[0]) + 99) % 99);
+  const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg'), id: 'ts-' + title.replace(/\W+/g, '')}, h('h3', {}, title, h('span', {}, String(items.length))),
+    h('div', {class:'tcard'}, items.map(([l, i, d, fn]) => h('button', {class:'tool trow', 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {class:'tt'}, h('b', {}, l), h('small', {}, d)), h('span', {class:'tc', html: ic('right')}))))));
+  const jump = h('div', {class:'phstrip tjump'}, S.map(([title]) => h('button', {class:'vchip', onclick: () => { const el = $('#ts-' + title.replace(/\W+/g, '')); el && el.scrollIntoView({behavior: 'smooth', block: 'start'}); }}, title)));
   const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
   q.oninput = () => { const t = q.value.trim().toLowerCase(); let any = false;
     secs.forEach(sec => { let vis = 0; sec.querySelectorAll('.tool').forEach(b => { const on = !t || b.dataset.k.includes(t); b.classList.toggle('hide', !on); if (on) vis++; }); sec.classList.toggle('hide', !vis); if (vis) any = true; });
     none.style.display = any ? 'none' : ''; };
   const feat = h('div', {class:'tfeat'},
-    h('button', {class:'tf dark', onclick: () => startScan('doc')}, h('span', {class:'pearl'}), h('b', {}, 'Smart Scan'), h('small', {}, 'Edges, clean-up and saving, all automatic')),
+    h('button', {class:'tf dark', onclick: () => startScan('doc')}, h('span', {class:'sc-mark sm'}, h('span', {class:'pearl'})), h('b', {}, 'Smart Scan'), h('small', {}, 'Edges, clean-up and saving, all automatic')),
     h('div', {class:'tfcol'},
       h('button', {class:'tf tb', onclick: () => startScan('ocr')}, h('i', {html: ic('text')}), h('b', {}, 'Extract text')),
       h('button', {class:'tf tr', onclick: () => freshDoc(() => importImages('doc', {pdfOnly: true}))}, h('i', {html: ic('doc')}), h('b', {}, 'Open a PDF'))));
-  $('#toolsBox').replaceChildren(h('div', {class:'search tsearch'}, h('span', {html: ic('search')}), q), feat, ...secs, none);
-  q.addEventListener('input', () => { feat.style.display = q.value.trim() ? 'none' : ''; });
+  $('#toolsBox').replaceChildren(h('div', {class:'search tsearch'}, h('span', {html: ic('search')}), q), jump, feat, ...secs, none);
+  q.addEventListener('input', () => { feat.style.display = jump.style.display = q.value.trim() ? 'none' : ''; });
 }
 
 /* ================= me / settings ================= */
