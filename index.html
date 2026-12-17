@@ -992,6 +992,39 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .st-art{opacity:.1}
 .tf.dark{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px rgba(60,48,26,.10)!important}
 .tf.dark b{color:var(--ink)!important}.tf.dark small{color:var(--ink2)!important}
+
+/* ===================== v8: the caviar pearl everywhere, and the inner screens to match ===================== */
+:root{--caviar:radial-gradient(ellipse 34% 20% at 37% 27%,rgba(255,255,255,.9),rgba(255,255,255,0) 72%),radial-gradient(circle at 74% 74%,rgba(62,138,128,.45),rgba(62,138,128,0) 46%),radial-gradient(circle at 72% 22%,rgba(126,95,168,.42),rgba(126,95,168,0) 42%),radial-gradient(circle at 40% 34%,#5C6068 0%,#2B2D33 25%,#121317 62%,#050507 100%);--caviarsh:inset -5px -8px 14px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(201,214,226,.16);--goldline:linear-gradient(135deg,#F6E1A6,#D2A253 40%,#F3D894 60%,#A8762D)}
+/* camera shutter: black caviar pearl in a gold ring */
+.shutter{border:3px solid transparent!important;background:var(--goldline) border-box!important;-webkit-mask:none!important;position:relative}
+.shutter:before{content:"";position:absolute;inset:0;border-radius:50%;background:#0B0B0D}
+.shutter i{position:relative;background:var(--caviar)!important;box-shadow:var(--caviarsh)!important}
+.shutter i:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 72%,#fff 0 3.5%,rgba(255,255,255,.3) 6%,rgba(255,255,255,0) 10%)}
+/* empty states & success: caviar medallion with a gold icon */
+.empty i,.empty i.pearl{width:72px!important;height:72px!important;border-radius:50%!important;background:var(--caviar)!important;box-shadow:var(--caviarsh),0 10px 24px rgba(20,16,10,.22)!important;color:#E4C98E!important;display:grid!important;place-items:center}
+.empty i.pearl:after{display:none}.empty i svg,.empty i span svg{width:30px!important;height:30px!important}.empty i span{display:grid;place-items:center}
+.empty b{font:700 19px/1.25 Onest,sans-serif!important;letter-spacing:-.02em}
+.okmark{background:var(--caviar)!important;box-shadow:var(--caviarsh),0 12px 28px rgba(20,16,10,.28)!important}.okmark svg path{stroke:#E4C98E!important;stroke-width:3.4}
+/* document workspace */
+#doc .dochead{padding:2px 18px 10px}
+#doc .dochead .nm{font:700 26px/1.15 Onest,sans-serif!important;letter-spacing:-.03em}
+#doc .dochead .chip{border-radius:11px}
+#doc .hint{margin:0 18px 8px;font-size:12.5px;color:var(--ink2)}
+#doc .scroll{padding-bottom:110px}
+.pgrid{gap:14px!important;padding:8px 18px 24px!important}
+.pg{border-radius:10px!important;box-shadow:0 1px 0 rgba(0,0,0,.05),0 2px 4px rgba(40,30,10,.06),0 14px 28px rgba(40,30,10,.12)!important}
+.pg.add{background:rgba(255,255,255,.5)!important;border:1.5px dashed #D9C08A!important;box-shadow:none!important}
+#doc .savebar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 10px);border:0!important;border-radius:26px;padding:8px 8px 8px 12px!important;background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 34px rgba(30,24,14,.18)!important}
+#doc .savebar .tb{color:var(--ink)!important}
+#doc .savebar .btn.p{height:52px;border-radius:20px;background:#16151B!important;color:#fff!important;box-shadow:0 8px 18px rgba(20,16,10,.25)!important}
+/* save sheet */
+.sumrow{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 24px rgba(60,48,26,.10)!important;border:0!important}
+.sumrow:before,.sumrow:after{display:none!important}.sumrow b{color:var(--ink)!important}.sumrow small{color:var(--ink2)!important}
+.sumrow .th img{width:38px!important;height:50px!important;border:2px solid #fff!important;box-shadow:0 4px 10px rgba(0,0,0,.16)!important}
+.ck.on{background:#16151B!important;border-color:#16151B!important;color:#fff!important}.ck.on svg,.ck.on i{color:#E4C98E!important}
+.sheet .btn.p{background:#16151B!important;color:#fff!important}.sheet .btn.p span svg{color:#E4C98E}
+/* login button & primary buttons: caviar black */
+.btn.p{background:#16151B}
 </style>
 </head>
 <body>
@@ -1016,7 +1049,6 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
       <section class="hm">
-        <div class="hm-hi"><h2 id="hmHello">Hello</h2><p id="hmDate"></p></div>
         <button class="scancard" id="heroScan" aria-label="Scan a document"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Scan a document</b><small>Auto edges, clean page, saved to Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
       </section>
@@ -2284,9 +2316,6 @@ const QUICK = [
 ];
 function renderQuick() {
   $('#quick').replaceChildren(...QUICK.map(([l, i, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {html: ic(i)}), l)));
-  const hr = new Date().getHours(), nm = ST.myName || (AUTH && AUTH.username ? AUTH.username.replace(/^\w/, c => c.toUpperCase()) : '');
-  $('#hmHello').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${nm ? ', ' + nm.split(' ')[0] : ''}`;
-  $('#hmDate').textContent = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});
   renderStudio();
 }
 const STUDIO = [
