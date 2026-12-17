@@ -967,6 +967,37 @@ function refineQuad(F, q) { // nudge each real (non-border) side to the stronges
   });
   return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
 }
+function snapQuad(F, q) { // sub-pixel finish: along each real side, find the exact colour step at 40 points and fit a straight line through them
+  const D = Math.max(F.w, F.h), R = Math.max(4, .015 * D), at = (x, y) => { const xi = Math.min(F.w - 1, Math.max(0, Math.round(x))), yi = Math.min(F.h - 1, Math.max(0, Math.round(y))), i = (yi * F.w + xi) * 3; return [F.d[i], F.d[i + 1], F.d[i + 2]]; };
+  const lines = [];
+  for (let s = 0; s < 4; s++) {
+    const sd = 'TRBL'[s], a = q[s], b = q[(s + 1) % 4];
+    if (hugs(sd, a, b, F.w, F.h)) { lines.push(null); continue; }
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, pts = [];
+    for (let i = 0; i < 40; i++) {
+      const t = .1 + .8 * i / 39, px = a[0] + dx * t, py = a[1] + dy * t; let best = 0, bo = 0;
+      for (let o = -R; o <= R; o += .5) {
+        const p1 = at(px + nx * (o + 2), py + ny * (o + 2)), p2 = at(px + nx * (o - 2), py + ny * (o - 2)), p3 = at(px + nx * (o + 5), py + ny * (o + 5)), p4 = at(px + nx * (o - 5), py + ny * (o - 5));
+        const v = Math.min(Math.hypot(p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]), Math.hypot(p3[0] - p4[0], p3[1] - p4[1], p3[2] - p4[2]));
+        if (v > best) { best = v; bo = o; }
+      }
+      if (best > 10) pts.push([px + nx * bo, py + ny * bo, bo]);
+    }
+    if (pts.length < 14) { lines.push(null); continue; }
+    // robust straight-line fit (drop points off by > 2× median)
+    const fitL = P => { const n = P.length, mx = P.reduce((s2, p) => s2 + p[0], 0) / n, my = P.reduce((s2, p) => s2 + p[1], 0) / n; let sxx = 0, sxy = 0, syy = 0; P.forEach(p => { sxx += (p[0] - mx) ** 2; sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) ** 2; }); const th = .5 * Math.atan2(2 * sxy, sxx - syy); return [mx, my, Math.cos(th), Math.sin(th)]; };
+    let l = fitL(pts); const res = pts.map(p => Math.abs((p[0] - l[0]) * -l[3] + (p[1] - l[1]) * l[2])), md = medArr(res) || .5;
+    const keep = pts.filter((p, i) => res[i] <= Math.max(1.5, 2.5 * md)); if (keep.length >= 12) l = fitL(keep);
+    lines.push([[l[0] - l[2] * 1000, l[1] - l[3] * 1000], [l[0] + l[2] * 1000, l[1] + l[3] * 1000]]);
+  }
+  const out = q.map(p => p.slice());
+  for (let i = 0; i < 4; i++) { // corner i sits between side i-1 and side i
+    const s1 = lines[(i + 3) % 4], s2 = lines[i], e1 = s1 || [q[(i + 3) % 4], q[i]], e2 = s2 || [q[i], q[(i + 1) % 4]];
+    if (!s1 && !s2) continue;
+    const c = lineX(e1, e2); if (c && Math.hypot(c[0] - q[i][0], c[1] - q[i][1]) < 2.5 * R) out[i] = c;
+  }
+  return out.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
+}
 function detectQuad(canvas, dbg) {
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
@@ -978,7 +1009,7 @@ function detectQuad(canvas, dbg) {
   const R = C.map(([n, q]) => [quadScore(F, q), n, q]).sort((p, q) => q[0] - p[0]);
   if (dbg) dbg.push(R.map(r => r[1] + ':' + r[0].toFixed(1)).join(' '));
   if (R[0][1] === 'frame') return null; // nothing better than the whole photo → let the user place corners
-  return orderPts(refineQuad(F, R[0][2]));
+  const rq = refineQuad(F, R[0][2]); return orderPts(canvas.width > 400 ? snapQuad(F, rq) : rq); // live preview skips the sub-pixel pass
 }
 function warpMat(src, q) {
   const cv = window.cv, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -1068,51 +1099,93 @@ function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (p
   return c;
 }
 const inCorner = (x, y, w, h, W, H) => (x + w < .14 * W || x > .86 * W) && (y + h < .14 * H || y > .86 * H) && w < .12 * W && h < .12 * H;
-function cleanEdges(Lc, A, B) { // softcopy finish: page-edge shadows, curled corners and border lines → white
+function foldClean(Lc, Lpre, A, B) { // fold/crease lines across the page: long, thin, perfectly straight, colourless and much fainter than the ink → white
+  const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), sp = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
+  cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.resize(Lpre, sp, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
+  cv.threshold(sm, ink, 170, 255, cv.THRESH_BINARY_INV);
+  let a2 = null, b2 = null; if (A) { a2 = new cv.Mat(); b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); }
+  const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, ld = lab.data32S, W = sm.cols, H = sm.rows, pd = sp.data, D = Math.max(W, H);
+  const sL = new Float64Array(n), sx = new Float64Array(n), sy = new Float64Array(n), sxx = new Float64Array(n), syy = new Float64Array(n), sxy = new Float64Array(n), sC = new Float64Array(n);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, c = ld[i]; if (!c) continue; sL[c] += pd[i]; sx[c] += x; sy[c] += y; sxx[c] += x * x; syy[c] += y * y; sxy[c] += x * y; if (a2) sC[c] += Math.hypot(a2.data[i] - 128, b2.data[i] - 128); }
+  // typical ink darkness (weighted by size of text-like components)
+  const inkL = []; for (let i = 1; i < n; i++) { const a = sd[i * 5 + 4]; if (a > 30 && Math.max(sd[i * 5 + 2], sd[i * 5 + 3]) < .05 * D) inkL.push(sL[i] / a); }
+  const ref = inkL.length ? medArr(inkL) : 80, kill = new Uint8Array(n), lns = []; let k = 0;
+  for (let i = 1; i < n; i++) {
+    const a = sd[i * 5 + 4], ext = Math.max(sd[i * 5 + 2], sd[i * 5 + 3]); if (a < 20) continue;
+    const mx = sx[i] / a, my = sy[i] / a, cxx = sxx[i] / a - mx * mx, cyy = syy[i] / a - my * my, cxy = sxy[i] / a - mx * my, tr = cxx + cyy, dt = Math.sqrt(Math.max(0, (cxx - cyy) ** 2 / 4 + cxy * cxy));
+    const l1 = tr / 2 + dt, l2 = Math.max(1e-3, tr / 2 - dt), length = Math.sqrt(12 * l1), thick = a / Math.max(1, length);
+    const straight = l1 / l2 > 150, long = length > .2 * D, thin = thick < .006 * D, faint = sL[i] / a > ref + 25, grey = !a2 || sC[i] / a < 8;
+    if (straight && long && thin && faint && grey && ext > .2 * D) { const th = Math.atan2(2 * cxy, cxx - cyy) / 2; lns.push([i, mx, my, Math.cos(th), Math.sin(th), Math.max(2, thick * 1.6 + 1.5)]); kill[i] = 1; k++; }
+  }
+  if (k) {
+    // only the faint pixels lying ON the fold line are removed — letters the fold crosses are darker and stay
+    const mask = new cv.Mat(H, W, cv.CV_8UC1), md = mask.data, LD = new Map(lns.map(l => [l[0], l]));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, l = kill[ld[i]] && LD.get(ld[i]); if (!l) continue; const dist = Math.abs((x - l[1]) * -l[4] + (y - l[2]) * l[3]); md[i] = dist <= l[5] ? 255 : 0; }
+    const kk = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(3, 3)); cv.dilate(mask, mask, kk); kk.delete();
+    const big = new cv.Mat(); cv.resize(mask, big, new cv.Size(Lc.cols, Lc.rows), 0, 0, cv.INTER_NEAREST);
+    const mn = new cv.Mat(), ke = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.erode(Lpre, mn, ke); ke.delete(); // darkest pixel nearby
+    const bd = big.data, L = Lc.data, P = mn.data; for (let i = 0; i < bd.length; i++) if (bd[i] && P[i] > ref + 25) L[i] = 255; // only where no real ink is nearby: letters (and their soft edges) crossed by the fold stay
+    mn.delete();
+    mask.delete(); big.delete();
+  }
+  [sm, sp, ink, lab, st, ce].forEach(x => x.delete()); if (a2) { a2.delete(); b2.delete(); }
+  return k;
+}
+function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, curled corners and border lines → white
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.threshold(sm, ink, 165, 255, cv.THRESH_BINARY_INV);
   if (A) { const a2 = new cv.Mat(), b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
     const id = ink.data, ad = a2.data, bd2 = b2.data; for (let i = 0; i < id.length; i++) { const x = ad[i] - 128, y = bd2[i] - 128; if (x * x + y * y > 144) id[i] = 0; } a2.delete(); b2.delete(); } // real colour is content, never an edge shadow
   const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, W = sm.cols, H = sm.rows, m = Math.max(2, Math.round(.015 * Math.max(W, H))), band = .06 * Math.max(W, H);
-  const kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
+  const zone = new Uint8Array(n), soft = new Uint8Array(n), kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ld0[y * W + x]; if (!c) continue; if (x < .15 * W) inL[c]++; if (x > .85 * W) inR[c]++; if (y < .15 * H) inT[c]++; if (y > .85 * H) inB[c]++; }
   for (let i = 1; i < n; i++) {
     const x = sd[i * 5], y = sd[i * 5 + 1], w = sd[i * 5 + 2], hh = sd[i * 5 + 3], a = sd[i * 5 + 4];
     const tL = x <= m, tR = x + w >= W - m, tT = y <= m, tB = y + hh >= H - m, touchV = tL || tR, touchH = tT || tB, nearV = x < band || x + w > W - band, nearH = y < band || y + hh > H - band;
     const fill = a / Math.max(1, w * hh), ext = Math.max(w, hh);
-    const marginJunk = (tL && hh > .25 * H && inL[i] > .7 * a) || (tR && hh > .25 * H && inR[i] > .7 * a) || (tT && w > .25 * W && inT[i] > .7 * a) || (tB && w > .25 * W && inB[i] > .7 * a);
+    const mL = tL && hh > .25 * H && inL[i] > .7 * a, mR = tR && hh > .25 * H && inR[i] > .7 * a, mT = tT && w > .25 * W && inT[i] > .7 * a, mB = tB && w > .25 * W && inB[i] > .7 * a;
+    const marginJunk = mL || mR || mT || mB; if (marginJunk) zone[i] = (mL ? 1 : 0) | (mR ? 2 : 0) | (mT ? 4 : 0) | (mB ? 8 : 0); // erased only inside its margin band
     if (marginJunk ||                                                                                                     // shadows, stripes' dark ends, curls living in the margin
         (touchH && w > .12 * W && hh < .04 * H && fill > .25) || (touchV && hh > .12 * H && w < .04 * W && fill > .25) || // shadow bands along an edge
         ((touchH || touchV) && a > .002 * W * H && fill > .35) ||                                                    // dark corner blobs
-        ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H)) || // thin fold/edge lines
+        ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H) && (soft[i] = 1)) || // thin fold/edge lines (faint pixels only)
         (touchV && touchH && fill > .2 && a > .002 * W * H) ||
         (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H)) ||
         (inCorner(x, y, w, hh, W, H) && fill > .25 && a > .0003 * W * H)) kill[i] = 1;                          // push-pins, clips, tape in the corners
+    if (kill[i] && !zone[i] && w > .5 * W && hh > .5 * H) soft[i] = 1; // huge merged blobs (junk touching text): remove only faint pixels
   }
   // colour objects that are not part of the page: pins/clips in the corners, fingers/hands coming in from the edge
   let objKill = null;
   if (A) {
     const a2 = new cv.Mat(), b2 = new cv.Mat(), om = new cv.Mat(sm.rows, sm.cols, cv.CV_8UC1), ol = new cv.Mat(), os = new cv.Mat(), oc = new cv.Mat();
     cv.resize(A, a2, new cv.Size(W, H), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(W, H), 0, 0, cv.INTER_AREA);
-    const ad = a2.data, bd3 = b2.data, omd = om.data; for (let i = 0; i < W * H; i++) { const x = ad[i] - 128, y = bd3[i] - 128; omd[i] = x * x + y * y > 324 ? 255 : 0; }
-    const on = cv.connectedComponentsWithStats(om, ol, os, oc, 8, cv.CV_32S), od = os.data32S, old2 = ol.data32S, sa = new Float64Array(on), sb = new Float64Array(on);
-    for (let i = 0; i < W * H; i++) { const c = old2[i]; if (c) { sa[c] += ad[i] - 128; sb[c] += bd3[i] - 128; } }
-    const ok = new Uint8Array(on);
-    for (let i = 1; i < on; i++) {
-      const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
-      const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
-      if ((inCorner(x, y, w, hh, W, H) && a > .0003 * W * H) || (touch && skin && a > .003 * W * H)) ok[i] = 1;
+    const ad = a2.data, bd3 = b2.data, omd = om.data; objKill = new Uint8Array(W * H);
+    for (const [thr, corner] of [[900, true], [324, false]]) { // vivid objects (pins, clips) by the corners; skin-toned shapes (fingers) from the edges
+      for (let i = 0; i < W * H; i++) { const x = ad[i] - 128, y = bd3[i] - 128; omd[i] = x * x + y * y > thr ? 255 : 0; }
+      { const ko = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.morphologyEx(om, om, cv.MORPH_OPEN, ko); ko.delete(); }
+      const on = cv.connectedComponentsWithStats(om, ol, os, oc, 8, cv.CV_32S), od = os.data32S, old2 = ol.data32S, sa = new Float64Array(on), sb = new Float64Array(on);
+      for (let i = 0; i < W * H; i++) { const c = old2[i]; if (c) { sa[c] += ad[i] - 128; sb[c] += bd3[i] - 128; } }
+      const ok = new Uint8Array(on);
+      for (let i = 1; i < on; i++) {
+        const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
+        const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
+        if (corner ? ((inCorner(x, y, w, hh, W, H) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
+      }
+      for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
     }
-    objKill = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
     [a2, b2, om, ol, os, oc].forEach(x => x.delete());
   }
+  let spd = null, sref = 0, spm = null;
+  if (Lpre) { spm = new cv.Mat(); cv.resize(Lpre, spm, new cv.Size(W, H), 0, 0, cv.INTER_AREA); spd = spm.data; const v = []; for (let i = 0; i < W * H; i += 7) if (ld0[i] && !kill[ld0[i]]) v.push(spd[i]); sref = (v.length ? medArr(v) : 80) + 25; } // pixels darker than this are real ink → never erased by a line rule
   const mask = new cv.Mat(H, W, cv.CV_8UC1), md = mask.data, ld = lab.data32S, b = Math.max(2, Math.round(.006 * Math.max(W, H)));
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; md[i] = (kill[ld[i]] || (objKill && objKill[i]) || x < b || y < b || x >= W - b || y >= H - b) ? 255 : 0; }
-  const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(7, 7)); cv.dilate(mask, mask, k); k.delete(); // include soft halos/shadows
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; const c = ld[i], z = zone[c], inZ = !z || ((z & 1) && x < .15 * W) || ((z & 2) && x > .85 * W) || ((z & 4) && y < .15 * H) || ((z & 8) && y > .85 * H);
+    md[i] = (kill[c] && soft[c] && spd) ? 128 : ((kill[c] && inZ) || (objKill && objKill[i]) || x < b || y < b || x >= W - b || y >= H - b) ? 255 : 0; }
+  const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(7, 7)); cv.dilate(mask, mask, k); k.delete(); // include soft halos/shadows (soft=128 stays 128 unless next to hard)
   const big = new cv.Mat(); cv.resize(mask, big, new cv.Size(Lc.cols, Lc.rows), 0, 0, cv.INTER_NEAREST);
-  const bd = big.data, L = Lc.data, Ad = A && A.data, Bd = B && B.data;
-  for (let i = 0; i < bd.length; i++) if (bd[i]) { L[i] = 255; if (Ad) { Ad[i] = 128; Bd[i] = 128; } }
-  [sm, ink, lab, st, ce, mask, big].forEach(x => x.delete());
+  const bd = big.data, L = Lc.data, Ad = A && A.data, Bd = B && B.data, P = Lpre && Lpre.data;
+  for (let i = 0; i < bd.length; i++) { const v = bd[i]; if (!v) continue; if (v === 128 && P && P[i] < sref) continue; // real ink under a fold line stays
+    L[i] = 255; if (Ad) { Ad[i] = 128; Bd[i] = 128; } }
+  [sm, ink, lab, st, ce, mask, big].forEach(x => x.delete()); if (spm) spm.delete();
 }
 function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
@@ -1126,6 +1199,7 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
   const curve = new Uint8Array(256); const wp = o.white || 232, gm = o.gamma || 1.6, sb = o.sat || 1.15;
   for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // gentle curve (colour areas, whiteboard)
+  const Lpre = Lc.clone(); // lightness before the document curve (to tell faint creases from real ink)
   const ccurve = new Uint8Array(256); for (let i = 0; i < 256; i++) ccurve[i] = Math.round(Math.pow(Math.min(1, i / wp), 1.1) * 255); // colour keeps its true lightness (pink stays pink)
   const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
   const Ld = Lc.data, Ad0 = A.data, Bd0 = B.data;
@@ -1143,10 +1217,11 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
     const NA = new Uint8Array(65536), NB = new Uint8Array(65536); // (a,b) → new (a,b): real colour (ink, stripes, logos, stamps) kept & enriched; faint tints → neutral
     for (let a0 = 0; a0 < 256; a0++) for (let b0 = 0; b0 < 256; b0++) { const a = a0 - 128, b = b0 - 128, C = Math.sqrt(a * a + b * b); let w = (C - 8) / 10; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb; const j = (a0 << 8) | b0; NA[j] = Math.max(0, Math.min(255, Math.round(128 + a * w))); NB[j] = Math.max(0, Math.min(255, Math.round(128 + b * w))); }
     for (let i = 0; i < Ad.length; i++) { const j = (Ad[i] << 8) | Bd[i]; Ad[i] = NA[j]; Bd[i] = NB[j]; }
-    if (ST.cleanEdges !== false && !o.white) cleanEdges(Lc, A, B);
+    if (ST.cleanEdges !== false && !o.white) { cleanEdges(Lc, A, B, Lpre); foldClean(Lc, Lpre, A, B); }
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
-  } else { if (ST.cleanEdges !== false) cleanEdges(Lc); out = Lc.clone(); }
+  } else { if (ST.cleanEdges !== false) { cleanEdges(Lc, null, null, Lpre); foldClean(Lc, Lpre, A, B); } out = Lc.clone(); }
+  Lpre.delete();
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
 }
@@ -1255,7 +1330,7 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
     const c = solveLin(A, n), Wf = cur.cols, Hf = cur.rows, gs = 16, gw = Math.ceil(Wf / gs) + 1, gh = Math.ceil(Hf / gs) + 1, grid = new cv.Mat(gh, gw, cv.CV_32F), gd = grid.data32F;
     let mx = 0;
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const b = dwBasis(Math.min(1, x * gs / Wf), Math.min(v1, Math.max(v0, y * gs / Hf))); let d = 0; for (let i = 0; i < n; i++) d += b[i] * c[i]; gd[y * gw + x] = d * Hf; mx = Math.max(mx, Math.abs(d)); }
-    if (mx > .003 && mx < .03) {
+    if (mx > .003 && mx < .06) { // up to 6% bend; still only kept if the text lines measurably straighten
       const out = new cv.Mat(Hf, Wf, cur.type()), strip = 256, dm = new cv.Mat();
       cv.resize(grid, dm, new cv.Size(gw * gs, gh * gs), 0, 0, cv.INTER_LINEAR); const dd = dm.data32F, dW = dm.cols, off = Math.round(gs / 2 - .5); // pixel-centre alignment of the resized grid
       for (let y0 = 0; y0 < Hf; y0 += strip) {
