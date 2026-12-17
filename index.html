@@ -338,6 +338,8 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 .okt{text-align:center;font:700 24px/1.2 var(--serif);margin-bottom:4px}
 .oks{text-align:center;color:var(--ink2);margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){#splash img,.okmark{animation:none}.okmark path{animation:none;stroke-dashoffset:0}}
+.resl{position:absolute;left:12px;bottom:18px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#F3E6C4;background:rgba(14,13,16,.55);padding:4px 9px;border-radius:10px;pointer-events:none}
+.resl:empty{display:none}
 </style>
 </head>
 <body>
@@ -403,6 +405,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     <button class="ib" id="btnFlash" data-ic="flashoff"></button>
     <button class="pill" id="btnAuto">Auto</button>
     <button class="pill" id="btnBatch">Single</button>
+    <button class="pill" id="btnHQ">HQ</button>
     <button class="ib" id="btnGrid" data-ic="grid"></button>
   </div>
   <div class="vp" id="vp">
@@ -411,6 +414,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     <div class="gridl" id="gridl"></div>
     <div class="sticky" id="sticky"></div>
     <div class="camhint" id="camhint"></div>
+    <div class="resl" id="camRes"></div>
     <div class="flashfx" id="flashfx"></div>
     <div class="camerr" id="camerr"><div>Camera isn't available here. You can still take a photo with the iPhone camera.</div><button class="btn p" id="camPhoto">Take photo</button></div>
   </div>
@@ -887,6 +891,18 @@ function sharpen(m, amount, sigma) { // unsharp mask: crisper text without halos
   cv.GaussianBlur(m, bl, new cv.Size(0, 0), sigma || Math.max(.8, Math.max(m.cols, m.rows) / 2600));
   cv.addWeighted(m, 1 + amount, bl, -amount, 0, m); bl.delete();
 }
+function autoLevels(m) { // stretch contrast per page: darkest 0.5% → black, brightest 0.5% → white
+  const cv = window.cv, g = new cv.Mat(), sm = new cv.Mat();
+  if (m.channels() === 3) cv.cvtColor(m, g, cv.COLOR_RGB2GRAY); else m.copyTo(g);
+  const f = Math.min(1, 600 / Math.max(g.cols, g.rows)); cv.resize(g, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+  const h = new Uint32Array(256), d = sm.data, n = d.length; for (let i = 0; i < n; i++) h[d[i]]++;
+  let lo = 0, hi = 255, acc = 0;
+  for (let i = 0; i < 256; i++) { acc += h[i]; if (acc > n * .005) { lo = i; break; } }
+  acc = 0; for (let i = 255; i >= 0; i--) { acc += h[i]; if (acc > n * .005) { hi = i; break; } }
+  g.delete(); sm.delete();
+  if (hi - lo < 40) return;
+  const a = 255 / (hi - lo); m.convertTo(m, -1, a, -lo * a);
+}
 function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
   const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
@@ -895,12 +911,12 @@ function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   if (f === 'lighten') { src.convertTo(out, -1, 1.1, 24); sharpen(out, .3); return out; }
   if (f === 'gray') { // clean grayscale: even lighting, deep text, white paper
     const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
-    const fl = flattenCh(g); fl.convertTo(out, -1, 1.2, -30); sharpen(out, .5); g.delete(); fl.delete(); return out;
+    const fl = flattenCh(g); fl.copyTo(out); autoLevels(out); out.convertTo(out, -1, 1.08, -12); sharpen(out, .5); g.delete(); fl.delete(); return out;
   }
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
   if (f === 'magic') {
     flat3();
-    out.convertTo(out, -1, 1.2, -32);
+    autoLevels(out); out.convertTo(out, -1, 1.1, -16);
     const hsv = new cv.Mat(); cv.cvtColor(out, hsv, cv.COLOR_RGB2HSV);
     const hv = new cv.MatVector(); cv.split(hsv, hv); const sat = hv.get(1); sat.convertTo(sat, -1, 1.28, 0); hv.set(1, sat);
     cv.merge(hv, hsv); cv.cvtColor(hsv, out, cv.COLOR_HSV2RGB); sat.delete(); hv.delete(); hsv.delete();
@@ -913,6 +929,7 @@ function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
     let bs = Math.round(Math.min(fl.cols, fl.rows) / 45); bs = Math.max(15, bs | 1);
     cv.adaptiveThreshold(fl, out, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, bs, 14);
     cv.medianBlur(out, out, 3);
+    cv.GaussianBlur(out, out, new cv.Size(0, 0), .7); // soft, print-like letter edges
     g.delete(); fl.delete(); return out;
   }
   src.copyTo(out); return out;
@@ -961,7 +978,7 @@ function renderPage(p) {
     const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
     const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete();
     const r = rotateCanvas(c, p.rot);
-    p.proc = await canvasToBlob(r, 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
+    p.proc = await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
     await refreshView(p);
   });
 }
@@ -1221,6 +1238,7 @@ async function openCamera(mode, keepId) {
     CAM.stream = s; CAM.track = s.getVideoTracks()[0];
     const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
     const caps = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
+    try { const st = CAM.track.getSettings(); if (st.width) $('#camRes').textContent = `${(st.width * st.height / 1e6).toFixed(1)} MP · ${Math.max(st.width, st.height)}×${Math.min(st.width, st.height)}`; } catch (e) {}
     $('#btnFlash').style.visibility = caps.torch ? 'visible' : 'hidden'; CAM.torch = false; $('#btnFlash').innerHTML = ic('flashoff');
     CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam();
   } catch (e) { $('#camerr').style.display = 'flex'; }
@@ -1247,6 +1265,7 @@ function setMode(m, silent) {
   updateCamThumb(); clearOverlay(); $('#camhint').textContent = '';
 }
 function syncCamButtons() {
+  $('#btnHQ').classList.toggle('on', !!ST.hq);
   $('#btnAuto').classList.toggle('on', ST.auto);
   $('#btnBatch').classList.toggle('on', ST.batch); $('#btnBatch').textContent = ST.batch ? 'Batch' : 'Single';
   $('#gridl').classList.toggle('on', ST.grid);
@@ -1312,8 +1331,8 @@ function handleQuad(q, sw) {
   const hint = $('#camhint');
   hint.textContent = !CAM.quad ? 'Looking for a document…' : (ST.auto && CAM.armed ? (CAM.stable > 1 ? 'Document found · hold steady' : 'Document found') : (ST.auto && !CAM.armed ? 'Move to the next page' : 'Document found'));
   hint.classList.toggle('found', !!CAM.quad && (CAM.armed || !ST.auto));
-  setRing(ST.auto && autoMode && CAM.quad && CAM.armed ? Math.min(1, CAM.stable / 7) : 0);
-  if (ST.auto && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { CAM.armed = false; CAM.stable = 0; capture(); }
+  setRing(ST.auto && !ST.hq && autoMode && CAM.quad && CAM.armed ? Math.min(1, CAM.stable / 7) : 0);
+  if (ST.auto && !ST.hq && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { CAM.armed = false; CAM.stable = 0; capture(); }
 }
 function setRing(f) { const c = document.querySelector('#shutter .ring circle'); if (c) c.style.strokeDashoffset = String(257 * (1 - f)); }
 function frameSharpness(canvas) {
@@ -1331,6 +1350,21 @@ async function sharpestFrame(v) { // grabs 3 frames ~80 ms apart and keeps the l
     if (i < 2) await sleep(80);
   }
   return best;
+}
+function nativeShot() { // full-quality photo from the iPhone Camera (HDR, Deep Fusion, full sensor)
+  const inp = $('#fileCam'), m = CAM.mode;
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = ''; if (!f) return;
+    busy('Processing full-quality photo…');
+    try {
+      const c = await blobToCanvas(f, 4096); let q = null;
+      try { await needCV(); const sm = scaleCanvas(c, 400), qq = detectQuad(sm); if (qq) q = qq.map(p => [p[0] * c.width / sm.width, p[1] * c.width / sm.width]); } catch (e) {}
+      const p = newPage(await canvasToBlob(c, 'image/jpeg', .97), c.width, c.height, q);
+      busy(false);
+      await onCaptured(p, m);
+    } catch (e) { busy(false); toast('Couldn\'t open that photo'); }
+  };
+  inp.click();
 }
 async function capture() {
   const v = $('#video');
@@ -1939,7 +1973,8 @@ async function buildPDF(pages, o, Q, onP) {
       if (o.password) opt.encryption = {userPassword: o.password, ownerPassword: o.password, userPermissions: ['print', 'copy', 'modify', 'annot-forms']};
       doc = new jsPDF(opt);
     } else doc.addPage([pw, ph], orient);
-    doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
+    if (p.filter === 'bw' && (o.quality === 'best' || o.quality === 'high')) doc.addImage(c.toDataURL('image/png'), 'PNG', dx, dy, dw, dh, undefined, 'FAST'); // lossless: no smudges around letters
+    else doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
     if (o.searchable && p.ocr && p.ocr.words) {
       const k = dw / p.ocr.w;
       for (const w of p.ocr.words) {
@@ -2019,7 +2054,8 @@ function wire() {
   $('#fNew').onclick = () => newCategory();
   // camera
   $('#camClose').onclick = () => { stopCamera(); if (DOC.pages.length) { show('doc'); renderDoc(); } else goHome(); };
-  $('#shutter').onclick = () => capture();
+  $('#shutter').onclick = () => { if (ST.hq && CAM.mode !== 'qr') nativeShot(); else capture(); };
+  $('#btnHQ').onclick = () => { ST.hq = !ST.hq; saveST(); syncCamButtons(); toast(ST.hq ? 'HQ on: shutter uses the iPhone camera for full-quality photos' : 'HQ off: fast scanning with auto-capture', 2200); };
   $('#btnAuto').onclick = () => { ST.auto = !ST.auto; saveST(); syncCamButtons(); toast(ST.auto ? 'Auto-capture on' : 'Auto-capture off', 1000); };
   $('#btnBatch').onclick = () => { ST.batch = !ST.batch; saveST(); syncCamButtons(); toast(ST.batch ? 'Batch: keep scanning pages' : 'Single: edit after each page', 1300); };
   $('#btnGrid').onclick = () => { ST.grid = !ST.grid; saveST(); syncCamButtons(); };
