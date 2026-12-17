@@ -1025,6 +1025,51 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .sheet .btn.p{background:#16151B!important;color:#fff!important}.sheet .btn.p span svg{color:#E4C98E}
 /* login button & primary buttons: caviar black */
 .btn.p{background:#16151B}
+
+/* ===================== v9 "Caviar Atelier": one palette, one icon language ===================== */
+:root{--ivory:#F4F4F1;--paper:#FFFFFF;--ink0:#16151B;--goldi:#E4C98E;--goldd:#8A6A2E;--ivtile:#F3EEE3}
+/* one icon tone everywhere (sections, folders, settings, shortcuts) */
+.tg,.tr,.tb,.tv,.tt,.ta,.tp{--tint:#F3EEE3;--tone:#7A5B24}
+/* the hero: a caviar-black card, the one dark, memorable surface on Home */
+.scancard{background:radial-gradient(120% 140% at 100% 0%,#2B2A33 0%,#16151B 46%,#0C0C0F 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(20,16,10,.28)!important;padding:20px 16px 20px 18px!important;flex-direction:row-reverse}
+.scancard:before{background:radial-gradient(55% 90% at 100% 50%,rgba(228,201,142,.20),rgba(228,201,142,0) 70%)!important}
+.scancard:after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,rgba(228,201,142,0),rgba(228,201,142,.55),rgba(228,201,142,0))}
+.scancard .sc-t b{color:#fff!important;font-size:22px!important}
+.scancard .sc-t small{color:rgba(255,255,255,.62)!important}
+.scancard .sc-mark .pearl{box-shadow:0 0 0 1px rgba(228,201,142,.30),0 0 26px rgba(228,201,142,.22),inset -5px -8px 14px rgba(0,0,0,.45)!important}
+.scancard .sc-go{display:none}
+.scancard .sc-t:after{content:"Start scanning";align-self:flex-start;margin-top:8px;font:650 13px/1 Onest,sans-serif;color:#16151B;background:linear-gradient(135deg,#F3DFA8,#D9AF5E);padding:9px 14px;border-radius:999px;box-shadow:0 6px 14px rgba(217,175,94,.25)}
+/* quick actions */
+.hm .qt{background:#fff!important}.hm .qt i{color:#7A5B24!important}
+/* studio: white tiles with a caviar medallion, no rainbow */
+.stile{background:#fff!important;color:var(--ink0)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 22px rgba(60,48,26,.08);min-height:124px}
+.stile i{width:42px!important;height:42px!important;border-radius:50%!important;background:var(--caviar)!important;box-shadow:var(--caviarsh)!important;color:var(--goldi)!important}
+.stile i svg{width:20px!important;height:20px!important}
+.stile b{color:var(--ink0)}.stile small{color:var(--ink2);opacity:1!important}
+.st-art{opacity:.07!important;color:#8A6A2E}
+/* file placeholders: a quiet sheet of paper, not a pink badge */
+.gph{background:linear-gradient(#E9DCC0,#E9DCC0) 18% 16%/40% 7px no-repeat,repeating-linear-gradient(180deg,transparent 0 11px,rgba(29,31,36,.07) 11px 13px) 18% 30%/64% 50% no-repeat,#fff!important}
+.gph b{display:none}
+.gtag,.gtag.tJPG,.gtag.tDOC,.gtag.tTXT{background:var(--ink0)!important;color:var(--goldi)!important;border-radius:7px}
+.ftype.tPDF,.ftype.tJPG,.ftype.tDOC,.ftype.tTXT,.ftype.tFILE,.fthumb span{background:var(--ink0)!important;color:var(--goldi)!important;box-shadow:none!important}
+/* avatar dot */
+.me-dot{background:var(--caviar)!important;color:var(--goldi)!important;box-shadow:var(--caviarsh),0 2px 8px rgba(0,0,0,.15)!important;font-weight:700}
+/* tools: featured cards in the same white + medallion language */
+.tf.tb,.tf.tr{background:#fff!important;color:var(--ink0)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 22px rgba(60,48,26,.08)!important;border:0!important}
+.tf.tb i,.tf.tr i{width:38px!important;height:38px!important;border-radius:50%;display:grid;place-items:center;background:var(--caviar);box-shadow:var(--caviarsh);color:var(--goldi)!important}
+.tf.tb i svg,.tf.tr i svg{width:19px!important;height:19px!important}
+.tf.tb b,.tf.tr b{color:var(--ink0)!important}
+.vchip{background:#fff;border-color:transparent!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 3px 10px rgba(0,0,0,.04)}
+/* files: shortcuts get medallions, folders stay calm */
+.fshort i{border-radius:50%!important;background:var(--caviar)!important;box-shadow:var(--caviarsh)!important;color:var(--goldi)!important}
+.fcard{background:#fff!important;border:0!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 22px rgba(60,48,26,.07)!important}
+.fcard.add{background:transparent!important;box-shadow:none!important;border:1.5px dashed #D9C08A!important;color:#8A6A2E!important}
+.fcard i.fi{border-radius:14px}
+/* section headings: one weight, tighter */
+.sh h3,.hm-sh h3,.tsec h3{letter-spacing:-.02em}
+.ltitle{letter-spacing:-.035em}
+.fshort i,.fshort i.tb{width:38px!important;height:38px!important;min-width:0!important;padding:0!important;flex:0 0 38px}
+.me-top .avatar{background:var(--caviar)!important;color:var(--goldi)!important;box-shadow:var(--caviarsh),0 0 0 2px rgba(228,201,142,.35)!important}
 </style>
 </head>
 <body>
