@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.17-1145';
+const SERVER_VERSION = 'v26.12.17-1750';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
 const TOKEN_DAYS = 90;
@@ -60,6 +60,7 @@ function doPost(e) {
       case 'uploadFile':  return json_(uploadFile_(req));
       case 'saveDoc':     return json_(saveDoc_(req));
       case 'list':        return json_(listFiles_(req));
+      case 'thumbs':      return json_(thumbs_(req));
       case 'rename':      return json_(renameFile_(req));
       case 'move':        return json_(moveFile_(req));
       case 'trash':       return json_(trashFile_(req));
@@ -195,6 +196,14 @@ function fileInfo_(file, category) {
     date: file.getLastUpdated().getTime(),
     category: category
   };
+}
+
+function thumbs_(req) { // small Google-made previews, only for files inside the Scaviar folder
+  const out = {};
+  (req.ids || []).slice(0, 12).forEach(function (id) {
+    try { const b = ownFile_(String(id)).file.getThumbnail(); if (b) out[id] = 'data:' + (b.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (e) {}
+  });
+  return { ok: true, thumbs: out };
 }
 
 function listFiles_(req) {
