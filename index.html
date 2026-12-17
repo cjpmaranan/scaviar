@@ -507,7 +507,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
   </div>
 </section>
 
-<input type="file" id="fileImp" accept="image/*" multiple hidden>
+<input type="file" id="fileImp" accept="image/*,application/pdf,.pdf" multiple hidden>
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 <div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Working…</div><div class="bar" id="busyBar"><i></i></div></div></div>
 <div id="toast"></div>
@@ -521,12 +521,14 @@ const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   pdf:  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
   qr:   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
-  tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+  tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+  pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
 };
-const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W']];
+const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W'],['whiteboard','Whiteboard']];
 const QUAL = {best:{max:4000,q:.95,label:'Best'},high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
 const SIZES = {a4:[595.28,841.89],letter:[612,792],legal:[612,1008]};
-const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_sim','English + Chinese'],['eng+jpn','English + Japanese'],['eng+kor','English + Korean'],['eng+spa','English + Spanish']];
+const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_sim','English + Chinese (Simplified)'],['eng+chi_tra','English + Chinese (Traditional)'],['eng+jpn','English + Japanese'],['eng+kor','English + Korean'],['eng+spa','English + Spanish'],['eng+fra','English + French'],['eng+deu','English + German'],['eng+ita','English + Italian'],['eng+por','English + Portuguese'],['eng+ind','English + Indonesian'],['eng+msa','English + Malay'],['eng+vie','English + Vietnamese'],['eng+tha','English + Thai'],['eng+ara','English + Arabic'],['eng+hin','English + Hindi'],['eng+rus','English + Russian']];
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
@@ -883,16 +885,93 @@ function detectByBackground(src, A) { // learns the table/wall colour from the p
   } finally { [rgb, bl, lab, m, ct, hi].forEach(x => x.delete()); }
   return res;
 }
-function detectQuad(canvas) {
-  const cv = window.cv, src = cv.imread(canvas), A = src.rows * src.cols;
-  let e = null, p = null, g = null;
-  try { e = detectByEdges(src, A); } catch (err) {}
-  try { p = detectByPaper(src, A); } catch (err) {}
-  try { g = detectByBackground(src, A); } catch (err) {}
+/* Edge-step scoring: a real page edge has one colour on one side and another colour on the other (text rows don't).
+   Every candidate outline is scored on all four sides; sides that run along the photo border (page goes past the frame) get a neutral score. */
+function labField(canvas) {
+  const cv = window.cv, src = cv.imread(canvas), rgb = new cv.Mat(), lab = new cv.Mat(), f = new cv.Mat();
+  cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab); lab.convertTo(f, cv.CV_32F);
+  cv.GaussianBlur(f, f, new cv.Size(0, 0), 2);
+  const o = {w: f.cols, h: f.rows, d: Float32Array.from(f.data32F)}; [src, rgb, lab, f].forEach(m => m.delete()); return o;
+}
+function edgeStep(F, a, b, lo = .02, hi = .98, N = 80) { // → [strength, coverage]
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, k = Math.max(3, .008 * Math.max(F.w, F.h)), v = new Float32Array(N);
+  let cov = 0;
+  for (let i = 0; i < N; i++) {
+    const t = lo + (hi - lo) * i / (N - 1), px = a[0] + dx * t, py = a[1] + dy * t;
+    const x1 = Math.round(px + nx * k), y1 = Math.round(py + ny * k), x2 = Math.round(px - nx * k), y2 = Math.round(py - ny * k);
+    if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || x1 >= F.w || x2 >= F.w || y1 >= F.h || y2 >= F.h) continue;
+    const i1 = (y1 * F.w + x1) * 3, i2 = (y2 * F.w + x2) * 3, e0 = F.d[i1] - F.d[i2], e1 = F.d[i1 + 1] - F.d[i2 + 1], e2 = F.d[i1 + 2] - F.d[i2 + 2];
+    v[i] = Math.min(40, Math.sqrt(e0 * e0 + e1 * e1 + e2 * e2)); if (v[i] > 8) cov++;
+  }
+  v.sort(); let m = 0; const top = Math.floor(N * .6); for (let i = N - top; i < N; i++) m += v[i];
+  return [m / top, cov / N];
+}
+function sideLine(side, o1, o2, w, h) {
+  if (side === 'T') return [[0, o1], [w - 1, o2]];
+  if (side === 'R') return [[w - 1 - o1, 0], [w - 1 - o2, h - 1]];
+  if (side === 'B') return [[0, h - 1 - o1], [w - 1, h - 1 - o2]];
+  return [[o1, 0], [o2, h - 1]];
+}
+function distOut(side, p, w, h) { return side === 'L' ? p[0] : side === 'R' ? w - 1 - p[0] : side === 'T' ? p[1] : h - 1 - p[1]; }
+function searchSide(F, side) { // straight page edge near one side of the photo; prefers the outermost strong one (keeps coloured margins/stripes)
+  const w = F.w, h = F.h, D = side === 'L' || side === 'R' ? w : h, S = Math.max(w, h) < 560 ? 24 : 40, R = [];
+  for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
+    const o1 = D * (-.03 + .33 * i / (S - 1)), o2 = D * (-.03 + .33 * j / (S - 1));
+    if (Math.max(o1, o2) < .004 * D) continue;
+    const [a, b] = sideLine(side, o1, o2, w, h), [m, c] = edgeStep(F, a, b);
+    if (c >= .45 && m >= 12) R.push([m, (o1 + o2) / 2, a, b]);
+  }
+  if (!R.length) return null;
+  const mx = Math.max(...R.map(r => r[0])), good = R.filter(r => r[0] >= .6 * mx).sort((p, q) => p[1] - q[1]);
+  const cl = good.filter(r => r[1] <= good[0][1] + .025 * D);
+  const r = cl.reduce((p, q) => q[0] > p[0] ? q : p); return [r[2], r[3]];
+}
+function lineX(l1, l2) {
+  const r = [l1[1][0] - l1[0][0], l1[1][1] - l1[0][1]], s = [l2[1][0] - l2[0][0], l2[1][1] - l2[0][1]], det = r[0] * -s[1] - r[1] * -s[0];
+  if (Math.abs(det) < 1e-9) return null;
+  const cx = l2[0][0] - l1[0][0], cy = l2[0][1] - l1[0][1], t = (cx * -s[1] - cy * -s[0]) / det; return [l1[0][0] + r[0] * t, l1[0][1] + r[1] * t];
+}
+function linesQuad(F) {
+  const L = {}; for (const sd of 'TRBL') L[sd] = searchSide(F, sd) || sideLine(sd, 0, 0, F.w, F.h);
+  const q = [lineX(L.T, L.L), lineX(L.T, L.R), lineX(L.B, L.R), lineX(L.B, L.L)];
+  if (q.some(p => !p)) return null;
+  return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
+}
+function hugs(side, a, b, w, h) { const D = side === 'L' || side === 'R' ? w : h, da = distOut(side, a, w, h), db = distOut(side, b, w, h); return (da + db) / 2 < .012 * D && Math.max(da, db) < .02 * D; }
+function quadScore(F, q) {
+  let t = 0; ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) t += 8; else { const [m, c] = edgeStep(F, a, b, .06, .94); t += m * c; } });
+  return quadArea(q) < .08 * F.w * F.h ? t / 2 : t;
+}
+function refineQuad(F, q) { // nudge each real (non-border) side to the strongest colour step nearby
+  const D = Math.max(F.w, F.h), r = .012 * D, st = r / 4; q = q.map(p => p.slice());
+  for (let pass = 0; pass < 2; pass++) ['T', 'R', 'B', 'L'].forEach((sd, i) => {
+    const ia = i, ib = (i + 1) % 4, a = q[ia], b = q[ib]; if (hugs(sd, a, b, F.w, F.h)) return;
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    let best = edgeStep(F, a, b, .06, .94), bo = [0, 0]; best = best[0] * best[1];
+    for (let u = -4; u <= 4; u++) for (let v = -4; v <= 4; v++) {
+      const A = [a[0] + nx * u * st, a[1] + ny * u * st], B = [b[0] + nx * v * st, b[1] + ny * v * st], e = edgeStep(F, A, B, .06, .94), s = e[0] * e[1];
+      if (s > best + .01) { best = s; bo = [u, v]; }
+    }
+    const P = [a[0] + nx * bo[0] * st, a[1] + ny * bo[0] * st], Q = [b[0] + nx * bo[1] * st, b[1] + ny * bo[1] * st];
+    // move the side, keep the corners on the neighbouring sides' lines
+    const prev = [q[(ia + 3) % 4], q[ia]], next = [q[ib], q[(ib + 1) % 4]], nl = [P, Q];
+    const ca = lineX(prev, nl), cb = lineX(nl, next);
+    if (ca && cb && Math.hypot(ca[0] - a[0], ca[1] - a[1]) < 3 * r && Math.hypot(cb[0] - b[0], cb[1] - b[1]) < 3 * r) { q[ia] = ca; q[ib] = cb; }
+  });
+  return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
+}
+function detectQuad(canvas, dbg) {
+  const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
+  const src = cv.imread(sm), A = src.rows * src.cols, C = [];
+  for (const [n, fn] of [['edges', detectByEdges], ['paper', detectByPaper], ['background', detectByBackground]]) { try { const q = fn(src, A); if (q) C.push([n, orderPts(q).map(p => [p[0] * k, p[1] * k])]); } catch (e) {} }
   src.delete();
-  let q = e; // sharp edges are the most precise; the other two step in when edges miss or only find a box inside the page
-  for (const c of [p, g]) if (c && (!q || quadArea(c) > quadArea(q) * 1.3)) q = c;
-  return q ? orderPts(q) : null;
+  const F = labField(canvas);
+  try { const lq = linesQuad(F); if (lq) C.push(['lines', lq]); } catch (e) {}
+  C.push(['frame', [[0, 0], [F.w - 1, 0], [F.w - 1, F.h - 1], [0, F.h - 1]]]);
+  const R = C.map(([n, q]) => [quadScore(F, q), n, q]).sort((p, q) => q[0] - p[0]);
+  if (dbg) dbg.push(R.map(r => r[1] + ':' + r[0].toFixed(1)).join(' '));
+  if (R[0][1] === 'frame') return null; // nothing better than the whole photo → let the user place corners
+  return orderPts(refineQuad(F, R[0][2]));
 }
 function warpMat(src, q) {
   const cv = window.cv, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -930,26 +1009,64 @@ function autoLevels(m) { // stretch contrast per page: darkest 0.5% → black, b
   if (hi - lo < 40) return;
   const a = 255 / (hi - lo); m.convertTo(m, -1, a, -lo * a);
 }
-function crispDoc(src, color) { // studio-grade document look: pure white paper, deep ink, razor-sharp text
+function paperLight(src) { // per-channel lighting measured on the PAPER only (ink, colour stripes, logos, stamps, fingers masked out)
+  const cv = window.cv, f = Math.min(1, 500 / Math.max(src.cols, src.rows)), sm = new cv.Mat();
+  cv.resize(src, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+  const W = sm.cols, H = sm.rows, n = W * H, d = sm.data;
+  // 1) global white balance from the brightest 30% (the paper)
+  const yv = new Uint8Array(n); for (let i = 0, j = 0; i < n; i++, j += 3) yv[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  const hist = new Uint32Array(256); yv.forEach(v => hist[v]++); let acc = 0, thr = 255; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * .3) { thr = v; break; } }
+  const chs = [[], [], []]; for (let i = 0, j = 0; i < n; i++, j += 3) if (yv[i] >= thr && (i & 1) === 0) { chs[0].push(d[j]); chs[1].push(d[j + 1]); chs[2].push(d[j + 2]); }
+  const med = a => { a.sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 200; }, pc = chs.map(med), pm = (pc[0] + pc[1] + pc[2]) / 3, wb = pc.map(v => pm / Math.max(1, v));
+  const sw = new cv.Mat(H, W, cv.CV_8UC3), swd = sw.data; for (let i = 0; i < n * 3; i++) swd[i] = Math.min(255, d[i] * wb[i % 3]);
+  const lab = new cv.Mat(); cv.cvtColor(sw, lab, cv.COLOR_RGB2Lab); const ld = lab.data;
+  const Y = new cv.Mat(H, W, cv.CV_8UC1), yd = Y.data; for (let i = 0, j = 0; i < n; i++, j += 3) yd[i] = (swd[j] * 77 + swd[j + 1] * 150 + swd[j + 2] * 29) >> 8;
+  // 2) paper mask: bright for its area AND colourless
+  const b0 = new cv.Mat(), k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.dilate(Y, b0, k); k.delete(); cv.medianBlur(b0, b0, 21);
+  const col = new cv.Mat(H, W, cv.CV_8UC1), cl = col.data;
+  for (let i = 0, j = 0; i < n; i++, j += 3) { const ca = ld[j + 1] - 128, cb = ld[j + 2] - 128; cl[i] = ca * ca + cb * cb >= 81 ? 255 : 0; }
+  const kc = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(11, 11)), kd = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5));
+  cv.morphologyEx(col, col, cv.MORPH_CLOSE, kc); cv.dilate(col, col, kd); kc.delete(); kd.delete();
+  const M = new cv.Mat(H, W, cv.CV_32F), md = M.data32F, bd = b0.data;
+  for (let i = 0; i < n; i++) md[i] = (yd[i] > .8 * bd[i] && !cl[i]) ? 1 : 0;
+  col.delete();
+  // 3) lighting per channel = paper colour spread smoothly over the masked-out parts
+  const sig = Math.max(4, Math.max(W, H) / 80), ks = new cv.Size(0, 0), den = new cv.Mat(); cv.GaussianBlur(M, den, ks, sig); const dd = den.data32F;
+  const outs = [];
+  for (let c = 0; c < 3; c++) {
+    const C = new cv.Mat(H, W, cv.CV_32F), cd = C.data32F; for (let i = 0, j = c; i < n; i++, j += 3) cd[i] = swd[j] * md[i];
+    cv.GaussianBlur(C, C, ks, sig);
+    const o8 = new cv.Mat(H, W, cv.CV_8UC1), od = o8.data;
+    for (let i = 0; i < n; i++) od[i] = Math.max(1, Math.min(255, (dd[i] > .04 ? cd[i] / dd[i] : bd[i]) / wb[c])); // back to camera colour space
+    C.delete();
+    const up = new cv.Mat(); cv.resize(o8, up, new cv.Size(src.cols, src.rows), 0, 0, cv.INTER_LINEAR); o8.delete(); outs.push(up);
+  }
+  [sm, sw, lab, Y, b0, M, den].forEach(x => x.delete());
+  return outs;
+}
+function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
+  const bgs = paperLight(src);
   cv.split(src, mv);
-  for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
+  for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = new cv.Mat(); cv.divide(c, bgs[i], fl, 255, -1); rv.push_back(fl); fl.delete(); c.delete(); bgs[i].delete(); }
   cv.merge(rv, rgb); mv.delete(); rv.delete();
   autoLevels(rgb);
   const lab = new cv.Mat(); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab); rgb.delete();
   const ch = new cv.MatVector(); cv.split(lab, ch);
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
-  const curve = new Uint8Array(256); for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / 232), 1.6) * 255); // paper → white, ink → darker
+  const curve = new Uint8Array(256); const wp = o.white || 232, gm = o.gamma || 1.6, sb = o.sat || 1.15;
+  for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // paper → white, ink → darker
   const Ld = Lc.data; for (let i = 0; i < Ld.length; i++) Ld[i] = curve[Ld[i]];
   const sc = Math.max(Lc.cols, Lc.rows) / 3000;
   sharpen(Lc, .45, 6 * sc);   // clarity
   sharpen(Lc, 1.1, Math.max(.6, sc)); // fine edges
   let out;
   if (color) {
-    const Ad = A.data, Bd = B.data, L2 = Lc.data;
-    for (let i = 0; i < L2.length; i++) { // keep colour on ink, logos and stamps; remove colour casts from paper
-      let w = (245 - L2[i]) / 45; w = w < 0 ? 0 : w > 1 ? 1.3 : w * 1.3;
-      Ad[i] = Math.max(0, Math.min(255, 128 + (Ad[i] - 128) * w)); Bd[i] = Math.max(0, Math.min(255, 128 + (Bd[i] - 128) * w));
+    const Ad = A.data, Bd = B.data;
+    for (let i = 0; i < Ad.length; i++) { // real colour (ink, stripes, logos, stamps) is kept & enriched; faint tints and casts → neutral
+      const a = Ad[i] - 128, b = Bd[i] - 128, C = Math.sqrt(a * a + b * b);
+      let w = (C - 12) / 12; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb;
+      Ad[i] = Math.max(0, Math.min(255, 128 + a * w)); Bd[i] = Math.max(0, Math.min(255, 128 + b * w));
     }
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
@@ -966,6 +1083,7 @@ function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   if (f === 'gray') { out.delete(); return crispDoc(src, false); }
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
   if (f === 'magic') { out.delete(); return crispDoc(src, true); }
+  if (f === 'whiteboard') { out.delete(); return crispDoc(src, true, {white: 222, gamma: 1.3, sat: 2}); } // marker colours pop, board turns white
   if (f === 'bw') { // crisp black & white: block size follows the page size, smoothed so letters aren't jagged
     const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
     const fl = flattenCh(g); cv.GaussianBlur(fl, fl, new cv.Size(3, 3), 0);
@@ -1106,7 +1224,7 @@ function goHome() { show('main'); tab('home'); }
 /* ================= home ================= */
 const QUICK = [
   ['ID Card', 'id', () => startScan('id')],
-  ['Import photos', 'gallery', () => importImages('doc')],
+  ['Import', 'gallery', () => importImages('doc')],
   ['To Text', 'text', () => startScan('ocr')],
   ['Book', 'book', () => startScan('book')],
   ['QR Code', 'qr', () => startScan('qr')]
@@ -1212,6 +1330,7 @@ function pickCategory(current) {
 const defaultCat = () => DOC.category || ST.lastCat || (CATS.find(c => c.name === 'Personal') ? 'Personal' : (CATS[0] && CATS[0].name) || 'Personal');
 
 /* ================= tools ================= */
+function collageMenu() { menu('Collage', [{label: '2 per page (top & bottom)', icon: 'apps', fn: () => makeCollage(2)}, {label: '4 per page (2 × 2 grid)', icon: 'apps', fn: () => makeCollage(4)}]); }
 function renderTools() {
   const openDrive = () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet');
   const S = [
@@ -1219,7 +1338,15 @@ function renderTools() {
       ['Smart Scan', 'scan', 'Auto edges and enhance', () => startScan('doc')],
       ['ID Card', 'id', 'Front and back on one page', () => startScan('id')],
       ['Book Scan', 'book', 'Splits two pages at once', () => startScan('book')],
-      ['Import Images', 'gallery', 'Turn photos into a PDF', () => importImages('doc')]]],
+      ['Import Images', 'gallery', 'Turn photos into a PDF', () => importImages('doc')],
+      ['Collage', 'apps', '2 or 4 pages on one page', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
+    ['PDF Tools', [
+      ['Import PDF', 'doc', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
+      ['Merge PDFs', 'plus', 'Pick several PDFs, save as one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => toast('Tap Save to combine everything into one PDF', 2600)}))],
+      ['Split PDF', 'crop', 'One PDF file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
+      ['Compress PDF', 'download', 'Make a smaller file', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
+      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
+      ['PDF to Images', 'gallery', 'Save each page as JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))]]],
     ['Text', [
       ['Image to Text', 'text', 'Scan and copy the words', () => startScan('ocr')],
       ['Photo to Text', 'translate', 'Read text from a photo', () => importImages('ocr')]]],
@@ -1346,7 +1473,7 @@ function loopCam() {
   if (v.readyState >= 2 && v.videoWidth) {
     const now = performance.now();
     if (CAM.mode === 'qr') { if (now - (CAM.lt || 0) > 220) { CAM.lt = now; scanQRVideo(v); } }
-    else if (window.cv && window.cv.Mat && now - (CAM.lt || 0) > 130 && !CAM.busy) {
+    else if (window.cv && window.cv.Mat && now - (CAM.lt || 0) > 200 && !CAM.busy) {
       CAM.lt = now;
       const sw = 360, sh = Math.round(v.videoHeight * sw / v.videoWidth);
       small.width = sw; small.height = sh; small.getContext('2d', {willReadFrequently: true}).drawImage(v, 0, 0, sw, sh);
@@ -1404,7 +1531,7 @@ function nativeShot() { // full-quality photo from the iPhone Camera (HDR, Deep 
     busy('Processing full-quality photo…');
     try {
       const c = await blobToCanvas(f, 4096); let q = null;
-      try { await needCV(); const sm = scaleCanvas(c, 400), qq = detectQuad(sm); if (qq) q = qq.map(p => [p[0] * c.width / sm.width, p[1] * c.width / sm.width]); } catch (e) {}
+      try { await needCV(); const sm = scaleCanvas(c, 640), qq = detectQuad(sm); if (qq) q = qq.map(p => [p[0] * c.width / sm.width, p[1] * c.width / sm.width]); } catch (e) {}
       const p = newPage(await canvasToBlob(c, 'image/jpeg', .97), c.width, c.height, q);
       busy(false);
       await onCaptured(p, m);
@@ -1477,31 +1604,110 @@ async function finishID() {
   CAM.idSides = []; addPage(p); stopCamera();
   await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
 }
-function importImages(mode) {
+async function needPdfJs() {
+  if (window.pdfjsLib && window.pdfjsLib.__ready) return window.pdfjsLib;
+  await loadScript(LIBS.pdfjs);
+  try { const src = await (await fetch(LIBS.pdfjsWorker)).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([src], {type: 'text/javascript'})); }
+  catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfjsWorker; }
+  pdfjsLib.__ready = 1; return pdfjsLib;
+}
+const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp image page (about 3000 px)
+  const lib = await needPdfJs(), data = await file.arrayBuffer();
+  let pdf;
+  try { pdf = await lib.getDocument({data: data.slice(0)}).promise; }
+  catch (e) {
+    if (e && e.name === 'PasswordException') {
+      const pw = await ask('This PDF is locked', {placeholder: 'PDF password', type: 'password', ok: 'Open'});
+      if (!pw) throw new Error('Locked PDF skipped');
+      pdf = await lib.getDocument({data: data.slice(0), password: pw}).promise;
+    } else throw e;
+  }
+  const out = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pg = await pdf.getPage(i), v0 = pg.getViewport({scale: 1});
+    const vp = pg.getViewport({scale: Math.min(5, 3000 / Math.max(v0.width, v0.height))});
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await pg.render({canvasContext: x, viewport: vp}).promise;
+    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true;
+    out.push(p); onP && onP(i, pdf.numPages); pg.cleanup();
+  }
+  pdf.destroy();
+  return out;
+}
+function freshDoc(fn) { // ask before mixing with an unsaved scan
+  if (!DOC.pages.length) return fn();
+  menu('You have an unsaved scan', [
+    {label: `Add to current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'plus', fn},
+    {label: 'Start new', icon: 'doc', fn: async () => { if (await confirmBox('Start new?', 'The current unsaved pages will be discarded.', 'Discard & start', true)) { await clearDoc(); fn(); } }}
+  ]);
+}
+function importImages(mode, o = {}) {
   const inp = $('#fileImp');
   inp.multiple = mode === 'doc';
+  inp.accept = o.pdfOnly ? 'application/pdf,.pdf' : (mode === 'doc' ? 'image/*,application/pdf,.pdf' : 'image/*');
   inp.onchange = async () => {
     const files = [...inp.files]; inp.value = '';
     if (!files.length) return;
     busy('Importing…');
-    const ps = [];
+    const ps = []; let pdfs = 0;
     try {
       for (const [i, f] of files.entries()) {
+        if (isPdf(f)) {
+          pdfs++;
+          if (!DOC.pages.length && !DOC.name && !ps.length) DOC.name = cleanName(f.name.replace(/\.pdf$/i, ''));
+          ps.push(...await pdfToPages(f, (k, n) => busy(`Opening ${f.name.slice(0, 28)} — page ${k}/${n}`, k / n)));
+          continue;
+        }
+        if (o.pdfOnly) continue;
         busy(`Importing ${i + 1}/${files.length}…`);
         const c = await blobToCanvas(f, 4096), b = await canvasToBlob(c, 'image/jpeg', .93);
         let q = null;
-        if (mode !== 'qr') { try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} }
+        if (mode !== 'qr') { try { await needCV(); const s = scaleCanvas(c, 640), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} }
         ps.push(newPage(b, c.width, c.height, q));
       }
-    } catch (e) { busy(false); toast('Couldn\'t open that image'); return; }
+    } catch (e) { busy(false); toast(/password|Locked/i.test(e.message) ? e.message : 'Couldn\'t open that file'); return; }
     busy(false);
+    if (!ps.length) { toast('No pages found'); return; }
     if (mode === 'qr') return afterCrop(ps[0], 'qr');
     if (CUR === 'cam') stopCamera();
-    if (ps.length === 1) { openCrop(ps[0], {title: 'Crop', onDone: () => afterCrop(ps[0], mode), onBack: () => CUR === 'crop' && (DOC.pages.length ? (show('doc'), renderDoc()) : goHome())}); return; }
-    for (const [i, p] of ps.entries()) { addPage(p); busy(`Enhancing pages ${i + 1}/${ps.length}…`, (i + 1) / ps.length); await renderPage(p); }
+    if (ps.length === 1 && !ps[0].fromPdf) { openCrop(ps[0], {title: 'Crop', onDone: () => afterCrop(ps[0], mode), onBack: () => CUR === 'crop' && (DOC.pages.length ? (show('doc'), renderDoc()) : goHome())}); return; }
+    for (const [i, p] of ps.entries()) { addPage(p); busy(`Preparing pages ${i + 1}/${ps.length}…`, (i + 1) / ps.length); await renderPage(p); }
     busy(false); saveDraftSoon(); show('doc'); renderDoc();
+    if (pdfs) toast(`${ps.length} page${ps.length > 1 ? 's' : ''} from ${pdfs} PDF${pdfs > 1 ? 's' : ''} added`, 2000);
+    if (o.then) setTimeout(o.then, 400);
   };
   inp.click();
+}
+
+/* ================= collage ================= */
+async function makeCollage(per) {
+  const n = DOC.pages.length;
+  if (n < 2) { toast('Add at least 2 pages first'); return; }
+  const outN = Math.ceil(n / per);
+  if (!await confirmBox('Make collage?', `Your ${n} pages will be combined into ${outN} page${outN > 1 ? 's' : ''}, ${per} per page.`, 'Make collage')) return;
+  busy('Making collage…', 0);
+  try {
+    const src = [];
+    for (const [i, p] of DOC.pages.entries()) { if (!p.proc) await renderPage(p); src.push(await finalCanvas(p, 2400, {})); busy('Making collage…', (i + 1) / n * .5); }
+    const W = 2480, H = 3508, m = 120, gap = 80, cols = per === 4 ? 2 : 1, rows = 2;
+    const cw = (W - 2 * m - (cols - 1) * gap) / cols, chh = (H - 2 * m - (rows - 1) * gap) / rows, out = [];
+    for (let i = 0; i < n; i += per) {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+      for (let j = 0; j < per && src[i + j]; j++) {
+        const s = src[i + j], r = Math.floor(j / cols), col = j % cols, k = Math.min(cw / s.width, chh / s.height);
+        const dw = s.width * k, dh = s.height * k, dx = m + col * (cw + gap) + (cw - dw) / 2, dy = m + r * (chh + gap) + (chh - dh) / 2;
+        x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 18; x.fillStyle = '#fff'; x.fillRect(dx, dy, dw, dh); x.shadowColor = 'transparent';
+        x.drawImage(s, dx, dy, dw, dh);
+      }
+      const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), W, H); p.filter = 'original'; out.push(p);
+    }
+    DOC.pages = out;
+    for (const [i, p] of out.entries()) { await renderPage(p); busy('Making collage…', .5 + (i + 1) / out.length * .5); }
+    busy(false); saveDraftSoon(); renderDoc(); toast(`Collage ready: ${out.length} page${out.length > 1 ? 's' : ''}`);
+  } catch (e) { busy(false); toast(e.message); }
 }
 
 /* ================= QR ================= */
@@ -1564,7 +1770,7 @@ function updateAutoLabel() { $('#crAutoL').textContent = isFullPts(CR.pts) ? 'Au
 async function toggleAuto() {
   if (!isFullPts(CR.pts)) { CR.pts = fullQ(CR.p.w, CR.p.h); drawCrop(); updateAutoLabel(); return; }
   if (CR.auto === undefined) {
-    try { await needCV(); const c = await blobToCanvas(CR.p.orig, 400); const q = detectQuad(c); CR.auto = q ? q.map(p => [p[0] * CR.p.w / c.width, p[1] * CR.p.w / c.width]) : null; } catch (e) { CR.auto = null; }
+    try { await needCV(); const c = await blobToCanvas(CR.p.orig, 640); const q = detectQuad(c); CR.auto = q ? q.map(p => [p[0] * CR.p.w / c.width, p[1] * CR.p.w / c.width]) : null; } catch (e) { CR.auto = null; }
   }
   if (!CR.auto) { toast('Couldn\'t find the edges — drag the corners'); return; }
   CR.pts = CR.auto.map(q => q.slice()); drawCrop(); updateAutoLabel();
@@ -1946,8 +2152,8 @@ async function saveTextAs(kind) {
 }
 
 /* ================= export / save ================= */
-function openExport() {
-  const F = Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
+function openExport(pre = {}) {
+  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, gdoc: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
   let cat = defaultCat(), wmOn = !!ST.wmText && !!ST.wmOnLast;
   const nameIn = h('input', {value: DOC.name || autoName()});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
@@ -1956,12 +2162,14 @@ function openExport() {
   const chips = h('div', {class:'chips'}, fmts.map(([k, l, icn]) => h('button', {class:'ck' + (F[k] ? ' on' : ''), type:'button', onclick: e => { F[k] = !F[k]; e.currentTarget.classList.toggle('on', F[k]); pdfBox.style.display = F.pdf ? '' : 'none'; }}, h('span', {html: ic(icn)}), l)));
   const seg = (list, val) => { let cur = val; const w = h('div', {class:'seg', role:'group'}); list.forEach(([k, t]) => w.append(h('button', {class: k === cur ? 'on' : '', type:'button', onclick: e => { cur = k; w.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); }}, t))); w.val = () => cur; return w; };
   const sizeSel = seg([['auto','Auto'],['a4','A4'],['letter','Letter'],['legal','Legal']], ST.pageSize);
-  const qSel = seg(Object.entries(QUAL).map(([k, v]) => [k, v.label]), ST.quality);
+  const qSel = seg(Object.entries(QUAL).map(([k, v]) => [k, v.label]), pre.quality || ST.quality);
+  const splitTog = h('input', {type:'checkbox', checked: !!pre.split});
   const srch = h('input', {type:'checkbox', checked: ST.searchable});
   const pw = h('input', {type:'password', placeholder:'Optional — locks the PDF', autocomplete:'new-password'});
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
     h('div', {class:'lbl'}, 'Quality'), qSel,
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'One PDF per page (split)'), h('label', {class:'tog'}, splitTog, h('span'))),
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Searchable PDF (copy/search text)'), h('label', {class:'tog'}, srch, h('span'))),
     h('label', {class:'field'}, h('span', {}, 'PDF password'), pw));
   const wmTog = h('input', {type:'checkbox', checked: wmOn});
@@ -1971,9 +2179,9 @@ function openExport() {
   wmTog.onchange = () => wmBox.style.display = wmTog.checked ? '' : 'none';
   const opts = () => {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
-    localStorage.setItem('ms_fmt', JSON.stringify(F));
+    if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp};
+    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -1997,7 +2205,8 @@ async function buildOutputs(o) {
     catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
   }
   const text = joinText();
-  if (o.F.pdf) { busy('Making PDF…', 0); outs.push({blob: await buildPDF(pages, o, Q, pr => busy('Making PDF…', pr)), name: o.name + '.pdf', mime: 'application/pdf'}); }
+  if (o.F.pdf && o.split && n > 1) { for (const [i, p] of pages.entries()) { busy(`Making PDF ${i + 1}/${n}…`, (i + 1) / n); outs.push({blob: await buildPDF([p], o, Q), name: `${o.name} - p${i + 1}.pdf`, mime: 'application/pdf'}); } }
+  else if (o.F.pdf) { busy('Making PDF…', 0); outs.push({blob: await buildPDF(pages, o, Q, pr => busy('Making PDF…', pr)), name: o.name + '.pdf', mime: 'application/pdf'}); }
   if (o.F.jpg) for (const [i, p] of pages.entries()) { busy(`Making images ${i + 1}/${n}…`, (i + 1) / n); const c = await finalCanvas(p, Q.max, o); outs.push({blob: await canvasToBlob(c, 'image/jpeg', Q.q), name: o.name + (n > 1 ? ` - p${i + 1}` : '') + '.jpg', mime: 'image/jpeg'}); }
   if (o.F.long) { busy('Making long image…'); outs.push({blob: await longImage(pages, o, Q), name: o.name + ' - long.jpg', mime: 'image/jpeg'}); }
   if (o.F.txt) outs.push({blob: new Blob([text], {type: 'text/plain'}), name: o.name + '.txt', mime: 'text/plain'});
@@ -2112,7 +2321,7 @@ function wire() {
     if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { await finishID(); return; }
     if (DOC.pages.length) { stopCamera(); show('doc'); renderDoc(); }
   };
-  $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 4096); let q = null; try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
+  $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 4096); let q = null; try { await needCV(); const s = scaleCanvas(c, 640), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
   // crop
   initCropDrag();
   $('#crBack').onclick = () => CR.o && CR.o.onBack ? CR.o.onBack() : goHome();
@@ -2141,6 +2350,7 @@ function wire() {
   $('#dcMore').onclick = () => menu('Document', [
     {label: 'Apply filter to all pages', icon: 'palette', fn: () => menu('Filter for all pages', FILTERS.map(([k, l]) => ({label: l, icon: 'palette', fn: async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = k; busy(`Applying ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); renderDoc(); }})))},
     {label: 'Reverse page order', icon: 'refresh', fn: () => { DOC.pages.reverse(); saveDraftSoon(); renderDoc(); }},
+    {label: 'Collage (2 or 4 per page)', icon: 'apps', fn: collageMenu},
     {label: 'Discard scan', icon: 'trash', danger: true, fn: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); goHome(); } }}
   ]);
   // mark up
