@@ -340,6 +340,12 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 @media (prefers-reduced-motion:reduce){#splash img,.okmark{animation:none}.okmark path{animation:none;stroke-dashoffset:0}}
 .resl{position:absolute;left:12px;bottom:18px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#F3E6C4;background:rgba(14,13,16,.55);padding:4px 9px;border-radius:10px;pointer-events:none}
 .resl:empty{display:none}
+.pgpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:52vh;overflow:auto}
+.pgpick .pp{position:relative;border:2px solid transparent;border-radius:12px;padding:0;background:#f1ede4;opacity:.35;transition:.15s}
+.pgpick .pp.on{border-color:var(--gold,#C9A24B);opacity:1}
+.pgpick .pp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.pgpick .pp span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:8px;padding:1px 7px}
+.idprev{border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
 </style>
 </head>
 <body>
@@ -490,6 +496,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
     <button class="tb" data-t="hl"><span data-ic="hl"></span>Highlight</button>
     <button class="tb" data-t="text"><span data-ic="text"></span>Text</button>
     <button class="tb" data-t="sign"><span data-ic="sign"></span>Signature</button>
+    <button class="tb" data-t="erase"><span data-ic="eraser"></span>Erase</button>
     <button class="tb" data-t="move"><span data-ic="move"></span>Move</button>
   </div>
 </section>
@@ -523,15 +530,24 @@ const LIBS = {
   qr:   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
   tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
   pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-  pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+  pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
 };
-const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W'],['whiteboard','Whiteboard']];
+const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W'],['whiteboard','Whiteboard'],['nomarks','Erase Marks']];
 const QUAL = {best:{max:4000,q:.95,label:'Best'},high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
 const SIZES = {a4:[595.28,841.89],letter:[612,792],legal:[612,1008]};
 const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_sim','English + Chinese (Simplified)'],['eng+chi_tra','English + Chinese (Traditional)'],['eng+jpn','English + Japanese'],['eng+kor','English + Korean'],['eng+spa','English + Spanish'],['eng+fra','English + French'],['eng+deu','English + German'],['eng+ita','English + Italian'],['eng+por','English + Portuguese'],['eng+ind','English + Indonesian'],['eng+msa','English + Malay'],['eng+vie','English + Vietnamese'],['eng+tha','English + Thai'],['eng+ara','English + Arabic'],['eng+hin','English + Hindi'],['eng+rus','English + Russian']];
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  unlock:'M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6-9h-1V6a5 5 0 0 0-9.9-.98l1.95.42A3 3 0 0 1 15 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm0 12H6V10h12v10z',
+  table:'M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z',
+  slides:'M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12z',
+  eraser:'M16.24 3.56l4.95 4.94a2 2 0 0 1 0 2.83L12 20.53A5 5 0 0 1 8.46 22H3v-2h3.46l-2.6-2.6a2 2 0 0 1 0-2.83L13.41 3.56a2 2 0 0 1 2.83 0zM6.29 15.98l2.83 2.82 2.83-2.83-2.83-2.83-2.83 2.84z',
+  clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z',
+  person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  pages:'M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H8V4h12v12z',
   scan:'M4 4h4V2H4a2 2 0 0 0-2 2v4h2V4zm0 12H2v4a2 2 0 0 0 2 2h4v-2H4v-4zm16 4h-4v2h4a2 2 0 0 0 2-2v-4h-2v4zm0-18h-4v2h4v4h2V4a2 2 0 0 0-2-2zM6 11h12v2H6z',
   camera:'M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z',
   close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
@@ -1264,6 +1280,29 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
 }
+function eraseMarks(src) { // clean document + remove pen/marker marks and highlighter in colour; printed black text (also under a highlighter) stays
+  const cv = window.cv, m = crispDoc(src, true), lab = new cv.Mat(); cv.cvtColor(m, lab, cv.COLOR_RGB2Lab);
+  const f = Math.min(1, 1500 / Math.max(m.cols, m.rows)), sm = new cv.Mat(); cv.resize(lab, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+  const W = sm.cols, H = sm.rows, d = sm.data, mk = new cv.Mat(H, W, cv.CV_8UC1), md = mk.data;
+  for (let i = 0, j = 0; i < W * H; i++, j += 3) { const a = d[j + 1] - 128, b = d[j + 2] - 128; md[i] = a * a + b * b > 196 ? 255 : 0; }
+  // highlighter = wide, bright coloured bands; remember their brightness so the dark print inside them can be kept
+  const cl = new cv.Mat(), lb = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat(), kc = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(9, 9)); cv.morphologyEx(mk, cl, cv.MORPH_CLOSE, kc); kc.delete();
+  const n = cv.connectedComponentsWithStats(cl, lb, st, ce, 8, cv.CV_32S), ld = lb.data32S, sd = st.data32S, sL = new Float64Array(n), sN = new Float64Array(n);
+  for (let i = 0, j = 0; i < W * H; i++, j += 3) { const c = ld[i]; if (c && md[i]) { sL[c] += d[j]; sN[c]++; } }
+  const hlL = new Float32Array(n); for (let i = 1; i < n; i++) { const L = sL[i] / Math.max(1, sN[i]), w = sd[i * 5 + 2], hh = sd[i * 5 + 3]; if (L > 165 && Math.max(w, hh) > .05 * Math.max(W, H) && Math.min(w, hh) > 6) hlL[i] = L; }
+  const hm = new cv.Mat(H, W, cv.CV_8UC1), hd = hm.data; for (let i = 0; i < W * H; i++) hd[i] = hlL[ld[i]] ? Math.min(255, Math.round(hlL[ld[i]])) : 0;
+  const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.dilate(mk, mk, k); cv.dilate(hm, hm, k); k.delete(); // include each stroke's soft edge
+  const big = new cv.Mat(), bigH = new cv.Mat(); cv.resize(mk, big, new cv.Size(m.cols, m.rows), 0, 0, cv.INTER_LINEAR); cv.resize(hm, bigH, new cv.Size(m.cols, m.rows), 0, 0, cv.INTER_NEAREST);
+  const bd = big.data, bh = bigH.data, L = lab.data, od = m.data;
+  for (let i = 0, j = 0; i < bd.length; i++, j += 3) {
+    if (bd[i] < 60 && !bh[i]) continue;
+    const a = L[j + 1] - 128, b = L[j + 2] - 128, c2 = a * a + b * b;
+    const print = bh[i] ? L[j] < bh[i] - 45 : (L[j] < 125 && c2 < 900); // inside a highlighter: anything clearly darker is print; elsewhere only neutral dark ink
+    if (print) { const g = Math.round(Math.min(L[j], 140) * .5); od[j] = g; od[j + 1] = g; od[j + 2] = g; } else { od[j] = 255; od[j + 1] = 255; od[j + 2] = 255; }
+  }
+  [lab, sm, mk, cl, lb, st, ce, hm, big, bigH].forEach(x => x.delete());
+  return m;
+}
 function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
   const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
@@ -1273,6 +1312,7 @@ function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   if (f === 'gray') { out.delete(); return crispDoc(src, false); }
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
   if (f === 'magic') { out.delete(); return crispDoc(src, true); }
+  if (f === 'nomarks') { out.delete(); return eraseMarks(src); }
   if (f === 'whiteboard') { out.delete(); return crispDoc(src, true, {white: 222, gamma: 1.3, sat: 2}); } // marker colours pop, board turns white
   if (f === 'bw') { // softcopy black & white: clean grey (creases/shadows already white) → crisp threshold, anti-aliased edges
     out.delete(); const g = crispDoc(src, false), o2 = new cv.Mat();
@@ -1440,7 +1480,15 @@ async function finalCanvas(p, max, o = {}) {
   const c = await blobToCanvas(p.proc, max);
   if (p.overlay) { const ov = await blobToCanvas(p.overlay); c.getContext('2d').drawImage(ov, 0, 0, c.width, c.height); }
   if (o.wm && o.wmText) drawWM(c, o.wmText, o.wmOp);
+  if (o.ts) drawTS(c, o.tsText || stampText());
   return c;
+}
+function stampText() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function drawTS(c, text) { // date & time stamp, bottom-right, like a camera timestamp
+  const x = c.getContext('2d'), fs = Math.max(14, Math.round(c.width / 45)), pad = Math.round(fs * .9);
+  x.save(); x.font = `600 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.textAlign = 'right'; x.textBaseline = 'bottom';
+  const w = x.measureText(text).width; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(c.width - pad - w - fs * .4, c.height - pad - fs * 1.25, w + fs * .8, fs * 1.4);
+  x.fillStyle = '#C0392B'; x.fillText(text, c.width - pad, c.height - pad); x.restore();
 }
 function drawWM(c, text, op) {
   const x = c.getContext('2d'), fs = Math.round(c.width / 16);
@@ -1602,6 +1650,100 @@ const defaultCat = () => DOC.category || ST.lastCat || (CATS.find(c => c.name ==
 
 /* ================= tools ================= */
 function collageMenu() { menu('Collage', [{label: '2 per page (top & bottom)', icon: 'apps', fn: () => makeCollage(2)}, {label: '4 per page (2 × 2 grid)', icon: 'apps', fn: () => makeCollage(4)}]); }
+function convertMenu(kind) { // run a tool on the current scan, or get pages first (scan / photos / PDF)
+  const go = () => {
+    if (kind === 'nomarks') { busy('Erasing marks…'); (async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = 'nomarks'; busy(`Erasing marks ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); show('doc'); renderDoc(); toast('Coloured pen & highlighter marks removed — printed text kept', 2600); })(); return; }
+    if (kind === 'erase') { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'erase'), 300); return; }
+    if (kind === 'wm') { openExport({F: {pdf: true}, wm: true, title: 'Add watermark'}); return; }
+    if (kind === 'ts') { openExport({F: {pdf: true}, ts: true, title: 'Add date & time'}); return; }
+    openExport({F: {[kind]: true}, title: kind === 'xlsx' ? 'Save as Excel' : kind === 'pptx' ? 'Save as PowerPoint' : 'Save as Word / Google Doc'});
+  };
+  if (DOC.pages.length) return menu('Use which pages?', [{label: `Current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'doc', fn: go}, {label: 'Scan new pages', icon: 'scan', fn: () => freshDoc(() => { CONVERT_AFTER = go; startScan('doc'); })}, {label: 'Photos or PDF', icon: 'gallery', fn: () => freshDoc(() => importImages('doc', {then: go}))}]);
+  menu('Get the pages', [{label: 'Scan with camera', icon: 'scan', fn: () => { CONVERT_AFTER = go; startScan('doc'); }}, {label: 'Photos or PDF', icon: 'gallery', fn: () => importImages('doc', {then: go})}]);
+}
+let CONVERT_AFTER = null;
+function pickPages(done) { // tap pages to keep, then continue
+  const keep = new Set(DOC.pages.map((_, i) => i)), grid = h('div', {class:'pgpick'});
+  const cnt = h('b', {}), upd = () => { cnt.textContent = `Keep ${keep.size} of ${DOC.pages.length}`; };
+  DOC.pages.forEach((p, i) => { const b = h('button', {class:'pp on', type:'button', onclick: () => { keep.has(i) ? keep.delete(i) : keep.add(i); b.classList.toggle('on', keep.has(i)); upd(); }}, h('img', {src: p.url || '', alt: ''}), h('span', {}, String(i + 1))); grid.append(b); });
+  upd();
+  const close = sheet('Pick pages to keep', h('div', {}, h('p', {style:'color:var(--ink2);margin:0 0 10px'}, 'Tap a page to remove or add it.'),
+    h('div', {style:'display:flex;gap:8px;margin-bottom:10px'}, h('button', {class:'btn o sm', onclick: () => { DOC.pages.forEach((_, i) => keep.add(i)); grid.querySelectorAll('.pp').forEach(b => b.classList.add('on')); upd(); }}, 'All'), h('button', {class:'btn o sm', onclick: () => { keep.clear(); grid.querySelectorAll('.pp').forEach(b => b.classList.remove('on')); upd(); }}, 'None')),
+    grid, h('button', {class:'btn p', style:'width:100%;margin-top:12px', onclick: () => { if (!keep.size) { toast('Pick at least one page'); return; } DOC.pages = DOC.pages.filter((_, i) => keep.has(i)); close(); saveDraftSoon(); renderDoc(); done && done(); }}, cnt)));
+}
+/* ===== ID Photo Maker: frame the face on a guide, pick size & background, get a single photo + a 4R print sheet ===== */
+const IDSIZES = {'1x1': {l: '1×1 in', mm: [25.4, 25.4]}, '2x2': {l: '2×2 in', mm: [50.8, 50.8]}, 'pass': {l: 'Passport', mm: [35, 45]}};
+const IDBG = {keep: {l: 'Keep', c: null}, white: {l: 'White', c: [255, 255, 255]}, blue: {l: 'Blue', c: [67, 142, 219]}, red: {l: 'Red', c: [204, 40, 40]}};
+function idPhoto() {
+  const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 2400); try { await needCV(); } catch (e) {} busy(false); idEditor(c); };
+  inp.click();
+}
+function idBackground(src, bg) { // replace a plain wall behind the person: colour learned from the top corners & sides, kept to areas connected to the border
+  if (!bg) return src;
+  const cv = window.cv, f = Math.min(1, 500 / Math.max(src.width, src.height)), sm = document.createElement('canvas'); sm.width = Math.round(src.width * f); sm.height = Math.round(src.height * f);
+  sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height);
+  const m = cv.imread(sm), rgb = new cv.Mat(), lab = new cv.Mat(); cv.cvtColor(m, rgb, cv.COLOR_RGBA2RGB); cv.medianBlur(rgb, rgb, 5); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab);
+  const W = lab.cols, H = lab.rows, d = lab.data, sam = [];
+  for (let y = 0; y < H * .5; y += 2) for (const x of [1, 2, 3, W - 2, W - 3, W - 4]) sam.push((y * W + x) * 3);
+  for (let x = 0; x < W; x += 2) sam.push((1 * W + x) * 3, (2 * W + x) * 3);
+  const med = k => { const a = sam.map(j => d[j + k]).sort((p, q) => p - q); return a[a.length >> 1]; }, bL = med(0), bA = med(1), bB = med(2);
+  const dist = sam.map(j => Math.hypot(d[j] - bL, d[j + 1] - bA, d[j + 2] - bB)).sort((p, q) => p - q), tau = Math.max(14, dist[Math.floor(dist.length * .9)] * 1.8);
+  const mask = new cv.Mat(H, W, cv.CV_8UC1), md = mask.data; for (let i = 0, j = 0; i < W * H; i++, j += 3) md[i] = Math.hypot(d[j] - bL, d[j + 1] - bA, d[j + 2] - bB) < tau ? 255 : 0;
+  // keep only wall connected to the top/sides (not light shirts or faces in the middle)
+  const lb = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat(), n = cv.connectedComponentsWithStats(mask, lb, st, ce, 4, cv.CV_32S), ld = lb.data32S, sd = st.data32S, ok = new Uint8Array(n);
+  for (let i = 1; i < n; i++) { const x = sd[i * 5], y = sd[i * 5 + 1], w = sd[i * 5 + 2]; if (y <= 2 || x <= 2 || x + w >= W - 2) ok[i] = 1; }
+  for (let i = 0; i < W * H; i++) md[i] = ok[ld[i]] ? 255 : 0;
+  const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, k); cv.morphologyEx(mask, mask, cv.MORPH_OPEN, k); k.delete();
+  const big = new cv.Mat(); cv.resize(mask, big, new cv.Size(src.width, src.height), 0, 0, cv.INTER_LINEAR); cv.GaussianBlur(big, big, new cv.Size(0, 0), Math.max(1.5, src.width / 400)); // soft hair edge
+  const out = document.createElement('canvas'); out.width = src.width; out.height = src.height; const x = out.getContext('2d'); x.drawImage(src, 0, 0);
+  const im = x.getImageData(0, 0, out.width, out.height), p = im.data, a = big.data;
+  for (let i = 0, j = 0; i < a.length; i++, j += 4) { const t = a[i] / 255; if (!t) continue; p[j] = p[j] * (1 - t) + bg[0] * t; p[j + 1] = p[j + 1] * (1 - t) + bg[1] * t; p[j + 2] = p[j + 2] * (1 - t) + bg[2] * t; }
+  x.putImageData(im, 0, 0);
+  [m, rgb, lab, mask, lb, st, ce, big].forEach(v => v.delete());
+  return out;
+}
+function idEditor(photo) {
+  const S = {size: '2x2', bg: 'white', zoom: 1, dx: 0, dy: 0, fixed: null};
+  const prev = h('canvas', {class:'idprev'}), cvs = () => { const z = IDSIZES[S.size].mm, k = 300 / 25.4; return [Math.round(z[0] * k), Math.round(z[1] * k)]; };
+  const compose = (outW, outH) => { // photo placed by zoom/offset into the frame
+    const src = S.fixed || photo, c = document.createElement('canvas'); c.width = outW; c.height = outH; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, outW, outH);
+    const base = Math.max(outW / src.width, outH / src.height) * S.zoom, w = src.width * base, hh = src.height * base;
+    x.imageSmoothingQuality = 'high'; x.drawImage(src, (outW - w) / 2 + S.dx * outW, (outH - hh) / 2 + S.dy * outH, w, hh); return c;
+  };
+  const draw = () => { const [W, H] = cvs(), k = Math.min(260 / W, 300 / H); prev.width = Math.round(W * k); prev.height = Math.round(H * k);
+    const x = prev.getContext('2d'); x.drawImage(compose(W, H), 0, 0, prev.width, prev.height);
+    // head guide: face oval ~ 50-69% of height (passport rule), centred
+    x.save(); x.strokeStyle = 'rgba(228,195,119,.95)'; x.setLineDash([6, 5]); x.lineWidth = 2; x.beginPath(); x.ellipse(prev.width / 2, prev.height * .45, prev.width * .24, prev.height * .3, 0, 0, Math.PI * 2); x.stroke(); x.restore(); };
+  const refreshBg = () => { busy('Changing background…'); setTimeout(() => { try { S.fixed = IDBG[S.bg].c ? idBackground(photo, IDBG[S.bg].c) : null; } catch (e) { toast('Background change needs a plain wall behind you'); S.fixed = null; } busy(false); draw(); }, 30); };
+  const segRow = (obj, key, after) => { const w = h('div', {class:'seg'}); Object.entries(obj).forEach(([k, v]) => w.append(h('button', {class: S[key] === k ? 'on' : '', type:'button', onclick: e => { S[key] = k; w.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); after(); }}, v.l))); return w; };
+  const slider = (label, key, min, max, step) => h('div', {class:'sl', style:'padding:0 2px 8px'}, h('span', {}, label), h('input', {type:'range', min, max, step, value: S[key], oninput: e => { S[key] = +e.target.value; draw(); }}));
+  const save = async () => {
+    const [W, H] = cvs(), one = compose(W, H);
+    // 4R print sheet (6×4 in at 300 dpi) filled with copies + cut gaps
+    const fit = (SW, SH) => [Math.floor(SW / W), Math.floor(SH / H)], A1 = fit(1800, 1200), A2 = fit(1200, 1800), land = A1[0] * A1[1] >= A2[0] * A2[1];
+    const sh = document.createElement('canvas'); sh.width = land ? 1800 : 1200; sh.height = land ? 1200 : 1800; const x = sh.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, sh.width, sh.height);
+    const [cols, rows] = land ? A1 : A2, ox = Math.floor((sh.width - cols * W) / 2), oy = Math.floor((sh.height - rows * H) / 2);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) x.drawImage(one, ox + c * W, oy + r * H);
+    x.strokeStyle = '#bbb'; x.lineWidth = 1; for (let c = 0; c <= cols; c++) { x.beginPath(); x.moveTo(ox + c * W + .5, oy); x.lineTo(ox + c * W + .5, oy + rows * H); x.stroke(); } for (let r = 0; r <= rows; r++) { x.beginPath(); x.moveTo(ox, oy + r * H + .5); x.lineTo(ox + cols * W, oy + r * H + .5); x.stroke(); } // cut lines
+    const cat = await pickCategory(CATS.find(c => c.name === 'IDs') ? 'IDs' : defaultCat()); if (!cat) return;
+    const base = `ID Photo ${(S.size === 'pass' ? 'Passport 35x45mm' : IDSIZES[S.size].l).replace(/[^\w]+/g, ' ').trim()} ${stampText().replace(':', '.')}`;
+    busy('Saving ID photo…');
+    try {
+      for (const [blob, name] of [[await canvasToBlob(one, 'image/jpeg', .95), base + '.jpg'], [await canvasToBlob(sh, 'image/jpeg', .95), base + ' - 4R print sheet (' + rows * cols + ' copies).jpg']])
+        await sendOrQueue('uploadFile', {name, mime: 'image/jpeg', category: cat, data: await blobToB64(blob)});
+      busy(false); close(); toast(`Saved to Scaviar › ${cat}: photo + 4R print sheet (${rows * cols} copies)`, 3000);
+    } catch (e) { busy(false); toast(e.message); }
+  };
+  const close = sheet('ID Photo Maker', h('div', {},
+    h('div', {style:'display:flex;justify-content:center;margin-bottom:10px'}, prev),
+    h('p', {style:'color:var(--ink2);font-size:13px;margin:0 0 8px;text-align:center'}, 'Fit your face inside the gold oval. Plain wall behind you works best.'),
+    h('div', {class:'lbl'}, 'Size'), segRow(IDSIZES, 'size', draw),
+    h('div', {class:'lbl'}, 'Background'), segRow(IDBG, 'bg', refreshBg),
+    slider('Zoom', 'zoom', 1, 3, .01), slider('Left / right', 'dx', -.5, .5, .005), slider('Up / down', 'dy', -.5, .5, .005),
+    h('button', {class:'btn p', style:'width:100%;margin-top:6px', onclick: save}, 'Save photo + print sheet')));
+  refreshBg();
+}
 function renderTools() {
   const openDrive = () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet');
   const S = [
@@ -1617,7 +1759,20 @@ function renderTools() {
       ['Split PDF', 'crop', 'One PDF file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
       ['Compress PDF', 'download', 'Make a smaller file', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
       ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
-      ['PDF to Images', 'gallery', 'Save each page as JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))]]],
+      ['PDF to Images', 'gallery', 'Save each page as JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))],
+      ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
+      ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
+      ['Remove Password', 'unlock', 'Save a locked PDF without it', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))]]],
+    ['Convert', [
+      ['To Excel', 'table', 'Tables from a scan or PDF', () => convertMenu('xlsx')],
+      ['To PowerPoint', 'slides', 'Each page as a slide', () => convertMenu('pptx')],
+      ['To Word', 'edit', 'Editable text document', () => convertMenu('gdoc')]]],
+    ['Edit', [
+      ['Add Watermark', 'water', 'Stamp text across pages', () => convertMenu('wm')],
+      ['Timestamp', 'clock', 'Add date & time to pages', () => convertMenu('ts')],
+      ['Erase Marks', 'eraser', 'Remove pen & highlighter marks', () => convertMenu('nomarks')],
+      ['Smart Erase', 'eraser', 'Brush away anything on a page', () => DOC.pages.length ? (openEditor(0), setTimeout(() => openMark(DOC.pages[0], 'erase'), 300)) : convertMenu('erase')],
+      ['ID Photo Maker', 'person', '1×1, 2×2 & passport photos', idPhoto]]],
     ['Text', [
       ['Image to Text', 'text', 'Scan and copy the words', () => startScan('ocr')],
       ['Photo to Text', 'translate', 'Read text from a photo', () => importImages('ocr')]]],
@@ -2158,7 +2313,12 @@ async function openMark(p, start) {
   busy(false);
   MK.W = bc.width; MK.H = bc.height; MK.bc = bc;
   layoutMark();
-  setMkTool(start === 'sign' ? 'move' : 'pen');
+  { // paper colour = brightest common colour of the page (for the eraser)
+    const t = document.createElement('canvas'); t.width = 64; t.height = Math.max(1, Math.round(64 * bc.height / bc.width)); const tx = t.getContext('2d'); tx.drawImage(bc, 0, 0, t.width, t.height);
+    const d = tx.getImageData(0, 0, t.width, t.height).data, px = []; for (let i = 0; i < d.length; i += 4) px.push([d[i] + d[i + 1] + d[i + 2], d[i], d[i + 1], d[i + 2]]);
+    px.sort((a, b) => b[0] - a[0]); const q = px[Math.floor(px.length * .1)] || [0, 255, 255, 255]; MK.paper = `rgb(${q[1]},${q[2]},${q[3]})`;
+  }
+  setMkTool(start === 'sign' ? 'move' : start === 'erase' ? 'erase' : 'pen');
   if (start === 'sign') pickSignature();
 }
 function layoutMark() {
@@ -2204,7 +2364,8 @@ function renderMkOpts() {
   const target = MK.sel ? MK.sel.k : MK.tool;
   if (target === 'move') { o.append(h('span', {style:'color:#aaa;font-size:14px'}, 'Tap a text or signature to select it, then drag to move')); return; }
   const isImg = target === 'img';
-  if (!isImg) {
+  if (target === 'erase') o.append(h('span', {style:'color:#aaa;font-size:13px;margin-right:8px'}, 'Brush size'));
+  if (!isImg && target !== 'erase') {
     const cur = MK.sel ? MK.sel.color : (MK.tool === 'hl' ? MK.hl : MK.color);
     COLORS.forEach(c => o.append(h('button', {class:'sw' + (c === cur ? ' on' : ''), style:`background:${c}`, onclick: () => {
       if (MK.sel) MK.sel.color = c; else if (MK.tool === 'hl') MK.hl = c; else MK.color = c; renderMkOpts(); drawMk(); }})));
@@ -2225,6 +2386,10 @@ function initMark() {
   c.addEventListener('pointerdown', e => {
     e.preventDefault(); c.setPointerCapture(e.pointerId);
     const pt = mkPt(e);
+    if (MK.tool === 'erase') { // Smart Erase brush: paints the page's own paper colour over anything
+      MK.draw = {k: 'pen', color: MK.paper || '#ffffff', size: MK.W / 900 * MK.size * 4, pts: [pt], erase: true};
+      MK.items.push(MK.draw); drawMk(); return;
+    }
     if (MK.tool === 'pen' || MK.tool === 'hl') {
       MK.draw = {k: MK.tool, color: MK.tool === 'hl' ? MK.hl : MK.color, size: sizeFor(MK.tool, MK.size), pts: [pt]};
       MK.items.push(MK.draw); drawMk(); return;
@@ -2424,19 +2589,20 @@ async function saveTextAs(kind) {
 
 /* ================= export / save ================= */
 function openExport(pre = {}) {
-  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, gdoc: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
-  let cat = defaultCat(), wmOn = !!ST.wmText && !!ST.wmOnLast;
+  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
+  let cat = defaultCat(), wmOn = pre.wm ? true : !!ST.wmText && !!ST.wmOnLast;
   const nameIn = h('input', {value: DOC.name || autoName()});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
   catBtn.innerHTML = ic('folder') + esc(cat);
-  const fmts = [['pdf', 'PDF', 'doc'], ['jpg', 'JPG images', 'gallery'], ['long', 'Long image', 'download'], ['txt', 'Text (.txt)', 'text'], ['gdoc', 'Word / Google Doc', 'edit']];
+  const fmts = [['pdf', 'PDF', 'doc'], ['jpg', 'JPG images', 'gallery'], ['long', 'Long image', 'download'], ['txt', 'Text (.txt)', 'text'], ['gdoc', 'Word / Google Doc', 'edit'], ['xlsx', 'Excel (.xlsx)', 'table'], ['pptx', 'PowerPoint (.pptx)', 'slides']];
   const chips = h('div', {class:'chips'}, fmts.map(([k, l, icn]) => h('button', {class:'ck' + (F[k] ? ' on' : ''), type:'button', onclick: e => { F[k] = !F[k]; e.currentTarget.classList.toggle('on', F[k]); pdfBox.style.display = F.pdf ? '' : 'none'; }}, h('span', {html: ic(icn)}), l)));
   const seg = (list, val) => { let cur = val; const w = h('div', {class:'seg', role:'group'}); list.forEach(([k, t]) => w.append(h('button', {class: k === cur ? 'on' : '', type:'button', onclick: e => { cur = k; w.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); }}, t))); w.val = () => cur; return w; };
   const sizeSel = seg([['auto','Auto'],['a4','A4'],['letter','Letter'],['legal','Legal']], ST.pageSize);
   const qSel = seg(Object.entries(QUAL).map(([k, v]) => [k, v.label]), pre.quality || ST.quality);
   const splitTog = h('input', {type:'checkbox', checked: !!pre.split});
   const srch = h('input', {type:'checkbox', checked: ST.searchable});
-  const pw = h('input', {type:'password', placeholder:'Optional — locks the PDF', autocomplete:'new-password'});
+  const pw = h('input', {type:'password', placeholder: pre.lock ? 'Set a password to lock the PDF' : 'Optional — locks the PDF', autocomplete:'new-password'});
+  const tsTog = h('input', {type:'checkbox', checked: !!pre.ts});
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
     h('div', {class:'lbl'}, 'Quality'), qSel,
@@ -2452,7 +2618,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp};
+    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -2462,15 +2628,17 @@ function openExport(pre = {}) {
     h('div', {class:'lbl'}, 'Save in'), catBtn,
     h('div', {class:'lbl'}, 'Save as'), chips, pdfBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Watermark'), h('label', {class:'tog'}, wmTog, h('span'))), wmBox,
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Date & time stamp'), h('label', {class:'tog'}, tsTog, h('span'))),
     h('div', {style:'display:flex;gap:10px;margin-top:8px'},
       h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
       h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
-  const close = sheet('Save document', body);
+  const close = sheet(pre.title || 'Save document', body);
+  if (pre.lock) setTimeout(() => pw.focus(), 350);
 }
 async function buildOutputs(o) {
   const pages = DOC.pages, n = pages.length, Q = QUAL[o.quality] || QUAL.high, outs = [];
   for (const p of pages) if (!p.proc) await renderPage(p);
-  const needText = o.F.txt || o.F.gdoc || (o.F.pdf && o.searchable);
+  const needText = o.F.txt || o.F.gdoc || o.F.xlsx || (o.F.pdf && o.searchable);
   if (needText) {
     try { for (const [i, p] of pages.entries()) if (!p.ocr) { busy(`Reading text — page ${i + 1}/${n}…`, i / n); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading text — page ${i + 1}/${n}…`, (i + pr) / n)); } saveDraftSoon(); }
     catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
@@ -2481,7 +2649,47 @@ async function buildOutputs(o) {
   if (o.F.jpg) for (const [i, p] of pages.entries()) { busy(`Making images ${i + 1}/${n}…`, (i + 1) / n); const c = await finalCanvas(p, Q.max, o); outs.push({blob: await canvasToBlob(c, 'image/jpeg', Q.q), name: o.name + (n > 1 ? ` - p${i + 1}` : '') + '.jpg', mime: 'image/jpeg'}); }
   if (o.F.long) { busy('Making long image…'); outs.push({blob: await longImage(pages, o, Q), name: o.name + ' - long.jpg', mime: 'image/jpeg'}); }
   if (o.F.txt) outs.push({blob: new Blob([text], {type: 'text/plain'}), name: o.name + '.txt', mime: 'text/plain'});
+  if (o.F.xlsx) { busy('Making Excel…'); outs.push({blob: await buildXlsx(pages), name: o.name + '.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
+  if (o.F.pptx) { busy('Making PowerPoint…'); outs.push({blob: await buildPptx(pages, o, Q), name: o.name + '.pptx', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'}); }
   return {outs, text};
+}
+/* ===== To Excel: rebuild the table from where each word sits on the page ===== */
+function wordsToTable(ocr) {
+  const W = (ocr && ocr.words || []).filter(w => w.t && w.t.trim()); if (!W.length) return [];
+  const hts = W.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b), mh = hts[hts.length >> 1] || 10;
+  // rows: words whose vertical centres are close
+  const byY = W.slice().sort((a, b) => (a.b[1] + a.b[3]) - (b.b[1] + b.b[3])), rows = [];
+  for (const w of byY) { const cy = (w.b[1] + w.b[3]) / 2, r = rows[rows.length - 1]; if (r && Math.abs(cy - r.cy) < mh * .6) { r.w.push(w); r.cy = (r.cy * (r.w.length - 1) + cy) / r.w.length; } else rows.push({cy, w: [w]}); }
+  // columns: vertical gaps that stay empty down most rows
+  const minX = Math.min(...W.map(w => w.b[0])), maxX = Math.max(...W.map(w => w.b[2])), span = Math.max(1, Math.ceil(maxX - minX)), cov = new Uint16Array(span + 1);
+  for (const r of rows) { const seen = new Uint8Array(span + 1); for (const w of r.w) for (let x = Math.floor(w.b[0] - minX); x <= Math.ceil(w.b[2] - minX); x++) if (x >= 0 && x <= span) seen[x] = 1; for (let x = 0; x <= span; x++) cov[x] += seen[x]; }
+  const lim = Math.max(1, Math.floor(rows.length * .12)), seps = []; let st = -1;
+  for (let x = 0; x <= span; x++) { const empty = cov[x] <= lim; if (empty && st < 0) st = x; if ((!empty || x === span) && st >= 0) { if (x - st > mh * 1.2 && st > 0) seps.push(minX + (st + x) / 2); st = -1; } }
+  const col = cx => { let c = 0; while (c < seps.length && cx > seps[c]) c++; return c; };
+  return rows.map(r => { const cells = Array(seps.length + 1).fill(''); r.w.sort((a, b) => a.b[0] - b.b[0]).forEach(w => { const c = col((w.b[0] + w.b[2]) / 2); cells[c] = cells[c] ? cells[c] + ' ' + w.t : w.t; });
+    return cells.map(v => { const n = v.replace(/[₱$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) && n.length < 16 ? +n : v; }); });
+}
+async function buildXlsx(pages) {
+  await loadScript(LIBS.xlsx);
+  const wb = XLSX.utils.book_new();
+  pages.forEach((p, i) => { const rows = wordsToTable(p.ocr); const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [['(no text found on this page)']]);
+    ws['!cols'] = (rows[0] || ['']).map((_, c) => ({wch: Math.min(60, Math.max(8, ...rows.map(r => String(r[c] == null ? '' : r[c]).length + 2)))}));
+    XLSX.utils.book_append_sheet(wb, ws, 'Page ' + (i + 1)); });
+  const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+  return new Blob([out], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* ===== To PowerPoint: one page per slide, full quality ===== */
+async function buildPptx(pages, o, Q) {
+  await loadScript(LIBS.pptx);
+  const pp = new PptxGenJS(), first = await finalCanvas(pages[0], 10, {}), portrait = first.height > first.width;
+  pp.defineLayout({name: 'SCAN', width: portrait ? 7.5 : 13.333, height: portrait ? 10 : 7.5}); pp.layout = 'SCAN';
+  const SW = portrait ? 7.5 : 13.333, SH = portrait ? 10 : 7.5;
+  for (const p of pages) {
+    const c = await finalCanvas(p, Math.min(Q.max, 2400), o), k = Math.min(SW / c.width, SH / c.height), w = c.width * k, hh = c.height * k;
+    const sl = pp.addSlide(); sl.background = {color: 'FFFFFF'};
+    sl.addImage({data: c.toDataURL('image/jpeg', Math.max(.85, Q.q)), x: (SW - w) / 2, y: (SH - hh) / 2, w, h: hh});
+  }
+  return await pp.write({outputType: 'blob'});
 }
 function pdfSafe(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ]/g, ''); }
 async function buildPDF(pages, o, Q, onP) {
@@ -2527,6 +2735,7 @@ async function longImage(pages, o, Q) {
 }
 async function runExport(o, target) {
   if (!Object.values(o.F).some(Boolean)) { toast('Pick at least one format'); return; }
+  if (o.lock && !o.password) { toast('Type a password to lock the PDF'); return; }
   try {
     busy('Preparing…');
     const {outs, text} = await buildOutputs(o);
@@ -2579,7 +2788,7 @@ function wire() {
   $('#fBack').onclick = () => { FCAT = null; loadFiles(); };
   $('#fNew').onclick = () => newCategory();
   // camera
-  $('#camClose').onclick = () => { stopCamera(); if (DOC.pages.length) { show('doc'); renderDoc(); } else goHome(); };
+  $('#camClose').onclick = () => { CONVERT_AFTER = null; stopCamera(); if (DOC.pages.length) { show('doc'); renderDoc(); } else goHome(); };
   $('#shutter').onclick = () => { if (ST.hq && CAM.mode !== 'qr') nativeShot(); else capture(); };
   $('#btnHQ').onclick = () => { ST.hq = !ST.hq; saveST(); syncCamButtons(); toast(ST.hq ? 'HQ on: shutter uses the iPhone camera for full-quality photos' : 'HQ off: fast scanning with auto-capture', 2200); };
   $('#btnAuto').onclick = () => { ST.auto = !ST.auto; saveST(); syncCamButtons(); toast(ST.auto ? 'Auto-capture on' : 'Auto-capture off', 1000); };
@@ -2590,7 +2799,7 @@ function wire() {
   $('#camImport').onclick = () => importImages(CAM.mode === 'qr' ? 'qr' : CAM.mode === 'ocr' ? 'ocr' : 'doc');
   $('#camDone').onclick = async () => {
     if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { await finishID(); return; }
-    if (DOC.pages.length) { stopCamera(); show('doc'); renderDoc(); }
+    if (DOC.pages.length) { stopCamera(); show('doc'); renderDoc(); if (CONVERT_AFTER) { const f = CONVERT_AFTER; CONVERT_AFTER = null; setTimeout(f, 350); } }
   };
   $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 4096); let q = null; try { await needCV(); const s = scaleCanvas(c, 640), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
   // crop
