@@ -1094,6 +1094,42 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 @keyframes lfsweep{to{top:100%}}
 .liftfx.rise .lf-sweep{opacity:0;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){.lf-sweep i:before{animation:none;display:none}}
+
+/* ===================== v10 "Finish": details & feel ===================== */
+i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!important;flex-direction:row}
+.resl{bottom:auto!important;top:12px}
+/* toast with Undo */
+#toast.act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;pointer-events:auto}
+.tundo{font:650 14px/1 Onest,sans-serif;color:#16151B;background:linear-gradient(135deg,#F3DFA8,#D9AF5E);padding:9px 14px;border-radius:10px}
+.gcard,.frow{transition:opacity .2s ease,transform .2s ease}
+.gcard.gone,.frow.gone{display:none}
+/* file menu head */
+.mhead{display:flex;gap:14px;align-items:center;padding:2px 2px 14px;margin-bottom:4px;border-bottom:1px solid var(--line2)}
+.mhead>img,.mhead>.gph{width:54px;height:70px;flex:0 0 54px;border-radius:8px;object-fit:cover;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 14px rgba(40,30,10,.14)}
+.mhead>div{min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.mhead b{font:700 17px/1.25 Onest,sans-serif;letter-spacing:-.02em;word-break:break-word}
+.mhead small{color:var(--ink2);font-size:12.5px}
+.mhead .gtag{position:static;margin-top:3px}
+.mi span:first-child{color:#7A5B24}.mi.danger span:first-child{color:inherit}
+/* folder subtitle */
+.lsub{margin:-6px 18px 6px;color:var(--ink2);font-size:13.5px}.lsub:empty{display:none}
+/* editor page slide */
+#edImg.slL{animation:slL .26s cubic-bezier(.2,.8,.2,1)}#edImg.slR{animation:slR .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes slL{from{transform:translateX(42px);opacity:.2}}@keyframes slR{from{transform:translateX(-42px);opacity:.2}}
+/* text screen: a sheet of paper you can edit */
+#text{background:var(--bg)}
+.txwrap{flex:1;display:flex;flex-direction:column;margin:6px 14px 10px;background:#fff;border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 26px rgba(60,48,26,.10);overflow:hidden;min-height:0}
+#ocrText{background:#fff!important;padding:22px 20px 10px!important}
+.txcount{padding:8px 20px 12px;font-size:12px;color:var(--ink2);border-top:1px solid var(--line2)}.txcount:empty{display:none}
+/* tactile press */
+.btn,.qt,.stile,.gopen,.fcard,.trow,.mi,.fshort button,.scancard,.tf,.vchip,.tb,.ck{transition:transform .12s ease}
+.btn:active,.qt:active,.stile:active,.gopen:active,.fcard:active,.trow:active,.fshort button:active,.scancard:active,.tf:active,.vchip:active,.ck:active{transform:scale(.97)}
+.tb:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){#edImg.slL,#edImg.slR{animation:none}}
+.mhead>.gph{position:relative!important;inset:auto!important}
+.sheet .sh:has(span:empty){padding-top:12px;padding-bottom:0}
+#toast.act{white-space:nowrap;bottom:calc(var(--sb) + 118px)}
+#toast.act span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1135,7 +1171,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
   </div>
   <div class="tabpane lt" data-t="files">
     <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden" aria-label="Back"></button><h1 id="fTitle">Scaviar</h1><button class="ib g" id="fNew" data-ic="plus" aria-label="New folder"></button></div>
-    <div class="scroll"><h2 class="ltitle" id="fTitleL">Files</h2><div id="filesBox"></div></div>
+    <div class="scroll"><div class="ptr" id="ptrF"><span class="spin"></span></div><h2 class="ltitle" id="fTitleL">Files</h2><div class="lsub" id="fSub"></div><div id="filesBox"></div></div>
   </div>
   <div class="tabpane lt" data-t="tools">
     <div class="top"><h1>Tools</h1></div>
@@ -1317,7 +1353,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 <!-- TEXT (OCR) -->
 <section id="text" class="screen">
   <div class="top"><button class="ib" id="txBack" data-ic="back"></button><h1 id="txTitle">Text</h1><button class="ib g" id="txCopy" data-ic="copy"></button></div>
-  <textarea id="ocrText" spellcheck="false"></textarea>
+  <div class="txwrap"><textarea id="ocrText" spellcheck="false" aria-label="Text from the scan (you can edit it)"></textarea><div class="txcount" id="txCount"></div></div>
   <div class="tbar">
     <button class="tb" id="txTrans"><span data-ic="translate"></span>Translate</button>
     <button class="tb" id="txOrig"><span data-ic="undo"></span>Original</button>
@@ -1447,7 +1483,16 @@ function h(tag, attrs, ...kids) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;
-function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function buzz(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+function undoToast(msg, onUndo, onCommit, ms = 5000) { // act now, undo for a few seconds, then make it final
+  const t = $('#toast'); let done = false;
+  const commit = () => { if (done) return; done = true; t.classList.remove('on', 'act'); document.removeEventListener('visibilitychange', vis); onCommit && onCommit(); };
+  const vis = () => { if (document.hidden) { clearTimeout(toastT); commit(); } };
+  t.replaceChildren(h('span', {}, msg), h('button', {class: 'tundo', onclick: () => { if (done) return; done = true; clearTimeout(toastT); t.classList.remove('on', 'act'); document.removeEventListener('visibilitychange', vis); onUndo && onUndo(); buzz(8); }}, 'Undo'));
+  t.classList.add('on', 'act'); clearTimeout(toastT); toastT = setTimeout(commit, ms);
+  document.addEventListener('visibilitychange', vis);
+}
+function toast(msg, ms = 2400) { const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function busy(msg, pct) {
   const b = $('#busy');
   if (msg === false) { b.classList.remove('on'); return; }
@@ -1474,9 +1519,9 @@ function sheet(title, body, onClose) {
   requestAnimationFrame(() => veil.classList.add('on'));
   return close;
 }
-function menu(title, items, onDismiss) {
+function menu(title, items, onDismiss, head) {
   let close, chosen = false;
-  const box = h('div', {}, items.filter(Boolean).map(it => h('button', {class:'mi' + (it.danger ? ' danger' : ''), onclick: () => { chosen = true; close(); it.fn && it.fn(); }},
+  const box = h('div', {}, head || '', items.filter(Boolean).map(it => h('button', {class:'mi' + (it.danger ? ' danger' : ''), onclick: () => { chosen = true; close(); it.fn && it.fn(); }},
     it.img ? h('img', {src: it.img}) : h('span', {html: ic(it.icon || 'check')}), h('span', {}, it.label))));
   close = sheet(title, box, () => { if (!chosen && onDismiss) onDismiss(); });
   return close;
@@ -2440,7 +2485,7 @@ function kindOf(m) { return /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /d
 function fileRow(f) {
   const k = kindOf(f.mime);
   const th = THUMBS[f.id];
-  return h('div', {class:'frow'}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
+  return h('div', {class:'frow', 'data-tid': f.id}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
     h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '), (f.tags || []).map(t => h('span', {class:'ftag'}, '#' + t)))),
     h('button', {class:'ib', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)}));
 }
@@ -2482,8 +2527,20 @@ function renderFiles(box, files, empty, group) {
   box.replaceChildren(...out);
 }
 function reloadLists() { if (TAB === 'files') loadFiles(); else loadHome(); }
+function fmtSize(b) { b = +b || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : b ? Math.max(1, Math.round(b / 1024)) + ' KB' : ''; }
+function fileHead(f) {
+  const k = kindOf(f.mime), th = THUMBS[f.id];
+  return h('div', {class: 'mhead'}, th ? h('img', {src: th, alt: ''}) : h('div', {class: 'gph'}),
+    h('div', {}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date), fmtSize(f.size)].filter(Boolean).join(' · ')), h('span', {class: 'gtag'}, k)));
+}
+function softDelete(f) { // hide it now, send it to Drive trash only if Undo isn't tapped
+  const els = $$(`[data-tid="${f.id}"]`).map(e => e.closest('.gcard,.frow') || e).filter(Boolean);
+  els.forEach(e => e.classList.add('gone')); buzz(10);
+  undoToast('Moved to Drive trash', () => els.forEach(e => e.classList.remove('gone')),
+    async () => { try { await api('trash', {id: f.id}); delete THUMBS[f.id]; } catch (e) { els.forEach(x => x.classList.remove('gone')); toast(e.message); } reloadLists(); });
+}
 function fileMenu(f) {
-  menu(f.name, [
+  menu('', [
     {label:'Open', icon:'open', fn: () => window.open(f.url, '_blank')},
     {label:'Share link', icon:'share', fn: () => navigator.share ? navigator.share({title: f.name, url: f.url}).catch(() => {}) : copyText(f.url)},
     {label:'Copy link', icon:'link', fn: () => copyText(f.url)},
@@ -2491,8 +2548,8 @@ function fileMenu(f) {
     {label:'Tags' + (f.tags && f.tags.length ? ' (' + f.tags.map(t => '#' + t).join(' ') + ')' : ''), icon:'tag', fn: () => tagFile(f)},
     {label:'Rename', icon:'edit', fn: async () => { const n = await ask('Rename', {value: f.name}); if (!n || n === f.name) return; busy('Renaming…'); try { await api('rename', {id: f.id, name: n}); toast('Renamed'); reloadLists(); } catch (e) { toast(e.message); } busy(false); }},
     {label:'Move to folder', icon:'folder', fn: async () => { const c = await pickCategory(f.category); if (!c || c === f.category) return; busy('Moving…'); try { await api('move', {id: f.id, category: c}); toast('Moved to ' + c); reloadLists(); } catch (e) { toast(e.message); } busy(false); }},
-    {label:'Delete', icon:'trash', danger: true, fn: async () => { if (!await confirmBox('Delete file?', `“${f.name}” will go to your Drive trash (you can restore it there for 30 days).`, 'Delete', true)) return; busy('Deleting…'); try { await api('trash', {id: f.id}); toast('Moved to Drive trash'); reloadLists(); } catch (e) { toast(e.message); } busy(false); }}
-  ]);
+    {label:'Delete', icon:'trash', danger: true, fn: () => softDelete(f)}
+  ], null, fileHead(f));
 }
 
 /* ================= files (folders) ================= */
@@ -2501,10 +2558,10 @@ async function loadFiles() {
   const box = $('#filesBox');
   $('#fBack').style.visibility = FCAT ? 'visible' : 'hidden';
   $('#fNew').style.visibility = FCAT ? 'hidden' : 'visible';
-  $('#fTitle').textContent = FCAT || 'Files'; $('#fTitleL').textContent = FCAT || 'Files';
+  $('#fTitle').textContent = FCAT || 'Files'; $('#fTitleL').textContent = FCAT || 'Files'; $('#fSub').textContent = '';
   if (FCAT) {
     box.innerHTML = '<div style="height:12px"></div>' + skeleton(4);
-    try { const r = await api('list', {category: FCAT}); renderFiles(box, r.files, ['folder', 'This folder is empty', 'Scans you save here will show up in this list.']); box.prepend(h('div', {style:'height:12px'})); } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
+    try { const r = await api('list', {category: FCAT}); const n = r.files.length, nw = r.files[0]; $('#fSub').textContent = n ? `${n} file${n > 1 ? 's' : ''} · updated ${fmtShort(nw.date).replace(/^Today .*/, 'today').replace(/^Yesterday.*/, 'yesterday')}` : ''; renderFiles(box, r.files, ['folder', 'This folder is empty', 'Scans you save here will show up in this list.']); box.prepend(h('div', {style:'height:12px'})); } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
     return;
   }
   FTAG = null; renderCats();
@@ -2520,6 +2577,7 @@ function folderTone(n) { const tones = ['tg', 'tb', 'tr', 'tv', 'tt', 'ta']; let
 function renderCats() {
   const box = $('#filesBox');
   if (!CATS.length) { box.innerHTML = '<div style="height:12px"></div>' + skeleton(3); return; }
+  $('#fSub').textContent = `${CATS.length} folder${CATS.length > 1 ? 's' : ''} in your Drive`;
   const last = n => { const f = (LASTFILES || []).find(x => x.category === n); return f ? ' · ' + fmtShort(f.date).replace(/^Today .*/, 'today') : ''; };
   box.replaceChildren(h('div', {class:'fshort'},
       h('button', {onclick: () => esRequests()}, h('i', {class:'tb', html: ic('sign')}), 'Signing'),
@@ -4615,7 +4673,7 @@ async function capture() {
     const c = await sharpestFrame(v);
     const q = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
     const blob = await canvasToBlob(c, 'image/jpeg', .93);
-    const sure = quadSure(q, c.width, c.height, CAM.stable);
+    const sure = quadSure(q, c.width, c.height, CAM.stable); buzz(15);
     await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode, sure ? {blob, q, cw: c.width} : null);
   } catch (e) { toast('Capture failed: ' + e.message); }
   CAM.busy = false;
@@ -4937,7 +4995,7 @@ function cropNext() {
 
 /* ================= editor ================= */
 const ED = {i: 0, panel: null};
-function openEditor(i) { ED.i = Math.max(0, Math.min(i, DOC.pages.length - 1)); ED.panel = null; show('edit'); renderEditor(); }
+function openEditor(i) { const was = CUR === 'edit' ? ED.i : null; ED.i = Math.max(0, Math.min(i, DOC.pages.length - 1)); ED.dir = was == null || was === ED.i ? 0 : (ED.i > was ? 1 : -1); ED.panel = null; show('edit'); renderEditor(); }
 async function renderEditor() {
   const p = DOC.pages[ED.i]; if (!p) { show('doc'); renderDoc(); return; }
   $('#edTitle').textContent = `${ED.i + 1} / ${DOC.pages.length}`;
@@ -4945,7 +5003,7 @@ async function renderEditor() {
   $('#edNext').style.display = ED.i < DOC.pages.length - 1 ? '' : 'none';
   $$('#edBar .tb').forEach(b => b.classList.toggle('on', b.dataset.a === ED.panel));
   if (!p.url) { $('#edSpin').classList.add('on'); try { await renderPage(p); } catch (e) { toast(e.message); } $('#edSpin').classList.remove('on'); }
-  if (DOC.pages[ED.i] === p) $('#edImg').src = p.url;
+  if (DOC.pages[ED.i] === p) { const im = $('#edImg'); im.src = p.url; if (ED.dir) { im.classList.remove('slL', 'slR'); void im.offsetWidth; im.classList.add(ED.dir > 0 ? 'slL' : 'slR'); ED.dir = 0; } }
   renderPanel(); renderStrip();
 }
 function renderStrip() {
@@ -4992,10 +5050,11 @@ async function edAction(a) {
     return;
   }
   if (a === 'del') {
-    if (!await confirmBox('Delete this page?', '', 'Delete', true)) return;
-    DOC.pages.splice(ED.i, 1); saveDraftSoon();
+    if (DOC.pages.length === 1 && !await confirmBox('Delete this page?', 'It is the only page, so the scan is discarded.', 'Delete', true)) return;
+    const at = ED.i, [gone] = DOC.pages.splice(at, 1); saveDraftSoon();
     if (!DOC.pages.length) { await clearDoc(); goHome(); return; }
-    openEditor(Math.min(ED.i, DOC.pages.length - 1));
+    openEditor(Math.min(at, DOC.pages.length - 1));
+    undoToast(`Page ${at + 1} deleted`, () => { DOC.pages.splice(at, 0, gone); saveDraftSoon(); openEditor(at); });
   }
 }
 
@@ -5345,10 +5404,11 @@ async function ocrBlob(blob, onP) {
 const TX = {};
 function openText(text, o = {}) {
   TX.orig = text; TX.back = o.back || goHome; TX.name = o.name || '';
-  $('#ocrText').value = text || ''; $('#txTitle').textContent = 'Text';
+  $('#ocrText').value = text || ''; $('#txTitle').textContent = 'Text'; txCount();
   if (!text) toast('No text found — try a clearer scan or the B&W filter');
   show('text');
 }
+function txCount() { const v = $('#ocrText').value, w = (v.match(/\S+/g) || []).length; $('#txCount').textContent = v.trim() ? `${w} word${w === 1 ? '' : 's'} · ${v.length} characters · tap to edit` : ''; }
 async function saveTextAs(kind) {
   const text = $('#ocrText').value;
   if (!text.trim()) { toast('There\'s no text to save'); return; }
@@ -5634,6 +5694,7 @@ function wire() {
   // text
   $('#txBack').onclick = () => TX.back();
   $('#txCopy').onclick = () => copyText($('#ocrText').value);
+  $('#ocrText').addEventListener('input', txCount);
   $('#txOrig').onclick = () => { $('#ocrText').value = TX.orig || ''; $('#txTitle').textContent = 'Text'; };
   $('#txShare').onclick = () => navigator.share ? navigator.share({text: $('#ocrText').value}).catch(() => {}) : copyText($('#ocrText').value);
   $('#txTxt').onclick = () => saveTextAs('txt');
@@ -5643,14 +5704,16 @@ function wire() {
     busy('Translating…'); try { const r = await api('translate', {text: t, to: k}); $('#ocrText').value = r.text; $('#txTitle').textContent = 'Text · ' + l; } catch (e) { toast(isNetErr(e) ? 'Translation needs internet' : e.message); } busy(false);
   }})));
   window.addEventListener('online', flushQueue);
-  const hs = $('#homeScroll'), ptr = $('#ptr'); let py = null, pd = 0;
-  hs.addEventListener('touchstart', e => { py = hs.scrollTop <= 0 ? e.touches[0].clientY : null; pd = 0; }, {passive: true});
-  hs.addEventListener('touchmove', e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); ptr.style.transition = 'none'; ptr.style.height = Math.min(70, pd * .45) + 'px'; }, {passive: true});
-  hs.addEventListener('touchend', async () => {
-    if (py == null) return; py = null; ptr.style.transition = '';
-    if (pd * .45 >= 52) { ptr.style.height = '46px'; ptr.classList.add('go'); await loadHome(); ptr.classList.remove('go'); }
-    ptr.style.height = '0';
-  });
+  const pull = (hs, ptr, fn) => { let py = null, pd = 0, hit = false;
+    hs.addEventListener('touchstart', e => { py = hs.scrollTop <= 0 ? e.touches[0].clientY : null; pd = 0; hit = false; }, {passive: true});
+    hs.addEventListener('touchmove', e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); ptr.style.transition = 'none'; ptr.style.height = Math.min(70, pd * .45) + 'px'; if (!hit && pd * .45 >= 52) { hit = true; buzz(8); } }, {passive: true});
+    hs.addEventListener('touchend', async () => {
+      if (py == null) return; py = null; ptr.style.transition = '';
+      if (pd * .45 >= 52) { ptr.style.height = '46px'; ptr.classList.add('go'); try { await fn(); } catch (e) {} ptr.classList.remove('go'); }
+      ptr.style.height = '0';
+    }); };
+  pull($('#homeScroll'), $('#ptr'), () => loadHome());
+  pull($('#ptrF').parentNode, $('#ptrF'), () => loadFiles());
   document.addEventListener('visibilitychange', () => { if (document.hidden && CUR === 'cam') stopCamera(); else if (!document.hidden && CUR === 'cam' && !CAM.stream) openCamera(CAM.mode, true); });
 }
 
