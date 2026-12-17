@@ -856,15 +856,42 @@ function detectByPaper(src, A) { // finds the bright, low-colour sheet (works wh
   } finally { [rgb, hsv, ch, vb, sm, vm, m, ct, hi].forEach(x => x.delete()); }
   return res;
 }
+function detectByBackground(src, A) { // learns the table/wall colour from the photo's border and finds the page that stands out
+  const cv = window.cv, rgb = new cv.Mat(), bl = new cv.Mat(), lab = new cv.Mat(), m = new cv.Mat(src.rows, src.cols, cv.CV_8UC1), ct = new cv.MatVector(), hi = new cv.Mat();
+  let res = null;
+  try {
+    cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); cv.medianBlur(rgb, bl, 21); cv.cvtColor(bl, lab, cv.COLOR_RGB2Lab);
+    const W = lab.cols, H = lab.rows, d = lab.data, b = Math.max(3, Math.round(Math.min(W, H) * .03));
+    const r0 = [], r1 = [], r2 = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y < b || y >= H - b || x < b || x >= W - b) { const i = (y * W + x) * 3; r0.push(d[i]); r1.push(d[i + 1]); r2.push(d[i + 2]); }
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    const m0 = med(r0), m1 = med(r1), m2 = med(r2);
+    const dist = new Float32Array(W * H);
+    for (let i = 0, j = 0; i < dist.length; i++, j += 3) { const a = d[j] - m0, c = d[j + 1] - m1, e = d[j + 2] - m2; dist[i] = Math.sqrt(a * a + c * c + e * e); }
+    const cen = []; for (let y = Math.floor(H / 3); y < 2 * H / 3; y += 2) for (let x = Math.floor(W / 3); x < 2 * W / 3; x += 2) cen.push(dist[y * W + x]);
+    const tau = Math.max(8, med(cen) * .5);
+    const md = m.data; for (let i = 0; i < dist.length; i++) md[i] = dist[i] > tau ? 255 : 0;
+    const k1 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)), k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(15, 15));
+    cv.morphologyEx(m, m, cv.MORPH_OPEN, k1); cv.morphologyEx(m, m, cv.MORPH_CLOSE, k2); k1.delete(); k2.delete();
+    cv.findContours(m, ct, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+    const center = new cv.Point(W / 2, H / 2);
+    for (let i = 0; i < ct.size(); i++) {
+      const c = ct.get(i);
+      if (cv.pointPolygonTest(c, center, false) >= 0) { const a = cv.contourArea(c); if (a > A * .12 && a < A * .98) { res = quadFromContour(c); if (quadArea(res) > A * .98) res = null; } }
+      c.delete();
+    }
+  } finally { [rgb, bl, lab, m, ct, hi].forEach(x => x.delete()); }
+  return res;
+}
 function detectQuad(canvas) {
   const cv = window.cv, src = cv.imread(canvas), A = src.rows * src.cols;
-  let e = null, p = null;
+  let e = null, p = null, g = null;
   try { e = detectByEdges(src, A); } catch (err) {}
   try { p = detectByPaper(src, A); } catch (err) {}
+  try { g = detectByBackground(src, A); } catch (err) {}
   src.delete();
-  let q = e;
-  if (!e) q = p;
-  else if (p && quadArea(p) > quadArea(e) * 1.3) q = p; // edges only found a box inside the page
+  let q = e; // sharp edges are the most precise; the other two step in when edges miss or only find a box inside the page
+  for (const c of [p, g]) if (c && (!q || quadArea(c) > quadArea(q) * 1.3)) q = c;
   return q ? orderPts(q) : null;
 }
 function warpMat(src, q) {
@@ -903,26 +930,42 @@ function autoLevels(m) { // stretch contrast per page: darkest 0.5% → black, b
   if (hi - lo < 40) return;
   const a = 255 / (hi - lo); m.convertTo(m, -1, a, -lo * a);
 }
+function crispDoc(src, color) { // studio-grade document look: pure white paper, deep ink, razor-sharp text
+  const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
+  cv.split(src, mv);
+  for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
+  cv.merge(rv, rgb); mv.delete(); rv.delete();
+  autoLevels(rgb);
+  const lab = new cv.Mat(); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab); rgb.delete();
+  const ch = new cv.MatVector(); cv.split(lab, ch);
+  const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
+  const curve = new Uint8Array(256); for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / 232), 1.6) * 255); // paper → white, ink → darker
+  const Ld = Lc.data; for (let i = 0; i < Ld.length; i++) Ld[i] = curve[Ld[i]];
+  const sc = Math.max(Lc.cols, Lc.rows) / 3000;
+  sharpen(Lc, .45, 6 * sc);   // clarity
+  sharpen(Lc, 1.1, Math.max(.6, sc)); // fine edges
+  let out;
+  if (color) {
+    const Ad = A.data, Bd = B.data, L2 = Lc.data;
+    for (let i = 0; i < L2.length; i++) { // keep colour on ink, logos and stamps; remove colour casts from paper
+      let w = (245 - L2[i]) / 45; w = w < 0 ? 0 : w > 1 ? 1.3 : w * 1.3;
+      Ad[i] = Math.max(0, Math.min(255, 128 + (Ad[i] - 128) * w)); Bd[i] = Math.max(0, Math.min(255, 128 + (Bd[i] - 128) * w));
+    }
+    const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
+    cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
+  } else { out = Lc.clone(); }
+  [lab, ch, Lc, A, B].forEach(x => x.delete());
+  return out;
+}
 function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
   const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
     for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
     cv.merge(rv, out); mv.delete(); rv.delete(); };
   if (f === 'lighten') { src.convertTo(out, -1, 1.1, 24); sharpen(out, .3); return out; }
-  if (f === 'gray') { // clean grayscale: even lighting, deep text, white paper
-    const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
-    const fl = flattenCh(g); fl.copyTo(out); autoLevels(out); out.convertTo(out, -1, 1.08, -12); sharpen(out, .5); g.delete(); fl.delete(); return out;
-  }
+  if (f === 'gray') { out.delete(); return crispDoc(src, false); }
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
-  if (f === 'magic') {
-    flat3();
-    autoLevels(out); out.convertTo(out, -1, 1.1, -16);
-    const hsv = new cv.Mat(); cv.cvtColor(out, hsv, cv.COLOR_RGB2HSV);
-    const hv = new cv.MatVector(); cv.split(hsv, hv); const sat = hv.get(1); sat.convertTo(sat, -1, 1.28, 0); hv.set(1, sat);
-    cv.merge(hv, hsv); cv.cvtColor(hsv, out, cv.COLOR_HSV2RGB); sat.delete(); hv.delete(); hsv.delete();
-    sharpen(out, .6);
-    return out;
-  }
+  if (f === 'magic') { out.delete(); return crispDoc(src, true); }
   if (f === 'bw') { // crisp black & white: block size follows the page size, smoothed so letters aren't jagged
     const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
     const fl = flattenCh(g); cv.GaussianBlur(fl, fl, new cv.Size(3, 3), 0);
@@ -964,9 +1007,12 @@ async function _getWarp(p) {
   cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
   let w = rgb;
   if (!isFull(p)) { w = warpMat(rgb, p.corners); rgb.delete(); }
-  const mx = 4000, mn = 2000, L = Math.max(w.cols, w.rows);
+  const mx = 4000, mn = 3000, L = Math.max(w.cols, w.rows);
   if (L > mx) { const f = mx / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
-  else if (L < mn) { const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_CUBIC); w.delete(); w = r; } // small photo: upscale so text stays crisp
+  else if (L < mn) { // smaller photo: high-quality upscale so text comes out crisp
+    const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
+    if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 7, 25, 7); w.delete(); w = d; } // smooth upscale/JPEG noise, keep edges
+  }
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
   return w;
