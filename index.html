@@ -696,6 +696,17 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .pill{border-radius:12px!important;border:1px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important;color:#fff!important}
 .pill.on{background:#E4C98E!important;color:#1D1F24!important;border-color:#E4C98E!important}
 .cambot{background:#000!important}
+
+/* receipts review */
+.rsum{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:16px;color:#fff;background:radial-gradient(120% 90% at 20% 0%,#2A2731 0%,#16151B 60%,#0F0F13 100%)}
+.rsum span{color:rgba(255,255,255,.65);font-size:13px}.rsum b{font:700 22px/1 Onest,sans-serif;letter-spacing:-.02em}
+.rcard{display:flex;gap:12px;padding:12px;margin-bottom:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.rcard img{width:64px;height:88px;object-fit:cover;object-position:top;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line);flex-shrink:0}
+.rfields{flex:1;min-width:0;display:grid;gap:8px}
+.rfields label{display:grid;gap:3px}
+.rfields span{font-size:12px;font-weight:600;color:var(--s)}
+.rfields input,.rfields select{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:15px;width:100%;min-width:0}
+.rrow{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
 </style>
 </head>
 <body>
@@ -1502,6 +1513,7 @@ function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (p
   for (let i = 0; i < 256; i++) { const y = Math.min(1, Math.max(0, (i - bp) / (wp - bp))); c[i] = Math.round(Math.pow(y, 1.35) * 255); }
   return c;
 }
+const nearCorner = (x, y, w, h, W, H) => (x < .06 * W || x + w > .94 * W) && (y < .06 * H || y + h > .94 * H) && w < .12 * W && h < .12 * H; // pins/clips sit right at a corner
 const inCorner = (x, y, w, h, W, H) => (x + w < .14 * W || x > .86 * W) && (y + h < .14 * H || y > .86 * H) && w < .12 * W && h < .12 * H;
 function foldClean(Lc, Lpre, A, B) { // fold/crease lines across the page: long, thin, perfectly straight, colourless and much fainter than the ink → white
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), sp = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
@@ -1541,6 +1553,8 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
   if (A) { const a2 = new cv.Mat(), b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
     const id = ink.data, ad = a2.data, bd2 = b2.data; for (let i = 0; i < id.length; i++) { const x = ad[i] - 128, y = bd2[i] - 128; if (x * x + y * y > 144) id[i] = 0; } a2.delete(); b2.delete(); } // real colour is content, never an edge shadow
   const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, W = sm.cols, H = sm.rows, m = Math.max(2, Math.round(.015 * Math.max(W, H))), band = .06 * Math.max(W, H);
+  const _as = [], _hs = []; for (let i = 1; i < n; i++) { const a0 = sd[i * 5 + 4]; if (a0 > 15 && sd[i * 5 + 3] < .06 * H) { _as.push(a0); _hs.push(sd[i * 5 + 3]); } }
+  const medA = medArr(_as) || 50, medH = medArr(_hs) || 10; // typical letter size on this page
   const zone = new Uint8Array(n), soft = new Uint8Array(n), kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ld0[y * W + x]; if (!c) continue; if (x < .15 * W) inL[c]++; if (x > .85 * W) inR[c]++; if (y < .15 * H) inT[c]++; if (y > .85 * H) inB[c]++; }
   for (let i = 1; i < n; i++) {
@@ -1555,7 +1569,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
         ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H) && (soft[i] = 1)) || // thin fold/edge lines (faint pixels only)
         (touchV && touchH && fill > .2 && a > .002 * W * H) ||
         (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H)) ||
-        (inCorner(x, y, w, hh, W, H) && fill > .25 && a > .0003 * W * H)) kill[i] = 1;                          // push-pins, clips, tape in the corners
+        ((nearCorner(x, y, w, hh, W, H) || inCorner(x, y, w, hh, W, H)) && fill > (hh > 3 * medH ? .3 : .45) && a > Math.max(.0004 * W * H, 6 * medA) && hh > 2.2 * medH && w < 2.5 * hh && hh < 2.5 * w)) kill[i] = 1; // much bigger than a letter: a pin, not text                          // push-pins, clips, tape in the corners
     if (kill[i] && !zone[i] && w > .5 * W && hh > .5 * H) soft[i] = 1; // huge merged blobs (junk touching text): remove only faint pixels
   }
   // colour objects that are not part of the page: pins/clips in the corners, fingers/hands coming in from the edge
@@ -1573,7 +1587,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
       for (let i = 1; i < on; i++) {
         const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
         const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
-        if (corner ? ((inCorner(x, y, w, hh, W, H) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
+        if (corner ? (((inCorner(x, y, w, hh, W, H) || nearCorner(x, y, w, hh, W, H) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) || (touch && ((hh < .05 * H && w > .08 * W && (y <= m || y + hh >= H - m)) || (w < .05 * W && hh > .08 * H && (x <= m || x + w >= W - m))))) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
       }
       for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
     }
@@ -2038,12 +2052,110 @@ const defaultCat = () => DOC.category || ST.lastCat || (CATS.find(c => c.name ==
 
 /* ================= tools ================= */
 function collageMenu() { menu('Collage', [{label: '2 per page (top & bottom)', icon: 'apps', fn: () => makeCollage(2)}, {label: '4 per page (2 × 2 grid)', icon: 'apps', fn: () => makeCollage(4)}]); }
+/* ===== Receipts → Excel: read store, date and total from each receipt, check them, save a sheet ===== */
+const RCATS = ['Food & drinks', 'Groceries', 'Transport & fuel', 'Utilities & bills', 'Office & supplies', 'Health', 'Shopping', 'Other'];
+const MONTHS = {jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12};
+function parseMoney(s) { const m = String(s).replace(/(\d)[Oo]/g, '$10').replace(/[Oo](\d)/g, '0$1').match(/-?\d{1,3}(?:[,\s]\d{3})*(?:\.\d{2})|-?\d+\.\d{2}/g); return m ? m.map(v => +v.replace(/[,\s]/g, '')).filter(v => isFinite(v)) : []; }
+function parseReceipt(text) {
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean), up = lines.map(l => l.toUpperCase());
+  // store: first line with real letters that isn't an address/receipt boilerplate
+  const skip = /(OFFICIAL RECEIPT|SALES INVOICE|INVOICE|RECEIPT|TIN|VAT REG|ADDRESS|TEL|PHONE|ST\.|STREET|CITY|BLDG|BRGY|DATE|TIME|CASHIER|TERMINAL|^#)/;
+  let store = ''; for (const l of lines.slice(0, 8)) { const L = l.toUpperCase(); if (/[A-Z]{3,}/i.test(l) && !skip.test(L) && l.replace(/[^A-Za-z]/g, '').length >= 3) { store = l.replace(/[^\w&'.\- ]/g, '').replace(/\s+/g, ' ').trim(); break; } }
+  // date: 12/17/2026, 2026-12-17, 17-Dec-2026, Dec 17, 2026, 17 December 2026
+  let date = '', m;
+  const all = lines.join(' ');
+  const norm = (y, mo, d) => { y = +y; if (y < 100) y += 2000; if (mo < 1 || mo > 12 || d < 1 || d > 31) return ''; return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+  if ((m = all.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/))) date = norm(m[1], +m[2], +m[3]);
+  else if ((m = all.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b/))) date = +m[1] > 12 ? norm(m[3], +m[2], +m[1]) : norm(m[3], +m[1], +m[2]);
+  else if ((m = all.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{2,4})\b/)) && MONTHS[m[1].slice(0, 3).toLowerCase()]) date = norm(m[3], MONTHS[m[1].slice(0, 3).toLowerCase()], +m[2]);
+  else if ((m = all.match(/\b(\d{1,2})[\s-]+([A-Za-z]{3,9})\.?[\s-]+(\d{2,4})\b/)) && MONTHS[m[2].slice(0, 3).toLowerCase()]) date = norm(m[3], MONTHS[m[2].slice(0, 3).toLowerCase()], +m[1]);
+  // total: amount on a TOTAL / AMOUNT DUE line (not subtotal / VAT / change / cash), else the largest amount
+  let total = 0, vat = 0;
+  const pick = re => { let best = null; up.forEach((L, i) => { if (re.test(L)) { const v = parseMoney(lines[i]).concat(i + 1 < lines.length && !parseMoney(lines[i]).length ? parseMoney(lines[i + 1]) : []); if (v.length) { const x = Math.max(...v); if (best == null || x > best) best = x; } } }); return best; };
+  total = pick(/(GRAND\s*TOTAL|TOTAL\s*AMOUNT|AMOUNT\s*DUE|TOTAL\s*DUE|AMOUNT\s*PAYABLE|NET\s*AMOUNT|^TOTAL\b|\bTOTAL\b(?!.*(SUB|ITEM|QTY|SAVINGS|DISCOUNT)))/) || 0;
+  if (!total) { const v = parseMoney(all); total = v.length ? Math.max(...v) : 0; }
+  vat = pick(/(\bVAT\b(?!\s*(REG|EXEMPT\s*SALES|ABLE\s*SALES|-?EXEMPT))|VAT\s*AMOUNT|12%\s*VAT)/) || 0; if (vat >= total) vat = 0;
+  // category from words on the receipt
+  const T = all.toUpperCase();
+  const cat = /(JOLLIBEE|MCDO|MCDONALD|STARBUCKS|CAFE|COFFEE|RESTAURANT|GRILL|PIZZA|KFC|CHOWKING|MANG INASAL|BURGER|TEA|BAKE|FOOD)/.test(T) ? 'Food & drinks'
+    : /(SUPERMARKET|GROCERY|PUREGOLD|SM SAVEMORE|SAVEMORE|ROBINSONS SUPER|WALTERMART|MARKET|7-ELEVEN|7 ELEVEN|MINISTOP|ALFAMART|LAWSON)/.test(T) ? 'Groceries'
+    : /(PETRON|SHELL|CALTEX|SEAOIL|PHOENIX|FUEL|GASOLINE|DIESEL|GRAB|ANGKAS|JOYRIDE|TOLL|PARKING|TAXI|LRT|MRT)/.test(T) ? 'Transport & fuel'
+    : /(MERALCO|MAYNILAD|MANILA WATER|PLDT|GLOBE|SMART|CONVERGE|BILL|ELECTRIC|WATER UTIL|INTERNET)/.test(T) ? 'Utilities & bills'
+    : /(NATIONAL BOOK|OFFICE|PRINT|PAPER|INK|SUPPLIES|HARDWARE|ACE HARDWARE|WILCON|HANDYMAN)/.test(T) ? 'Office & supplies'
+    : /(MERCURY|WATSONS|SOUTH STAR|ROSE PHARMACY|PHARMACY|DRUG|CLINIC|HOSPITAL|MEDICAL|LABORATORY)/.test(T) ? 'Health'
+    : /(SM STORE|UNIQLO|H&M|MALL|DEPARTMENT|SHOPEE|LAZADA)/.test(T) ? 'Shopping' : 'Other';
+  return {store: store || 'Unknown store', date, total: Math.round(total * 100) / 100, vat: Math.round(vat * 100) / 100, cat};
+}
+async function runReceipts() {
+  try {
+    const n = DOC.pages.length;
+    for (const [i, p] of DOC.pages.entries()) {
+      if (!p.proc) await renderPage(p);
+      if (!p.ocr) { busy(`Reading receipt ${i + 1}/${n}…`, i / n); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading receipt ${i + 1}/${n}…`, (i + pr) / n)); }
+      if (!p.rc) p.rc = parseReceipt(p.ocr.text);
+    }
+    busy(false); saveDraftSoon(); receiptSheet();
+  } catch (e) { busy(false); toast('Couldn\'t read the receipts: ' + e.message); }
+}
+function receiptSheet() {
+  const fmt = v => (+v || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const sum = h('b', {}), upd = () => { sum.textContent = '₱ ' + fmt(DOC.pages.reduce((a, p) => a + (+p.rc.total || 0), 0)); };
+  const cards = DOC.pages.map((p, i) => {
+    const r = p.rc, inp = (k, attrs) => h('input', Object.assign({value: r[k], oninput: e => { r[k] = attrs.type === 'number' ? +e.target.value : e.target.value; upd(); saveDraftSoon(); }}, attrs));
+    return h('div', {class:'rcard'}, h('img', {src: p.url || '', alt: ''}),
+      h('div', {class:'rfields'},
+        h('label', {}, h('span', {}, 'Store'), inp('store', {})),
+        h('div', {class:'rrow'}, h('label', {}, h('span', {}, 'Date'), inp('date', {type:'date'})), h('label', {}, h('span', {}, 'Total ₱'), inp('total', {type:'number', step:'0.01', inputmode:'decimal'}))),
+        h('label', {}, h('span', {}, 'Category'), h('select', {onchange: e => { r.cat = e.target.value; saveDraftSoon(); }}, RCATS.map(c => h('option', {value: c, selected: c === r.cat}, c))))));
+  });
+  upd();
+  const month = h('input', {type:'checkbox', checked: true});
+  const close = sheet(`${DOC.pages.length} receipt${DOC.pages.length > 1 ? 's' : ''}`, h('div', {},
+    h('div', {class:'rsum'}, h('span', {}, 'Total of this batch'), sum),
+    h('p', {style:'color:var(--s);font-size:13px;margin:4px 2px 12px'}, 'Check each one — fix anything the scan read wrong.'), ...cards,
+    h('div', {class:'row', style:'padding:6px 2px;border:0'}, h('span', {class:'l'}, 'Also add this month\'s earlier receipts to the sheet'), h('label', {class:'tog'}, month, h('span'))),
+    h('button', {class:'btn p', style:'width:100%;margin-top:8px', onclick: async () => { close(); await saveReceipts(month.checked); }}, 'Save Excel + PDF to Drive')));
+}
+async function saveReceipts(withMonth) {
+  try {
+    const cat = await pickCategory(CATS.find(c => c.name === 'Receipts') ? 'Receipts' : defaultCat()); if (!cat) return;
+    const now = new Date(), ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, mName = now.toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
+    const pdfName = `Receipts ${stampText().replace(':', '.')}`;
+    const batch = DOC.pages.map((p, i) => ({date: p.rc.date, store: p.rc.store, cat: p.rc.cat, total: +p.rc.total || 0, vat: +p.rc.vat || 0, file: `${pdfName}.pdf p${i + 1}`, ym: (p.rc.date || '').slice(0, 7) || ym}));
+    const ledger = (await DB.get('ledger').catch(() => null)) || [];
+    const rows = (withMonth ? ledger.filter(r => r.ym === ym) : []).concat(batch).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    busy('Making the expense sheet…');
+    await loadScript(LIBS.xlsx);
+    const wb = XLSX.utils.book_new(), N = rows.length;
+    const data = [['Date', 'Store', 'Category', 'Total (₱)', 'VAT (₱)', 'Receipt'], ...rows.map(r => [r.date ? new Date(r.date + 'T00:00:00') : '', r.store, r.cat, r.total, r.vat || null, r.file])];
+    const ws = XLSX.utils.aoa_to_sheet(data, {cellDates: true});
+    XLSX.utils.sheet_add_aoa(ws, [['', '', 'TOTAL', {f: `SUM(D2:D${N + 1})`}, {f: `SUM(E2:E${N + 1})`}]], {origin: `A${N + 3}`});
+    for (let i = 2; i <= N + 3; i++) { ['D', 'E'].forEach(c => { if (ws[c + i]) ws[c + i].z = '#,##0.00'; }); if (ws['A' + i] && ws['A' + i].t === 'd') ws['A' + i].z = 'mmm d, yyyy'; }
+    ws['!cols'] = [{wch: 14}, {wch: 30}, {wch: 18}, {wch: 14}, {wch: 12}, {wch: 34}];
+    XLSX.utils.book_append_sheet(wb, ws, 'Receipts');
+    const sm = [['Category', 'Total (₱)', 'Receipts'], ...RCATS.map((c, i) => [c, {f: `SUMIF(Receipts!C2:C${N + 1},A${i + 2},Receipts!D2:D${N + 1})`}, {f: `COUNTIF(Receipts!C2:C${N + 1},A${i + 2})`}]), ['All', {f: `SUM(B2:B${RCATS.length + 1})`}, {f: `SUM(C2:C${RCATS.length + 1})`}]];
+    const ws2 = XLSX.utils.aoa_to_sheet(sm); for (let i = 2; i <= RCATS.length + 2; i++) if (ws2['B' + i]) ws2['B' + i].z = '#,##0.00'; ws2['!cols'] = [{wch: 20}, {wch: 14}, {wch: 10}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'By category');
+    const xb = new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    busy('Making the receipts PDF…');
+    const pdf = await buildPDF(DOC.pages, {pageSize: 'auto', quality: 'medium'}, QUAL.medium);
+    const ups = [[xb, `Expenses ${mName}${withMonth ? '' : ' (batch ' + stampText().slice(11).replace(':', '.') + ')'}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], [pdf, pdfName + '.pdf', 'application/pdf']];
+    let q = 0;
+    for (const [i, [blob, name, mime]] of ups.entries()) { busy(`Uploading ${i + 1}/2…`, i / 2); const r = await sendOrQueue('uploadFile', {name, mime, category: cat, data: await blobToB64(blob)}); if (r.queued) q++; }
+    await DB.set('ledger', ledger.concat(batch).slice(-2000));
+    busy(false);
+    const tot = rows.reduce((a, r) => a + r.total, 0);
+    toast(q ? 'Saved offline — uploads when you\'re back online' : `Saved to ${cat}: ${N} receipt${N > 1 ? 's' : ''}, ₱ ${tot.toLocaleString(undefined, {minimumFractionDigits: 2})}`, 3500);
+    await clearDoc(); goHome();
+  } catch (e) { busy(false); toast(e.message); }
+}
 function convertMenu(kind) { // run a tool on the current scan, or get pages first (scan / photos / PDF)
   const go = () => {
     if (kind === 'nomarks') { busy('Erasing marks…'); (async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = 'nomarks'; busy(`Erasing marks ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); show('doc'); renderDoc(); toast('Coloured pen & highlighter marks removed — printed text kept', 2600); })(); return; }
     if (kind === 'erase') { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'erase'), 300); return; }
     if (kind === 'wm') { openExport({F: {pdf: true}, wm: true, title: 'Add watermark'}); return; }
     if (kind === 'ts') { openExport({F: {pdf: true}, ts: true, title: 'Add date & time'}); return; }
+    if (kind === 'receipts') { runReceipts(); return; }
     if (kind === 'pn') { openExport({F: {pdf: true}, pn: true, title: 'Add page numbers'}); return; }
     openExport({F: {[kind]: true}, title: kind === 'xlsx' ? 'Save as Excel' : kind === 'pptx' ? 'Save as PowerPoint' : 'Save as Word / Google Doc'});
   };
@@ -2156,6 +2268,7 @@ function renderTools() {
       ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
       ['Remove Password', 'unlock', 'Save a locked PDF without it', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))]]],
     ['Convert', [
+      ['Receipts → Excel', 'download', 'Store, date & total into a sheet', () => convertMenu('receipts')],
       ['To Excel', 'table', 'Tables from a scan or PDF', () => convertMenu('xlsx')],
       ['To PowerPoint', 'slides', 'Each page as a slide', () => convertMenu('pptx')],
       ['To Word', 'edit', 'Editable text document', () => convertMenu('gdoc')]]],
