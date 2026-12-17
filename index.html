@@ -733,6 +733,65 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .phrow{display:flex;gap:8px;padding:4px 14px 6px;flex-wrap:wrap}
 #photo .tbar{background:#18181D!important;border-top:1px solid rgba(255,255,255,.06)}
 #photo .tb{color:rgba(255,255,255,.7)}#photo .tb.on{color:#E4C98E;background:rgba(228,201,142,.12)!important}
+
+/* design studio */
+#design.ink{background:#0F0F13}
+#design .top{background:#0F0F13!important;color:#fff;box-shadow:none}
+#design .ib{color:rgba(255,255,255,.85)}#design .ib.g{color:#E4C98E}
+.flipx svg{transform:scaleX(-1)}
+.dname{flex:1;min-width:0;color:#fff;font-weight:650;font-size:17px;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstage{flex:1;min-height:0;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(80% 60% at 50% 40%,#1E1D24,#0F0F13)}
+.dwrap{position:relative;touch-action:none;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#dCv{width:100%;height:100%;display:block}
+.dgv,.dgh{position:absolute;display:none;pointer-events:none;background:#E46BB0}
+.dgv{left:50%;top:0;bottom:0;width:1px}.dgh{top:50%;left:0;right:0;height:1px}
+.dsel{position:absolute;display:none;pointer-events:none;outline:1.5px solid #E4C98E;outline-offset:3px;transform-origin:center}
+.dh{position:absolute;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #E4C98E,0 2px 8px rgba(0,0,0,.4)}
+.dh::after{content:'';position:absolute;inset:-12px}
+.dh.sc{right:-15px;bottom:-15px;z-index:2}
+.dsel.shorty .wr,.dsel.narrow .hb{display:none}
+.dh.wr{right:-14px;top:50%;margin-top:-13px;width:10px;height:26px;border-radius:6px}
+.dh.hb{bottom:-14px;left:50%;margin-left:-13px;width:26px;height:10px;border-radius:6px}
+.dh.rot{top:-46px;left:50%;margin-left:-11px}
+.dh.rot::before{content:'';position:absolute;left:10px;top:22px;width:1.5px;height:18px;background:#E4C98E}
+.dsel[data-t=text] .hb,.dsel[data-t=line] .hb{display:none}
+.dpanel{min-height:110px}
+.dsub:empty{display:none}.dsub{padding-bottom:6px}
+.phchip.danger{color:#F08A76}
+.dtxs{gap:8px}
+.dtx{flex:0 0 auto;min-width:118px;height:70px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;white-space:nowrap}
+.dshp{flex:0 0 auto;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#E4C98E;font-size:11.5px}
+.dshp svg{width:56px;height:56px;padding:8px;border-radius:14px;background:rgba(255,255,255,.07)}.dshp span{color:rgba(255,255,255,.7)}
+.dsw{gap:8px;padding-bottom:10px}
+.swt{flex:0 0 auto;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.swt.on{box-shadow:0 0 0 2.5px #18181D,0 0 0 4.5px #E4C98E}
+.swt.grad{border-radius:12px;width:46px}
+.swt.none{background:linear-gradient(135deg,transparent 46%,#F08A76 46% 54%,transparent 54%),#2A2A31}
+.swt.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fd4,#4f6,#4df,#64f,#f4d,#f44)}
+.swt.cust input{position:absolute;inset:-8px;opacity:0;width:60px;height:60px}
+.dfont{flex:0 0 auto;min-width:84px;height:62px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.07);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dfont b{font-size:22px;font-weight:400;line-height:1}.dfont span{font-size:11px;color:rgba(255,255,255,.65);font-family:Onest,sans-serif;white-space:nowrap}
+.dfont.on{background:#E4C98E;color:#1D1F24}.dfont.on span{color:#1D1F24}
+.dhint{color:rgba(255,255,255,.55);font-size:12.5px;padding:2px 16px 8px}
+#design .tbar{background:#18181D!important;border-top:1px solid rgba(255,255,255,.06);justify-content:flex-start}
+#design .tb{color:rgba(255,255,255,.7);min-width:68px}#design .tb.on{color:#E4C98E;background:rgba(228,201,142,.12)!important}
+.dpanel .dtpl{color:rgba(255,255,255,.75)}
+.dta{width:100%;min-height:120px;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;font-size:17px;resize:vertical;background:var(--bg)}
+.dtaw{display:flex;flex-direction:column;gap:12px;padding:4px 0 10px}
+.dsbody{flex:1;overflow-y:auto;padding:4px 0 calc(var(--sb) + 24px)}
+.dsh{font-size:19px;font-weight:700;padding:16px 18px 10px;letter-spacing:-.01em}
+.dsizes{gap:10px;padding:0 18px 6px}
+.dsize{flex:0 0 auto;width:112px;height:120px;border-radius:18px;background:var(--card);box-shadow:0 1px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 6px;gap:3px}
+.dsize i{display:block;border-radius:4px;background:linear-gradient(135deg,#F5EFE2,#E3D2AE);box-shadow:inset 0 0 0 1.5px #C9A867;margin-bottom:auto;margin-top:6px}
+.dsize b{font-size:12.5px;font-weight:600;line-height:1.15;text-align:center}.dsize small{font-size:11px;color:var(--ink2)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 18px}
+.dtpl{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;text-align:left;position:relative;flex:0 0 auto}
+.dthumb{aspect-ratio:1;border-radius:16px;background:#E9E6DF;display:grid;place-items:center;overflow:hidden;padding:10px;width:100%}
+.dthumb canvas,.dthumb img{max-width:100%;max-height:100%;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.phstrip .dtpl{width:var(--s,120px)}
+.dpanel .dthumb{background:rgba(255,255,255,.06);padding:6px}
+.dmine{gap:12px;padding:0 18px}.dmine .dtpl{width:128px}
+.dmore{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}.dmore svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -899,6 +958,26 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
   </div>
 </section>
 
+<!-- DESIGN STUDIO -->
+<section id="dstart" class="screen">
+  <div class="top"><button class="ib" id="dsBack" data-ic="back" aria-label="Back"></button><h1>Design</h1></div>
+  <div class="dsbody" id="dsBody"></div>
+</section>
+<section id="design" class="screen ink">
+  <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="ib g" id="dSave" data-ic="check" aria-label="Save"></button></div>
+  <div class="dstage" id="dStage"><div class="dwrap" id="dWrap"><canvas id="dCv"></canvas><div class="dgv" id="dGV"></div><div class="dgh" id="dGH"></div>
+    <div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh sc" data-h="sc"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
+  <div class="phpanel dpanel" id="dPanel"></div>
+  <div class="tbar" id="dBar">
+    <button class="tb" data-p="templates"><span data-ic="design"></span>Templates</button>
+    <button class="tb on" data-p="text"><span data-ic="text"></span>Text</button>
+    <button class="tb" data-p="photos"><span data-ic="photo"></span>Photos</button>
+    <button class="tb" data-p="shapes"><span data-ic="crop"></span>Shapes</button>
+    <button class="tb" data-p="bg"><span data-ic="palette"></span>Background</button>
+    <button class="tb" data-p="resize"><span data-ic="tune"></span>Resize</button>
+  </div>
+</section>
+
 <!-- TEXT (OCR) -->
 <section id="text" class="screen">
   <div class="top"><button class="ib" id="txBack" data-ic="back"></button><h1 id="txTitle">Text</h1><button class="ib g" id="txCopy" data-ic="copy"></button></div>
@@ -939,6 +1018,10 @@ const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  align:'M3 21h18v-2H3v2zm4-4h10v-2H7v2zm-4-4h18v-2H3v2zm4-4h10V7H7v2zM3 3v2h18V3H3z',
+  up:'M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z',
+  down:'M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z',
+  design:'M12 2 2 7l10 5 10-5-10-5zm0 13.5L4.24 11.62 2 12.74l10 5 10-5-2.24-1.12L12 15.5zm0 4.5-7.76-3.88L2 17.24l10 5 10-5-2.24-1.12L12 20z',
   photo:'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z',
   eye:'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   flip:'M15 21h2v-2h-2v2zm4-12h2V7h-2v2zM3 5v14a2 2 0 0 0 2 2h4v-2H5V5h4V3H5a2 2 0 0 0-2 2zm16-2v2h2a2 2 0 0 0-2-2zm-8 20h2V1h-2v22zm8-6h2v-2h-2v2zM15 5h2V3h-2v2zm4 8h2v-2h-2v2zm0 8a2 2 0 0 0 2-2h-2v2z',
@@ -2336,6 +2419,437 @@ function initPhoto() {
   cv.addEventListener('pointermove', e => { if (!st) return; const r = cv.getBoundingClientRect(); PH.s.px = Math.max(-1, Math.min(1, st[2] - (e.clientX - st[0]) / r.width * 2)); PH.s.py = Math.max(-1, Math.min(1, st[3] - (e.clientY - st[1]) / r.height * 2)); phRender(true); });
   cv.addEventListener('pointerup', () => { if (st) { st = null; phPanel('crop'); phRender(); } });
 }
+/* ===== Design studio (Canva-style): templates, text, photos, shapes, backgrounds — all free, all on the phone ===== */
+const DFONTS = ['Onest', 'Montserrat', 'Poppins', 'Bebas Neue', 'Anton', 'Playfair Display', 'DM Serif Display', 'Cormorant Garamond', 'Great Vibes', 'Caveat'];
+const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600]};
+const DCOLORS = ['#FFFFFF', '#F4F4F1', '#FAF6EE', '#1D1F24', '#000000', '#4C5059', '#9C7A3C', '#C9A867', '#E2472F', '#B5172F', '#FF8FAB', '#D94F78', '#FFC75F', '#FFD23F', '#FF7B54', '#8ED1FC', '#2F558A', '#2D6E63', '#1F2A24', '#B8E986', '#5A4A9A', '#7A4B5C'];
+const DGRADS = [['#E2472F', '#B5172F', 135], ['#2A2731', '#0F0F13', 160], ['#FFF1E6', '#FFD6E0', 180], ['#FFD23F', '#FF7B54', 135], ['#8ED1FC', '#2F558A', 160], ['#B8E986', '#2D6E63', 150], ['#F5EFE2', '#C9A867', 180], ['#EEECF7', '#5A4A9A', 160], ['#FAF6EE', '#E9DCC3', 180], ['#1F2A24', '#0E1411', 180]];
+let fontsP = null;
+function dFonts() {
+  if (!fontsP) fontsP = new Promise(res => {
+    const done = () => Promise.all([...DFONTS.flatMap(f => ['400', '700'].map(w => `${w} 40px "${f}"`)), 'italic 400 40px "Playfair Display"', 'italic 500 40px "Cormorant Garamond"', '800 40px "Montserrat"', '600 40px "Montserrat"', '800 40px "Poppins"'].map(f => document.fonts.load(f).catch(() => {}))).then(res);
+    const l = h('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=DM+Serif+Display:ital@0;1&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;800&display=swap'});
+    l.onload = done; l.onerror = () => res(); document.head.append(l); setTimeout(res, 8000);
+  });
+  return fontsP;
+}
+// element makers
+const DTX = (text, x, y, w, size, font, o = {}) => Object.assign({t: 'text', text, x, y, w, h: 0, size, font, weight: 400, color: '#1D1F24', align: 'center', lh: 1.2, ls: 0, rot: 0, op: 1}, o);
+const DRC = (x, y, w, h, o = {}) => Object.assign({t: 'rect', x, y, w, h, fill: '#1D1F24', stroke: '', sw: 0, r: 0, rot: 0, op: 1}, o);
+const DEP = (x, y, w, h, o = {}) => Object.assign({t: 'ellipse', x, y, w, h, fill: '#1D1F24', stroke: '', sw: 0, rot: 0, op: 1}, o);
+const DLN = (x, y, w, o = {}) => Object.assign({t: 'line', x, y, w, h: o.sw || 4, sw: o.sw || 4, color: '#1D1F24', rot: 0, op: 1}, o);
+const DIM = (x, y, w, h, o = {}) => Object.assign({t: 'image', x, y, w, h, src: '', r: 0, look: 'none', rot: 0, op: 1}, o);
+const DM8 = 'Montserrat';
+const DTEMPLATES = [
+  ['Big sale', 'post', {type: 'grad', c1: '#E2472F', c2: '#B5172F', angle: 135}, [
+    DEP(640, -180, 640, 640, {fill: '#FFFFFF', op: .08}), DEP(-200, 700, 560, 560, {fill: '#FFFFFF', op: .06}),
+    DTX('Weekend', 90, 150, 900, 54, DM8, {weight: 800, ls: 260, upper: true, color: '#FFE3B3'}),
+    DTX('SALE', 40, 215, 1000, 400, 'Bebas Neue', {color: '#FFFFFF', lh: .95}),
+    DTX('Up to 50% off', 90, 610, 900, 66, DM8, {weight: 800, upper: true, color: '#FFFFFF'}),
+    DRC(340, 760, 400, 100, {r: 50, fill: '#FFE3B3'}), DTX('Shop now', 340, 782, 400, 46, DM8, {weight: 700, color: '#B5172F'}),
+    DTX('December 20–21 only', 90, 930, 900, 38, DM8, {weight: 500, color: '#FFFFFF', op: .85})]],
+  ['Birthday invite', 'story', {type: 'grad', c1: '#FFF1E6', c2: '#FFD6E0', angle: 180}, [
+    DEP(130, 170, 170, 200, {fill: '#FF8FAB'}), DEP(800, 110, 190, 220, {fill: '#FFC75F'}), DEP(560, 250, 130, 155, {fill: '#8ED1FC'}),
+    DEP(90, 1640, 200, 200, {fill: '#B8E986', op: .7}), DEP(820, 1560, 260, 260, {fill: '#FF8FAB', op: .45}), DEP(700, 1780, 90, 90, {fill: '#FFC75F'}),
+    DTX('You\'re invited to', 90, 540, 900, 50, DM8, {weight: 600, color: '#7A4B5C', ls: 40}),
+    DTX('Mia\'s', 90, 610, 900, 230, 'Great Vibes', {color: '#D94F78', lh: 1.15}),
+    DTX('7th Birthday', 60, 880, 960, 200, 'Bebas Neue', {color: '#3A2A4F', lh: .95}),
+    DLN(440, 1110, 200, {color: '#D94F78', sw: 6}),
+    DTX('Saturday, January 10\n2:00 PM', 90, 1170, 900, 56, DM8, {weight: 700, color: '#3A2A4F', lh: 1.3}),
+    DTX('Party Hall, Quezon City', 90, 1345, 900, 46, DM8, {weight: 500, color: '#7A4B5C'}),
+    DTX('RSVP to Ana: 0917 123 4567', 90, 1435, 900, 38, DM8, {weight: 500, color: '#7A4B5C'})]],
+  ['Save the date', 'invite', {type: 'solid', c1: '#FAF6EE'}, [
+    DRC(70, 70, 1360, 1960, {fill: '', stroke: '#B89660', sw: 4}), DRC(100, 100, 1300, 1900, {fill: '', stroke: '#B89660', sw: 1.5}),
+    DTX('Save the date', 100, 390, 1300, 64, 'Cormorant Garamond', {weight: 700, upper: true, ls: 280, color: '#8A6A2E'}),
+    DTX('Ana & Marco', 100, 560, 1300, 230, 'Great Vibes', {color: '#3B3127', lh: 1.15}),
+    DLN(600, 900, 300, {color: '#B89660', sw: 3}),
+    DTX('06 . 14 . 2027', 100, 975, 1300, 110, 'Cormorant Garamond', {weight: 500, ls: 60, color: '#3B3127'}),
+    DTX('Tagaytay, Philippines', 100, 1150, 1300, 64, 'Cormorant Garamond', {weight: 500, italic: true, color: '#6B5A45'}),
+    DTX('Formal invitation to follow', 100, 1700, 1300, 40, DM8, {weight: 500, upper: true, ls: 200, color: '#8A6A2E'})]],
+  ['Quote post', 'post', {type: 'grad', c1: '#2A2731', c2: '#0F0F13', angle: 160}, [
+    DTX('“', 90, 70, 900, 340, 'Playfair Display', {weight: 700, color: '#C9A867', lh: 1}),
+    DTX('Every moment is precious. Make it count.', 110, 400, 860, 68, 'Playfair Display', {italic: true, color: '#F4F4F1', lh: 1.3}),
+    DLN(480, 720, 120, {color: '#C9A867', sw: 4}),
+    DTX('Scaviar', 90, 765, 900, 34, DM8, {weight: 600, upper: true, ls: 300, color: '#C9A867'})]],
+  ['Business card', 'card', {type: 'solid', c1: '#FFFFFF'}, [
+    DEP(800, -140, 380, 380, {fill: '#F5EFE2'}), DRC(0, 0, 22, 600, {fill: '#9C7A3C'}),
+    DTX('Juan Dela Cruz', 90, 140, 860, 64, DM8, {weight: 800, align: 'left'}),
+    DTX('Sales Manager', 90, 228, 860, 34, DM8, {weight: 500, align: 'left', color: '#9C7A3C'}),
+    DLN(90, 305, 120, {sw: 3}),
+    DTX('0917 123 4567\njuan@email.com\nQuezon City, Metro Manila', 90, 345, 860, 30, DM8, {weight: 500, align: 'left', lh: 1.6, color: '#4C5059'})]],
+  ['Notice', 'a4', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 1240, 330, {fill: '#1D1F24'}),
+    DTX('NOTICE', 100, 56, 1040, 230, 'Bebas Neue', {color: '#FFFFFF', lh: .95, ls: 40}),
+    DTX('Scheduled Maintenance', 60, 440, 1120, 70, DM8, {weight: 800}),
+    DTX('Aircon units in this area will be serviced. Please expect a temporary shutdown during the schedule below.', 140, 580, 960, 42, DM8, {weight: 500, lh: 1.45, color: '#4C5059'}),
+    DRC(170, 880, 900, 340, {r: 28, fill: '#F4F1E8'}),
+    DTX('Date: December 20, 2026\nTime: 8:00 AM – 5:00 PM\nArea: 3rd floor offices', 240, 930, 780, 50, DM8, {weight: 600, align: 'left', lh: 1.6}),
+    DTX('We apologize for the inconvenience. Thank you for your understanding.', 140, 1320, 960, 38, DM8, {weight: 500, lh: 1.45, color: '#4C5059'}),
+    DTX('Building Administration', 100, 1560, 1040, 40, DM8, {weight: 700, color: '#9C7A3C'})]],
+  ['Property for sale', 'portrait', {type: 'solid', c1: '#F4F4F1'}, [
+    DIM(0, 0, 1080, 820),
+    DRC(60, 740, 420, 120, {r: 18, fill: '#9C7A3C'}), DTX('For sale', 60, 769, 420, 52, DM8, {weight: 800, upper: true, ls: 120, color: '#FFFFFF'}),
+    DTX('Modern 3-Bedroom House', 60, 915, 960, 66, DM8, {weight: 800, align: 'left'}),
+    DTX('Quezon City  •  150 sqm  •  2-car garage', 60, 1010, 960, 34, DM8, {weight: 500, align: 'left', color: '#4C5059'}),
+    DTX('₱12,500,000', 60, 1090, 960, 76, DM8, {weight: 800, align: 'left', color: '#9C7A3C'}),
+    DTX('Message us to book a viewing', 60, 1215, 960, 34, DM8, {weight: 600, align: 'left'})]],
+  ['Café menu', 'a4', {type: 'solid', c1: '#1F2A24'}, [
+    DTX('Kapehan', 100, 110, 1040, 160, 'DM Serif Display', {color: '#F3E9D2'}),
+    DTX('Coffee & pastries', 100, 310, 1040, 34, DM8, {weight: 600, upper: true, ls: 340, color: '#C9A867'}),
+    DLN(520, 390, 200, {color: '#C9A867', sw: 3}),
+    DTX('Coffee', 140, 470, 960, 40, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
+    ...[['Barako', 120], ['Spanish Latte', 160], ['Iced Mocha', 170], ['Matcha Latte', 175]].flatMap(([n, p], i) => [DTX(n, 140, 550 + i * 90, 700, 54, 'DM Serif Display', {color: '#F3E9D2', align: 'left'}), DTX(String(p), 840, 556 + i * 90, 260, 46, DM8, {weight: 600, color: '#F3E9D2', align: 'right'})]),
+    DTX('Pastries', 140, 960, 960, 40, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
+    ...[['Ensaymada', 85], ['Pandesal (6 pcs)', 60], ['Ube Cheese Roll', 95], ['Banana Loaf', 90]].flatMap(([n, p], i) => [DTX(n, 140, 1040 + i * 90, 700, 54, 'DM Serif Display', {color: '#F3E9D2', align: 'left'}), DTX(String(p), 840, 1046 + i * 90, 260, 46, DM8, {weight: 600, color: '#F3E9D2', align: 'right'})]),
+    DTX('Open daily  7 AM – 9 PM', 100, 1560, 1040, 36, DM8, {weight: 500, color: '#C9A867'})]],
+  ['Photo collage', 'post', {type: 'solid', c1: '#FFFFFF'}, [
+    DIM(20, 20, 510, 510, {r: 18}), DIM(550, 20, 510, 510, {r: 18}), DIM(20, 550, 510, 510, {r: 18}), DIM(550, 550, 510, 510, {r: 18}),
+    DEP(350, 350, 380, 380, {fill: '#FFFFFF'}),
+    DTX('Thank\nyou', 350, 420, 380, 120, 'Great Vibes', {color: '#9C7A3C', lh: 1})]],
+  ['YouTube thumbnail', 'yt', {type: 'grad', c1: '#FFD23F', c2: '#FF7B54', angle: 135}, [
+    DIM(700, 0, 580, 720),
+    DTX('5 tips', 60, 80, 620, 260, 'Bebas Neue', {color: '#1D1F24', align: 'left', lh: .9}),
+    DTX('to save money every month', 60, 330, 600, 70, DM8, {weight: 800, color: '#FFFFFF', align: 'left', lh: 1.1, shadow: true}),
+    DRC(60, 580, 180, 80, {r: 14}), DTX('NEW', 60, 593, 180, 44, DM8, {weight: 800, color: '#FFD23F'})]],
+  ['Announcement', 'story', {type: 'grad', c1: '#2A2731', c2: '#0F0F13', angle: 180}, [
+    DEP(-260, -200, 900, 900, {fill: '#C9A867', op: .12}), DEP(560, 1400, 800, 800, {fill: '#C9A867', op: .08}),
+    DTX('Big news', 90, 620, 900, 46, DM8, {weight: 600, upper: true, ls: 360, color: '#C9A867'}),
+    DTX('We\'re opening a new branch', 90, 710, 900, 120, 'DM Serif Display', {color: '#F4F4F1', lh: 1.1}),
+    DLN(440, 1150, 200, {color: '#C9A867', sw: 4}),
+    DTX('Grand opening on January 15', 90, 1210, 900, 50, DM8, {weight: 600, color: '#F4F4F1'}),
+    DTX('See you there!', 90, 1300, 900, 90, 'Caveat', {weight: 700, color: '#C9A867'})]],
+  ['Presentation title', 'slide', {type: 'grad', c1: '#F5EFE2', c2: '#FFFFFF', angle: 120}, [
+    DRC(120, 300, 14, 400, {fill: '#9C7A3C'}),
+    DTX('Quarterly Report', 180, 320, 1400, 140, 'Playfair Display', {weight: 700, align: 'left'}),
+    DTX('Results, highlights and next steps', 180, 510, 1400, 56, DM8, {weight: 500, align: 'left', color: '#4C5059'}),
+    DTX('December 2026', 180, 640, 1400, 40, DM8, {weight: 700, upper: true, ls: 200, align: 'left', color: '#9C7A3C'}),
+    DEP(1480, 640, 700, 700, {fill: '#C9A867', op: .18})]]
+];
+const DS = {D: null, sel: null, hist: [], fut: [], tab: 'text', sub: null, vk: 1, lastTap: 0};
+let duid = 1; const did = () => 'e' + Date.now().toString(36) + (duid++);
+function dNew(sizeKey, tpl) {
+  const [label, W, H] = DSIZES[sizeKey], T = tpl ? JSON.parse(JSON.stringify(tpl)) : null;
+  return {id: 'd' + Date.now().toString(36), name: T ? T[0] : label, size: sizeKey, W, H, bg: T ? T[2] : {type: 'solid', c1: '#FFFFFF'}, els: (T ? T[3] : []).map(e => Object.assign(e, {id: did()})), at: Date.now()};
+}
+/* --- drawing --- */
+const DMC = document.createElement('canvas').getContext('2d');
+const dFont = e => `${e.italic ? 'italic ' : ''}${e.weight || 400} ${e.size}px "${e.font}", Onest, sans-serif`;
+function dLines(e, ctx = DMC) {
+  ctx.font = dFont(e); const lsp = (e.ls || 0) * e.size / 1000;
+  const meas = s => ctx.measureText(s).width + lsp * Math.max(0, [...s].length - 1);
+  const out = [];
+  for (const para of (e.upper ? e.text.toUpperCase() : e.text).split('\n')) {
+    let line = '';
+    for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (line && meas(t) > e.w) { out.push(line); line = w; } else line = t; }
+    out.push(line);
+  }
+  return {lines: out, meas, lsp};
+}
+function dTextH(e) { if (e.t === 'text') e.h = dLines(e).lines.length * e.size * e.lh; return e.h; }
+function rrect(c, x, y, w, hh, r) { r = Math.max(0, Math.min(r || 0, w / 2, hh / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const DIMG = {};
+const dKey = (src, look) => src.length + ':' + src.slice(-48) + ':' + (look || 'none');
+function dImgP(src, look) {
+  const k = dKey(src, look);
+  if (!DIMG[k]) { const rec = DIMG[k] = {}; rec.p = new Promise(res => { const im = new Image(); im.onload = () => { rec.c = look && look !== 'none' ? phDevelop(im, Object.assign({}, PDEF, {look}), document.createElement('canvas')) : im; res(rec.c); }; im.onerror = () => res(null); im.src = src; }); rec.p.then(() => DS.D && dRender()); }
+  return DIMG[k].p;
+}
+const dImg = (src, look) => { if (!src) return null; const k = dKey(src, look); if (!DIMG[k]) dImgP(src, look); return DIMG[k].c || null; };
+function dCover(c, im, x, y, w, hh) { const s = Math.max(w / im.width, hh / im.height), sw = w / s, sh = hh / s; c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, hh); }
+function dDraw(c, D, k, opt = {}) {
+  c.save(); c.setTransform(k, 0, 0, k, 0, 0);
+  const b = D.bg;
+  if (b.type === 'grad') { const a = (b.angle ?? 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), r = (Math.abs(D.W * dx) + Math.abs(D.H * dy)) / 2, g = c.createLinearGradient(D.W / 2 - dx * r, D.H / 2 - dy * r, D.W / 2 + dx * r, D.H / 2 + dy * r); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); c.fillStyle = g; }
+  else c.fillStyle = b.c1 || '#FFFFFF';
+  c.fillRect(0, 0, D.W, D.H);
+  if (b.type === 'image' && b.src) { const im = dImg(b.src, b.look); if (im) dCover(c, im, 0, 0, D.W, D.H); if (b.dim) { c.fillStyle = `rgba(0,0,0,${b.dim / 100})`; c.fillRect(0, 0, D.W, D.H); } }
+  for (const e of D.els) {
+    if (e.hide) continue; dTextH(e);
+    c.save(); c.globalAlpha = e.op ?? 1; c.translate(e.x + e.w / 2, e.y + e.h / 2); c.rotate((e.rot || 0) * Math.PI / 180);
+    const w = e.w, hh = e.h, x = -w / 2, y = -hh / 2;
+    if (e.t === 'text') {
+      const {lines, meas, lsp} = dLines(e, c); c.fillStyle = e.color; c.textBaseline = 'middle';
+      if (e.shadow) { c.shadowColor = 'rgba(0,0,0,.38)'; c.shadowBlur = e.size * .16 * k; c.shadowOffsetY = e.size * .05 * k; }
+      lines.forEach((ln, i) => {
+        const lw = meas(ln), yy = y + (i + .5) * e.size * e.lh + e.size * .04;
+        let xx = e.align === 'left' ? x : e.align === 'right' ? x + w - lw : x + (w - lw) / 2;
+        if (!lsp) { c.fillText(ln, xx, yy); return; }
+        for (const ch of ln) { c.fillText(ch, xx, yy); xx += c.measureText(ch).width + lsp; }
+      });
+    } else if (e.t === 'rect' || e.t === 'ellipse') {
+      if (e.t === 'rect') rrect(c, x, y, w, hh, e.r); else { c.beginPath(); c.ellipse(0, 0, w / 2, hh / 2, 0, 0, Math.PI * 2); }
+      if (e.fill) { c.fillStyle = e.fill; c.fill(); }
+      if (e.sw && e.stroke) { c.strokeStyle = e.stroke; c.lineWidth = e.sw; c.stroke(); }
+    } else if (e.t === 'line') { c.fillStyle = e.color; rrect(c, x, -e.sw / 2, w, e.sw, e.sw / 2); c.fill(); }
+    else if (e.t === 'image') {
+      rrect(c, x, y, w, hh, e.r); c.save(); c.clip();
+      const im = dImg(e.src, e.look);
+      if (im) dCover(c, im, x, y, w, hh);
+      else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
+      c.restore();
+    }
+    c.restore();
+  }
+  c.restore();
+}
+/* --- editor view --- */
+let dT = 0;
+function dRender() {
+  if (!DS.D || CUR !== 'design') return;
+  cancelAnimationFrame(dT);
+  dT = requestAnimationFrame(() => {
+    const D = DS.D, st = $('#dStage'), cv = $('#dCv'), dpr = Math.min(3, devicePixelRatio || 1);
+    const vk = Math.min((st.clientWidth - 28) / D.W, (st.clientHeight - 28) / D.H); DS.vk = vk;
+    const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk);
+    $('#dWrap').style.width = cw + 'px'; $('#dWrap').style.height = chh + 'px';
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
+    dDraw(cv.getContext('2d'), D, vk * dpr);
+    dOverlay();
+  });
+}
+function dOverlay() {
+  const s = DS.sel, o = $('#dSel'); if (!s) { o.style.display = 'none'; return; }
+  dTextH(s); const vk = DS.vk;
+  Object.assign(o.style, {display: 'block', left: s.x * vk + 'px', top: s.y * vk + 'px', width: s.w * vk + 'px', height: Math.max(2, s.h * vk) + 'px', transform: `rotate(${s.rot || 0}deg)`});
+  o.dataset.t = s.t; o.classList.toggle('shorty', s.h * vk < 64); o.classList.toggle('narrow', s.w * vk < 64);
+}
+function dSelect(e) { DS.sel = e; DS.sub = null; dOverlay(); dPanel(); }
+function dPush() { DS.hist.push(JSON.stringify(DS.D)); if (DS.hist.length > 80) DS.hist.shift(); DS.fut = []; dDirty(); }
+function dRestore(json) { const selId = DS.sel && DS.sel.id; DS.D = JSON.parse(json); DS.sel = DS.D.els.find(e => e.id === selId) || null; dPanel(); dRender(); dDirty(); }
+let dSaveT = 0;
+function dDirty() { clearTimeout(dSaveT); dSaveT = setTimeout(dPersist, 800); }
+async function dPersist() {
+  clearTimeout(dSaveT); const D = DS.D; if (!D) return; D.at = Date.now();
+  const k = 260 / Math.max(D.W, D.H), c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), D, k, {final: true});
+  const list = (await DB.get('designs').catch(() => null)) || [], meta = {id: D.id, name: D.name, W: D.W, H: D.H, at: D.at, thumb: c.toDataURL('image/jpeg', .8)};
+  const i = list.findIndex(x => x.id === D.id); if (i >= 0) list[i] = meta; else list.unshift(meta);
+  list.sort((a, b) => b.at - a.at);
+  await DB.set('design:' + D.id, JSON.stringify(D)).catch(() => {}); await DB.set('designs', list).catch(() => {});
+}
+function dOpen(D) {
+  Object.assign(DS, {D, sel: null, hist: [], fut: [], tab: 'text', sub: null});
+  show('design'); $('#dName').textContent = D.name; dPanel(); dRender();
+  dFonts().then(() => { DS.D && D.els.forEach(dTextH); dRender(); });
+}
+/* --- panels --- */
+const dChip = (label, fn, o = {}) => h('button', {class: 'phchip' + (o.on ? ' on' : '') + (o.danger ? ' danger' : ''), onclick: fn}, o.icon ? h('span', {html: ic(o.icon)}) : null, label);
+function dSlider(label, get, set, min, max, step = 1, fmt = v => Math.round(v)) {
+  const v = h('b', {}, String(fmt(get()))), r = h('input', {type: 'range', min, max, step, value: get(), 'aria-label': label});
+  r.onpointerdown = () => dPush(); r.oninput = () => { set(+r.value); v.textContent = fmt(+r.value); dRender(); }; r.onchange = () => dDirty();
+  return h('div', {class: 'phsl'}, h('span', {}, label), r, v);
+}
+function dSwatches(get, set, allowNone) {
+  const row = h('div', {class: 'phstrip dsw'});
+  const pick = col => { dPush(); set(col); dRender(); dPanel(); };
+  if (allowNone) row.append(h('button', {class: 'swt none' + (!get() ? ' on' : ''), 'aria-label': 'None', onclick: () => pick('')}));
+  const cust = h('input', {type: 'color', value: /^#[0-9a-f]{6}$/i.test(get() || '') ? get() : '#9C7A3C', 'aria-label': 'Custom colour'});
+  cust.onpointerdown = () => dPush(); cust.oninput = () => { set(cust.value); dRender(); }; cust.onchange = () => { dDirty(); dPanel(); };
+  row.append(h('label', {class: 'swt cust'}, cust));
+  DCOLORS.forEach(col => row.append(h('button', {class: 'swt' + ((get() || '').toUpperCase() === col ? ' on' : ''), style: `background:${col}`, 'aria-label': col, onclick: () => pick(col)})));
+  return row;
+}
+function dAdd(e) { dPush(); e.id = did(); DS.D.els.push(e); dTextH(e); dSelect(e); dRender(); }
+function dPanel() {
+  const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
+  $('#dBar').style.display = s ? 'none' : ''; $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
+  if (s) return dSelPanel(box, s);
+  const W = D.W, H = D.H, sc = Math.min(W, H) / 1080;
+  if (DS.tab === 'text') {
+    const add = (label, size, font, o = {}) => h('button', {class: 'dtx', style: `font:${o.italic ? 'italic ' : ''}${o.weight || 400} ${Math.min(30, size * .32)}px "${font}";${o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o.upper ? 'text-transform:uppercase;' : ''}`, onclick: () => { const w = W * .8, sz = size * sc; const e = DTX(o.text || label, (W - w) / 2, 0, w, sz, font, o); dTextH(e); e.y = (H - e.h) / 2; dAdd(e); }}, label);
+    box.append(h('div', {class: 'phstrip dtxs'},
+      add('Add a heading', 96, DM8, {weight: 800}), add('Add a subheading', 56, DM8, {weight: 600}), add('Add body text', 40, 'Onest', {text: 'Add your text here'}),
+      add('SALE', 260, 'Bebas Neue', {lh: .95}), add('Elegant', 150, 'Great Vibes'), add('Quote', 72, 'Playfair Display', {italic: true, text: 'Your quote here'}),
+      add('Handwritten', 96, 'Caveat', {weight: 700}), add('Spaced', 48, DM8, {weight: 600, ls: 300, upper: true}), add('Classic', 110, 'DM Serif Display')));
+  } else if (DS.tab === 'photos') {
+    const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
+    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
+      dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
+      h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'));
+  } else if (DS.tab === 'shapes') {
+    const m = Math.min(W, H) * .4, cx = (W - m) / 2, cy = (H - m) / 2;
+    const sh = (label, svg, fn) => h('button', {class: 'dshp', 'aria-label': label, onclick: fn, html: `<svg viewBox="0 0 40 40">${svg}</svg><span>${label}</span>`});
+    box.append(h('div', {class: 'phstrip'},
+      sh('Square', '<rect x="6" y="6" width="28" height="28" fill="currentColor"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '#9C7A3C'}))),
+      sh('Rounded', '<rect x="6" y="6" width="28" height="28" rx="8" fill="currentColor"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '#9C7A3C', r: m * .18}))),
+      sh('Circle', '<circle cx="20" cy="20" r="14" fill="currentColor"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '#9C7A3C'}))),
+      sh('Pill', '<rect x="4" y="13" width="32" height="14" rx="7" fill="currentColor"/>', () => dAdd(DRC((W - m * 1.4) / 2, (H - m * .35) / 2, m * 1.4, m * .35, {fill: '#1D1F24', r: m}))),
+      sh('Line', '<rect x="5" y="18.5" width="30" height="3" rx="1.5" fill="currentColor"/>', () => dAdd(DLN((W - m) / 2, H / 2, m, {sw: Math.max(3, m * .015)}))),
+      sh('Frame', '<rect x="7" y="7" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
+      sh('Ring', '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)})))));
+  } else if (DS.tab === 'bg') {
+    const b = D.bg;
+    box.append(dSwatches(() => b.type === 'solid' ? b.c1 : '', v => { D.bg = {type: 'solid', c1: v || '#FFFFFF'}; }),
+      h('div', {class: 'phstrip dsw'}, DGRADS.map(([a, z, ang]) => h('button', {class: 'swt grad' + (b.type === 'grad' && b.c1 === a && b.c2 === z ? ' on' : ''), style: `background:linear-gradient(${ang}deg,${a},${z})`, 'aria-label': 'Gradient', onclick: () => { dPush(); D.bg = {type: 'grad', c1: a, c2: z, angle: ang}; dRender(); dPanel(); }}))),
+      h('div', {class: 'phrow'}, dChip('Photo background', () => dPickImage(src => { dPush(); D.bg = {type: 'image', src, c1: '#000000', dim: 0}; dRender(); dPanel(); }), {icon: 'photo'}),
+        b.type === 'grad' ? dChip('Flip gradient', () => { dPush(); b.angle = ((b.angle ?? 180) + 180) % 360; dRender(); }, {icon: 'rotr'}) : null),
+      b.type === 'image' ? dSlider('Darken', () => b.dim || 0, v => b.dim = v, 0, 80) : null);
+  } else if (DS.tab === 'resize') {
+    box.append(h('p', {class: 'dhint'}, 'Switch size: everything is scaled and centred for you.'), h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))));
+  } else if (DS.tab === 'templates') {
+    const grid = h('div', {class: 'phstrip'});
+    DTEMPLATES.forEach(t => grid.append(dTplCard(t, async () => { if (DS.D.els.length && !await confirmBox('Use this template?', 'It replaces what is on this page. You can undo.', 'Use template')) return; dPush(); const n = dNew(t[1], t); Object.assign(DS.D, {W: n.W, H: n.H, size: n.size, bg: n.bg, els: n.els}); if (/^(Instagram|Story|Portrait|Facebook|YouTube|Presentation|A4|Invitation|Business)/.test(DS.D.name)) { DS.D.name = n.name; $('#dName').textContent = n.name; } dSelect(null); dRender(); }, 92)));
+    box.append(grid);
+  }
+}
+function dSelPanel(box, s) {
+  const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
+  const tog = (k, label, icon) => dChip(label, () => { dPush(); s[k] = !s[k]; dRender(); dPanel(); }, {on: !!s[k], icon});
+  const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
+  const area = h('div', {class: 'dsub'});
+  if (sub === 'font') area.append(h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont' + (s.font === f ? ' on' : ''), style: `font-family:"${f}"`, onclick: () => { dPush(); s.font = f; dRender(); dPanel(); }}, h('b', {}, 'Aa'), h('span', {}, f)))));
+  if (sub === 'color') area.append(dSwatches(() => s.t === 'text' || s.t === 'line' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' ? s.color = v || '#1D1F24' : s.fill = v, s.t === 'rect' || s.t === 'ellipse'));
+  if (sub === 'outline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(3, Math.min(s.w, s.h) * .02); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, Math.max(10, Math.round(Math.min(s.w, s.h) / 4))));
+  if (sub === 'size') area.append(dSlider('Size', () => s.size, v => { const cx = s.x + s.w / 2, f = v / s.size; s.size = v; s.w = Math.max(s.w, 0) * f; s.x = cx - s.w / 2; }, 8, Math.round(Math.max(D.W, D.H) * .4)));
+  if (sub === 'spacing') area.append(dSlider('Letters', () => s.ls || 0, v => s.ls = v, -50, 600, 10), dSlider('Lines', () => s.lh, v => s.lh = v, .7, 2.5, .05, v => (+v).toFixed(2)));
+  if (sub === 'opacity') area.append(dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
+  if (sub === 'corner') area.append(dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
+  if (sub === 'look') { const strip = h('div', {class: 'phstrip'}); Object.entries(LOOKS).forEach(([k, [label]]) => strip.append(h('button', {class: 'dfont' + ((s.look || 'none') === k ? ' on' : ''), onclick: () => { dPush(); s.look = k; dRender(); dPanel(); }}, h('span', {}, label)))); area.append(strip); }
+  const chips = [];
+  if (s.t === 'text') chips.push(dChip('Edit', () => dEditText(s), {icon: 'edit'}), subChip('font', 'Font', 'text'), subChip('color', 'Colour', 'palette'), subChip('size', 'Size', 'tune'),
+    dChip({left: 'Left', center: 'Centre', right: 'Right'}[s.align], () => { dPush(); s.align = {left: 'center', center: 'right', right: 'left'}[s.align]; dRender(); dPanel(); }, {icon: 'align'}),
+    dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('upper', 'ABC'), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
+  if (s.t === 'rect' || s.t === 'ellipse') chips.push(subChip('color', 'Colour', 'palette'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
+  if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
+  if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('corner', 'Corners'),
+    s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
+  chips.push(subChip('opacity', 'Opacity'),
+    dChip('Forward', () => { if (idx < D.els.length - 1) { dPush(); D.els.splice(idx, 1); D.els.splice(idx + 1, 0, s); dRender(); dPanel(); } }, {icon: 'up'}),
+    dChip('Back', () => { if (idx > 0) { dPush(); D.els.splice(idx, 1); D.els.splice(idx - 1, 0, s); dRender(); dPanel(); } }, {icon: 'down'}),
+    dChip('Centre', () => { dPush(); s.x = (D.W - s.w) / 2; if (s.t !== 'text' || true) s.y = (D.H - s.h) / 2; dRender(); }),
+    dChip('Duplicate', () => { const c = JSON.parse(JSON.stringify(s)); c.x += 30; c.y += 30; dAdd(c); }, {icon: 'copy'}),
+    dChip('Delete', () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); }, {icon: 'trash', danger: true}));
+  box.append(area, h('div', {class: 'phstrip chips'}, chips.filter(Boolean)));
+}
+function dTplCard(t, fn, size = 150) {
+  const [, W, H] = DSIZES[t[1]], c = document.createElement('canvas'), k = size * 2 / Math.max(W, H);
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const draw = () => dDraw(c.getContext('2d'), dNew(t[1], t), k); draw(); dFonts().then(draw);
+  return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]));
+}
+function dResize(k) {
+  const D = DS.D, [, nW, nH] = DSIZES[k]; if (D.size === k) return;
+  dPush(); const f = Math.min(nW / D.W, nH / D.H), ox = (nW - D.W * f) / 2, oy = (nH - D.H * f) / 2;
+  for (const e of D.els) { e.x = e.x * f + ox; e.y = e.y * f + oy; e.w *= f; e.h *= f; if (e.size) e.size *= f; if (e.sw) e.sw *= f; if (e.r) e.r *= f; }
+  if (Object.values(DSIZES).some(z => z[0] === D.name)) { D.name = DSIZES[k][0]; $('#dName').textContent = D.name; }
+  Object.assign(D, {W: nW, H: nH, size: k}); dSelect(null); dRender(); toast(`Resized to ${DSIZES[k][0]} (${nW}×${nH})`);
+}
+function dEditText(e) {
+  const ta = h('textarea', {class: 'dta', rows: 4}); ta.value = e.text;
+  const done = () => { if (ta.value !== e.text) { dPush(); e.text = ta.value.trim() ? ta.value : 'Text'; } close(); dRender(); };
+  const close = sheet('Edit text', h('div', {class: 'dtaw'}, ta, h('button', {class: 'btn p', onclick: done}, 'Done')));
+  setTimeout(() => { ta.focus(); ta.select(); }, 260);
+}
+function dPickImage(cb, cam) {
+  const inp = cam ? $('#fileCam') : $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Adding photo…');
+    try { const c = await blobToCanvas(f, 1800); let alpha = false; if (/png|webp|gif/.test(f.type)) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 37) if (d[i] < 250) { alpha = true; break; } } cb(c.toDataURL(alpha ? 'image/png' : 'image/jpeg', .9), c.width, c.height); }
+    catch (e) { toast('Couldn\'t open that photo'); }
+    busy(false);
+  };
+  inp.click();
+}
+async function dExport(fmt) {
+  const D = DS.D; await dFonts();
+  await Promise.all([...D.els.filter(e => e.t === 'image' && e.src).map(e => dImgP(e.src, e.look)), D.bg.type === 'image' && D.bg.src ? dImgP(D.bg.src, D.bg.look) : null]);
+  const k = fmt === 'pdf' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : 1, c = document.createElement('canvas');
+  c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), D, k, {final: true});
+  if (fmt === 'pdf') {
+    await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4';
+    const fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75;
+    const doc = new jsPDF({unit: 'pt', format: [fw, fh], orientation: fw > fh ? 'l' : 'p'});
+    doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST');
+    return {blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: c.width, H: c.height};
+  }
+  const mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
+  return {blob: await canvasToBlob(c, mime, .95), mime, ext: fmt, W: c.width, H: c.height};
+}
+async function dSave() {
+  DS.sel = null; dOverlay(); dPanel();
+  const fmt = await new Promise(res => menu('Save design', [
+    {label: 'Save to Drive as PNG (best for posts)', icon: 'cloud', fn: () => res('png')},
+    {label: 'Save to Drive as PDF (best for printing)', icon: "doc", fn: () => res("pdf")},
+    {label: 'Save to Drive as JPG (smaller file)', icon: 'cloud', fn: () => res('jpg')},
+    {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
+  if (!fmt) return;
+  busy('Making your design…'); await dPersist();
+  try {
+    const r = await dExport(fmt === 'share' ? 'png' : fmt), name = `${DS.D.name} ${stampText().replace(':', '.')}.${r.ext}`;
+    busy(false);
+    if (fmt === 'share') { const f = new File([r.blob], name, {type: r.mime}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(f), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
+    const cat = await pickCategory(CATS.find(c => c.name === 'Designs') ? 'Designs' : defaultCat()); if (!cat) return;
+    busy('Uploading…'); const up = await sendOrQueue('uploadFile', {name, mime: r.mime, category: cat, data: await blobToB64(r.blob)});
+    if (up.file && up.file.id) { const list = (await DB.get('designs')) || [], m = list.find(x => x.id === DS.D.id); if (m) { THUMBS[up.file.id] = m.thumb; DB.set('thumbs', THUMBS).catch(() => {}); } }
+    busy(false); toast(up.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat} (${r.W}×${r.H} ${r.ext.toUpperCase()})`, 3000);
+  } catch (e) { busy(false); toast(e.message); }
+}
+/* --- start screen --- */
+async function designHome() {
+  show('dstart'); const body = $('#dsBody'); body.innerHTML = ''; body.scrollTop = 0;
+  const sizes = h('div', {class: 'phstrip dsizes'}, Object.entries(DSIZES).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }));
+  body.append(h('h3', {class: 'dsh'}, 'Start blank'), sizes);
+  const list = (await DB.get('designs').catch(() => null)) || [];
+  if (list.length) body.append(h('h3', {class: 'dsh'}, 'Your designs'), h('div', {class: 'phstrip dmine'}, list.map(m => h('div', {class: 'dtpl'},
+    h('button', {class: 'dthumb', onclick: async () => { const j = await DB.get('design:' + m.id); if (j) dOpen(JSON.parse(j)); else toast('That design could not be opened'); }}, h('img', {src: m.thumb, alt: ''})),
+    h('span', {}, m.name), h('button', {class: 'dmore', 'aria-label': 'More', html: ic('more'), onclick: () => menu(m.name, [
+      {label: 'Duplicate', icon: 'copy', fn: async () => { const j = await DB.get('design:' + m.id); if (!j) return; const D = JSON.parse(j); D.id = 'd' + Date.now().toString(36); D.name += ' copy'; DS.D = D; await dPersist(); DS.D = null; designHome(); }},
+      {label: 'Delete', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this design?', 'It is removed from this phone. Files already saved to Drive stay.', 'Delete', true)) return; await DB.set('designs', list.filter(x => x.id !== m.id)); await DB.del('design:' + m.id); designHome(); }}])})))));
+  body.append(h('h3', {class: 'dsh'}, 'Templates'), h('div', {class: 'dgrid'}, DTEMPLATES.map(t => dTplCard(t, () => dOpen(dNew(t[1], t)), 160))));
+}
+function initDesign() {
+  $('#dsBack').onclick = () => goHome();
+  $('#dBack').onclick = async () => { await dPersist(); DS.D = null; designHome(); };
+  $('#dUndo').onclick = () => { if (!DS.hist.length) return; DS.fut.push(JSON.stringify(DS.D)); dRestore(DS.hist.pop()); };
+  $('#dRedo').onclick = () => { if (!DS.fut.length) return; DS.hist.push(JSON.stringify(DS.D)); dRestore(DS.fut.pop()); };
+  $('#dSave').onclick = dSave;
+  $('#dName').onclick = async () => { const v = await dialog({title: 'Design name', input: true, value: DS.D.name, ok: 'Rename'}); if (v && v.trim()) { DS.D.name = v.trim(); $('#dName').textContent = DS.D.name; dDirty(); } };
+  $$('#dBar .tb').forEach(b => b.onclick = () => { DS.tab = b.dataset.p; dPanel(); });
+  addEventListener('resize', () => CUR === 'design' && dRender());
+  const wrap = $('#dWrap'), P = new Map(); let G = null;
+  $('#dStage').addEventListener('pointerdown', e => { if (!e.target.closest('#dWrap') && DS.sel) dSelect(null); });
+  const pt = e => { const r = wrap.getBoundingClientRect(); return [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk]; };
+  const guides = (v, hz) => { $('#dGV').style.display = v ? 'block' : 'none'; $('#dGH').style.display = hz ? 'block' : 'none'; };
+  const hit = p => { const D = DS.D; for (let i = D.els.length - 1; i >= 0; i--) { const e = D.els[i]; if (e.hide) continue; dTextH(e); const a = -(e.rot || 0) * Math.PI / 180, dx = p[0] - e.x - e.w / 2, dy = p[1] - e.y - e.h / 2, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), pad = 8 / DS.vk; if (Math.abs(lx) <= e.w / 2 + pad && Math.abs(ly) <= Math.max(e.h / 2, 16 / DS.vk) + pad) return e; } return null; };
+  wrap.addEventListener('pointerdown', e => {
+    if (!DS.D) return; e.preventDefault(); wrap.setPointerCapture(e.pointerId); const p = pt(e); P.set(e.pointerId, p);
+    const s = DS.sel;
+    if (P.size === 2 && s) { const [a, b] = [...P.values()]; G = {k: 'pinch', s: {x: s.x, y: s.y, w: s.w, h: s.h, size: s.size, rot: s.rot || 0, sw: s.sw}, d0: Math.hypot(b[0] - a[0], b[1] - a[1]), a0: Math.atan2(b[1] - a[1], b[0] - a[0])}; if (!G.pushed) { dPush(); G.pushed = true; } return; }
+    const hd = e.target.closest('.dh');
+    if (hd && s) { dPush(); G = {k: hd.dataset.h, p0: p, s: {x: s.x, y: s.y, w: s.w, h: s.h, size: s.size, rot: s.rot || 0}}; return; }
+    const t = hit(p);
+    if (!t) { G = null; if (s) dSelect(null); return; }
+    const now = Date.now();
+    if (t === s && now - DS.lastTap < 330) { G = null; DS.lastTap = 0; if (t.t === 'text') dEditText(t); else if (t.t === 'image') dPickImage(src => { dPush(); t.src = src; dRender(); dPanel(); }); return; }
+    DS.lastTap = now; if (t !== s) dSelect(t);
+    G = {k: 'move', p0: p, s: {x: t.x, y: t.y}, pushed: false};
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId) || !G || !DS.sel) return; const p = pt(e); P.set(e.pointerId, p); const s = DS.sel, D = DS.D, sn = 7 / DS.vk;
+    if (G.k === 'pinch') {
+      if (P.size < 2) return; const [a, b] = [...P.values()], f = Math.hypot(b[0] - a[0], b[1] - a[1]) / G.d0, cx = G.s.x + G.s.w / 2, cy = G.s.y + G.s.h / 2;
+      s.w = G.s.w * f; if (s.t !== 'text') s.h = G.s.h * f; if (s.t === 'text') s.size = G.s.size * f; if (s.t === 'line') { s.sw = G.s.sw * f; s.h = s.sw; }
+      s.x = cx - s.w / 2; dTextH(s); s.y = cy - s.h / 2;
+      let r = G.s.rot + (Math.atan2(b[1] - a[1], b[0] - a[0]) - G.a0) * 180 / Math.PI; const n = Math.round(r / 45) * 45; if (Math.abs(r - n) < 4) r = n; s.rot = r;
+    } else if (G.k === 'move') {
+      const dx = p[0] - G.p0[0], dy = p[1] - G.p0[1];
+      if (!G.pushed) { if (Math.hypot(dx, dy) < 3 / DS.vk) return; dPush(); G.pushed = true; }
+      let nx = G.s.x + dx, ny = G.s.y + dy, gv = false, gh = false;
+      if (Math.abs(nx + s.w / 2 - D.W / 2) < sn) { nx = D.W / 2 - s.w / 2; gv = true; }
+      if (Math.abs(ny + s.h / 2 - D.H / 2) < sn) { ny = D.H / 2 - s.h / 2; gh = true; }
+      s.x = nx; s.y = ny; guides(gv, gh);
+    } else {
+      const cx = G.s.x + G.s.w / 2, cy = G.s.y + G.s.h / 2, a = -(G.s.rot) * Math.PI / 180, vx = p[0] - cx, vy = p[1] - cy, lx = vx * Math.cos(a) - vy * Math.sin(a), ly = vx * Math.sin(a) + vy * Math.cos(a);
+      if (G.k === 'rot') { let r = Math.atan2(vy, vx) * 180 / Math.PI + 90; r = ((r + 540) % 360) - 180; const n = Math.round(r / 45) * 45; if (Math.abs(r - n) < 4) r = n; s.rot = r; }
+      else if (G.k === 'sc') { const f = Math.max(.05, Math.hypot(lx, ly) / Math.hypot(G.s.w / 2, (G.s.h || 1) / 2)); s.w = G.s.w * f; if (s.t === 'text') s.size = G.s.size * f; else if (s.t === 'line') { s.sw = Math.max(1, (G.s.h) * f); s.h = s.sw; } else s.h = G.s.h * f; }
+      else if (G.k === 'wr') s.w = Math.max(20, 2 * Math.abs(lx));
+      else if (G.k === 'hb') s.h = Math.max(10, 2 * Math.abs(ly));
+      s.x = cx - s.w / 2; dTextH(s); s.y = cy - s.h / 2;
+    }
+    dRender();
+  });
+  const up = e => { P.delete(e.pointerId); if (G && G.k === 'pinch' && P.size) return; if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); };
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+}
 function convertMenu(kind) { // run a tool on the current scan, or get pages first (scan / photos / PDF)
   const go = () => {
     if (kind === 'nomarks') { busy('Erasing marks…'); (async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = 'nomarks'; busy(`Erasing marks ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); show('doc'); renderDoc(); toast('Coloured pen & highlighter marks removed — printed text kept', 2600); })(); return; }
@@ -2468,6 +2982,9 @@ function renderTools() {
     ['Text', [
       ['Image to Text', 'text', 'Scan and copy the words', () => startScan('ocr')],
       ['Photo to Text', 'translate', 'Read text from a photo', () => importImages('ocr')]]],
+    ['Design', [
+      ['Create a Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
+      ['Templates', 'palette', '12 ready-made designs', () => designHome()]]],
     ['Photo', [
       ['Edit a Photo', 'photo', 'Light, colour, looks, crop', () => photoOpen()],
       ['Photo from Camera', 'camera', 'Take one, then edit', () => photoOpen(true)]]],
@@ -2479,7 +2996,7 @@ function renderTools() {
       ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
   const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
-  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
+  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Design: 'tv', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
   const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg')}, h('h3', {}, title),
     h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', title: d, 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d))))));
   const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
@@ -3617,6 +4134,7 @@ function wire() {
   // mark up
   initMark();
   initPhoto();
+  initDesign();
   // text
   $('#txBack').onclick = () => TX.back();
   $('#txCopy').onclick = () => copyText($('#ocrText').value);
