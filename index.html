@@ -843,6 +843,8 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
     <button class="tb" data-t="hl"><span data-ic="hl"></span>Highlight</button>
     <button class="tb" data-t="text"><span data-ic="text"></span>Text</button>
     <button class="tb" data-t="sign"><span data-ic="sign"></span>Signature</button>
+    <button class="tb" data-t="etext"><span data-ic="edit"></span>Edit text</button>
+    <button class="tb" data-t="stamp"><span data-ic="check"></span>Fill &amp; stamp</button>
     <button class="tb" data-t="erase"><span data-ic="eraser"></span>Erase</button>
     <button class="tb" data-t="move"><span data-ic="move"></span>Move</button>
   </div>
@@ -2042,6 +2044,7 @@ function convertMenu(kind) { // run a tool on the current scan, or get pages fir
     if (kind === 'erase') { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'erase'), 300); return; }
     if (kind === 'wm') { openExport({F: {pdf: true}, wm: true, title: 'Add watermark'}); return; }
     if (kind === 'ts') { openExport({F: {pdf: true}, ts: true, title: 'Add date & time'}); return; }
+    if (kind === 'pn') { openExport({F: {pdf: true}, pn: true, title: 'Add page numbers'}); return; }
     openExport({F: {[kind]: true}, title: kind === 'xlsx' ? 'Save as Excel' : kind === 'pptx' ? 'Save as PowerPoint' : 'Save as Word / Google Doc'});
   };
   if (DOC.pages.length) return menu('Use which pages?', [{label: `Current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'doc', fn: go}, {label: 'Scan new pages', icon: 'scan', fn: () => freshDoc(() => { CONVERT_AFTER = go; startScan('doc'); })}, {label: 'Photos or PDF', icon: 'gallery', fn: () => freshDoc(() => importImages('doc', {then: go}))}]);
@@ -2146,6 +2149,9 @@ function renderTools() {
       ['Compress PDF', 'download', 'Make a smaller file', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
       ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
       ['PDF to Images', 'gallery', 'Save each page as JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))],
+      ['Edit PDF', 'edit', 'Change text, fill forms, stamp', () => freshDoc(() => importImages('doc', {then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }}))],
+      ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
+      ['Page Numbers', 'doc', 'Number every page', () => convertMenu('pn')],
       ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
       ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
       ['Remove Password', 'unlock', 'Save a locked PDF without it', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))]]],
@@ -2722,7 +2728,8 @@ async function openMark(p, start) {
     const d = tx.getImageData(0, 0, t.width, t.height).data, px = []; for (let i = 0; i < d.length; i += 4) px.push([d[i] + d[i + 1] + d[i + 2], d[i], d[i + 1], d[i + 2]]);
     px.sort((a, b) => b[0] - a[0]); const q = px[Math.floor(px.length * .1)] || [0, 255, 255, 255]; MK.paper = `rgb(${q[1]},${q[2]},${q[3]})`;
   }
-  setMkTool(start === 'sign' ? 'move' : start === 'erase' ? 'erase' : 'pen');
+  setMkTool(start === 'sign' ? 'move' : start === 'erase' ? 'erase' : start === 'etext' ? 'etext' : 'pen');
+  if (start === 'etext') toast('Tap a line of text to change it', 2400);
   if (start === 'sign') pickSignature();
 }
 function layoutMark() {
@@ -2736,6 +2743,7 @@ function layoutMark() {
 }
 function itemBox(it, x) {
   if (it.k === 'img') return [it.x, it.y, it.w, it.h];
+  if (it.k === 'patch') return [it.x, it.y, it.w, it.h];
   if (it.k === 'text') { x.save(); x.font = `600 ${it.size}px -apple-system,Helvetica,Arial,sans-serif`; const lines = it.text.split('\n'); const w = Math.max(...lines.map(l => x.measureText(l).width)); x.restore(); return [it.x, it.y, w, it.size * 1.25 * lines.length]; }
   return null;
 }
@@ -2747,8 +2755,11 @@ function drawItems(x, k, items, sel) {
       x.beginPath(); it.pts.forEach((q, i) => i ? x.lineTo(q[0] * k, q[1] * k) : x.moveTo(q[0] * k, q[1] * k));
       if (it.pts.length === 1) x.lineTo(it.pts[0][0] * k + .1, it.pts[0][1] * k);
       x.stroke();
+    } else if (it.k === 'patch') { x.fillStyle = it.color; x.fillRect(it.x * k, it.y * k, it.w * k, it.h * k);
     } else if (it.k === 'text') {
-      x.fillStyle = it.color; x.font = `600 ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; x.textBaseline = 'top';
+      if (it.box) { x.save(); x.font = `${it.bold ? 800 : 600} ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; const ls = it.text.split('\n'), tw = Math.max(...ls.map(l => x.measureText(l).width)), pd = it.size * .35;
+        x.strokeStyle = it.color; x.lineWidth = Math.max(2, it.size * .09) * k; x.beginPath(); x.roundRect ? x.roundRect(it.x * k - pd * k, it.y * k - pd * k, tw + pd * 2 * k, (it.size * 1.25 * ls.length + pd) * k, it.size * .25 * k) : x.rect(it.x * k - pd * k, it.y * k - pd * k, tw + pd * 2 * k, (it.size * 1.25 * ls.length + pd) * k); x.stroke(); x.restore(); }
+      x.fillStyle = it.color; x.font = it.font ? it.font.replace('%s', it.size * k) : `${it.bold ? 800 : 600} ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; x.textBaseline = 'top';
       it.text.split('\n').forEach((l, i) => x.fillText(l, it.x * k, (it.y + i * it.size * 1.25) * k));
     } else if (it.k === 'img') x.drawImage(it.img, it.x * k, it.y * k, it.w * k, it.h * k);
     x.restore();
@@ -2794,6 +2805,7 @@ function initMark() {
       MK.draw = {k: 'pen', color: MK.paper || '#ffffff', size: MK.W / 900 * MK.size * 4, pts: [pt], erase: true};
       MK.items.push(MK.draw); drawMk(); return;
     }
+    if (MK.tool === 'etext') { editTextAt(pt); return; }
     if (MK.tool === 'pen' || MK.tool === 'hl') {
       MK.draw = {k: MK.tool, color: MK.tool === 'hl' ? MK.hl : MK.color, size: sizeFor(MK.tool, MK.size), pts: [pt]};
       MK.items.push(MK.draw); drawMk(); return;
@@ -2813,6 +2825,8 @@ function initMark() {
   $$('#mkBar .tb').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.t;
     if (t === 'text') addTextItem();
+    else if (t === 'stamp') stampMenu();
+    else if (t === 'etext') { setMkTool('etext'); toast('Tap a line of text to change it', 2200); }
     else if (t === 'sign') { setMkTool('move'); pickSignature(); }
     else setMkTool(t);
   }));
@@ -2831,6 +2845,55 @@ function initMark() {
     }
     openEditor(DOC.pages.indexOf(p));
   };
+}
+/* ===== PDF editor: change printed text, fill forms, stamps ===== */
+async function editTextAt(pt) {
+  const p = MK.p;
+  try {
+    if (!p.ocr) { busy('Reading the page…'); p.ocr = await ocrBlob(p.proc, pr => busy('Reading the page…', pr)); busy(false); saveDraftSoon(); }
+  } catch (e) { busy(false); toast('Couldn\'t read this page: ' + e.message); return; }
+  const k = MK.W / (p.ocr.w || MK.W), W = (p.ocr.words || []).map(w => ({t: w.t, b: w.b.map(v => v * k)}));
+  const hit = W.find(w => pt[0] >= w.b[0] - 6 && pt[0] <= w.b[2] + 6 && pt[1] >= w.b[1] - 6 && pt[1] <= w.b[3] + 6);
+  if (!hit) { toast('No text there — tap right on a word'); return; }
+  const hh = hit.b[3] - hit.b[1], cy = (hit.b[1] + hit.b[3]) / 2;
+  const line = W.filter(w => Math.abs((w.b[1] + w.b[3]) / 2 - cy) < hh * .55).sort((a, b) => a.b[0] - b.b[0]);
+  // keep the run of words around the tapped one (stop at big gaps = another column)
+  let i0 = line.indexOf(hit), i1 = i0; while (i0 > 0 && line[i0].b[0] - line[i0 - 1].b[2] < hh * 1.6) i0--; while (i1 < line.length - 1 && line[i1 + 1].b[0] - line[i1].b[2] < hh * 1.6) i1++;
+  const run = line.slice(i0, i1 + 1), x0 = Math.min(...run.map(w => w.b[0])), y0 = Math.min(...run.map(w => w.b[1])), x1 = Math.max(...run.map(w => w.b[2])), y1 = Math.max(...run.map(w => w.b[3]));
+  const old = run.map(w => w.t).join(' ');
+  const v = await ask('Edit text', {value: old, ok: 'Replace'}); if (v == null || v === old) return;
+  // ink colour = darkest pixels of the old words; paper = brightest around them
+  const c = document.createElement('canvas'), pw = Math.max(1, Math.round(x1 - x0 + 16)), ph = Math.max(1, Math.round(y1 - y0 + 16)); c.width = pw; c.height = ph;
+  c.getContext('2d').drawImage(MK.bc, x0 - 8, y0 - 8, pw, ph, 0, 0, pw, ph);
+  const d = c.getContext('2d').getImageData(0, 0, pw, ph).data, px = []; for (let j = 0; j < d.length; j += 4) px.push([d[j] + d[j + 1] + d[j + 2], d[j], d[j + 1], d[j + 2]]);
+  px.sort((a, b) => a[0] - b[0]); const ink = px[Math.floor(px.length * .04)], paper = px[Math.floor(px.length * .9)];
+  const capH = y1 - y0, pad = Math.max(3, capH * .18);
+  const patch = {k: 'patch', x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: capH + pad * 2.4, color: `rgb(${paper[1]},${paper[2]},${paper[3]})`};
+  const bold = ink[0] < 150 && capH > MK.H * .012;
+  const est = run.map(w => { const asc = /[A-Z0-9bdfhiklt'"!?]/.test(w.t), desc = /[gjpqy,;]/.test(w.t); return (w.b[3] - w.b[1]) / ((asc ? .73 : .53) + (desc ? .21 : 0)); }).sort((a, b) => a - b);
+  const fs = est[est.length >> 1], lineH = fs * .73; // font size from how tall the letters really are (caps, ascenders, descenders)
+  const topAsc = run.some(w => /[A-Z0-9bdfhiklt'"!?]/.test(w.t));
+  const it = {k: 'text', text: v, color: `rgb(${ink[1]},${ink[2]},${ink[3]})`, size: fs, x: x0, y: y0 - fs * (topAsc ? .2 : .4), font: `${bold ? 600 : 500} %spx Helvetica,Arial,sans-serif`};
+  // keep the new text inside the old width when it's longer (shrink to fit, like Acrobat)
+  const mx = document.createElement('canvas').getContext('2d'); mx.font = it.font.replace('%s', it.size); const tw = mx.measureText(v).width;
+  const nxt = line.filter(w => w.b[0] > x1 + 2).map(w => w.b[0])[0], room = (nxt ? nxt - lineH * .6 : MK.W * .96) - x0; // space up to the next column
+  if (tw > room) it.size *= Math.max(.6, room / tw);
+  if (v.trim()) MK.items.push(patch, it); else MK.items.push(patch);
+  drawMk(); toast('Text replaced — tap Done to keep it', 2000);
+}
+function stampMenu() {
+  const d = new Date(), today = d.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
+  const add = (text, o = {}) => { const it = Object.assign({k: 'text', text, color: o.color || '#1a1a1a', size: sizeFor('text', o.big ? 13 : 10), x: MK.W * .35, y: MK.H * .45}, o.box ? {box: true, bold: true} : {}); MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk(); toast('Drag it into place', 1600); };
+  menu('Fill & stamp', [
+    {label: '✓  Check mark', icon: 'check', fn: () => add('✓', {big: true})},
+    {label: '✗  Cross', icon: 'close', fn: () => add('✗', {big: true})},
+    {label: '●  Dot', icon: 'plus', fn: () => add('●')},
+    {label: `Today's date (${today})`, icon: 'clock', fn: () => add(today)},
+    {label: 'APPROVED stamp', icon: 'sign', fn: () => add('APPROVED', {color: '#1F7A3E', box: true, big: true})},
+    {label: 'RECEIVED stamp', icon: 'sign', fn: () => add('RECEIVED\n' + today, {color: '#2F558A', box: true})},
+    {label: 'PAID stamp', icon: 'sign', fn: () => add('PAID', {color: '#B9432F', box: true, big: true})},
+    {label: 'Custom stamp…', icon: 'edit', fn: async () => { const t = await ask('Stamp text', {placeholder: 'e.g. FOR REVIEW', ok: 'Add'}); if (t) add(t.toUpperCase(), {color: '#B9432F', box: true, big: true}); }}
+  ]);
 }
 async function addTextItem() {
   const t = await ask('Add text', {placeholder: 'Type here', ok: 'Add'});
@@ -2939,6 +3002,10 @@ function pageMenu(i) {
   const mv = async d => { const j = i + d; if (j < 0 || j >= DOC.pages.length) return; [DOC.pages[i], DOC.pages[j]] = [DOC.pages[j], DOC.pages[i]]; saveDraftSoon(); renderDoc(); };
   menu('Page ' + (i + 1), [
     {label: 'Edit', icon: 'edit', fn: () => openEditor(i)},
+    {label: 'Edit text & fill', icon: 'pen', fn: () => { openEditor(i); setTimeout(() => openMark(DOC.pages[i], 'etext'), 300); }},
+    {label: 'Rotate right', icon: 'rotr', fn: async () => { const p = DOC.pages[i]; p.rot = ((p.rot || 0) + 90) % 360; busy('Rotating…'); await renderPage(p); busy(false); saveDraftSoon(); renderDoc(); }},
+    {label: 'Duplicate page', icon: 'copy', fn: async () => { const p = DOC.pages[i], np = Object.assign({}, p, {id: Date.now().toString(36) + '_d' + (PID++), url: null}); DOC.pages.splice(i + 1, 0, np); busy('Copying…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
+    {label: 'Insert blank page after', icon: 'plus', fn: async () => { const c = document.createElement('canvas'), p = DOC.pages[i]; c.width = p.pw || 2480; c.height = p.ph || 3508; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); const np = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); np.filter = 'original'; np.fromPdf = true; DOC.pages.splice(i + 1, 0, np); busy('Adding…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
     i > 0 && {label: 'Move earlier', icon: 'left', fn: () => mv(-1)},
     i < DOC.pages.length - 1 && {label: 'Move later', icon: 'right', fn: () => mv(1)},
     {label: 'Delete page', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this page?', '', 'Delete', true)) return; DOC.pages.splice(i, 1); saveDraftSoon(); if (!DOC.pages.length) { await clearDoc(); goHome(); } else renderDoc(); }}
@@ -3007,6 +3074,7 @@ function openExport(pre = {}) {
   const srch = h('input', {type:'checkbox', checked: ST.searchable});
   const pw = h('input', {type:'password', placeholder: pre.lock ? 'Set a password to lock the PDF' : 'Optional — locks the PDF', autocomplete:'new-password'});
   const tsTog = h('input', {type:'checkbox', checked: !!pre.ts});
+  const pnTog = h('input', {type:'checkbox', checked: !!pre.pn});
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
     h('div', {class:'lbl'}, 'Quality'), qSel,
@@ -3022,7 +3090,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), lock: !!pre.lock};
+    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -3033,6 +3101,7 @@ function openExport(pre = {}) {
     h('div', {class:'lbl'}, 'Save as'), chips, pdfBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Watermark'), h('label', {class:'tog'}, wmTog, h('span'))), wmBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Date & time stamp'), h('label', {class:'tog'}, tsTog, h('span'))),
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Page numbers (PDF)'), h('label', {class:'tog'}, pnTog, h('span'))),
     h('div', {style:'display:flex;gap:10px;margin-top:8px'},
       h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
       h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
@@ -3113,6 +3182,7 @@ async function buildPDF(pages, o, Q, onP) {
     } else doc.addPage([pw, ph], orient);
     if (p.filter === 'bw' && (o.quality === 'best' || o.quality === 'high')) doc.addImage(c.toDataURL('image/png'), 'PNG', dx, dy, dw, dh, undefined, 'FAST'); // lossless: no smudges around letters
     else doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
+    if (o.pn) { doc.setFontSize(9); doc.setTextColor(110); doc.text(`${i + 1} / ${pages.length}`, pw / 2, ph - 10, {align: 'center'}); doc.setTextColor(0); }
     if (o.searchable && p.ocr && p.ocr.words) {
       const k = dw / p.ocr.w;
       for (const w of p.ocr.words) {
