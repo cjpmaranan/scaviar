@@ -1044,6 +1044,45 @@ function paperLight(src) { // per-channel lighting measured on the PAPER only (i
   [sm, sw, lab, Y, b0, M, den].forEach(x => x.delete());
   return outs;
 }
+function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (paper peak vs ink, Otsu split)
+  const h = new Float64Array(256), d = Lc.data, step = Math.max(1, Math.floor(d.length / 400000));
+  let n = 0; for (let i = 0; i < d.length; i += step) { h[d[i]]++; n++; }
+  let pk = 100; for (let i = 100; i < 256; i++) if (h[i] > h[pk]) pk = i;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * h[i];
+  let sB = 0, wB = 0, best = 0, t = 128; for (let i = 0; i < 256; i++) { wB += h[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * h[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; t = i; } }
+  if (pk - t < 25) return null; // photo-like page: keep the gentle curve
+  const wp = t + .45 * (pk - t), bp = Math.max(0, t - .9 * (pk - t)), c = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { const y = Math.min(1, Math.max(0, (i - bp) / (wp - bp))); c[i] = Math.round(Math.pow(y, 1.35) * 255); }
+  return c;
+}
+function cleanEdges(Lc, A, B) { // softcopy finish: page-edge shadows, curled corners and border lines → white
+  const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
+  cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.threshold(sm, ink, 165, 255, cv.THRESH_BINARY_INV);
+  if (A) { const a2 = new cv.Mat(), b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
+    const id = ink.data, ad = a2.data, bd2 = b2.data; for (let i = 0; i < id.length; i++) { const x = ad[i] - 128, y = bd2[i] - 128; if (x * x + y * y > 144) id[i] = 0; } a2.delete(); b2.delete(); } // real colour is content, never an edge shadow
+  const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, W = sm.cols, H = sm.rows, m = Math.max(2, Math.round(.015 * Math.max(W, H))), band = .06 * Math.max(W, H);
+  const kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ld0[y * W + x]; if (!c) continue; if (x < .15 * W) inL[c]++; if (x > .85 * W) inR[c]++; if (y < .15 * H) inT[c]++; if (y > .85 * H) inB[c]++; }
+  for (let i = 1; i < n; i++) {
+    const x = sd[i * 5], y = sd[i * 5 + 1], w = sd[i * 5 + 2], hh = sd[i * 5 + 3], a = sd[i * 5 + 4];
+    const tL = x <= m, tR = x + w >= W - m, tT = y <= m, tB = y + hh >= H - m, touchV = tL || tR, touchH = tT || tB, nearV = x < band || x + w > W - band, nearH = y < band || y + hh > H - band;
+    const fill = a / Math.max(1, w * hh), ext = Math.max(w, hh);
+    const marginJunk = (tL && hh > .25 * H && inL[i] > .7 * a) || (tR && hh > .25 * H && inR[i] > .7 * a) || (tT && w > .25 * W && inT[i] > .7 * a) || (tB && w > .25 * W && inB[i] > .7 * a);
+    if (marginJunk ||                                                                                                     // shadows, stripes' dark ends, curls living in the margin
+        (touchH && w > .12 * W && hh < .04 * H && fill > .25) || (touchV && hh > .12 * H && w < .04 * W && fill > .25) || // shadow bands along an edge
+        ((touchH || touchV) && a > .002 * W * H && fill > .35) ||                                                    // dark corner blobs
+        ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H)) || // thin fold/edge lines
+        (touchV && touchH && fill > .2 && a > .002 * W * H) ||
+        (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H))) kill[i] = 1;
+  }
+  const mask = new cv.Mat(H, W, cv.CV_8UC1), md = mask.data, ld = lab.data32S, b = Math.max(2, Math.round(.006 * Math.max(W, H)));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; md[i] = (kill[ld[i]] || x < b || y < b || x >= W - b || y >= H - b) ? 255 : 0; }
+  const k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3)); cv.dilate(mask, mask, k); k.delete();
+  const big = new cv.Mat(); cv.resize(mask, big, new cv.Size(Lc.cols, Lc.rows), 0, 0, cv.INTER_NEAREST);
+  const bd = big.data, L = Lc.data, Ad = A && A.data, Bd = B && B.data;
+  for (let i = 0; i < bd.length; i++) if (bd[i]) { L[i] = 255; if (Ad) { Ad[i] = 128; Bd[i] = 128; } }
+  [sm, ink, lab, st, ce, mask, big].forEach(x => x.delete());
+}
 function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
   const bgs = paperLight(src);
@@ -1055,8 +1094,11 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   const ch = new cv.MatVector(); cv.split(lab, ch);
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
   const curve = new Uint8Array(256); const wp = o.white || 232, gm = o.gamma || 1.6, sb = o.sat || 1.15;
-  for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // paper → white, ink → darker
-  const Ld = Lc.data; for (let i = 0; i < Ld.length; i++) Ld[i] = curve[Ld[i]];
+  for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // gentle curve (colour areas, whiteboard)
+  const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
+  const Ld = Lc.data, Ad0 = A.data, Bd0 = B.data;
+  if (snap) for (let i = 0; i < Ld.length; i++) { const a = Ad0[i] - 128, b = Bd0[i] - 128, k = Math.min(1, Math.sqrt(a * a + b * b) / 10); Ld[i] = Math.round(snap[Ld[i]] * (1 - k) + curve[Ld[i]] * k); }
+  else for (let i = 0; i < Ld.length; i++) Ld[i] = curve[Ld[i]];
   const sc = Math.max(Lc.cols, Lc.rows) / 3000;
   sharpen(Lc, .45, 6 * sc);   // clarity
   sharpen(Lc, 1.1, Math.max(.6, sc)); // fine edges
@@ -1065,12 +1107,13 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
     const Ad = A.data, Bd = B.data;
     for (let i = 0; i < Ad.length; i++) { // real colour (ink, stripes, logos, stamps) is kept & enriched; faint tints and casts → neutral
       const a = Ad[i] - 128, b = Bd[i] - 128, C = Math.sqrt(a * a + b * b);
-      let w = (C - 12) / 12; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb;
+      let w = (C - 8) / 10; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb;
       Ad[i] = Math.max(0, Math.min(255, 128 + a * w)); Bd[i] = Math.max(0, Math.min(255, 128 + b * w));
     }
+    if (ST.cleanEdges !== false && !o.white) cleanEdges(Lc, A, B);
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
-  } else { out = Lc.clone(); }
+  } else { if (ST.cleanEdges !== false) cleanEdges(Lc); out = Lc.clone(); }
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
 }
@@ -1084,14 +1127,12 @@ function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
   if (f === 'magic') { out.delete(); return crispDoc(src, true); }
   if (f === 'whiteboard') { out.delete(); return crispDoc(src, true, {white: 222, gamma: 1.3, sat: 2}); } // marker colours pop, board turns white
-  if (f === 'bw') { // crisp black & white: block size follows the page size, smoothed so letters aren't jagged
-    const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
-    const fl = flattenCh(g); cv.GaussianBlur(fl, fl, new cv.Size(3, 3), 0);
-    let bs = Math.round(Math.min(fl.cols, fl.rows) / 45); bs = Math.max(15, bs | 1);
-    cv.adaptiveThreshold(fl, out, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, bs, 14);
-    cv.medianBlur(out, out, 3);
-    cv.GaussianBlur(out, out, new cv.Size(0, 0), .7); // soft, print-like letter edges
-    g.delete(); fl.delete(); return out;
+  if (f === 'bw') { // softcopy black & white: clean grey (creases/shadows already white) → crisp threshold, anti-aliased edges
+    out.delete(); const g = crispDoc(src, false), o2 = new cv.Mat();
+    cv.threshold(g, o2, 150, 255, cv.THRESH_BINARY); g.delete();
+    cv.medianBlur(o2, o2, 3);
+    cv.GaussianBlur(o2, o2, new cv.Size(0, 0), .7); // soft, print-like letter edges
+    return o2;
   }
   src.copyTo(out); return out;
 }
@@ -1116,7 +1157,90 @@ let RQ = Promise.resolve();
 function queued(fn) { const r = RQ.then(() => fn()); RQ = r.catch(() => {}); return r; }
 
 const WC = new Map(); // small cache of straightened images (keeps memory low)
-const wKey = p => p.id + '|' + p.corners.flat().map(Math.round).join(',');
+const wKey = p => p.id + '|' + p.corners.flat().map(Math.round).join(',') + '|' + (ST.straight !== false && p.straight !== false ? 's' : '');
+/* ===== auto-straighten: finds the text lines, levels them (deskew) and un-bends curled pages (dewarp, kept only if it measurably helps) ===== */
+function fitPoly(xs, ys, deg) { // least squares, returns coefficients [c0,c1,c2]
+  const n = deg + 1, A = Array.from({length: n}, () => new Float64Array(n + 1));
+  for (let k = 0; k < xs.length; k++) { const p = []; for (let i = 0; i < n; i++) p.push(Math.pow(xs[k], i)); for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) A[i][j] += p[i] * p[j]; A[i][n] += p[i] * ys[k]; } }
+  return solveLin(A, n);
+}
+function solveLin(A, n) {
+  for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; const d = A[i][i] || 1e-12;
+    for (let r = 0; r < n; r++) if (r !== i) { const f = A[r][i] / d; for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c]; } }
+  return Array.from({length: n}, (_, i) => A[i][n] / (A[i][i] || 1e-12));
+}
+const pv = (c, x) => c.reduce((a, k, i) => a + k * Math.pow(x, i), 0);
+function textLines(m) { // m: RGB mat → [{xs, ys(fitted), tilt, bow, w}] in a 1000px frame
+  const cv = window.cv, f = 1000 / Math.max(m.cols, m.rows), g0 = new cv.Mat(), g = new cv.Mat(), bg = new cv.Mat(), fl = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
+  const out = [];
+  try {
+    cv.resize(m, g0, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.cvtColor(g0, g, cv.COLOR_RGB2GRAY);
+    const k7 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.dilate(g, bg, k7); k7.delete(); cv.medianBlur(bg, bg, 31);
+    cv.divide(g, bg, fl, 255, -1);
+    cv.threshold(fl, ink, 150, 255, cv.THRESH_BINARY_INV);
+    const k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(2, 2)); cv.morphologyEx(ink, ink, cv.MORPH_OPEN, k2); k2.delete();
+    const W = ink.cols, H = ink.rows, kw = Math.max(9, Math.round(W / 40));
+    const kd = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(kw, 1)), ke = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(Math.max(3, kw >> 1), 1));
+    cv.dilate(ink, ink, kd); cv.erode(ink, ink, ke); kd.delete(); ke.delete();
+    const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, ld = lab.data32S;
+    for (let i = 1; i < n; i++) {
+      const x = sd[i * 5], y = sd[i * 5 + 1], w = sd[i * 5 + 2], h = sd[i * 5 + 3];
+      if (w < .12 * W || h > .05 * H || h < 3) continue;
+      let xs = [], ys = [];
+      for (let cx = x + 3; cx < x + w - 3; cx += 6) { let a = -1, b = -1; for (let yy = y; yy < y + h; yy++) if (ld[yy * W + cx] === i) { if (a < 0) a = yy; b = yy; } if (a >= 0) { xs.push(cx); ys.push((a + b) / 2); } }
+      if (xs.length < 8) continue;
+      let c = fitPoly(xs, ys, 2); const r = xs.map((v, j) => ys[j] - pv(c, v)), sdv = Math.sqrt(r.reduce((s2, v) => s2 + v * v, 0) / r.length) || 1;
+      const keep = r.map(v => Math.abs(v) < 2.5 * Math.max(1, sdv)); if (keep.filter(Boolean).length >= 6) c = fitPoly(xs.filter((_, j) => keep[j]), ys.filter((_, j) => keep[j]), 2);
+      const yf = xs.map(v => pv(c, v)), l1 = fitPoly(xs, yf, 1), res = xs.map((v, j) => yf[j] - pv(l1, v));
+      out.push({xs, ys: yf, tilt: Math.atan(l1[1]) * 180 / Math.PI, bow: Math.max(...res) - Math.min(...res), w: Math.max(...xs) - Math.min(...xs), W, H});
+    }
+  } finally { [g0, g, bg, fl, ink, lab, st, ce].forEach(x => x.delete()); }
+  return out;
+}
+const medArr = a => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+const lineScore = L => L.length ? medArr(L.map(l => Math.abs(l.tilt))) * 3 + medArr(L.map(l => l.bow)) : 0;
+const dwBasis = (u, v) => [1, u, v, u * u, u * v, u * u * v, u * u * u, u * u * u * v];
+function straightenMat(m, info = {}) { // returns a new Mat (or m itself if nothing to do)
+  const cv = window.cv; let L = textLines(m); info.lines = L.length;
+  if (L.length < 4) return m;
+  let cur = m;
+  // 1) deskew from the long (printed) lines
+  let sel = L.filter(l => l.w >= .25 * l.W); if (sel.length < 3) sel = L;
+  const a = medArr(sel.map(l => l.tilt));
+  if (Math.abs(a) >= .15 && Math.abs(a) <= 8) {
+    const M = cv.getRotationMatrix2D(new cv.Point(m.cols / 2, m.rows / 2), a, 1), r = new cv.Mat();
+    cv.warpAffine(m, r, M, new cv.Size(m.cols, m.rows), cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar()); M.delete();
+    cur = r; info.deskew = +a.toFixed(2); L = textLines(cur);
+  }
+  // 2) dewarp curled pages: smooth vertical-shift field that flattens every line; kept only if lines get straighter
+  if (L.length >= 5) {
+    const W = L[0].W, H = L[0].H, n = 8, A = Array.from({length: n}, () => new Float64Array(n + 1)); let v0 = 1, v1 = 0;
+    for (const l of L) { const ref = l.ys.reduce((s2, v) => s2 + v, 0) / l.ys.length;
+      l.xs.forEach((x, j) => { const u = x / W, v = l.ys[j] / H, d = (l.ys[j] - ref) / H, b = dwBasis(u, v); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+        for (let i = 0; i < n; i++) { for (let k = 0; k < n; k++) A[i][k] += b[i] * b[k]; A[i][n] += b[i] * d; } }); }
+    for (let i = 0; i < n; i++) A[i][i] += 1e-4;
+    const c = solveLin(A, n), Wf = cur.cols, Hf = cur.rows, gs = 16, gw = Math.ceil(Wf / gs) + 1, gh = Math.ceil(Hf / gs) + 1, grid = new cv.Mat(gh, gw, cv.CV_32F), gd = grid.data32F;
+    let mx = 0;
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const b = dwBasis(Math.min(1, x * gs / Wf), Math.min(v1, Math.max(v0, y * gs / Hf))); let d = 0; for (let i = 0; i < n; i++) d += b[i] * c[i]; gd[y * gw + x] = d * Hf; mx = Math.max(mx, Math.abs(d)); }
+    if (mx > .003 && mx < .03) {
+      const out = new cv.Mat(Hf, Wf, cur.type()), strip = 256;
+      for (let y0 = 0; y0 < Hf; y0 += strip) {
+        const sh = Math.min(strip, Hf - y0), mxp = new cv.Mat(sh, Wf, cv.CV_32F), myp = new cv.Mat(sh, Wf, cv.CV_32F), xd = mxp.data32F, yd = myp.data32F;
+        for (let y = 0; y < sh; y++) { const gy = (y0 + y) / gs, iy = Math.min(gh - 2, Math.floor(gy)), fy = gy - iy;
+          for (let x = 0; x < Wf; x++) { const gx = x / gs, ix = Math.min(gw - 2, Math.floor(gx)), fx = gx - ix, q = iy * gw + ix;
+            const d = (gd[q] * (1 - fx) + gd[q + 1] * fx) * (1 - fy) + (gd[q + gw] * (1 - fx) + gd[q + gw + 1] * fx) * fy;
+            xd[y * Wf + x] = x; yd[y * Wf + x] = y0 + y + d; } }
+        const dst = new cv.Mat(); cv.remap(cur, dst, mxp, myp, cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar());
+        dst.copyTo(out.rowRange(y0, y0 + sh)); dst.delete(); mxp.delete(); myp.delete();
+      }
+      const L2 = textLines(out);
+      if (L2.length >= 4 && lineScore(L2) < lineScore(L) * .85) { if (cur !== m) cur.delete(); cur = out; info.dewarp = +(mx * 100).toFixed(2); }
+      else out.delete();
+    }
+    grid.delete();
+  }
+  return cur;
+}
 async function _getWarp(p) {
   const key = wKey(p);
   if (WC.has(key)) return WC.get(key);
@@ -1131,6 +1255,7 @@ async function _getWarp(p) {
     const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
     if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 7, 25, 7); w.delete(); w = d; } // smooth upscale/JPEG noise, keep edges
   }
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = {}, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
   return w;
@@ -1366,14 +1491,14 @@ async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
   const sel = (label, key, opts) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
-  const tog = (label, key) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
+  const tog = (label, key, defOn) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
   const act = (label, val, fn, danger) => h('div', {class:'row', onclick: fn, style: danger ? 'color:var(--red)' : ''}, h('span', {class:'l'}, label), val != null && (val.nodeType ? val : h('span', {class:'v'}, val)), !danger && h('span', {class:'ib', style:'width:20px', html: ic('right')}));
   const grp = (t, rows) => h('div', {class:'grp'}, h('h3', {}, t), h('div', {class:'box'}, rows));
   b.replaceChildren(
     h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
       h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar')),
       h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
-    grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
+    grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Auto-straighten pages (level & un-curl text)', 'straight', true), tog('Clean page edges (remove shadows & curls at the border)', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
