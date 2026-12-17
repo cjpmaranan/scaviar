@@ -915,15 +915,19 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .phcwrap{display:flex;flex-direction:column;align-items:center;padding:4px 14px 6px}
 .phcurve{width:210px;height:210px;border-radius:12px;background:rgba(255,255,255,.04);touch-action:none}
 #phCv{touch-action:none}
+/* the real logo on splash & sign-in */
+.brandmark{width:120px;height:120px;border-radius:27px;box-shadow:0 0 0 1px rgba(228,201,142,.18),0 18px 40px rgba(0,0,0,.45),0 0 60px rgba(228,201,142,.12)}
+#splash .brandmark{animation:frameIn .7s cubic-bezier(.2,.8,.2,1) both}
+.lg-stage .brandmark{width:96px;height:96px;border-radius:22px;margin-bottom:18px}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><span class="pf"><span class="pearl"></span></span><b>Scaviar</b><small>Every page is precious</small></div>
+<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=3" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <div class="lg-stage"><span class="pf"><span class="pearl"></span></span><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
+    <div class="lg-stage"><img class="brandmark" src="icon.png?v=3" alt=""><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
     <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
     <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
     <div class="err" id="lgErr"></div>
