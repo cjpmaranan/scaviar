@@ -4,7 +4,8 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.17-1750';
+const SERVER_VERSION = 'v26.12.17-2100';
+const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
 const TOKEN_DAYS = 90;
@@ -51,6 +52,13 @@ function doPost(e) {
   }
   try {
     if (req.action === 'login') return json_(login_(req));
+    // public actions: people you send a link to (signers, share viewers) use these without signing in
+    switch (req.action) {
+      case 'shareGet': return json_(shareGet_(req));
+      case 'envGet':   return json_(envGet_(req));
+      case 'envSign':  return json_(envSign_(req));
+      case 'envFinal': return json_(envFinal_(req, false));
+    }
     if (!checkToken_(req.token)) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
 
     switch (req.action) {
@@ -65,6 +73,18 @@ function doPost(e) {
       case 'move':        return json_(moveFile_(req));
       case 'trash':       return json_(trashFile_(req));
       case 'translate':   return json_(translate_(req));
+      case 'setTags':     return json_(setTags_(req));
+      case 'officePdf':   return json_(officePdf_(req));
+      case 'shareCreate': return json_(shareCreate_(req));
+      case 'shareList':   return json_(shareList_());
+      case 'shareRevoke': return json_(shareRevoke_(req));
+      case 'envCreate':   return json_(envCreate_(req));
+      case 'envList':     return json_(envList_());
+      case 'envOwner':    return json_(envOwner_(req));
+      case 'envCancel':   return json_(envCancel_(req));
+      case 'envRemind':   return json_(envRemind_(req));
+      case 'envFinalize': return json_(envFinal_(req, true));
+      case 'emailCheck':  return json_({ ok: true, email: canMail_() });
       case 'logout':      PropertiesService.getScriptProperties().deleteProperty('tok_' + req.token); return json_({ ok: true });
       default:            return json_({ ok: false, error: 'Unknown action' });
     }
@@ -148,6 +168,7 @@ function listCategories_() {
   const it = getRoot_().getFolders();
   while (it.hasNext()) {
     const f = it.next();
+    if (f.getName().charAt(0) === '.') continue; // system folders (signing data) stay hidden
     let count = 0; const fi = f.getFiles();
     while (fi.hasNext() && count < 999) { fi.next(); count++; }
     out.push({ name: f.getName(), id: f.getId(), url: f.getUrl(), count: count });
@@ -187,7 +208,10 @@ function saveDoc_(req) {
 }
 
 function fileInfo_(file, category) {
+  let tags = [];
+  try { const d = file.getDescription() || ''; const m = d.match(/^Tags: (.*)$/m); if (m) tags = m[1].split(',').map(function (t) { return t.trim(); }).filter(String); } catch (e) {}
   return {
+    tags: tags,
     id: file.getId(),
     name: file.getName(),
     url: file.getUrl(),
@@ -211,7 +235,7 @@ function listFiles_(req) {
   const query = q ? "(title contains '" + q + "' or fullText contains '" + q + "') and trashed = false" : 'trashed = false';
   const folders = [];
   if (req.category) folders.push(getCategory_(req.category));
-  else { const it = getRoot_().getFolders(); while (it.hasNext()) folders.push(it.next()); }
+  else { const it = getRoot_().getFolders(); while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); } }
 
   const out = [];
   folders.forEach(function (folder) {
@@ -267,4 +291,296 @@ function translate_(req) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- tags ---------------- */
+
+function setTags_(req) {
+  const o = ownFile_(req.id);
+  const tags = (req.tags || []).map(function (t) { return cleanName_(t).replace(/,/g, ' ').slice(0, 30); }).filter(String).slice(0, 12);
+  let d = (o.file.getDescription() || '').replace(/^Tags: .*\n?/m, '');
+  if (tags.length) d = 'Tags: ' + tags.join(', ') + '\n' + d;
+  o.file.setDescription(d.slice(0, 4000));
+  return { ok: true, file: fileInfo_(o.file, o.folder.getName()) };
+}
+
+/* ---------------- Word / Excel / PowerPoint → PDF (Google Drive converts it, free) ---------------- */
+
+function sysFolder_(name) {
+  const root = getRoot_(), it = root.getFoldersByName(name);
+  return it.hasNext() ? it.next() : root.createFolder(name);
+}
+
+function officePdf_(req) {
+  const name = cleanName_(req.name) || 'Document';
+  const mime = String(req.mime || '');
+  const lower = name.toLowerCase();
+  const target = /sheet|excel|\.xlsx?$|\.ods$|\.csv$/.test(mime + ' ' + lower) ? 'application/vnd.google-apps.spreadsheet'
+    : /presentation|powerpoint|\.pptx?$|\.odp$/.test(mime + ' ' + lower) ? 'application/vnd.google-apps.presentation'
+    : 'application/vnd.google-apps.document';
+  const tmp = sysFolder_('.tmp');
+  const src = tmp.createFile(Utilities.newBlob(Utilities.base64Decode(req.data), mime || 'application/octet-stream', name));
+  let conv = null;
+  try {
+    let res;
+    try {
+      res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + src.getId() + '/copy?fields=id', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+        payload: JSON.stringify({ mimeType: target, name: name + ' (converting)', parents: [tmp.getId()] })
+      });
+    } catch (e) {
+      if (/permission|authoriz|UrlFetchApp/i.test(String(e))) return { ok: false, error: 'NEEDS_UPDATE', message: 'Office to PDF needs the one-time server update (Code.gs) first.' };
+      throw e;
+    }
+    if (res.getResponseCode() !== 200) return { ok: false, error: 'Google Drive couldn\'t convert that file (' + res.getResponseCode() + '). Is it a Word, Excel or PowerPoint file?' };
+    conv = DriveApp.getFileById(JSON.parse(res.getContentText()).id);
+    const pdf = conv.getAs('application/pdf');
+    return { ok: true, name: name.replace(/\.[a-z0-9]+$/i, '') + '.pdf', data: Utilities.base64Encode(pdf.getBytes()) };
+  } finally {
+    try { src.setTrashed(true); } catch (e) {}
+    try { if (conv) conv.setTrashed(true); } catch (e) {}
+  }
+}
+
+/* ---------------- email (works once the loader allows MailApp; otherwise links are shared by hand) ---------------- */
+
+function canMail_() {
+  try { return MailApp.getRemainingDailyQuota() > 0; } catch (e) { return false; }
+}
+
+function mail_(to, subject, html, attachments) {
+  if (!to || !/@/.test(to)) return false;
+  try {
+    const o = { to: to, subject: subject, htmlBody: html, name: 'Scaviar' };
+    if (attachments) o.attachments = attachments;
+    MailApp.sendEmail(o);
+    return true;
+  } catch (e) { return false; }
+}
+
+function esc_(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function mailBox_(title, lines, button, url) {
+  return '<div style="font-family:Helvetica,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#1D1F24">' +
+    '<div style="font-size:13px;letter-spacing:.2em;color:#9C7A3C;font-weight:700">SCAVIAR</div>' +
+    '<h2 style="margin:10px 0 14px;font-size:22px">' + esc_(title) + '</h2>' +
+    lines.map(function (l) { return '<p style="font-size:15px;line-height:1.5;margin:0 0 10px">' + l + '</p>'; }).join('') +
+    (url ? '<p style="margin:22px 0"><a href="' + url + '" style="background:#1D1F24;color:#fff;text-decoration:none;padding:13px 22px;border-radius:12px;font-weight:600;display:inline-block">' + esc_(button) + '</a></p>' : '') +
+    '<p style="font-size:12px;color:#7A7F88">Sent with Scaviar.</p></div>';
+}
+
+/* ---------------- share links with password and expiry ---------------- */
+
+function newTok_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 22); }
+
+function shareCreate_(req) {
+  const o = ownFile_(req.id);
+  const days = Number(req.days) || 0;
+  const tok = newTok_();
+  const rec = { id: o.file.getId(), name: o.file.getName(), mime: o.file.getMimeType(), size: o.file.getSize(), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
+  if (req.password) { rec.salt = Utilities.getUuid(); rec.ph = hash_(rec.salt + String(req.password)); }
+  PropertiesService.getScriptProperties().setProperty('sh_' + tok, JSON.stringify(rec));
+  return { ok: true, tok: tok, share: shareOut_(tok, rec) };
+}
+
+function shareOut_(tok, r) { return { tok: tok, id: r.id, name: r.name, exp: r.exp, views: r.views, password: !!r.ph, created: r.created, expired: !!(r.exp && r.exp < Date.now()) }; }
+
+function shareList_() {
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), out = [];
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('sh_') !== 0) return;
+    let r; try { r = JSON.parse(all[k]); } catch (e) { props.deleteProperty(k); return; }
+    if (r.exp && r.exp < Date.now() - 30 * 86400000) { props.deleteProperty(k); return; } // forget links expired over a month ago
+    out.push(shareOut_(k.slice(3), r));
+  });
+  out.sort(function (a, b) { return b.created - a.created; });
+  return { ok: true, shares: out };
+}
+
+function shareRevoke_(req) { PropertiesService.getScriptProperties().deleteProperty('sh_' + String(req.tok || '')); return { ok: true }; }
+
+function shareGet_(req) {
+  const props = PropertiesService.getScriptProperties(), key = 'sh_' + String(req.s || '');
+  const raw = props.getProperty(key);
+  if (!raw) return { ok: false, error: 'This link doesn\'t exist or was turned off by the owner.' };
+  const r = JSON.parse(raw);
+  if (r.exp && r.exp < Date.now()) return { ok: false, error: 'This link has expired.' };
+  if (r.ph) {
+    const cache = CacheService.getScriptCache(), fk = 'shf_' + req.s, fails = Number(cache.get(fk) || 0);
+    if (fails >= 8) return { ok: false, error: 'Too many wrong passwords. Try again in 15 minutes.' };
+    if (!req.password) return { ok: false, error: 'PASSWORD', name: r.name };
+    if (hash_(r.salt + String(req.password)) !== r.ph) { cache.put(fk, String(fails + 1), 900); return { ok: false, error: 'PASSWORD', wrong: true, name: r.name }; }
+  }
+  let file;
+  try { file = DriveApp.getFileById(r.id); if (file.isTrashed()) throw new Error('gone'); } catch (e) { return { ok: false, error: 'The owner deleted this file.' }; }
+  if (file.getSize() > 30 * 1024 * 1024) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
+  r.views = (r.views || 0) + 1; r.last = Date.now(); props.setProperty(key, JSON.stringify(r));
+  return { ok: true, name: file.getName(), mime: file.getMimeType(), size: file.getSize(), exp: r.exp, download: r.dl !== false, data: Utilities.base64Encode(file.getBlob().getBytes()) };
+}
+
+/* ---------------- send for signature ---------------- */
+
+function envKey_(id) { return 'env_' + String(id || '').replace(/[^a-z0-9]/gi, ''); }
+
+function envLoad_(id) {
+  const meta = PropertiesService.getScriptProperties().getProperty(envKey_(id));
+  if (!meta) throw new Error('This signing request doesn\'t exist anymore.');
+  const m = JSON.parse(meta);
+  const env = JSON.parse(DriveApp.getFileById(m.j).getBlob().getDataAsString('UTF-8'));
+  env._j = m.j;
+  return env;
+}
+
+function envSave_(env) {
+  const j = env._j; delete env._j;
+  DriveApp.getFileById(j).setContent(JSON.stringify(env));
+  env._j = j;
+  const sum = { j: j, name: env.name, created: env.created, status: env.status, finalId: env.finalId || '', signers: env.signers.map(function (s) { return { name: s.name, status: s.status }; }) };
+  PropertiesService.getScriptProperties().setProperty(envKey_(env.id), JSON.stringify(sum));
+}
+
+function signerLink_(env, s) { return APP_URL + 'sign.html?e=' + env.id + '&t=' + s.token; }
+
+function envTurn_(env, i) {
+  if (!env.order) return true;
+  for (let k = 0; k < i; k++) if (env.signers[k].status !== 'signed') return false;
+  return true;
+}
+
+function envInvite_(env, s) {
+  return mail_(s.email, env.sender + ' sent you "' + env.name + '" to sign',
+    mailBox_('Please sign "' + env.name + '"', [esc_(env.sender) + ' asked you to sign a document.', env.message ? '<i>“' + esc_(env.message) + '”</i>' : ''].filter(String), 'Review and sign', signerLink_(env, s)));
+}
+
+function envCreate_(req) {
+  const signers = (req.signers || []).filter(function (s) { return s && String(s.name || '').trim(); }).slice(0, 10);
+  if (!signers.length) return { ok: false, error: 'Add at least one person to sign.' };
+  if (!req.pdf) return { ok: false, error: 'No document.' };
+  const fields = (req.fields || []).slice(0, 300);
+  for (let i = 0; i < signers.length; i++) if (!fields.some(function (f) { return f.s === i && (f.type === 'sig' || f.type === 'init'); })) return { ok: false, error: 'Add a signature box for ' + signers[i].name + '.' };
+  const id = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  const folder = sysFolder_('.signing');
+  const bytes = Utilities.base64Decode(req.pdf);
+  const pdf = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', 'env_' + id + '.pdf'));
+  const env = {
+    id: id, name: cleanName_(req.name) || 'Document', sender: cleanName_(req.sender) || PropertiesService.getScriptProperties().getProperty('USERNAME') || 'Scaviar user',
+    senderEmail: String(req.senderEmail || '').trim(), message: String(req.message || '').slice(0, 1000), order: !!req.order,
+    created: Date.now(), status: 'sent', pdfId: pdf.getId(), pages: Number(req.pages) || 0,
+    hashOrig: Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''),
+    signers: signers.map(function (s, i) { return { i: i, name: cleanName_(s.name), email: String(s.email || '').trim(), token: newTok_() + newTok_(), status: 'waiting' }; }),
+    fields: fields.map(function (f, k) { return { id: String(f.id || ('f' + k)), s: Number(f.s) || 0, page: Number(f.page) || 0, x: +f.x, y: +f.y, w: +f.w, h: +f.h, type: String(f.type), label: String(f.label || '').slice(0, 60), req: f.req !== false }; }),
+    values: {}, events: [{ t: Date.now(), what: 'Sent for signature', who: '' }]
+  };
+  const j = folder.createFile(Utilities.newBlob(JSON.stringify(env), 'application/json', 'env_' + id + '.json'));
+  env._j = j.getId();
+  let emailed = 0;
+  env.signers.forEach(function (s, i) { if (envTurn_(env, i)) { if (envInvite_(env, s)) emailed++; s.status = 'sent'; s.invited = true; } });
+  envSave_(env);
+  return { ok: true, id: id, emailed: emailed, email: canMail_(), links: env.signers.map(function (s) { return { name: s.name, email: s.email, url: signerLink_(env, s), turn: s.status === 'sent' }; }) };
+}
+
+function envPublic_(env) { // what anyone with a link may see (no tokens)
+  return { id: env.id, name: env.name, sender: env.sender, message: env.message, order: env.order, status: env.status, created: env.created, hashOrig: env.hashOrig, hashFinal: env.hashFinal || '',
+    signers: env.signers.map(function (s) { return { i: s.i, name: s.name, email: s.email ? s.email.replace(/^(.).*(@.*)$/, '$1***$2') : '', status: s.status, viewedAt: s.viewedAt || 0, signedAt: s.signedAt || 0, agent: s.agent || '', tz: s.tz || '' }; }),
+    fields: env.fields, values: env.values, events: env.events };
+}
+
+function envSigner_(env, token) {
+  for (let i = 0; i < env.signers.length; i++) if (env.signers[i].token === String(token || '')) return env.signers[i];
+  return null;
+}
+
+function envGet_(req) {
+  const env = envLoad_(req.e), s = envSigner_(env, req.t);
+  if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
+  if (env.status === 'cancelled') return { ok: false, error: env.sender + ' cancelled this signing request.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (!s.viewedAt) { s.viewedAt = Date.now(); if (s.status !== 'signed') s.status = 'viewed'; env.events.push({ t: Date.now(), what: 'Opened the document', who: s.name }); envSave_(env); }
+  } finally { lock.releaseLock(); }
+  const fileId = env.status === 'completed' && env.finalId ? env.finalId : env.pdfId;
+  return { ok: true, me: s.i, turn: envTurn_(env, s.i), env: envPublic_(env), completed: env.status === 'completed', pdf: Utilities.base64Encode(DriveApp.getFileById(fileId).getBlob().getBytes()) };
+}
+
+function envSign_(req) {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const env = envLoad_(req.e), s = envSigner_(env, req.t);
+    if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
+    if (env.status === 'cancelled') return { ok: false, error: 'This signing request was cancelled.' };
+    if (s.status === 'signed') return { ok: false, error: 'You already signed this document.' };
+    if (!envTurn_(env, s.i)) return { ok: false, error: 'It isn\'t your turn yet. You\'ll get the link again when the people before you have signed.' };
+    if (!req.agree) return { ok: false, error: 'Please agree to sign electronically.' };
+    const vals = req.values || {};
+    const mine = env.fields.filter(function (f) { return f.s === s.i; });
+    for (let k = 0; k < mine.length; k++) {
+      const f = mine[k], v = vals[f.id];
+      if (f.req && (v == null || String(v).trim() === '' || v === false)) return { ok: false, error: 'Please fill in every box marked for you.' };
+      if ((f.type === 'sig' || f.type === 'init') && v && (!/^data:image\/png;base64,/.test(v) || v.length > 400000)) return { ok: false, error: 'That signature couldn\'t be read. Please sign again.' };
+    }
+    const at = Date.now();
+    mine.forEach(function (f) { if (vals[f.id] != null) env.values[f.id] = { v: f.type === 'date' ? Utilities.formatDate(new Date(at), String(req.tz || 'Asia/Manila'), 'MMM d, yyyy') : vals[f.id], by: s.i, at: at }; });
+    s.status = 'signed'; s.signedAt = at; s.agent = String(req.agent || '').slice(0, 200); s.tz = String(req.tz || '').slice(0, 60);
+    env.events.push({ t: at, what: 'Signed', who: s.name });
+    const all = env.signers.every(function (x) { return x.status === 'signed'; });
+    if (all) env.status = 'signed';
+    else env.signers.forEach(function (x, i) { if (!x.invited && x.status !== 'signed' && envTurn_(env, i)) { x.invited = true; if (x.status === 'waiting') x.status = 'sent'; envInvite_(env, x); env.events.push({ t: at, what: 'Sent to the next signer', who: x.name }); } });
+    envSave_(env);
+    const out = { ok: true, allSigned: all, env: envPublic_(env) };
+    if (all) out.pdf = Utilities.base64Encode(DriveApp.getFileById(env.pdfId).getBlob().getBytes());
+    return out;
+  } finally { lock.releaseLock(); }
+}
+
+function envFinal_(req, owner) { // stores the finished, signed PDF (built in the browser) and sends everyone a copy
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const env = envLoad_(owner ? req.id : req.e);
+    if (!owner && !envSigner_(env, req.t)) return { ok: false, error: 'This signing link isn\'t valid.' };
+    if (env.finalId) return { ok: true, already: true, finalId: env.finalId, url: DriveApp.getFileById(env.finalId).getUrl() };
+    if (!env.signers.every(function (x) { return x.status === 'signed'; })) return { ok: false, error: 'Not everyone has signed yet.' };
+    const bytes = Utilities.base64Decode(req.pdf || '');
+    if (Utilities.newBlob(bytes.slice(0, 5)).getDataAsString() !== '%PDF-') return { ok: false, error: 'That isn\'t a PDF.' };
+    const hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+    const file = getCategory_('Signed').createFile(Utilities.newBlob(bytes, 'application/pdf', env.name + ' (signed).pdf'));
+    file.setDescription('Tags: signed\nSigned with Scaviar by ' + env.signers.map(function (x) { return x.name; }).join(', ') + '. SHA-256 ' + hash);
+    env.finalId = file.getId(); env.hashFinal = hash; env.status = 'completed';
+    env.events.push({ t: Date.now(), what: 'Completed: signed copy saved', who: '' });
+    envSave_(env);
+    const att = [file.getBlob()];
+    const lines = ['Everyone has signed "' + esc_(env.name) + '". The signed copy is attached.'];
+    env.signers.forEach(function (x) { mail_(x.email, '"' + env.name + '" is signed', mailBox_('All signed', lines, 'Open the signed copy', signerLink_(env, x)), att); });
+    if (env.senderEmail) mail_(env.senderEmail, '"' + env.name + '" is signed', mailBox_('All signed', lines.concat(['It is saved in your Drive › Scaviar › Signed.']), 'Open in Drive', file.getUrl()), att);
+    return { ok: true, finalId: env.finalId, url: file.getUrl() };
+  } finally { lock.releaseLock(); }
+}
+
+function envList_() {
+  const all = PropertiesService.getScriptProperties().getProperties(), out = [];
+  Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers }); } catch (e) {} });
+  out.sort(function (a, b) { return b.created - a.created; });
+  return { ok: true, envelopes: out.slice(0, 200), email: canMail_() };
+}
+
+function envOwner_(req) { // full details for the sender, incl. each person's link
+  const env = envLoad_(req.id), pub = envPublic_(env);
+  pub.links = env.signers.map(function (s) { return { name: s.name, email: s.email, url: signerLink_(env, s), status: s.status }; });
+  if (req.pdf) pub.pdf = Utilities.base64Encode(DriveApp.getFileById(env.pdfId).getBlob().getBytes());
+  if (env.finalId) { try { pub.finalUrl = DriveApp.getFileById(env.finalId).getUrl(); } catch (e) {} }
+  return { ok: true, env: pub };
+}
+
+function envCancel_(req) {
+  const env = envLoad_(req.id);
+  if (env.status === 'completed') return { ok: false, error: 'It is already signed by everyone.' };
+  env.status = 'cancelled'; env.events.push({ t: Date.now(), what: 'Cancelled by the sender', who: '' }); envSave_(env);
+  return { ok: true };
+}
+
+function envRemind_(req) {
+  const env = envLoad_(req.id); let n = 0;
+  env.signers.forEach(function (s, i) { if (s.status !== 'signed' && envTurn_(env, i) && envInvite_(env, s)) n++; });
+  if (n) { env.events.push({ t: Date.now(), what: 'Reminder sent', who: '' }); envSave_(env); }
+  return { ok: true, emailed: n, email: canMail_() };
 }

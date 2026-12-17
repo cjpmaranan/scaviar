@@ -7,7 +7,7 @@
  * To change your sign-in: type a new username and password below, run "setupLogin",
  * then clear the two lines again and Save.
  */
-const LOADER_VERSION = 'loader-1';
+const LOADER_VERSION = 'loader-2';
 const SOURCE_FOLDER_ID = '1YUJxLc2JnEMdNI6cWqEimjHeUVIjG2ds'; // Drive › Scaviar
 const SOURCE_NAME = 'Server.gs';
 const SETUP_USERNAME = '';
@@ -63,4 +63,12 @@ function status() {
 function setupLogin() {
   CacheService.getScriptCache().remove('SRC');
   console.log('✅ ' + loadServer_().setupLogin(SETUP_USERNAME, SETUP_PASSWORD));
+}
+
+// Never runs. Its only job is to let Google ask, once, for the extra permissions the newest features use:
+// sending signing emails (MailApp), converting Word/Excel/PowerPoint to PDF (UrlFetchApp) and Google Docs (DocumentApp).
+function permissions_() {
+  MailApp.getRemainingDailyQuota();
+  UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user');
+  DocumentApp.openById('none');
 }

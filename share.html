@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shared file · Scaviar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1F24;--ink2:#5D626B;--bg:#F4F4F1;--line:#E2E0DA;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input{font:inherit;border:0}
+.bar{display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 10px) 16px 10px;background:radial-gradient(120% 140% at 0% 0%,#2A2731,#16151B 60%,#0F0F13);color:#fff;position:sticky;top:0;z-index:3}
+.bar img{width:30px;height:30px;border-radius:9px}.bar div{flex:1;min-width:0}.bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{color:rgba(255,255,255,.65);font-size:12.5px}
+.dl{height:40px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#E8CB84,#B98A3C);color:#1A140A;font-weight:650;cursor:pointer}
+.center{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center}
+.lock{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#2A2731,#0F0F13);color:#E4C98E}
+.pw{width:min(320px,90vw);height:52px;border-radius:14px;border:1px solid var(--line);padding:0 16px;font-size:17px;background:#fff}
+.go{width:min(320px,90vw);height:52px;border-radius:14px;background:var(--ink);color:#fff;font-weight:650;cursor:pointer}
+.err{color:#A43A27;font-size:14px;min-height:18px}
+.pages{padding:14px 10px calc(var(--sb) + 30px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.pages canvas,.pages img{width:100%;max-width:900px;height:auto;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.12);border-radius:4px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #E7E1D3;border-top-color:#9C7A3C;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.meta{font-size:13px;color:var(--ink2);text-align:center;padding:12px 16px 0}
+</style>
+</head>
+<body>
+<div class="bar"><img src="icon.png?v=2" alt=""><div><b id="nm">Shared file</b><small id="sub">Shared with Scaviar</small></div><span id="dlBox"></span></div>
+<div id="main"><div class="center"><div class="spin"></div><p>Opening…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), SERVER = Q.get('a') || 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec', S = Q.get('s');
+const $ = s => document.querySelector(s), main = $('#main');
+const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+async function get(password) {
+  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password})});
+  return r.json();
+}
+function msg(title, text) { main.innerHTML = ''; main.append(h('div', {class: 'center'}, h('h2', {}, title), h('p', {style: 'color:var(--ink2)'}, text))); }
+function ask(name, wrong) {
+  $('#nm').textContent = name || 'Protected file';
+  main.innerHTML = '';
+  const pw = h('input', {class: 'pw', type: 'password', placeholder: 'Password', autocomplete: 'off', 'aria-label': 'Password'}), err = h('p', {class: 'err'}, wrong ? 'Wrong password, try again.' : '');
+  const go = async () => { if (!pw.value) return; err.textContent = 'Checking…'; const r = await get(pw.value).catch(() => ({ok: false, error: 'Connection problem'})); if (r.ok) show(r); else if (r.error === 'PASSWORD') { err.textContent = 'Wrong password, try again.'; pw.select(); } else msg('Can\'t open this', r.error); };
+  pw.onkeydown = e => { if (e.key === 'Enter') go(); };
+  main.append(h('div', {class: 'center'}, h('div', {class: 'lock', html: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>'}),
+    h('h2', {}, 'This file is protected'), h('p', {style: 'color:var(--ink2)'}, 'Type the password the sender gave you.'), pw, err, h('button', {class: 'go', onclick: go}, 'Open')));
+  setTimeout(() => pw.focus(), 50);
+}
+async function show(r) {
+  const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), blob = new Blob([bytes], {type: r.mime}), url = URL.createObjectURL(blob);
+  $('#nm').textContent = r.name; document.title = r.name + ' · Scaviar';
+  $('#sub').textContent = `${r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB'}${r.exp ? ' · link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
+  $('#dlBox').innerHTML = ''; $('#dlBox').append(h('button', {class: 'dl', onclick: () => { const a = h('a', {href: url, download: r.name}); document.body.append(a); a.click(); a.remove(); }}, 'Download'));
+  main.innerHTML = ''; const box = h('div', {class: 'pages'}); main.append(box);
+  if (/pdf/.test(r.mime)) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({data: bytes.slice()}).promise, W = Math.min(900, innerWidth - 20) * Math.min(2, devicePixelRatio || 1);
+    for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) { const p = await pdf.getPage(i), v0 = p.getViewport({scale: 1}), v = p.getViewport({scale: W / v0.width}), c = h('canvas'); c.width = v.width; c.height = v.height; box.append(c); await p.render({canvasContext: c.getContext('2d'), viewport: v}).promise; }
+    if (pdf.numPages > 40) main.append(h('p', {class: 'meta'}, `Showing 40 of ${pdf.numPages} pages. Download to see all.`));
+  } else if (/^image\//.test(r.mime)) box.append(h('img', {src: url, alt: r.name}));
+  else main.append(h('p', {class: 'meta'}, 'No preview for this kind of file. Tap Download.'));
+}
+(async () => {
+  if (!S) return msg('Link incomplete', 'Ask the sender to share it again.');
+  let r; try { r = await get(''); } catch (e) { return msg('Can\'t connect', 'Check your internet and try again.'); }
+  if (r.ok) show(r); else if (r.error === 'PASSWORD') ask(r.name); else msg('Can\'t open this', r.error);
+})();
+</script>
+</body>
+</html>
