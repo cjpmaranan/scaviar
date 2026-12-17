@@ -1811,22 +1811,42 @@ function detectByPaper(src, A) { // finds the bright, low-colour sheet (works wh
   } finally { [rgb, hsv, ch, vb, sm, vm, m, ct, hi].forEach(x => x.delete()); }
   return res;
 }
-function detectByBackground(src, A) { // learns the table/wall colour from the photo's border and finds the page that stands out
-  const cv = window.cv, rgb = new cv.Mat(), bl = new cv.Mat(), lab = new cv.Mat(), m = new cv.Mat(src.rows, src.cols, cv.CV_8UC1), ct = new cv.MatVector(), hi = new cv.Mat();
+function detectByNeutral(src, A) { // colourless region after white balance: finds paper in shadow and on colourful cloth/wood
+  const cv = window.cv, rgb = new cv.Mat(), lab = new cv.Mat(), m = new cv.Mat(src.rows, src.cols, cv.CV_8UC1), ct = new cv.MatVector(), hi = new cv.Mat();
   let res = null;
   try {
-    cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); cv.medianBlur(rgb, bl, 21); cv.cvtColor(bl, lab, cv.COLOR_RGB2Lab);
+    cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); cv.GaussianBlur(rgb, rgb, new cv.Size(5, 5), 0); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab);
+    const d = lab.data, n = src.rows * src.cols, hs = new Uint32Array(256); let cnt = 0; for (let i = 0; i < n; i += 5) { hs[d[i * 3]]++; cnt++; }
+    let acc = 0, thr = 255; for (let v = 255; v >= 0; v--) { acc += hs[v]; if (acc >= cnt * .08) { thr = v; break; } } // brightest 8% (histogram, no sort)
+    let a0 = 0, b0 = 0, Ls = 0, c0 = 0; for (let i = 0; i < n; i += 5) { const j = i * 3; if (d[j] >= thr) { a0 += d[j + 1]; b0 += d[j + 2]; Ls += d[j]; c0++; } }
+    a0 /= c0 || 1; b0 /= c0 || 1; const Lw = c0 ? Ls / c0 : 200, md = m.data;
+    const Lmin = Lw * .3; for (let i = 0, j = 0; i < n; i++, j += 3) { const da = d[j + 1] - a0, db = d[j + 2] - b0; md[i] = (da * da + db * db < 81 && d[j] > Lmin) ? 255 : 0; }
+    const k1 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5)), k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(11, 11));
+    cv.morphologyEx(m, m, cv.MORPH_OPEN, k1); cv.morphologyEx(m, m, cv.MORPH_CLOSE, k2); k1.delete(); k2.delete();
+    cv.findContours(m, ct, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+    let bi = -1, ba = 0; for (let i = 0; i < ct.size(); i++) { const c = ct.get(i), a = cv.contourArea(c); if (a > ba) { ba = a; bi = i; } c.delete(); }
+    if (bi >= 0 && ba > A * .1 && ba < A * .9) { const c = ct.get(bi); res = quadFromContour(c); c.delete(); if (quadArea(res) > A * .92) res = null; }
+  } finally { [rgb, lab, m, ct, hi].forEach(x => x.delete()); }
+  return res;
+}
+function detectByBackground(src0, A0) { // learns the table/wall colour from the photo's border and finds the page that stands out (worked at half size: same outline, ¼ of the work)
+  const cv = window.cv, src = new cv.Mat(); cv.resize(src0, src, new cv.Size(0, 0), .5, .5, cv.INTER_AREA); const A = src.rows * src.cols; const fx = src0.cols / src.cols, fy = src0.rows / src.rows;
+  const rgb = new cv.Mat(), bl = new cv.Mat(), lab = new cv.Mat(), m = new cv.Mat(src.rows, src.cols, cv.CV_8UC1), ct = new cv.MatVector(), hi = new cv.Mat();
+  let res = null;
+  try {
+    cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); cv.medianBlur(rgb, bl, 11); cv.cvtColor(bl, lab, cv.COLOR_RGB2Lab);
     const W = lab.cols, H = lab.rows, d = lab.data, b = Math.max(3, Math.round(Math.min(W, H) * .03));
-    const r0 = [], r1 = [], r2 = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y < b || y >= H - b || x < b || x >= W - b) { const i = (y * W + x) * 3; r0.push(d[i]); r1.push(d[i + 1]); r2.push(d[i + 2]); }
+    const h0 = new Uint32Array(256), h1 = new Uint32Array(256), h2 = new Uint32Array(256); let nb = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y < b || y >= H - b || x < b || x >= W - b) { const i = (y * W + x) * 3; h0[d[i]]++; h1[d[i + 1]]++; h2[d[i + 2]]++; nb++; }
+    const hmed = (hh, nn) => { let acc = 0; for (let v = 0; v < 256; v++) { acc += hh[v]; if (acc > nn / 2) return v; } return 128; }; // median from a histogram (no sorting)
     const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
-    const m0 = med(r0), m1 = med(r1), m2 = med(r2);
+    const m0 = hmed(h0, nb), m1 = hmed(h1, nb), m2 = hmed(h2, nb);
     const dist = new Float32Array(W * H);
     for (let i = 0, j = 0; i < dist.length; i++, j += 3) { const a = d[j] - m0, c = d[j + 1] - m1, e = d[j + 2] - m2; dist[i] = Math.sqrt(a * a + c * c + e * e); }
     const cen = []; for (let y = Math.floor(H / 3); y < 2 * H / 3; y += 2) for (let x = Math.floor(W / 3); x < 2 * W / 3; x += 2) cen.push(dist[y * W + x]);
     const tau = Math.max(8, med(cen) * .5);
     const md = m.data; for (let i = 0; i < dist.length; i++) md[i] = dist[i] > tau ? 255 : 0;
-    const k1 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)), k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(15, 15));
+    const k1 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(4, 4)), k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(8, 8));
     cv.morphologyEx(m, m, cv.MORPH_OPEN, k1); cv.morphologyEx(m, m, cv.MORPH_CLOSE, k2); k1.delete(); k2.delete();
     cv.findContours(m, ct, hi, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
     const center = new cv.Point(W / 2, H / 2);
@@ -1835,8 +1855,8 @@ function detectByBackground(src, A) { // learns the table/wall colour from the p
       if (cv.pointPolygonTest(c, center, false) >= 0) { const a = cv.contourArea(c); if (a > A * .12 && a < A * .98) { res = quadFromContour(c); if (quadArea(res) > A * .98) res = null; } }
       c.delete();
     }
-  } finally { [rgb, bl, lab, m, ct, hi].forEach(x => x.delete()); }
-  return res;
+  } finally { [src, rgb, bl, lab, m, ct, hi].forEach(x => x.delete()); }
+  return res && res.map(p => [p[0] * fx, p[1] * fy]);
 }
 /* Edge-step scoring: a real page edge has one colour on one side and another colour on the other (text rows don't).
    Every candidate outline is scored on all four sides; sides that run along the photo border (page goes past the frame) get a neutral score. */
@@ -1859,7 +1879,13 @@ function edgeStep(F, a, b, lo = .02, hi = .98, N = 80) { // → [strength, cover
     const X1 = Math.round(px + nx * k * 2.5), Y1 = Math.round(py + ny * k * 2.5), X2 = Math.round(px - nx * k * 2.5), Y2 = Math.round(py - ny * k * 2.5);
     if (X1 >= 0 && Y1 >= 0 && X2 >= 0 && Y2 >= 0 && X1 < F.w && X2 < F.w && Y1 < F.h && Y2 < F.h) {
       const j1 = (Y1 * F.w + X1) * 3, j2 = (Y2 * F.w + X2) * 3, f0 = F.d[j1] - F.d[j2], f1 = F.d[j1 + 1] - F.d[j2 + 1], f2 = F.d[j1 + 2] - F.d[j2 + 2];
-      sv = Math.min(sv, Math.sqrt(f0 * f0 + f1 * f1 + f2 * f2) * 1.15);
+      const far = Math.sqrt(f0 * f0 + f1 * f1 + f2 * f2); sv = Math.min(sv, far * 1.15);
+      // a paper edge is SHARP (most of the step happens within ~2 px); a shadow edge is a soft ramp → count it much less
+      const n1 = Math.round(px + nx * k * .4), m1 = Math.round(py + ny * k * .4), n2 = Math.round(px - nx * k * .4), m2 = Math.round(py - ny * k * .4);
+      if (far > 6 && n1 >= 0 && m1 >= 0 && n2 >= 0 && m2 >= 0 && n1 < F.w && n2 < F.w && m1 < F.h && m2 < F.h) {
+        const g1 = (m1 * F.w + n1) * 3, g2 = (m2 * F.w + n2) * 3, h0 = F.d[g1] - F.d[g2], h1 = F.d[g1 + 1] - F.d[g2 + 1], h2 = F.d[g1 + 2] - F.d[g2 + 2];
+        const r = Math.sqrt(h0 * h0 + h1 * h1 + h2 * h2) / far; sv *= Math.min(1, Math.max(.12, (r - .22) / .33));
+      }
     }
     v[i] = Math.min(40, sv); if (v[i] > 8) cov++;
   }
@@ -1876,7 +1902,7 @@ function distOut(side, p, w, h) { return side === 'L' ? p[0] : side === 'R' ? w 
 function searchSide(F, side) { // straight page edge near one side of the photo; prefers the outermost strong one (keeps coloured margins/stripes)
   const w = F.w, h = F.h, D = side === 'L' || side === 'R' ? w : h, S = Math.max(w, h) < 560 ? 24 : 40, R = [];
   for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
-    const o1 = D * (-.03 + .33 * i / (S - 1)), o2 = D * (-.03 + .33 * j / (S - 1));
+    const o1 = D * (-.03 + .48 * i / (S - 1)), o2 = D * (-.03 + .48 * j / (S - 1)); // up to 45% in: tilted pages lying well inside the photo
     if (Math.max(o1, o2) < .004 * D) continue;
     const [a, b] = sideLine(side, o1, o2, w, h), [m, c] = edgeStep(F, a, b);
     if (c >= .45 && m >= 12) R.push([m, (o1 + o2) / 2, a, b]);
@@ -1898,8 +1924,52 @@ function linesQuad(F) {
   return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
 }
 function hugs(side, a, b, w, h) { const D = side === 'L' || side === 'R' ? w : h, da = distOut(side, a, w, h), db = distOut(side, b, w, h); return (da + db) / 2 < .012 * D && Math.max(da, db) < .02 * D; }
+function paperWhite(F) { // the scene's paper white (brightest 10%) → lets us judge 'colourless' under warm or cool light
+  if (F.white) return F.white; const d = F.d, hs = new Uint32Array(256); let n = 0; for (let i = 0; i < d.length; i += 21) { hs[Math.min(255, d[i] | 0)]++; n++; }
+  let acc = 0, thr = 255; for (let v = 255; v >= 0; v--) { acc += hs[v]; if (acc >= n * .1) { thr = v; break; } } // brightest 10% (histogram, no sort)
+  let a = 0, b = 0, c = 0, Ls = 0; for (let i = 0; i < d.length; i += 21) if (d[i] >= thr) { a += d[i + 1]; b += d[i + 2]; Ls += d[i]; c++; }
+  return (F.white = {L: c ? Ls / c : 200, a: c ? a / c : 128, b: c ? b / c : 128});
+}
+function paperFrac(F, q) { // share of the outline's inside that looks like paper (colourless after white balance, not dark) — fabric, wood or clutter score low
+  const W = paperWhite(F), N = 22, d = F.d; let n = 0, ok = 0;
+  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+    const u = i / N, v = j / N, x = (1 - v) * ((1 - u) * q[0][0] + u * q[1][0]) + v * ((1 - u) * q[3][0] + u * q[2][0]), y = (1 - v) * ((1 - u) * q[0][1] + u * q[1][1]) + v * ((1 - u) * q[3][1] + u * q[2][1]);
+    const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= F.w || yi >= F.h) continue;
+    const k = (yi * F.w + xi) * 3; n++;
+    if (Math.hypot(d[k + 1] - W.a, d[k + 2] - W.b) < 13 && d[k] > W.L * .38) ok++;
+  }
+  return n ? ok / n : 0;
+}
+function sideInFrac(F, a, b, cx, cy) { // is the strip just INSIDE this side paper? (a page edge has paper on its inner side; a stripe on cloth doesn't)
+  const W = paperWhite(F), d = F.d, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L;
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny; }
+  const off = Math.max(4, .018 * Math.max(F.w, F.h)); let n = 0, ok = 0;
+  for (let i = 1; i < 24; i++) { const t = i / 24, x = Math.round(a[0] + dx * t + nx * off), y = Math.round(a[1] + dy * t + ny * off); if (x < 0 || y < 0 || x >= F.w || y >= F.h) continue; const k = (y * F.w + x) * 3; n++; if (Math.hypot(d[k + 1] - W.a, d[k + 2] - W.b) < 13 && d[k] > W.L * .3) ok++; }
+  return n ? ok / n : 1;
+}
+function sideScore(F, q, i) { const sd = 'TRBL'[i], a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) return 8; const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4, [m, c] = edgeStep(F, a, b, .06, .94); return m * c * Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); }
+function mixQuad(F, C) {
+  const onBorder = p => p[0] < .012 * F.w || p[1] < .012 * F.h || p[0] > .988 * F.w || p[1] > .988 * F.h; // start from the best finder's outline; swap in a side from another finder only where that side is clearly better (one finder fooled by a shadow, another by clutter)
+  if (C.length < 2) return null;
+  const base = C.map(([, q]) => [quadScore(F, q), q]).sort((a, b) => b[0] - a[0])[0][1], cur = [0, 1, 2, 3].map(i => sideScore(F, base, i)), sides = [0, 1, 2, 3].map(i => [base[i], base[(i + 1) % 4]]);
+  let changed = false;
+  for (const [, q] of C) for (let i = 0; i < 4; i++) {
+    if (hugs('TRBL'[i], q[i], q[(i + 1) % 4], F.w, F.h)) continue; // never borrow a side that just runs along the photo border
+    if (onBorder(base[i]) || onBorder(base[(i + 1) % 4])) continue; // the page runs out of the photo here: a weak side is expected, keep it
+    const v = sideScore(F, q, i); if (v > cur[i] * 1.5 && v > 10) { cur[i] = v; sides[i] = [q[i], q[(i + 1) % 4]]; changed = true; }
+  }
+  if (!changed) return null;
+  const r = [lineX(sides[3], sides[0]), lineX(sides[0], sides[1]), lineX(sides[1], sides[2]), lineX(sides[2], sides[3])];
+  if (r.some(p => !p || p[0] < -.05 * F.w || p[1] < -.05 * F.h || p[0] > 1.05 * F.w || p[1] > 1.05 * F.h)) return null;
+  const q = r.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
+  let sg = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4], cr = Math.sign((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])); if (!cr || (sg && cr !== sg)) return null; sg = cr; } // must stay a proper 4-sided shape
+  if (quadArea(q) <= .08 * F.w * F.h) return null;
+  return paperFrac(F, q) >= paperFrac(F, base) - .03 ? q : null; // what a borrowed side adds must itself be paper (shadowed paper yes, cloth or table no)
+}
 function quadScore(F, q) {
-  let t = 0; ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) t += 8; else { const [m, c] = edgeStep(F, a, b, .06, .94); t += m * c; } });
+  const pf = paperFrac(F, q), pk = Math.min(1, Math.max(.1, (pf - .3) / .35)), cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  let t = 0; ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) t += 8; else { const [m, c] = edgeStep(F, a, b, .06, .94), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
+  const all = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h)); if (!all) t *= pk; // the whole-photo fallback keeps its fixed score
   return quadArea(q) < .08 * F.w * F.h ? t / 2 : t;
 }
 function refineQuad(F, q) { // nudge each real (non-border) side to the strongest colour step nearby
@@ -1993,10 +2063,11 @@ function snapQuad(F, q, fast) { // sub-pixel finish: along each real side, find 
 function detectQuad(canvas, dbg) {
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
-  for (const [n, fn] of [['edges', detectByEdges], ['paper', detectByPaper], ['background', detectByBackground]]) { try { const q = fn(src, A); if (q) C.push([n, orderPts(q).map(p => [p[0] * k, p[1] * k])]); } catch (e) {} }
+  for (const [n, fn] of [['edges', detectByEdges], ['paper', detectByPaper], ['neutral', detectByNeutral], ['background', detectByBackground]]) { try { const q = fn(src, A); if (q) C.push([n, orderPts(q).map(p => [p[0] * k, p[1] * k])]); } catch (e) {} }
   src.delete();
   const F = labField(canvas);
   try { const lq = linesQuad(F); if (lq) C.push(['lines', lq]); } catch (e) {}
+  try { const mq = mixQuad(F, C); if (mq) C.push(['mix', mq]); } catch (e) {}
   C.push(['frame', [[0, 0], [F.w - 1, 0], [F.w - 1, F.h - 1], [0, F.h - 1]]]);
   const R = C.map(([n, q]) => [quadScore(F, q), n, q]).sort((p, q) => q[0] - p[0]);
   if (dbg) dbg.push(R.map(r => r[1] + ':' + r[0].toFixed(1)).join(' '));
@@ -2091,6 +2162,7 @@ function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (p
   return c;
 }
 const nearCorner = (x, y, w, h, W, H) => (x < .06 * W || x + w > .94 * W) && (y < .06 * H || y + h > .94 * H) && w < .12 * W && h < .12 * H; // pins/clips sit right at a corner
+const atEdge = (x, y, w, h, W, H) => x < .035 * W || y < .035 * H || x + w > .965 * W || y + h > .965 * H; // pins/clips sit ON the edge; logos sit inside the margin
 const inCorner = (x, y, w, h, W, H) => (x + w < .14 * W || x > .86 * W) && (y + h < .14 * H || y > .86 * H) && w < .12 * W && h < .12 * H;
 function foldClean(Lc, Lpre, A, B) { // fold/crease lines across the page: long, thin, perfectly straight, colourless and much fainter than the ink → white
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), sp = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
@@ -2132,6 +2204,12 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
   const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, W = sm.cols, H = sm.rows, m = Math.max(2, Math.round(.015 * Math.max(W, H))), band = .06 * Math.max(W, H);
   const _as = [], _hs = []; for (let i = 1; i < n; i++) { const a0 = sd[i * 5 + 4]; if (a0 > 15 && sd[i * 5 + 3] < .06 * H) { _as.push(a0); _hs.push(sd[i * 5 + 3]); } }
   const medA = medArr(_as) || 50, medH = medArr(_hs) || 10; // typical letter size on this page
+  const inkD = ink.data, inkNear = (x, y, w, hh) => { // text right beside it (a logo next to the company name) → it's content, not a pin
+    const r = Math.round(1.2 * Math.max(w, hh)), x0 = Math.max(0, x - r), x1 = Math.min(W, x + w + r), y0 = Math.max(0, y - (r >> 1)), y1 = Math.min(H, y + hh + (r >> 1)); let c = 0, n = 0;
+    const pd = Math.round(.35 * Math.max(w, hh)) + 2; // skip the object's own shadow ring
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { if (xx >= x - pd && xx < x + w + pd && yy >= y - pd && yy < y + hh + pd) continue; n++; if (inkD[yy * W + xx]) c++; }
+    return n > 0 && c > .012 * n; };
+  const pinLike = (x, y, w, hh) => atEdge(x, y, w, hh, W, H) || !inkNear(x, y, w, hh);
   const zone = new Uint8Array(n), soft = new Uint8Array(n), kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ld0[y * W + x]; if (!c) continue; if (x < .15 * W) inL[c]++; if (x > .85 * W) inR[c]++; if (y < .15 * H) inT[c]++; if (y > .85 * H) inB[c]++; }
   for (let i = 1; i < n; i++) {
@@ -2146,7 +2224,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
         ((touchH || touchV) && ext > .1 * Math.max(W, H) && fill < .06 && a < .004 * W * H && !(w > .3 * W && hh > .05 * H) && (soft[i] = 1)) || // thin fold/edge lines (faint pixels only)
         (touchV && touchH && fill > .2 && a > .002 * W * H) ||
         (nearV && hh > .15 * H && w < .02 * W) || (nearH && w > .15 * W && hh < .015 * H && fill < .15 && (y < .02 * H || y + hh > .98 * H)) ||
-        ((nearCorner(x, y, w, hh, W, H) || inCorner(x, y, w, hh, W, H)) && fill > (hh > 3 * medH ? .3 : .45) && a > Math.max(.0004 * W * H, 6 * medA) && hh > 2.2 * medH && w < 2.5 * hh && hh < 2.5 * w)) kill[i] = 1; // much bigger than a letter: a pin, not text                          // push-pins, clips, tape in the corners
+        ((nearCorner(x, y, w, hh, W, H) || inCorner(x, y, w, hh, W, H)) && pinLike(x, y, w, hh) && fill > (hh > 3 * medH ? .3 : .45) && a > Math.max(.0004 * W * H, 6 * medA) && hh > 2.2 * medH && w < 2.5 * hh && hh < 2.5 * w)) kill[i] = 1; // much bigger than a letter: a pin, not text                          // push-pins, clips, tape in the corners
     if (kill[i] && !zone[i] && w > .5 * W && hh > .5 * H) soft[i] = 1; // huge merged blobs (junk touching text): remove only faint pixels
   }
   // colour objects that are not part of the page: pins/clips in the corners, fingers/hands coming in from the edge
@@ -2164,9 +2242,12 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
       for (let i = 1; i < on; i++) {
         const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
         const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
-        if (corner ? (((inCorner(x, y, w, hh, W, H) || nearCorner(x, y, w, hh, W, H) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) || (touch && ((hh < .05 * H && w > .08 * W && (y <= m || y + hh >= H - m)) || (w < .05 * W && hh > .08 * H && (x <= m || x + w >= W - m))))) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
+        if (corner ? (((((inCorner(x, y, w, hh, W, H) || nearCorner(x, y, w, hh, W, H)) && pinLike(x, y, w, hh)) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) || (touch && ((hh < .05 * H && w > .08 * W && (y <= m || y + hh >= H - m)) || (w < .05 * W && hh > .08 * H && (x <= m || x + w >= W - m))))) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
       }
       for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
+      if (corner) for (let i = 1; i < on; i++) if (ok[i]) { // a pin's shadow: clear dark, colourless pixels in a small padded box around it (corner margin, no text there)
+        const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], pd = Math.round(.45 * Math.max(w, hh));
+        for (let yy = Math.max(0, y - pd); yy < Math.min(H, y + hh + pd); yy++) for (let xx = Math.max(0, x - pd); xx < Math.min(W, x + w + pd); xx++) if (inkD[yy * W + xx]) objKill[yy * W + xx] = 1; }
     }
     [a2, b2, om, ol, os, oc].forEach(x => x.delete());
   }
@@ -2356,7 +2437,7 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
         const sh = Math.min(strip, Hf - y0), mxp = new cv.Mat(sh, Wf, cv.CV_32F), myp = new cv.Mat(sh, Wf, cv.CV_32F), xd = mxp.data32F, yd = myp.data32F;
         for (let y = 0; y < sh; y++) { const row = Math.min(dm.rows - 1, y0 + y + off) * dW + off, yy = y0 + y, o = y * Wf; for (let x = 0; x < Wf; x++) { xd[o + x] = x; yd[o + x] = yy + dd[row + Math.min(x, dW - 1 - off)]; } }
         const dst = new cv.Mat(); cv.remap(cur, dst, mxp, myp, cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar());
-        dst.copyTo(out.rowRange(y0, y0 + sh)); dst.delete(); mxp.delete(); myp.delete();
+        const band = out.rowRange(y0, y0 + sh); dst.copyTo(band); band.delete(); dst.delete(); mxp.delete(); myp.delete(); // free the view too, or it keeps the whole page image alive (memory leak → crash after ~25 pages)
       }
       dm.delete();
       const L2 = textLines(out);
@@ -2378,8 +2459,8 @@ async function _getWarp(p) {
   const mx = 4000, mn = 3000, L = Math.max(w.cols, w.rows);
   if (L > mx) { const f = mx / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
   else if (L < mn) { // smaller photo: high-quality upscale so text comes out crisp
+    if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 5, 25, 5); w.delete(); w = d; } // smooth JPEG/sensor noise first, at the small size (same look, ~6× less work), keeps edges
     const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
-    if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 7, 25, 7); w.delete(); w = d; } // smooth upscale/JPEG noise, keep edges
   }
   if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = {}, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
   WC.set(key, w);
