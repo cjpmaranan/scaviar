@@ -608,17 +608,103 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .tf.dark .pearl{width:54px;height:54px;margin-bottom:auto}
 .tf.dark small{color:rgba(255,255,255,.65);opacity:1}
 .tf.tb{--tint:#EAF0F7;--tone:#2F558A}.tf.tr{--tint:#F8EDEA;--tone:#A43A27}
+
+/* ================= v6 — every screen gets the stage ================= */
+/* shared: pearl in the gold frame */
+.pf{position:relative;display:grid;place-items:center}
+.pf:before{content:"";position:absolute;inset:0;border:3px solid #D9BE85;border-radius:28px;-webkit-mask:conic-gradient(#000 0 0) top left/34% 34% no-repeat,conic-gradient(#000 0 0) top right/34% 34% no-repeat,conic-gradient(#000 0 0) bottom left/34% 34% no-repeat,conic-gradient(#000 0 0) bottom right/34% 34% no-repeat;mask:conic-gradient(#000 0 0) top left/34% 34% no-repeat,conic-gradient(#000 0 0) top right/34% 34% no-repeat,conic-gradient(#000 0 0) bottom left/34% 34% no-repeat,conic-gradient(#000 0 0) bottom right/34% 34% no-repeat}
+.velvet{background:radial-gradient(120% 70% at 50% 0%,#2A2731 0%,#16151B 55%,#0F0F13 100%)}
+/* splash: one orchestrated moment — the pearl rises into its frame */
+#splash{background:radial-gradient(120% 70% at 50% 30%,#2A2731 0%,#16151B 55%,#0F0F13 100%)!important;gap:14px}
+#splash .pf{width:132px;height:132px;animation:frameIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash .pf .pearl{width:90px;height:90px;animation:pearlIn .9s .15s cubic-bezier(.2,.8,.2,1) both}
+#splash b{color:#fff!important;margin-top:10px;animation:fadeUp .6s .35s both}
+#splash small{color:rgba(255,255,255,.6)!important;animation:fadeUp .6s .45s both}
+@keyframes frameIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+@keyframes pearlIn{from{opacity:0;transform:translateY(26px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+/* login: velvet stage on top, clean form below */
+.login{padding:0!important;background:var(--bg)!important}
+.lg-stage{display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 54px) 24px 46px;border-radius:0 0 34px 34px;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#2A2731 0%,#16151B 55%,#0F0F13 100%);margin-bottom:26px}
+.lg-stage .pf{width:120px;height:120px;margin-bottom:18px}
+.lg-stage .pf .pearl{width:82px;height:82px}
+.lg-stage h2{color:#fff;font:700 34px/1.1 Onest,sans-serif!important;letter-spacing:-.035em}
+.lg-stage .sub{color:rgba(255,255,255,.62)!important;margin-top:6px}
+.login .field,.login .err,.login .btn,.login .foot{margin-left:24px;margin-right:24px}
+.login .btn.full{width:calc(100% - 48px)}
+.login .field input{height:52px;background:#fff;font-size:16px}
+.login .foot{margin-top:auto;padding:20px 0 calc(var(--sb) + 18px)}
+/* me: velvet profile card with your numbers */
+.me-hero{margin:8px 16px 6px;border-radius:26px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 20% 0%,#2A2731 0%,#16151B 60%,#0F0F13 100%)}
+.me-top{display:flex;align-items:center;gap:14px}
+.me-hero .avatar{width:54px;height:54px;font-size:21px!important}
+.me-hero .fname{color:#fff;font:650 20px/1.2 Onest,sans-serif;letter-spacing:-.02em}
+.me-hero .fmeta{color:rgba(255,255,255,.6)}
+.me-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 16px;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+.me-stats div{padding:12px 0;text-align:center}
+.me-stats div+div{border-left:1px solid rgba(255,255,255,.12)}
+.me-stats b{display:block;font:700 22px/1.1 Onest,sans-serif;letter-spacing:-.02em;color:#fff}
+.me-stats small{color:rgba(255,255,255,.58);font-size:12px}
+.btn.glass{width:100%;height:46px;border-radius:13px;background:rgba(255,255,255,.1);color:#F2E6C8;border:1px solid rgba(255,255,255,.16)}
+.row{gap:12px}
+.ri{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tint);color:var(--tone);flex-shrink:0}
+.ri svg{width:18px;height:18px}
+/* save sheet: formats as big tiles */
+.sheet .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sheet .ck{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;font-size:12.5px;text-align:center;padding:6px;line-height:1.15;background:var(--bg);border:1.5px solid transparent}
+.sheet .ck svg{width:24px;height:24px;color:var(--gold)}
+.sheet .ck.on{background:#fff;border-color:var(--ink);color:var(--ink);box-shadow:0 4px 14px rgba(29,31,36,.10)}
+.sheet .ck.on svg{color:var(--ink)}
+.sumrow{border-radius:18px!important;background:radial-gradient(120% 90% at 20% 0%,#2A2731 0%,#16151B 60%,#0F0F13 100%)!important;color:#fff}
+.sumrow b{color:#fff!important}.sumrow small{color:rgba(255,255,255,.6)!important}
+.sumrow .th img{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 6px 14px rgba(0,0,0,.4)!important}
+.okmark{background:var(--pearl)!important;box-shadow:var(--pearlsh)!important}
+.okmark svg path{stroke:#1D1F24!important}
+/* document screen */
+#doc{background:var(--bg)}
+.dochead{padding:4px 20px 10px!important}
+.pgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 14px!important}
+.pg img{aspect-ratio:auto;border-radius:12px}
+.pgn{background:var(--ink)!important;color:#fff!important}
+.savebar{margin:0 12px calc(var(--sb) + 10px);border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(29,31,36,.12)}
+/* editor: a dark light-box so the page glows */
+#edit.ink{background:#141418}
+#edit.ink .top{background:#141418!important;color:#fff;box-shadow:none}
+#edit.ink .top h1{color:#fff}
+#edit.ink .ib{color:rgba(255,255,255,.85)}
+#edit.ink .ib.g{color:#E4C98E}
+#edit.ink .stage{background:transparent}
+#edit.ink .stage img{box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#edit.ink .arrow{background:rgba(255,255,255,.1);color:#fff}
+#edit.ink .tbar{background:#1C1C22!important;border-top:1px solid rgba(255,255,255,.06)}
+#edit.ink .tb{color:rgba(255,255,255,.72)}
+#edit.ink .tb.on,#edit.ink .tb.on svg{color:#E4C98E}
+#edit.ink .tb.on{background:rgba(228,201,142,.12)!important}
+.dark .tb.on{background:rgba(228,201,142,.12)!important;color:#E4C98E!important}
+#edit.ink .tb.danger{color:#F08A76}
+#edit.ink .panel{background:#1C1C22;color:#fff;border-top:1px solid rgba(255,255,255,.06)}
+#edit.ink .fchip{color:rgba(255,255,255,.75)}
+#edit.ink .fchip.on{color:#E4C98E}
+#edit.ink .fchip.on img{box-shadow:0 0 0 2px #E4C98E}
+#edit.ink .sl span,#edit.ink .sl b{color:rgba(255,255,255,.8)}
+#edit.ink .estrip{background:#141418}
+#edit.ink .estrip button.on{box-shadow:0 0 0 2px #E4C98E}
+#edit.ink .linkbtn{color:#E4C98E}
+/* camera polish */
+.camtop{background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0))!important}
+.pill{border-radius:12px!important;border:1px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important;color:#fff!important}
+.pill.on{background:#E4C98E!important;color:#1D1F24!important;border-color:#E4C98E!important}
+.cambot{background:#000!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon.png" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
+<div id="splash" aria-hidden="true"><span class="pf"><span class="pearl"></span></span><b>Scaviar</b><small>Every page is precious</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <img class="logo" src="icon.png" alt="Scaviar">
-    <h2>Scaviar</h2>
-    <p class="sub">Every page is precious</p>
+    <div class="lg-stage"><span class="pf"><span class="pearl"></span></span><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
     <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
     <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
     <div class="err" id="lgErr"></div>
@@ -714,7 +800,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 </section>
 
 <!-- EDITOR -->
-<section id="edit" class="screen">
+<section id="edit" class="screen ink">
   <div class="top"><button class="ib" id="edBack" data-ic="back"></button><h1 id="edTitle">1 / 1</h1><button class="ib g" id="edDone" data-ic="check"></button></div>
   <div class="stage" id="stage"><img id="edImg" alt=""><div class="spin" id="edSpin"></div>
     <button class="arrow l" id="edPrev" data-ic="left"></button><button class="arrow r" id="edNext" data-ic="right"></button></div>
@@ -2104,14 +2190,19 @@ function renderTools() {
 async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
-  const sel = (label, key, opts) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
-  const tog = (label, key, defOn) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
-  const act = (label, val, fn, danger) => h('div', {class:'row', onclick: fn, style: danger ? 'color:var(--red)' : ''}, h('span', {class:'l'}, label), val != null && (val.nodeType ? val : h('span', {class:'v'}, val)), !danger && h('span', {class:'ib', style:'width:20px', html: ic('right')}));
+  const RI = {'Default filter': ['palette', 'tg'], 'Auto-capture': ['camera', 'tb'], 'Straighten & un-curl pages': ['crop', 'tv'], 'Clean page edges': ['eraser', 'tt'], 'Batch mode (Docs)': ['pages', 'ta'], 'Grid lines': ['grid', 'ta'],
+    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Server link': ['link', 'ta'], 'Sign out': ['logout', 'tr']};
+  const ri = label => RI[label] ? h('i', {class:'ri ' + RI[label][1], html: ic(RI[label][0])}) : null;
+  const sel = (label, key, opts) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
+  const tog = (label, key, defOn) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
+  const act = (label, val, fn, danger) => h('div', {class:'row', onclick: fn, style: danger ? 'color:var(--red)' : ''}, ri(label), h('span', {class:'l'}, label), val != null && (val.nodeType ? val : h('span', {class:'v'}, val)), !danger && h('span', {class:'ib', style:'width:20px', html: ic('right')}));
   const grp = (t, rows) => h('div', {class:'grp'}, h('h3', {}, t), h('div', {class:'box'}, rows));
   b.replaceChildren(
-    h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
-      h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar')),
-      h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
+    h('div', {class:'me-hero'},
+      h('div', {class:'me-top'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
+        h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar'))),
+      h('div', {class:'me-stats'}, ...[[CATS.reduce((a, c) => a + (c.count || 0), 0), 'Files'], [CATS.length, 'Folders'], [WEEKN == null ? '–' : WEEKN, 'This week']].map(([n, l]) => h('div', {}, h('b', {}, String(n)), h('small', {}, l)))),
+      h('button', {class:'btn glass', onclick: () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet')}, h('span', {html: ic('folder'), style:'width:20px;height:20px'}), 'Open my Scaviar folder')),
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Straighten & un-curl pages', 'straight', true), tog('Clean page edges', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
