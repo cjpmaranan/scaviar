@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Scaviar">
 <meta name="theme-color" content="#F4F4F1">
-<link rel="apple-touch-icon" href="icon.png?v=3">
-<link rel="icon" href="icon.png?v=3">
+<link rel="apple-touch-icon" href="icon.png?v=4">
+<link rel="icon" href="icon.png?v=4">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -922,12 +922,12 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=3" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
+<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <div class="lg-stage"><img class="brandmark" src="icon.png?v=3" alt=""><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
+    <div class="lg-stage"><img class="brandmark" src="icon.png?v=4" alt=""><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
     <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
     <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
     <div class="err" id="lgErr"></div>
@@ -939,7 +939,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 <!-- MAIN -->
 <section id="main" class="screen">
   <div class="tabpane home" data-t="home">
-    <div class="top stagebar"><div class="brand"><img src="icon.png?v=3" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
+    <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
       <section class="stage-h">
@@ -3998,7 +3998,7 @@ async function vAlerts(quiet) {
   if (quiet || !due.length || !('Notification' in window) || Notification.permission !== 'granted' || localStorage.getItem('ms_vnote') === vToday()) return;
   localStorage.setItem('ms_vnote', vToday());
   const body = due.slice(0, 3).map(([it, s]) => `${it.title}: ${s.k === 'expired' ? 'expired' : s.text.replace(/^./, c => c.toLowerCase())}`).join('\n') + (due.length > 3 ? `\n+${due.length - 3} more` : '');
-  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=3', badge: 'icon.png?v=3'}); else new Notification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=3'}); } catch (e) {}
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=4', badge: 'icon.png?v=4'}); else new Notification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=4'}); } catch (e) {}
 }
 function vBanner(due) {
   const box = $('#vaultBox'); if (!box) return; box.innerHTML = ''; if (!due || !due.length) return;
