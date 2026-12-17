@@ -15,17 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Scaviar</title>
-<script>try{var t=JSON.parse(localStorage.getItem("ms_set")||"{}").theme||"system";if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <style>
 :root{--line2:#EFE8DA;--topbg:rgba(246,242,234,.9);--navbg:rgba(255,253,249,.86);--navt:#958C7B;--btn:#17150F;--btnt:#F7F1E3;--togoff:#DCD4C4;--chipt:#7A5622;--cardsolid:#fff;--stage:radial-gradient(100% 80% at 50% 30%,#F2ECE1,#E4DCCB);--loginbg:radial-gradient(90% 60% at 50% 0%,#FFFCF4 0%,#F6F2EA 70%);--skel1:#FFFDF9;--skel2:#F3ECDF;--dash:#D7C9AC;--bg:#F6F2EA;--bg2:#EEE7D9;--card:#FFFDF9;--ink:#17150F;--ink2:#4A443A;--s:#7E7667;--line:#E6DDCC;--gold:#A87B33;--gold2:#D4AC5E;--goldl:#F3E6C4;--goldbg:#F6EDD8;--dark:#121114;--red:#C8443A;--g:#A87B33;--gd:#8A6427;--gl:#F6EDD8;--t:#17150F;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--serif:"Cormorant Garamond",Georgia,serif;--r:18px;--sh:0 1px 2px rgba(60,45,20,.05),0 6px 20px rgba(60,45,20,.06)}
-:root[data-theme=dark]{--bg:#0F0E12;--bg2:#16141A;--card:#1A181E;--ink:#F3EEE4;--ink2:#CFC7B8;--s:#9A9282;--line:#2E2B33;--line2:#26232B;--goldbg:#2B2418;--gold:#D9B36A;--gold2:#E4C377;--topbg:rgba(15,14,18,.86);--navbg:rgba(30,28,34,.86);--navt:#8F887A;--btn:linear-gradient(135deg,#E8CB84,#B98A3C);--btnt:#1A140A;--togoff:#3A363F;--chipt:#E4C377;--cardsolid:#211F25;--stage:radial-gradient(100% 80% at 50% 30%,#201E24,#121115);--loginbg:radial-gradient(90% 60% at 50% 0%,#221E17 0%,#0F0E12 70%);--skel1:#1A181E;--skel2:#25222A;--dash:#4A4438;--sh:0 1px 2px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.3);color-scheme:dark}
-:root[data-theme=dark] .tPDF{background:#3A2420;color:#F2A796}:root[data-theme=dark] .tJPG{background:#1E2B3A;color:#93BDEA}:root[data-theme=dark] .tDOC{background:#222844;color:#A3B4F0}:root[data-theme=dark] .tTXT,:root[data-theme=dark] .tFILE{background:#2A2620;color:#C9BFAE}
-:root[data-theme=dark] .ftype:after{background:linear-gradient(225deg,var(--bg) 50%,rgba(255,255,255,.08) 50%)}
-:root[data-theme=dark] .draft{border-color:#4A3D24}:root[data-theme=dark] .chip{border-color:#4A3D24}
-:root[data-theme=dark] .logo,:root[data-theme=dark] .brand img{box-shadow:0 10px 30px rgba(0,0,0,.5)}
-:root[data-theme=dark] .nav{border-color:rgba(228,195,119,.18)}
-:root[data-theme=dark] .seg button.on{background:#2E2619;color:#E4C377;box-shadow:inset 0 0 0 1px rgba(228,195,119,.35)}
-:root[data-theme=dark] .savebar .btn span{color:#1A140A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -655,15 +646,11 @@ const ask = (title, o = {}) => dialog(Object.assign({title, input: true, ok: 'Sa
 const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, text, ok, danger});
 
 /* ================= settings, auth, server ================= */
-const DEF = {theme:'system',api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
+const DEF = {api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
 let ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ms_set') || '{}'));
 if (!ST.api) ST.api = SERVER_URL;
 const saveST = () => localStorage.setItem('ms_set', JSON.stringify(ST));
-function applyTheme() {
-  const dark = ST.theme === 'dark' || (ST.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0F0E12' : '#F6F2EA';
-}
+
 let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
 let CATS = JSON.parse(localStorage.getItem('ms_cats') || '[]');
 const saveCats = () => localStorage.setItem('ms_cats', JSON.stringify(CATS));
@@ -1135,7 +1122,7 @@ function renderTools() {
 async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
-  const sel = (label, key, opts) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); applyTheme(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
+  const sel = (label, key, opts) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
   const tog = (label, key) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
   const act = (label, val, fn, danger) => h('div', {class:'row', onclick: fn, style: danger ? 'color:var(--red)' : ''}, h('span', {class:'l'}, label), val != null && (val.nodeType ? val : h('span', {class:'v'}, val)), !danger && h('span', {class:'ib', style:'width:20px', html: ic('right')}));
   const grp = (t, rows) => h('div', {class:'grp'}, h('h3', {}, t), h('div', {class:'box'}, rows));
@@ -1143,7 +1130,6 @@ async function renderMe() {
     h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
       h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username.charAt(0).toUpperCase() + AUTH.username.slice(1) : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › Scaviar')),
       h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
-    grp('Appearance', [sel('Theme', 'theme', [['system','Match iPhone'],['light','Light'],['dark','Dark']])]),
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
@@ -2020,7 +2006,6 @@ function wire() {
     busy('Translating…'); try { const r = await api('translate', {text: t, to: k}); $('#ocrText').value = r.text; $('#txTitle').textContent = 'Text · ' + l; } catch (e) { toast(isNetErr(e) ? 'Translation needs internet' : e.message); } busy(false);
   }})));
   window.addEventListener('online', flushQueue);
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
   const hs = $('#homeScroll'), ptr = $('#ptr'); let py = null, pd = 0;
   hs.addEventListener('touchstart', e => { py = hs.scrollTop <= 0 ? e.touches[0].clientY : null; pd = 0; }, {passive: true});
   hs.addEventListener('touchmove', e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); ptr.style.transition = 'none'; ptr.style.height = Math.min(70, pd * .45) + 'px'; }, {passive: true});
@@ -2033,7 +2018,6 @@ function wire() {
 }
 
 async function init() {
-  applyTheme();
   wire();
   try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
   if (AUTH) { goHome(); flushQueue(); } else show('login');
