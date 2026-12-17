@@ -4735,7 +4735,7 @@ function loopCam() {
     if (CAM.mode === 'qr') { if (now - (CAM.lt || 0) > 220) { CAM.lt = now; scanQRVideo(v); } }
     else if (window.cv && window.cv.Mat && now - (CAM.lt || 0) > 200 && !CAM.busy) {
       CAM.lt = now;
-      const sw = 360, sh = Math.round(v.videoHeight * sw / v.videoWidth);
+      const sw = 480, sh = Math.round(v.videoHeight * sw / v.videoWidth); // 480 px: tighter live outline
       small.width = sw; small.height = sh; small.getContext('2d', {willReadFrequently: true}).drawImage(v, 0, 0, sw, sh);
       let q = null; try { q = detectQuad(small); } catch (e) {}
       handleQuad(q, sw);
@@ -4807,12 +4807,22 @@ async function capture(st0) {
   if (navigator.vibrate) navigator.vibrate(30);
   try {
     const c = await sharpestFrame(v);
-    const q = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
+    const live = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
+    const {q, agree} = captureQuad(c, live); // second look on the sharp, full photo
     const blob = await canvasToBlob(c, 'image/jpeg', .93);
-    const sure = quadSure(q, c.width, c.height, steady);
+    const sure = agree && quadSure(q, c.width, c.height, steady); // skip the crop screen only when the live outline and the photo's outline agree
     await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode, sure ? {blob, q, cw: c.width} : null);
   } catch (e) { toast('Capture failed: ' + e.message); }
   CAM.busy = false;
+}
+function captureQuad(c, live) { // re-detect on the captured photo (720 px, all checks); agree → precise outline, disagree → keep the better one and let the user confirm
+  let q2 = null, s = null;
+  try { s = scaleCanvas(c, 720); const r = detectQuad(s); if (r) q2 = orderPts(r.map(p => [p[0] * c.width / s.width, p[1] * c.height / s.height])); } catch (e) {}
+  if (!q2) return {q: live, agree: false};
+  if (!live) return {q: q2, agree: false};
+  const diag = Math.hypot(c.width, c.height), d = Math.max(...q2.map((p, i) => Math.hypot(p[0] - live[i][0], p[1] - live[i][1]))) / diag;
+  if (d < .035) return {q: q2, agree: true};
+  try { const F = labField(s), k = s.width / c.width, sc = q => quadScore(F, q.map(p => [p[0] * k, p[1] * k])); return {q: sc(q2) >= sc(live) ? q2 : live, agree: false}; } catch (e) { return {q: q2, agree: false}; }
 }
 function quadSure(q, w, hh, stable) { // only skip the crop screen when the edges were found clearly
   if (!q || stable < 2) return false;
