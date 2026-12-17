@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scaviar">
+<meta name="theme-color" content="#19BC9C">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Scaviar</title>
+<style>
+:root{--g:#19BC9C;--gd:#0FA184;--gl:#E7F8F4;--bg:#F4F5F7;--card:#fff;--t:#1F2329;--s:#8A9099;--line:#E8EAED;--red:#F04848;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit;-webkit-user-select:text;user-select:text;outline:none}
+svg{display:block}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.on{display:flex}
+.dark{background:#000!important;color:#fff}
+.top{display:flex;align-items:center;gap:4px;padding:calc(var(--st) + 6px) 8px 6px;background:#fff;min-height:54px;border-bottom:1px solid var(--line);flex-shrink:0}
+.top.dark{border-bottom:0;background:#000}
+.top h1{font-size:17px;font-weight:600;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{font-size:23px;font-weight:800;color:var(--g);flex:1;letter-spacing:-.4px;padding-left:8px}
+.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:21px;flex-shrink:0}
+.ib svg{width:24px;height:24px}
+.ib:active{background:rgba(127,127,127,.15)}
+.ib.g{color:var(--g)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.empty{color:var(--s);text-align:center;padding:40px 24px;font-size:14px}
+/* main */
+.tabpane{display:none;flex:1;flex-direction:column;min-height:0}
+.tabpane.on{display:flex}
+.search{display:flex;align-items:center;gap:8px;background:#EEF0F2;border-radius:10px;margin:10px 14px 4px;padding:0 12px;height:40px}
+.search svg{width:20px;height:20px;color:var(--s)}
+.search input{flex:1;border:0;background:none;height:40px;font-size:15px}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#fff;margin:10px 14px;border-radius:14px;padding:14px 6px}
+.qt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#4A4F57}
+.qt i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff}
+.qt i svg{width:23px;height:23px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 4px;font-weight:600;font-size:15px}
+.sec-h button{color:var(--g);font-size:14px;font-weight:500;display:flex;align-items:center;gap:4px}
+.list{background:#fff;margin:6px 14px 16px;border-radius:14px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:12px;padding:11px 6px 11px 12px;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.ftype{width:42px;height:50px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.tPDF{background:#F25A4A}.tJPG{background:#3E8EF7}.tDOC{background:#2F6FDE}.tTXT{background:#8A9099}.tFILE{background:#B0B5BC}.tDIR{background:#FFC53D}
+.ftype svg{width:26px;height:26px}
+.finfo{flex:1;min-width:0}
+.fname{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta{color:var(--s);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft{display:flex;align-items:center;gap:12px;background:var(--gl);border:1px solid #BDEBDF;margin:10px 14px 0;border-radius:14px;padding:12px}
+.draft img{width:40px;height:52px;object-fit:cover;border-radius:4px;background:#fff}
+.draft .finfo b{display:block}
+.btn span svg{width:100%;height:100%}
+.btn{height:44px;border-radius:22px;padding:0 20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--g);color:#fff}.btn.p:active{background:var(--gd)}
+.btn.o{border:1.5px solid var(--g);color:var(--g)}
+.btn.sm{height:34px;padding:0 14px;font-size:14px}
+.btn.full{width:100%}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.tool{background:#fff;border-radius:14px;padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;text-align:center}
+.tool i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.tool i svg{width:25px;height:25px}
+.nav{display:flex;align-items:flex-end;background:#fff;border-top:1px solid var(--line);padding:4px 0 calc(var(--sb) + 4px);flex-shrink:0;position:relative}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--s);padding:4px 0}
+.nav button svg{width:25px;height:25px}
+.nav button.on{color:var(--g)}
+.nav .fab{flex:0 0 76px;position:relative;height:50px}
+.nav .fab span{position:absolute;left:8px;top:-26px;width:60px;height:60px;border-radius:30px;background:var(--g);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(25,188,156,.45);border:4px solid #fff}
+.nav .fab svg{width:28px;height:28px}
+.grp{margin:12px 14px}
+.grp h3{font-size:13px;color:var(--s);font-weight:500;padding:0 6px 6px;text-transform:uppercase;letter-spacing:.3px}
+.grp .box{background:#fff;border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{flex:1}
+.row .v{color:var(--s);font-size:14px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row select{border:0;background:none;color:var(--s);font-size:14px;text-align:right;direction:rtl;max-width:60%}
+.tog{position:relative;width:50px;height:30px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog span{position:absolute;inset:0;background:#D9DCE0;border-radius:15px;transition:.2s}
+.tog span:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.tog input:checked+span{background:var(--g)}
+.tog input:checked+span:after{transform:translateX(20px)}
+.me-card{display:flex;align-items:center;gap:14px;background:#fff;margin:12px 14px;border-radius:14px;padding:16px}
+.avatar{width:54px;height:54px;border-radius:27px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700}
+/* login */
+.login{flex:1;overflow:auto;padding:calc(var(--st) + 60px) 28px 30px;background:#fff}
+.logo{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 14px;box-shadow:0 10px 24px rgba(124,84,32,.25)}
+.logo svg{width:48px;height:48px}
+.login h2{text-align:center;font-size:26px;color:var(--g);font-weight:800}
+.login p.sub{text-align:center;color:var(--s);margin:4px 0 28px}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;color:var(--s);margin:0 0 6px 4px}
+.field input,.field select,.field textarea{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px}
+.field input:focus,.field textarea:focus{border-color:var(--g)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:4px 4px 10px}
+/* camera */
+#cam .vp{flex:1;position:relative;overflow:hidden;background:#000}
+#video,#ov{position:absolute;inset:0;width:100%;height:100%}
+#video{object-fit:contain}
+.gridl{position:absolute;inset:0;pointer-events:none;display:none;background-image:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.gridl.on{display:block}
+.camhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:7px 14px;border-radius:16px;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.camhint:empty{opacity:0}
+.sticky{position:absolute;left:12px;right:12px;top:12px;background:var(--g);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;text-align:center;display:none}
+.flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.camerr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;color:#ccc}
+.camtop{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--st) + 4px) 6px 4px;background:#000}
+.pill{font-size:13px;font-weight:600;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
+.pill.on{background:var(--g);border-color:var(--g)}
+.cambot{background:#000;padding:8px 0 calc(var(--sb) + 14px)}
+.modes{display:flex;gap:22px;overflow-x:auto;padding:4px 40% 12px;scrollbar-width:none;justify-content:flex-start}
+.modes::-webkit-scrollbar{display:none}
+.modes button{font-size:14px;color:#aaa;white-space:nowrap;font-weight:500}
+.modes button.on{color:var(--g);font-weight:700}
+.shutrow{display:flex;align-items:center;justify-content:space-around;padding:0 18px}
+.shutter{width:74px;height:74px;border-radius:37px;border:4px solid #fff;display:grid;place-items:center}
+.shutter i{width:58px;height:58px;border-radius:29px;background:var(--g);transition:transform .1s}
+.shutter:active i{transform:scale(.88)}
+.side{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;color:#fff;position:relative}
+.side svg{width:28px;height:28px}
+.side img{width:46px;height:54px;object-fit:cover;border-radius:6px;border:2px solid #fff;background:#333}
+.side .cnt{position:absolute;top:-6px;right:-6px;background:var(--g);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.side.done{background:var(--g);border-radius:27px}
+/* crop */
+.cropwrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#cropImg{position:absolute}
+#cropSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:22px;touch-action:none;display:grid;place-items:center}
+.hd:after{content:"";width:22px;height:22px;border-radius:11px;border:3px solid var(--g);background:rgba(255,255,255,.85)}
+#loupe{position:absolute;top:10px;width:120px;height:120px;border-radius:60px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.5);display:none;pointer-events:none;background:#000}
+.tbar{display:flex;align-items:stretch;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(var(--sb) + 6px);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.tbar::-webkit-scrollbar{display:none}
+.tbar.dark{background:#111;border-top:0}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;min-width:58px;padding:4px 2px;color:#4A4F57}
+.dark .tb{color:#eee}
+.tb svg{width:24px;height:24px}
+.tb.on{color:var(--g)}
+.tb.next{color:var(--g);font-weight:600}
+.tb.danger{color:var(--red)}
+/* editor */
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0;background:#E9EBEE;touch-action:pan-y}
+.stage img{max-width:100%;max-height:100%;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff}
+.spin{position:absolute;width:38px;height:38px;border:4px solid rgba(25,188,156,.25);border-top-color:var(--g);border-radius:50%;animation:sp 0.8s linear infinite;display:none}
+.spin.on{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:56px;background:rgba(0,0,0,.28);color:#fff;display:grid;place-items:center;border-radius:8px}
+.arrow svg{width:26px;height:26px}
+.arrow.l{left:4px}.arrow.r{right:4px}
+.panel{background:#fff;border-top:1px solid var(--line);flex-shrink:0}
+.panel:empty{display:none}
+.fstrip{display:flex;gap:10px;overflow-x:auto;padding:12px 12px 6px;scrollbar-width:none}
+.fstrip::-webkit-scrollbar{display:none}
+.fchip{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#4A4F57;flex-shrink:0}
+.fchip img{width:64px;height:84px;object-fit:cover;border-radius:8px;border:2.5px solid transparent;background:#eee}
+.fchip.on{color:var(--g);font-weight:600}
+.fchip.on img{border-color:var(--g)}
+.linkbtn{color:var(--g);font-weight:600;font-size:14px;padding:6px 16px 10px}
+.sl{display:flex;align-items:center;gap:12px;padding:10px 18px;font-size:14px}
+.sl span{width:84px;color:#4A4F57}
+.sl b{width:36px;text-align:right;font-weight:500;color:var(--s)}
+input[type=range]{flex:1;accent-color:var(--g);height:30px}
+/* doc */
+.dochead{background:#fff;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.dochead .nm{font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px}
+.dochead .nm svg{width:18px;height:18px;color:var(--s)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--gl);color:var(--gd);font-size:13px;font-weight:600;border-radius:14px;padding:4px 10px;margin-top:8px}
+.chip svg{width:16px;height:16px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px}
+.pg{position:relative;background:#fff;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.1);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pg img{width:100%;height:100%;object-fit:contain;background:#fff}
+.pgn{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:9px;min-width:20px;height:18px;padding:0 6px;display:grid;place-items:center}
+.pgm{position:absolute;right:2px;top:2px;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.pgm svg{width:20px;height:20px}
+.pg.add{border:2px dashed #C9CDD2;box-shadow:none;background:none;color:var(--s);flex-direction:column;gap:4px;font-size:13px}
+.pg.add svg{width:30px;height:30px}
+.savebar{display:flex;gap:10px;padding:10px 14px calc(var(--sb) + 10px);background:#fff;border-top:1px solid var(--line)}
+.savebar .tb{min-width:56px}
+.savebar .btn{flex:1}
+/* markup */
+.markwrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none;padding:10px}
+.markbox{position:relative}
+.markbox canvas{position:absolute;left:0;top:0}
+.mkopts{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#111}
+.sw{width:28px;height:28px;border-radius:14px;border:2px solid #444;flex-shrink:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--g)}
+/* text */
+#ocrText{flex:1;border:0;padding:16px;font-size:16px;line-height:1.55;resize:none;background:#fff}
+/* sheets & modals */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.veil.on{opacity:1}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .2s;padding-bottom:var(--sb)}
+.veil.on .sheet{transform:none}
+.sheet .sh{display:flex;align-items:center;padding:14px 10px 8px 20px;font-weight:700;font-size:17px}
+.sheet .sh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .sb{overflow-y:auto;padding:4px 20px 18px}
+.mi{display:flex;align-items:center;gap:14px;width:100%;padding:13px 4px;font-size:16px;border-bottom:1px solid var(--line);text-align:left}
+.mi:last-child{border-bottom:0}
+.mi svg{width:22px;height:22px;color:#5A6068}
+.mi.danger,.mi.danger svg{color:var(--red)}
+.mi img{height:44px;max-width:60%;object-fit:contain;background:#fafafa;border-radius:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:20px}
+.dlg h4{font-size:17px;margin-bottom:8px}
+.dlg p{color:#4A4F57;font-size:15px;margin-bottom:14px;white-space:pre-wrap}
+.dlg input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;margin-bottom:16px}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ck{border:1.5px solid var(--line);border-radius:18px;padding:7px 13px;font-size:14px;font-weight:500}
+.ck.on{border-color:var(--g);background:var(--gl);color:var(--gd)}
+.lbl{font-size:13px;color:var(--s);margin:4px 2px 8px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sigpad{width:100%;height:220px;background:#fff;border:1.5px dashed #C9CDD2;border-radius:12px;touch-action:none;display:block}
+#busy{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+#busy.on{display:flex}
+#busy .bx{background:#fff;border-radius:16px;padding:22px 26px;min-width:220px;max-width:80vw;text-align:center}
+#busy .spin{position:static;display:block;margin:0 auto 12px}
+#busy .bar{height:6px;background:#EEF0F2;border-radius:3px;margin-top:12px;overflow:hidden;display:none}
+#busy .bar i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%) translateY(20px);background:rgba(30,32,36,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:90;opacity:0;transition:.2s;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.badge{background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="screen">
+  <div class="login">
+    <img class="logo" src="icon.png" alt="Scaviar">
+    <h2>Scaviar</h2>
+    <p class="sub">Every page is precious.</p>
+    <label class="field" id="apiField"><span>Server link (Apps Script web app URL)</span><input id="lgApi" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
+    <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
+    <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
+    <div class="err" id="lgErr"></div>
+    <button class="btn p full" id="lgBtn">Sign in</button>
+    <button class="linkbtn" id="lgChange" style="display:block;margin:14px auto 0">Change server link</button>
+  </div>
+</section>
+
+<!-- MAIN -->
+<section id="main" class="screen">
+  <div class="tabpane" data-t="home">
+    <div class="top"><div class="brand">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" title="Open in Drive"></button></div>
+    <div class="scroll">
+      <div class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
+      <div id="draftBox"></div>
+      <div class="quick" id="quick"></div>
+      <div class="sec-h"><span id="recentTitle">Recent</span><button id="hmRefresh"><span data-ic="refresh" style="width:18px;height:18px;display:inline-block"></span>Refresh</button></div>
+      <div class="list" id="recent"></div>
+    </div>
+  </div>
+  <div class="tabpane" data-t="files">
+    <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden"></button><h1 id="fTitle">My Scans</h1><button class="ib g" id="fNew" data-ic="plus" title="New folder"></button></div>
+    <div class="scroll"><div class="list" id="filesBox" style="margin-top:12px"></div></div>
+  </div>
+  <div class="tabpane" data-t="tools">
+    <div class="top"><h1>Tools</h1></div>
+    <div class="scroll"><div class="tools" id="toolsBox"></div></div>
+  </div>
+  <div class="tabpane" data-t="me">
+    <div class="top"><h1>Me</h1></div>
+    <div class="scroll" id="meBox"></div>
+  </div>
+  <nav class="nav">
+    <button data-t="home"><span data-ic="home"></span>Home</button>
+    <button data-t="files"><span data-ic="folder"></span>Files</button>
+    <button class="fab" id="fab"><span data-ic="camera"></span></button>
+    <button data-t="tools"><span data-ic="apps"></span>Tools</button>
+    <button data-t="me"><span data-ic="me"></span>Me</button>
+  </nav>
+</section>
+
+<!-- CAMERA -->
+<section id="cam" class="screen dark">
+  <div class="camtop">
+    <button class="ib" id="camClose" data-ic="close"></button>
+    <button class="ib" id="btnFlash" data-ic="flashoff"></button>
+    <button class="pill" id="btnAuto">Auto</button>
+    <button class="pill" id="btnBatch">Single</button>
+    <button class="ib" id="btnGrid" data-ic="grid"></button>
+  </div>
+  <div class="vp" id="vp">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="ov"></canvas>
+    <div class="gridl" id="gridl"></div>
+    <div class="sticky" id="sticky"></div>
+    <div class="camhint" id="camhint"></div>
+    <div class="flashfx" id="flashfx"></div>
+    <div class="camerr" id="camerr"><div>Camera isn't available here. You can still take a photo with the iPhone camera.</div><button class="btn p" id="camPhoto">Take photo</button></div>
+  </div>
+  <div class="cambot">
+    <div class="modes" id="modes">
+      <button data-m="doc">Docs</button><button data-m="id">ID Card</button><button data-m="book">Book</button><button data-m="ocr">To Text</button><button data-m="qr">QR Code</button>
+    </div>
+    <div class="shutrow">
+      <button class="side" id="camImport" data-ic="gallery"></button>
+      <button class="shutter" id="shutter"><i></i></button>
+      <button class="side" id="camDone"></button>
+    </div>
+  </div>
+</section>
+
+<!-- CROP -->
+<section id="crop" class="screen dark">
+  <div class="top dark"><button class="ib" id="crBack" data-ic="back"></button><h1 id="crTitle">Crop</h1><span style="width:42px"></span></div>
+  <div class="cropwrap" id="cropWrap">
+    <img id="cropImg" alt="">
+    <svg id="cropSvg"><polygon id="crPoly" fill="rgba(25,188,156,.18)" stroke="#19BC9C" stroke-width="2.5"/></svg>
+    <div class="hd" data-i="0"></div><div class="hd" data-i="1"></div><div class="hd" data-i="2"></div><div class="hd" data-i="3"></div>
+    <canvas id="loupe" width="240" height="240"></canvas>
+  </div>
+  <div class="tbar dark">
+    <button class="tb" id="crRetake"><span data-ic="camera"></span>Retake</button>
+    <button class="tb" id="crAuto"><span data-ic="crop"></span><b id="crAutoL">All</b></button>
+    <button class="tb next" id="crNext"><span data-ic="check"></span>Next</button>
+  </div>
+</section>
+
+<!-- EDITOR -->
+<section id="edit" class="screen">
+  <div class="top"><button class="ib" id="edBack" data-ic="back"></button><h1 id="edTitle">1 / 1</h1><button class="ib g" id="edDone" data-ic="check"></button></div>
+  <div class="stage" id="stage"><img id="edImg" alt=""><div class="spin" id="edSpin"></div>
+    <button class="arrow l" id="edPrev" data-ic="left"></button><button class="arrow r" id="edNext" data-ic="right"></button></div>
+  <div class="panel" id="edPanel"></div>
+  <div class="tbar" id="edBar">
+    <button class="tb" data-a="crop"><span data-ic="crop"></span>Crop</button>
+    <button class="tb" data-a="rotl"><span data-ic="rotl"></span>Left</button>
+    <button class="tb" data-a="rotr"><span data-ic="rotr"></span>Right</button>
+    <button class="tb" data-a="filter"><span data-ic="palette"></span>Filters</button>
+    <button class="tb" data-a="adjust"><span data-ic="tune"></span>Adjust</button>
+    <button class="tb" data-a="mark"><span data-ic="pen"></span>Mark up</button>
+    <button class="tb" data-a="sign"><span data-ic="sign"></span>Sign</button>
+    <button class="tb" data-a="text"><span data-ic="text"></span>To Text</button>
+    <button class="tb danger" data-a="del"><span data-ic="trash"></span>Delete</button>
+  </div>
+</section>
+
+<!-- DOCUMENT -->
+<section id="doc" class="screen">
+  <div class="top"><button class="ib" id="dcBack" data-ic="back"></button><h1>Document</h1><button class="ib" id="dcMore" data-ic="more"></button></div>
+  <div class="dochead"><div class="nm" id="dcName"></div><button class="chip" id="dcCat"></button> <span class="fmeta" id="dcCount" style="margin-left:6px"></span></div>
+  <div class="scroll"><div class="pgrid" id="pgrid"></div></div>
+  <div class="savebar">
+    <button class="tb" id="dcAdd"><span data-ic="camera"></span>Add</button>
+    <button class="tb" id="dcImport"><span data-ic="gallery"></span>Import</button>
+    <button class="tb" id="dcText"><span data-ic="text"></span>To Text</button>
+    <button class="btn p" id="dcSave"><span data-ic="cloud" style="width:22px;height:22px"></span>Save</button>
+  </div>
+</section>
+
+<!-- MARK UP -->
+<section id="mark" class="screen dark">
+  <div class="top dark"><button class="ib" id="mkCancel" data-ic="close"></button><h1>Mark up</h1><button class="ib" id="mkUndo" data-ic="undo"></button><button class="ib g" id="mkDone" data-ic="check"></button></div>
+  <div class="markwrap" id="markWrap"><div class="markbox" id="markBox"><canvas id="mkBase"></canvas><canvas id="mkTop"></canvas></div></div>
+  <div class="mkopts" id="mkOpts"></div>
+  <div class="tbar dark" id="mkBar">
+    <button class="tb" data-t="pen"><span data-ic="pen"></span>Pen</button>
+    <button class="tb" data-t="hl"><span data-ic="hl"></span>Highlight</button>
+    <button class="tb" data-t="text"><span data-ic="text"></span>Text</button>
+    <button class="tb" data-t="sign"><span data-ic="sign"></span>Signature</button>
+    <button class="tb" data-t="move"><span data-ic="move"></span>Move</button>
+  </div>
+</section>
+
+<!-- TEXT (OCR) -->
+<section id="text" class="screen">
+  <div class="top"><button class="ib" id="txBack" data-ic="back"></button><h1 id="txTitle">Text</h1><button class="ib g" id="txCopy" data-ic="copy"></button></div>
+  <textarea id="ocrText" spellcheck="false"></textarea>
+  <div class="tbar">
+    <button class="tb" id="txTrans"><span data-ic="translate"></span>Translate</button>
+    <button class="tb" id="txOrig"><span data-ic="undo"></span>Original</button>
+    <button class="tb" id="txShare"><span data-ic="share"></span>Share</button>
+    <button class="tb" id="txTxt"><span data-ic="cloud"></span>Save .txt</button>
+    <button class="tb" id="txDoc"><span data-ic="doc"></span>Save as Doc</button>
+  </div>
+</section>
+
+<input type="file" id="fileImp" accept="image/*" multiple hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Working…</div><div class="bar" id="busyBar"><i></i></div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= config ================= */
+const APP_VERSION = '1.0';
+const LIBS = {
+  cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
+  pdf:  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  qr:   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
+  tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+};
+const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W']];
+const QUAL = {high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
+const SIZES = {a4:[595.28,841.89],letter:[612,792],legal:[612,1008]};
+const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_sim','English + Chinese'],['eng+jpn','English + Japanese'],['eng+kor','English + Korean'],['eng+spa','English + Spanish']];
+const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
+
+const ICON = {
+  scan:'M4 4h4V2H4a2 2 0 0 0-2 2v4h2V4zm0 12H2v4a2 2 0 0 0 2 2h4v-2H4v-4zm16 4h-4v2h4a2 2 0 0 0 2-2v-4h-2v4zm0-18h-4v2h4v4h2V4a2 2 0 0 0-2-2zM6 11h12v2H6z',
+  camera:'M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z',
+  close:'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  flash:'M7 2v11h3v9l7-12h-4l4-8z',
+  flashoff:'M3.27 3 2 4.27l5 5V13h3v9l3.58-6.14L17.73 20 19 18.73 3.27 3zM17 10h-4l4-8H7v2.18l8.46 8.46L17 10z',
+  grid:'M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z',
+  gallery:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+  rotl:'M7.11 8.53 5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z',
+  rotr:'M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z',
+  crop:'M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V1H5v4H1v2h4v10c0 1.1.9 2 2 2h10v4h2v-4h4v-2H7z',
+  palette:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  tune:'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+  pen:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  hl:'M22 24H2v-4h20v4zM13.06 5.19l3.75 3.75L7.75 18H4v-3.75l9.06-9.06zm4.82 2.68-3.75-3.75 1.83-1.83a.996.996 0 0 1 1.41 0l2.34 2.34c.39.39.39 1.02 0 1.41l-1.83 1.83z',
+  sign:'M4.59 6.89c.7-.71 1.4-1.35 1.71-1.22.5.2 0 1.03-.3 1.52-.25.42-2.86 3.89-2.86 6.31 0 1.28.48 2.34 1.34 2.98.75.56 1.74.73 2.64.46 1.07-.31 1.95-1.4 3.06-2.77 1.21-1.49 2.83-3.44 4.08-3.44 1.63 0 1.65 1.01 1.76 1.79-3.78.64-5.38 3.67-5.38 5.37 0 1.7 1.44 3.09 3.21 3.09 1.63 0 4.29-1.33 4.69-6.1H21v-2.5h-2.47c-.15-1.65-1.09-4.2-4.03-4.2-2.25 0-4.18 1.91-4.94 2.84-.58.73-2.06 2.48-2.29 2.72-.25.3-.68.84-1.11.84-.45 0-.72-.83-.36-1.92.35-1.09 1.4-2.86 1.85-3.52.78-1.14 1.3-1.92 1.3-3.28C8.95 3.69 7.31 3 6.44 3 5.12 3 3.97 4 3.72 4.25c-.36.36-.66.66-.88.93l1.75 1.71zm9.29 11.66c-.31 0-.74-.26-.74-.72 0-.6.73-2.2 2.87-2.76-.3 2.69-1.43 3.48-2.13 3.48z',
+  text:'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
+  trash:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  more:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+  search:'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  folder:'M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+  plus:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  share:'M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z',
+  download:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+  apps:'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z',
+  me:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  qr:'M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zm-6 4h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm2-2h2v2h-2zm0-4h2v2h-2zm2 6h2v2h-2zm-2 2h2v2h-2z',
+  id:'M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z',
+  book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
+  doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+  link:'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+  translate:'M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
+  copy:'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+  undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+  lock:'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+  left:'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+  right:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  refresh:'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+  logout:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+  cloud:'M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z',
+  open:'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+  move:'M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z',
+  edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z',
+  water:'M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16h-9v-6h9v6z'
+};
+function ic(n){ return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${ICON[n]||''}"/></svg>`; }
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function busy(msg, pct) {
+  const b = $('#busy');
+  if (msg === false) { b.classList.remove('on'); return; }
+  b.classList.add('on'); $('#busyT').textContent = msg;
+  const bar = $('#busyBar');
+  if (pct == null) bar.style.display = 'none'; else { bar.style.display = 'block'; bar.firstChild.style.width = Math.round(pct * 100) + '%'; }
+}
+function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}) + ' ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'}); }
+function fmtSize(b) { if (!b) return ''; if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(0) + ' KB'; return (b / 1048576).toFixed(1) + ' MB'; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function autoName() { const d = new Date(); return `Scaviar ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}`; }
+function cleanName(s) { return String(s || '').replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || autoName(); }
+async function copyText(s) { try { await navigator.clipboard.writeText(s); toast('Copied'); } catch (e) { const t = h('textarea', {}, s); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); toast('Copied'); } }
+function fillIcons(root = document) { root.querySelectorAll('[data-ic]').forEach(e => { if (!e.dataset.done) { e.innerHTML = ic(e.dataset.ic); e.dataset.done = 1; } }); }
+
+/* sheets, menus and dialogs */
+function sheet(title, body, onClose) {
+  const veil = h('div', {class:'veil'});
+  const close = () => { veil.classList.remove('on'); setTimeout(() => veil.remove(), 180); onClose && onClose(); };
+  const sh = h('div', {class:'sheet'}, h('div', {class:'sh'}, h('span', {}, title), h('button', {class:'ib', html: ic('close'), onclick: close})), h('div', {class:'sb'}, body));
+  veil.append(sh);
+  veil.addEventListener('click', e => { if (e.target === veil) close(); });
+  document.body.append(veil);
+  requestAnimationFrame(() => veil.classList.add('on'));
+  return close;
+}
+function menu(title, items, onDismiss) {
+  let close, chosen = false;
+  const box = h('div', {}, items.filter(Boolean).map(it => h('button', {class:'mi' + (it.danger ? ' danger' : ''), onclick: () => { chosen = true; close(); it.fn && it.fn(); }},
+    it.img ? h('img', {src: it.img}) : h('span', {html: ic(it.icon || 'check')}), h('span', {}, it.label))));
+  close = sheet(title, box, () => { if (!chosen && onDismiss) onDismiss(); });
+  return close;
+}
+function dialog({title, text, input, value = '', placeholder = '', ok = 'OK', cancel = 'Cancel', danger, type = 'text'}) {
+  return new Promise(res => {
+    const inp = input ? h('input', {value, placeholder, type, autocapitalize: type === 'url' ? 'off' : 'sentences'}) : null;
+    const done = v => { m.remove(); res(v); };
+    const m = h('div', {class:'modal'}, h('div', {class:'dlg'},
+      title && h('h4', {}, title), text && h('p', {}, text), inp,
+      h('div', {class:'acts'},
+        cancel && h('button', {class:'btn sm', onclick: () => done(input ? null : false)}, cancel),
+        h('button', {class:'btn sm ' + (danger ? 'danger' : 'p'), onclick: () => done(input ? inp.value : true)}, ok))));
+    document.body.append(m);
+    if (inp) { setTimeout(() => { inp.focus(); inp.select(); }, 50); inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value); }); }
+  });
+}
+const ask = (title, o = {}) => dialog(Object.assign({title, input: true, ok: 'Save'}, o));
+const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, text, ok, danger});
+
+/* ================= settings, auth, server ================= */
+const DEF = {api:'', filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
+let ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ms_set') || '{}'));
+const saveST = () => localStorage.setItem('ms_set', JSON.stringify(ST));
+let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
+let CATS = JSON.parse(localStorage.getItem('ms_cats') || '[]');
+const saveCats = () => localStorage.setItem('ms_cats', JSON.stringify(CATS));
+
+function isNetErr(e) { return e && (e.name === 'TypeError' || /Failed to fetch|Load failed|NetworkError|network/i.test(e.message)); }
+async function api(action, data = {}) {
+  if (!ST.api) throw new Error('Add your server link first (Me › Server link).');
+  const res = await fetch(ST.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token: AUTH && AUTH.token}, data))});
+  let j;
+  try { j = await res.json(); } catch (e) { throw new Error('Server gave an unexpected reply. Check the server link and that the web app is deployed for "Anyone".'); }
+  if (!j.ok && j.error === 'AUTH') { signOut(true); throw new Error('Please sign in again.'); }
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j;
+}
+async function sendOrQueue(action, payload) {
+  try { return await api(action, payload); }
+  catch (e) { if (isNetErr(e)) { await DB.qAdd({action, payload, at: Date.now()}); return {ok:true, queued:true}; } throw e; }
+}
+let flushing = false;
+async function flushQueue() {
+  if (flushing || !AUTH || !navigator.onLine) return;
+  flushing = true;
+  try {
+    const items = await DB.qAll(); let sent = 0;
+    for (const it of items) { try { await api(it.action, it.payload); await DB.qDel(it.id); sent++; } catch (e) { break; } }
+    if (sent) { toast(`${sent} pending upload${sent > 1 ? 's' : ''} saved to Drive`); if ($('#main').classList.contains('on')) loadHome(); }
+  } finally { flushing = false; }
+}
+
+async function doLogin() {
+  const api0 = $('#lgApi').value.trim(), user = $('#lgUser').value.trim(), pass = $('#lgPass').value;
+  $('#lgErr').textContent = '';
+  if (api0) { ST.api = api0; saveST(); }
+  if (!ST.api) { $('#lgErr').textContent = 'Paste your server link first.'; return; }
+  if (!user || !pass) { $('#lgErr').textContent = 'Enter your username and password.'; return; }
+  $('#lgBtn').disabled = true; $('#lgBtn').textContent = 'Signing in…';
+  try {
+    const r = await api('login', {username: user, password: pass});
+    AUTH = {token: r.token, username: r.username, rootUrl: r.rootUrl};
+    localStorage.setItem('ms_auth', JSON.stringify(AUTH));
+    CATS = r.categories || []; saveCats();
+    $('#lgPass').value = '';
+    show('main'); tab('home'); flushQueue();
+  } catch (e) { $('#lgErr').textContent = isNetErr(e) ? 'Can\'t reach the server. Check the link and your internet.' : e.message; }
+  finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Sign in'; }
+}
+function signOut(expired) {
+  if (!expired && AUTH) api('logout').catch(() => {});
+  AUTH = null; localStorage.removeItem('ms_auth');
+  $('#apiField').style.display = ST.api ? 'none' : '';
+  show('login');
+  if (expired) $('#lgErr').textContent = 'Your session ended. Please sign in again.';
+}
+
+/* ================= local storage (drafts + offline queue) ================= */
+const DB = {
+  db: null,
+  async open() {
+    if (this.db) return this.db;
+    this.db = await new Promise((res, rej) => {
+      const r = indexedDB.open('myscan', 1);
+      r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('queue', {keyPath:'id', autoIncrement:true}); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async tx(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((res, rej) => { const t = d.transaction(store, mode); const r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
+  },
+  get(k) { return this.tx('kv', 'readonly', s => s.get(k)); },
+  set(k, v) { return this.tx('kv', 'readwrite', s => s.put(v, k)); },
+  del(k) { return this.tx('kv', 'readwrite', s => s.delete(k)); },
+  qAdd(v) { return this.tx('queue', 'readwrite', s => s.add(v)); },
+  qAll() { return this.tx('queue', 'readonly', s => s.getAll()); },
+  qDel(id) { return this.tx('queue', 'readwrite', s => s.delete(id)); }
+};
+
+/* ================= libraries ================= */
+const _ld = {};
+function loadScript(src) {
+  return _ld[src] || (_ld[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+    s.onload = res; s.onerror = () => { delete _ld[src]; s.remove(); rej(new Error('Could not load a scanner part. Check your internet.')); };
+    document.head.append(s);
+  }));
+}
+let cvP = null;
+function needCV() {
+  if (window.cv && window.cv.Mat) return Promise.resolve(true);
+  if (cvP) return cvP;
+  cvP = loadScript(LIBS.cv).then(() => new Promise((res, rej) => {
+    let n = 0;
+    (function chk() {
+      const c = window.cv;
+      if (c && c.Mat) { res(true); return; }
+      if (c && typeof c.then === 'function' && !c.__waiting) { c.__waiting = 1; c.then(m => { if (m && m.Mat) { try { delete m.then; } catch (e) {} window.cv = m; } }); }
+      if (++n > 400) { rej(new Error('Scanner engine did not start. Reload the app.')); return; }
+      setTimeout(chk, 100);
+    })();
+  })).catch(e => { cvP = null; throw e; });
+  return cvP;
+}
+
+/* ================= image utilities ================= */
+async function blobToCanvas(blob, max = 0) {
+  let src;
+  try { src = await createImageBitmap(blob); }
+  catch (e) { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); }); }
+  const w = src.width, hh = src.height, s = max && Math.max(w, hh) > max ? max / Math.max(w, hh) : 1;
+  const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(hh * s);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c;
+}
+const canvasToBlob = (c, type = 'image/jpeg', q = .92) => new Promise(r => c.toBlob(r, type, q));
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });
+function scaleCanvas(c, maxW) { const s = Math.min(1, maxW / c.width); const o = document.createElement('canvas'); o.width = Math.round(c.width * s); o.height = Math.round(c.height * s); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o; }
+function rotateCanvas(c, deg) {
+  deg = ((deg % 360) + 360) % 360; if (!deg) return c;
+  const o = document.createElement('canvas'); const sw = deg % 180 !== 0;
+  o.width = sw ? c.height : c.width; o.height = sw ? c.width : c.height;
+  const x = o.getContext('2d'); x.translate(o.width / 2, o.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+function subCanvas(c, sx, sw) { const o = document.createElement('canvas'); o.width = sw; o.height = c.height; o.getContext('2d').drawImage(c, sx, 0, sw, c.height, 0, 0, sw, c.height); return o; }
+
+/* ================= document detection & enhancement (OpenCV) ================= */
+function orderPts(p) {
+  const cx = p.reduce((a, q) => a + q[0], 0) / 4, cy = p.reduce((a, q) => a + q[1], 0) / 4;
+  const s = p.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+  let i = 0, m = Infinity; s.forEach((q, j) => { if (q[0] + q[1] < m) { m = q[0] + q[1]; i = j; } });
+  return [0, 1, 2, 3].map(k => s[(i + k) % 4].slice());
+}
+function detectQuad(canvas) {
+  const cv = window.cv;
+  const src = cv.imread(canvas), g = new cv.Mat(), b = new cv.Mat(), e = new cv.Mat(), t = new cv.Mat(), ct = new cv.MatVector(), hi = new cv.Mat();
+  let res = null;
+  try {
+    cv.cvtColor(src, g, cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(g, b, new cv.Size(5, 5), 0);
+    const otsu = cv.threshold(b, t, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU);
+    cv.Canny(b, e, Math.max(10, otsu * .45), Math.max(30, otsu * .9));
+    const k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3)); cv.dilate(e, e, k); k.delete();
+    cv.findContours(e, ct, hi, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+    const A = src.rows * src.cols; let best = 0;
+    for (let i = 0; i < ct.size(); i++) {
+      const c = ct.get(i); const area = cv.contourArea(c);
+      if (area < A * .12) { c.delete(); continue; }
+      const hull = new cv.Mat(); cv.convexHull(c, hull, false, true);
+      const peri = cv.arcLength(hull, true);
+      for (const eps of [.02, .03, .045, .07]) {
+        const ap = new cv.Mat(); cv.approxPolyDP(hull, ap, eps * peri, true);
+        if (ap.rows === 4) {
+          const ar = cv.contourArea(ap);
+          if (ar > best) { best = ar; res = []; for (let j = 0; j < 4; j++) res.push([ap.data32S[j * 2], ap.data32S[j * 2 + 1]]); }
+          ap.delete(); break;
+        }
+        ap.delete();
+      }
+      hull.delete(); c.delete();
+    }
+    if (best > A * .97) res = null; // whole frame = no real edge found
+    if (res) { // pull corners slightly inside the paper so no table edge shows
+      const cx = res.reduce((s, q) => s + q[0], 0) / 4, cy = res.reduce((s, q) => s + q[1], 0) / 4;
+      res = res.map(q => [q[0] + (cx - q[0]) * .012, q[1] + (cy - q[1]) * .012]);
+    }
+  } finally { [src, g, b, e, t, ct, hi].forEach(m => m.delete()); }
+  return res ? orderPts(res) : null;
+}
+function warpMat(src, q) {
+  const cv = window.cv, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const w = Math.max(10, Math.round(Math.max(d(q[0], q[1]), d(q[3], q[2])))), hh = Math.max(10, Math.round(Math.max(d(q[0], q[3]), d(q[1], q[2]))));
+  const s = cv.matFromArray(4, 1, cv.CV_32FC2, q.flat()), t = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, w - 1, 0, w - 1, hh - 1, 0, hh - 1]);
+  const M = cv.getPerspectiveTransform(s, t), out = new cv.Mat();
+  cv.warpPerspective(src, out, M, new cv.Size(w, hh), cv.INTER_LINEAR, cv.BORDER_REPLICATE, new cv.Scalar());
+  s.delete(); t.delete(); M.delete();
+  return out;
+}
+function bgOf(ch) { // smooth estimate of the paper's lighting
+  const cv = window.cv, sm = new cv.Mat(), bg = new cv.Mat();
+  const f = Math.min(1, 500 / Math.max(ch.cols, ch.rows));
+  cv.resize(ch, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+  const k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.dilate(sm, sm, k); k.delete();
+  cv.medianBlur(sm, sm, 21);
+  cv.resize(sm, bg, new cv.Size(ch.cols, ch.rows), 0, 0, cv.INTER_LINEAR); sm.delete();
+  return bg;
+}
+function flattenCh(ch) { const cv = window.cv, bg = bgOf(ch), o = new cv.Mat(); cv.divide(ch, bg, o, 255, -1); bg.delete(); return o; }
+function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
+  const cv = window.cv, out = new cv.Mat();
+  if (f === 'lighten') { src.convertTo(out, -1, 1.12, 26); return out; }
+  if (f === 'gray') { cv.cvtColor(src, out, cv.COLOR_RGB2GRAY); return out; }
+  if (f === 'noshadow' || f === 'magic') {
+    const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
+    for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
+    cv.merge(rv, out); mv.delete(); rv.delete();
+    if (f === 'magic') {
+      out.convertTo(out, -1, 1.22, -34);
+      const hsv = new cv.Mat(); cv.cvtColor(out, hsv, cv.COLOR_RGB2HSV);
+      const hv = new cv.MatVector(); cv.split(hsv, hv); const s = hv.get(1); s.convertTo(s, -1, 1.3, 0); hv.set(1, s);
+      cv.merge(hv, hsv); cv.cvtColor(hsv, out, cv.COLOR_HSV2RGB); s.delete(); hv.delete(); hsv.delete();
+    }
+    return out;
+  }
+  if (f === 'bw') {
+    const g = new cv.Mat(); cv.cvtColor(src, g, cv.COLOR_RGB2GRAY);
+    const fl = flattenCh(g); cv.adaptiveThreshold(fl, out, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 31, 12);
+    g.delete(); fl.delete(); return out;
+  }
+  src.copyTo(out); return out;
+}
+function adjustMat(m, bright, contrast) {
+  if (!bright && !contrast) return;
+  const a = 1 + contrast / 100, b = bright * 1.28 + 128 * (1 - a);
+  m.convertTo(m, -1, a, b);
+}
+
+/* ================= pages ================= */
+let PID = 0;
+const DOC = {pages: [], name: '', category: ''};
+const fullQ = (w, hh) => [[0, 0], [w, 0], [w, hh], [0, hh]];
+function newPage(orig, w, hh, corners) {
+  return {id: Date.now().toString(36) + '_' + (PID++), orig, w, h: hh, corners: corners || fullQ(w, hh), rot: 0, filter: ST.filter, bright: 0, contrast: 0, overlay: null, ocr: null, proc: null, pw: 0, ph: 0, url: null};
+}
+function isFull(p) { const f = fullQ(p.w, p.h); return p.corners.every((q, i) => Math.abs(q[0] - f[i][0]) < 2 && Math.abs(q[1] - f[i][1]) < 2); }
+function addPage(p) { if (!DOC.pages.length && !DOC.name) DOC.name = autoName(); DOC.pages.push(p); }
+
+// one OpenCV job at a time
+let RQ = Promise.resolve();
+function queued(fn) { const r = RQ.then(() => fn()); RQ = r.catch(() => {}); return r; }
+
+const WC = new Map(); // small cache of straightened images (keeps memory low)
+const wKey = p => p.id + '|' + p.corners.flat().map(Math.round).join(',');
+async function _getWarp(p) {
+  const key = wKey(p);
+  if (WC.has(key)) return WC.get(key);
+  const c = await blobToCanvas(p.orig);
+  const cv = window.cv, src = cv.imread(c), rgb = new cv.Mat();
+  cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
+  let w = rgb;
+  if (!isFull(p)) { w = warpMat(rgb, p.corners); rgb.delete(); }
+  const mx = 3000;
+  if (Math.max(w.cols, w.rows) > mx) { const f = mx / Math.max(w.cols, w.rows), r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
+  WC.set(key, w);
+  while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
+  return w;
+}
+function renderPage(p) {
+  return queued(async () => {
+    await needCV();
+    const w = await _getWarp(p);
+    const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
+    const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete();
+    const r = rotateCanvas(c, p.rot);
+    p.proc = await canvasToBlob(r, 'image/jpeg', .92); p.pw = r.width; p.ph = r.height;
+    await refreshView(p);
+  });
+}
+function warpedCanvas(p) {
+  return queued(async () => { await needCV(); const w = await _getWarp(p); const c = document.createElement('canvas'); window.cv.imshow(c, w); return rotateCanvas(c, p.rot); });
+}
+function filterPreviews(p) {
+  return queued(async () => {
+    await needCV(); const cv = window.cv;
+    const w = await _getWarp(p), sm = new cv.Mat(), f = 150 / w.cols;
+    cv.resize(w, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+    const out = {};
+    for (const [k] of FILTERS) { const m = applyFilter(sm, k); const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); out[k] = rotateCanvas(c, p.rot).toDataURL('image/jpeg', .7); }
+    sm.delete(); return out;
+  });
+}
+async function refreshView(p) {
+  let b = p.proc;
+  if (p.overlay) { const c = await blobToCanvas(p.proc), o = await blobToCanvas(p.overlay); c.getContext('2d').drawImage(o, 0, 0, c.width, c.height); b = await canvasToBlob(c, 'image/jpeg', .9); }
+  if (p.url) URL.revokeObjectURL(p.url);
+  p.url = URL.createObjectURL(b);
+}
+async function finalCanvas(p, max, o = {}) {
+  const c = await blobToCanvas(p.proc, max);
+  if (p.overlay) { const ov = await blobToCanvas(p.overlay); c.getContext('2d').drawImage(ov, 0, 0, c.width, c.height); }
+  if (o.wm && o.wmText) drawWM(c, o.wmText, o.wmOp);
+  return c;
+}
+function drawWM(c, text, op) {
+  const x = c.getContext('2d'), fs = Math.round(c.width / 16);
+  x.save(); x.globalAlpha = op; x.fillStyle = '#6b6f75'; x.font = `700 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.translate(c.width / 2, c.height / 2); x.rotate(-Math.PI / 6);
+  const step = fs * 4, tw = x.measureText(text).width + fs * 2.5, R = Math.hypot(c.width, c.height) / 2 + tw;
+  let row = 0;
+  for (let yy = -R; yy < R; yy += step, row++) for (let xx = -R; xx < R; xx += tw) x.fillText(text, xx + (row % 2 ? tw / 2 : 0), yy);
+  x.restore();
+}
+
+/* drafts: your current scan survives closing the app */
+let draftT;
+function saveDraftSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 700); }
+async function saveDraft() {
+  try {
+    if (!DOC.pages.length) { await DB.del('draft'); return; }
+    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph}))});
+  } catch (e) { console.warn('draft', e); }
+}
+async function restoreDraft(d) {
+  DOC.name = d.name || ''; DOC.category = d.category || '';
+  DOC.pages = d.pages.map(x => Object.assign(newPage(x.orig, x.w, x.h, x.corners), x, {url: null}));
+  for (const p of DOC.pages) if (p.proc) await refreshView(p);
+}
+async function clearDoc() {
+  DOC.pages.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  DOC.pages = []; DOC.name = ''; DOC.category = '';
+  WC.forEach(v => v.delete()); WC.clear();
+  clearTimeout(draftT); await DB.del('draft').catch(() => {});
+}
+
+/* ================= navigation ================= */
+let CUR = '';
+function show(id) {
+  if (CUR === 'cam' && id !== 'cam') stopCamera();
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  CUR = id;
+}
+let TAB = 'home';
+function tab(t) {
+  TAB = t;
+  $$('.tabpane').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t === 'home') loadHome();
+  if (t === 'files') loadFiles();
+  if (t === 'tools') renderTools();
+  if (t === 'me') renderMe();
+}
+function goHome() { show('main'); tab('home'); }
+
+/* ================= home ================= */
+const QUICK = [
+  ['Smart Scan', 'scan', '#19BC9C', () => startScan('doc')],
+  ['ID Card', 'id', '#3E8EF7', () => startScan('id')],
+  ['Import', 'gallery', '#FF9F2E', () => importImages('doc')],
+  ['To Text', 'text', '#8B5CF6', () => startScan('ocr')],
+  ['QR Code', 'qr', '#F25A4A', () => startScan('qr')]
+];
+function renderQuick() {
+  $('#quick').replaceChildren(...QUICK.map(([l, i, c, fn]) => h('button', {class:'qt', onclick: fn}, h('i', {style:`background:${c}`, html: ic(i)}), l)));
+}
+function renderDraftBanner() {
+  const box = $('#draftBox'); box.innerHTML = '';
+  if (!DOC.pages.length) return;
+  const p = DOC.pages[0];
+  box.append(h('div', {class:'draft'}, h('img', {src: p.url || ''}),
+    h('div', {class:'finfo'}, h('b', {}, 'Unsaved scan'), h('div', {class:'fmeta'}, `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''} · not in Drive yet`)),
+    h('button', {class:'btn p sm', onclick: () => { show('doc'); renderDoc(); }}, 'Continue'),
+    h('button', {class:'ib', html: ic('trash'), onclick: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); renderDraftBanner(); } }})));
+}
+let HQ = '';
+async function loadHome() {
+  renderQuick(); renderDraftBanner();
+  const box = $('#recent');
+  $('#recentTitle').textContent = HQ ? `Results for “${HQ}”` : 'Recent';
+  if (!AUTH) return;
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try { const r = await api('list', {q: HQ, limit: 60}); renderFiles(box, r.files, HQ ? 'No matches.' : 'No scans yet. Tap the green camera to start.'); }
+  catch (e) { box.innerHTML = `<div class="empty">${esc(isNetErr(e) ? 'You\'re offline. Your list will show when you\'re back online.' : e.message)}</div>`; }
+}
+function kindOf(m) { return /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /document/.test(m) ? 'DOC' : /text/.test(m) ? 'TXT' : 'FILE'; }
+function renderFiles(box, files, emptyMsg) {
+  if (!files.length) { box.innerHTML = `<div class="empty">${esc(emptyMsg)}</div>`; return; }
+  box.replaceChildren(...files.map(f => {
+    const k = kindOf(f.mime);
+    return h('div', {class:'frow'}, h('div', {class:'ftype t' + k}, k),
+      h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(' · '))),
+      h('button', {class:'ib', html: ic('more'), onclick: () => fileMenu(f)}));
+  }));
+}
+function reloadLists() { if (TAB === 'files') loadFiles(); else loadHome(); }
+function fileMenu(f) {
+  menu(f.name, [
+    {label:'Open', icon:'open', fn: () => window.open(f.url, '_blank')},
+    {label:'Share link', icon:'share', fn: () => navigator.share ? navigator.share({title: f.name, url: f.url}).catch(() => {}) : copyText(f.url)},
+    {label:'Copy link', icon:'link', fn: () => copyText(f.url)},
+    {label:'Rename', icon:'edit', fn: async () => { const n = await ask('Rename', {value: f.name}); if (!n || n === f.name) return; busy('Renaming…'); try { await api('rename', {id: f.id, name: n}); toast('Renamed'); reloadLists(); } catch (e) { toast(e.message); } busy(false); }},
+    {label:'Move to folder', icon:'folder', fn: async () => { const c = await pickCategory(f.category); if (!c || c === f.category) return; busy('Moving…'); try { await api('move', {id: f.id, category: c}); toast('Moved to ' + c); reloadLists(); } catch (e) { toast(e.message); } busy(false); }},
+    {label:'Delete', icon:'trash', danger: true, fn: async () => { if (!await confirmBox('Delete file?', `“${f.name}” will go to your Drive trash (you can restore it there for 30 days).`, 'Delete', true)) return; busy('Deleting…'); try { await api('trash', {id: f.id}); toast('Moved to Drive trash'); reloadLists(); } catch (e) { toast(e.message); } busy(false); }}
+  ]);
+}
+
+/* ================= files (folders) ================= */
+let FCAT = null;
+async function loadFiles() {
+  const box = $('#filesBox');
+  $('#fBack').style.visibility = FCAT ? 'visible' : 'hidden';
+  $('#fNew').style.visibility = FCAT ? 'hidden' : 'visible';
+  $('#fTitle').textContent = FCAT || 'My Scans';
+  if (FCAT) {
+    box.innerHTML = '<div class="empty">Loading…</div>';
+    try { const r = await api('list', {category: FCAT}); renderFiles(box, r.files, 'This folder is empty.'); } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    return;
+  }
+  renderCats();
+  try { const r = await api('categories'); CATS = r.categories; saveCats(); if (r.rootUrl && AUTH) { AUTH.rootUrl = r.rootUrl; localStorage.setItem('ms_auth', JSON.stringify(AUTH)); } if (!FCAT) renderCats(); } catch (e) { if (!CATS.length) box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function renderCats() {
+  const box = $('#filesBox');
+  if (!CATS.length) { box.innerHTML = '<div class="empty">Loading folders…</div>'; return; }
+  box.replaceChildren(...CATS.map(c => h('div', {class:'frow', onclick: () => { FCAT = c.name; loadFiles(); }},
+    h('div', {class:'ftype tDIR', html: ic('folder')}), h('div', {class:'finfo'}, h('div', {class:'fname'}, c.name), h('div', {class:'fmeta'}, c.count != null ? `${c.count} file${c.count === 1 ? '' : 's'}` : '')),
+    h('span', {class:'ib', html: ic('right')}))));
+}
+async function newCategory() {
+  const n = await ask('New folder', {placeholder: 'e.g. Receipts 2027', ok: 'Create'});
+  if (!n || !n.trim()) return null;
+  busy('Creating folder…');
+  try { const r = await api('addCategory', {name: n.trim()}); CATS = r.categories; saveCats(); busy(false); toast('Folder created'); if (TAB === 'files' && !FCAT) renderCats(); return n.trim(); }
+  catch (e) { busy(false); toast(e.message); return null; }
+}
+function pickCategory(current) {
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    const items = (CATS.length ? CATS.map(c => c.name) : ['Personal']).map(n => ({label: n + (n === current ? '  ✓' : ''), icon: 'folder', fn: () => fin(n)}));
+    items.push({label: 'New folder…', icon: 'plus', fn: async () => fin(await newCategory())});
+    menu('Choose folder', items, () => fin(null));
+  });
+}
+const defaultCat = () => DOC.category || ST.lastCat || (CATS.find(c => c.name === 'Personal') ? 'Personal' : (CATS[0] && CATS[0].name) || 'Personal');
+
+/* ================= tools ================= */
+function renderTools() {
+  const T = [
+    ['Smart Scan', 'scan', '#19BC9C', () => startScan('doc')],
+    ['ID Card', 'id', '#3E8EF7', () => startScan('id')],
+    ['Book Scan', 'book', '#FF9F2E', () => startScan('book')],
+    ['Image to Text', 'text', '#8B5CF6', () => startScan('ocr')],
+    ['Photo to Text', 'translate', '#6C63FF', () => importImages('ocr')],
+    ['QR Code', 'qr', '#F25A4A', () => startScan('qr')],
+    ['Import Images', 'gallery', '#FFB020', () => importImages('doc')],
+    ['QR from Photo', 'qr', '#E0457B', () => importImages('qr')],
+    ['My Signatures', 'sign', '#2F6FDE', openSigs],
+    ['Open in Drive', 'folder', '#1FA463', () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet')]
+  ];
+  $('#toolsBox').replaceChildren(...T.map(([l, i, c, fn]) => h('button', {class:'tool', onclick: fn}, h('i', {style:`background:${c}`, html: ic(i)}), l)));
+}
+
+/* ================= me / settings ================= */
+async function renderMe() {
+  const b = $('#meBox');
+  const pending = (await DB.qAll().catch(() => [])).length;
+  const sel = (label, key, opts) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('select', {onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))));
+  const tog = (label, key) => h('div', {class:'row'}, h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
+  const act = (label, val, fn, danger) => h('div', {class:'row', onclick: fn, style: danger ? 'color:var(--red)' : ''}, h('span', {class:'l'}, label), val != null && (val.nodeType ? val : h('span', {class:'v'}, val)), !danger && h('span', {class:'ib', style:'width:20px', html: ic('right')}));
+  const grp = (t, rows) => h('div', {class:'grp'}, h('h3', {}, t), h('div', {class:'box'}, rows));
+  b.replaceChildren(
+    h('div', {class:'me-card'}, h('div', {class:'avatar'}, (AUTH && AUTH.username || '?')[0].toUpperCase()),
+      h('div', {class:'finfo'}, h('div', {class:'fname'}, AUTH ? AUTH.username : ''), h('div', {class:'fmeta'}, 'Saving to My Drive › My Scans')),
+      h('button', {class:'btn o sm', onclick: () => AUTH && AUTH.rootUrl && window.open(AUTH.rootUrl, '_blank')}, 'Open')),
+    grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
+    grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
+    grp('Account', [
+      act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
+      act('My signatures', null, openSigs),
+      act('Server link', ST.api ? '…' + ST.api.slice(-18) : 'Not set', async () => { const v = await ask('Server link', {value: ST.api, type:'url', placeholder:'https://script.google.com/macros/s/…/exec'}); if (v != null) { ST.api = v.trim(); saveST(); renderMe(); } }),
+      act('Sign out', null, async () => { if (await confirmBox('Sign out?', 'You\'ll need your username and password to sign back in.', 'Sign out', true)) signOut(); }, true)
+    ]),
+    h('div', {class:'empty', style:'padding:10px'}, 'Scaviar v' + APP_VERSION));
+}
+
+/* ================= camera ================= */
+const CAM = {mode:'doc', run:false};
+const small = document.createElement('canvas');
+function startScan(mode) {
+  if (['doc', 'book', 'id'].includes(mode) && DOC.pages.length) {
+    menu('You have an unsaved scan', [
+      {label: `Add to current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'plus', fn: () => openCamera(mode)},
+      {label: 'Start a new scan', icon: 'camera', fn: async () => { if (await confirmBox('Start new?', 'The current unsaved pages will be discarded.', 'Discard & start', true)) { await clearDoc(); openCamera(mode); } }}
+    ]);
+    return;
+  }
+  openCamera(mode);
+}
+async function openCamera(mode, keepId) {
+  CAM.mode = mode || 'doc';
+  if (!keepId) CAM.idSides = [];
+  show('cam'); setMode(CAM.mode, true); updateCamThumb(); syncCamButtons();
+  $('#camerr').style.display = 'none';
+  if (CAM.stream) { CAM.run = true; loopCam(); return; }
+  needCV().catch(e => toast(e.message));
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 4096}, height: {ideal: 3072}}});
+    if (CUR !== 'cam') { s.getTracks().forEach(t => t.stop()); return; }
+    CAM.stream = s; CAM.track = s.getVideoTracks()[0];
+    const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
+    const caps = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
+    $('#btnFlash').style.visibility = caps.torch ? 'visible' : 'hidden'; CAM.torch = false; $('#btnFlash').innerHTML = ic('flashoff');
+    CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam();
+  } catch (e) { $('#camerr').style.display = 'flex'; }
+}
+function stopCamera() {
+  CAM.run = false;
+  if (CAM.stream) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; }
+  $('#video').srcObject = null; $('#sticky').style.display = 'none'; clearOverlay();
+}
+function setMode(m, silent) {
+  if (m !== 'id' && CAM.mode === 'id') CAM.idSides = [];
+  CAM.mode = m; CAM.quad = null; CAM.stable = 0; CAM.armed = true;
+  $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const on = $(`#modes button[data-m="${m}"]`); on && on.scrollIntoView({inline:'center', block:'nearest', behavior: silent ? 'auto' : 'smooth'});
+  $('#shutter').style.visibility = m === 'qr' ? 'hidden' : 'visible';
+  $('#btnBatch').style.display = m === 'doc' ? '' : 'none';
+  $('#btnAuto').style.display = m === 'qr' ? 'none' : '';
+  const st = $('#sticky');
+  if (m === 'id') { st.textContent = CAM.idSides && CAM.idSides.length ? 'Front saved ✓ — now flip the card and scan the BACK' : 'Scan the FRONT of the card'; st.style.display = 'block'; }
+  else if (m === 'book') { st.textContent = 'Fit both open pages in the frame — they\'ll be split into 2 pages'; st.style.display = 'block'; }
+  else if (m === 'qr') { st.textContent = 'Point at a QR code'; st.style.display = 'block'; }
+  else if (m === 'ocr') { st.textContent = 'Scan a page to turn it into text you can copy'; st.style.display = 'block'; }
+  else st.style.display = 'none';
+  updateCamThumb(); clearOverlay(); $('#camhint').textContent = '';
+}
+function syncCamButtons() {
+  $('#btnAuto').classList.toggle('on', ST.auto);
+  $('#btnBatch').classList.toggle('on', ST.batch); $('#btnBatch').textContent = ST.batch ? 'Batch' : 'Single';
+  $('#gridl').classList.toggle('on', ST.grid);
+}
+function updateCamThumb() {
+  const b = $('#camDone'); b.className = 'side'; b.innerHTML = '';
+  if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { b.classList.add('done'); b.innerHTML = ic('check'); b.title = 'Front only'; return; }
+  const n = DOC.pages.length;
+  if (n && ['doc', 'book'].includes(CAM.mode)) { const p = DOC.pages[n - 1]; b.append(h('img', {src: p.url || ''}), h('span', {class:'cnt'}, String(n))); }
+}
+function vidMap() {
+  const v = $('#video'), r = v.getBoundingClientRect();
+  const s = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+  return {s, ox: (r.width - v.videoWidth * s) / 2, oy: (r.height - v.videoHeight * s) / 2, w: r.width, h: r.height};
+}
+function clearOverlay() { const o = $('#ov'); o.getContext('2d').clearRect(0, 0, o.width, o.height); }
+function drawOverlay() {
+  const o = $('#ov'), m = vidMap(), dpr = devicePixelRatio || 1;
+  if (o.width !== Math.round(m.w * dpr)) { o.width = Math.round(m.w * dpr); o.height = Math.round(m.h * dpr); }
+  const x = o.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, m.w, m.h);
+  if (!CAM.quad) return;
+  const P = CAM.quad.map(q => [q[0] * m.s + m.ox, q[1] * m.s + m.oy]);
+  const steady = CAM.stable > 3;
+  x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath();
+  x.fillStyle = steady ? 'rgba(25,188,156,.28)' : 'rgba(25,188,156,.14)'; x.fill();
+  x.lineWidth = 3; x.strokeStyle = '#19BC9C'; x.stroke();
+  P.forEach(q => { x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3; x.stroke(); });
+}
+function loopCam() {
+  if (!CAM.run || CUR !== 'cam') return;
+  const v = $('#video');
+  if (v.readyState >= 2 && v.videoWidth) {
+    const now = performance.now();
+    if (CAM.mode === 'qr') { if (now - (CAM.lt || 0) > 220) { CAM.lt = now; scanQRVideo(v); } }
+    else if (window.cv && window.cv.Mat && now - (CAM.lt || 0) > 130 && !CAM.busy) {
+      CAM.lt = now;
+      const sw = 360, sh = Math.round(v.videoHeight * sw / v.videoWidth);
+      small.width = sw; small.height = sh; small.getContext('2d', {willReadFrequently: true}).drawImage(v, 0, 0, sw, sh);
+      let q = null; try { q = detectQuad(small); } catch (e) {}
+      handleQuad(q, sw);
+    } else if (!(window.cv && window.cv.Mat)) $('#camhint').textContent = 'Loading edge detection…';
+  }
+  requestAnimationFrame(loopCam);
+}
+function handleQuad(q, sw) {
+  const v = $('#video'), k = v.videoWidth / sw, diag = Math.hypot(v.videoWidth, v.videoHeight);
+  const Q = q ? q.map(p => [p[0] * k, p[1] * k]) : null;
+  if (Q) {
+    CAM.miss = 0;
+    if (CAM.quad) {
+      const mv = Q.reduce((a, p, i) => a + Math.hypot(p[0] - CAM.quad[i][0], p[1] - CAM.quad[i][1]), 0) / 4 / diag;
+      CAM.stable = mv < .012 ? CAM.stable + 1 : 0;
+      if (mv > .1) CAM.armed = true;
+      CAM.quad = Q.map((p, i) => [CAM.quad[i][0] * .45 + p[0] * .55, CAM.quad[i][1] * .45 + p[1] * .55]);
+    } else { CAM.quad = Q; CAM.stable = 0; }
+  } else {
+    CAM.miss = (CAM.miss || 0) + 1; CAM.stable = 0;
+    if (CAM.miss > 3) CAM.quad = null;
+    if (CAM.miss > 5) CAM.armed = true;
+  }
+  drawOverlay();
+  const autoMode = ['doc', 'book', 'id', 'ocr'].includes(CAM.mode);
+  $('#camhint').textContent = !CAM.quad ? 'Looking for a document…' : (ST.auto && CAM.armed && CAM.stable > 2 ? 'Hold steady…' : (ST.auto && !CAM.armed ? 'Move to the next page' : ''));
+  if (ST.auto && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { CAM.armed = false; CAM.stable = 0; capture(); }
+}
+async function capture() {
+  const v = $('#video');
+  if (CAM.busy || !v.videoWidth) return;
+  CAM.busy = true;
+  const fx = $('#flashfx'); fx.style.transition = 'none'; fx.style.opacity = .8; requestAnimationFrame(() => { fx.style.transition = 'opacity .3s'; fx.style.opacity = 0; });
+  if (navigator.vibrate) navigator.vibrate(30);
+  try {
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    const q = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
+    const blob = await canvasToBlob(c, 'image/jpeg', .93);
+    await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode);
+  } catch (e) { toast('Capture failed: ' + e.message); }
+  CAM.busy = false;
+}
+async function onCaptured(p, m) {
+  if (m === 'doc' && ST.batch && CUR === 'cam') {
+    addPage(p); saveDraftSoon(); updateCamThumb(); toast('Page ' + DOC.pages.length + ' added', 900);
+    renderPage(p).then(() => { updateCamThumb(); saveDraftSoon(); }).catch(e => toast(e.message));
+    return;
+  }
+  CAM.run = false;
+  openCrop(p, {title: m === 'id' ? (CAM.idSides.length ? 'Back of card' : 'Front of card') : m === 'book' ? 'Crop both pages' : 'Crop',
+    onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true), retake: true});
+}
+async function afterCrop(p, m) {
+  try {
+    if (m === 'doc') {
+      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
+    } else if (m === 'book') {
+      busy('Splitting pages…');
+      const c = await warpedCanvas(p), half = Math.floor(c.width / 2);
+      for (const part of [subCanvas(c, 0, half), subCanvas(c, half, c.width - half)]) {
+        const np = newPage(await canvasToBlob(part, 'image/jpeg', .93), part.width, part.height); np.filter = p.filter; addPage(np); await renderPage(np);
+      }
+      busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 2);
+    } else if (m === 'id') {
+      busy('Saving side…'); const c = await warpedCanvas(p); busy(false);
+      CAM.idSides.push(c);
+      if (CAM.idSides.length === 1) { openCamera('id', true); } else await finishID();
+    } else if (m === 'ocr') {
+      busy('Enhancing…'); await renderPage(p); busy('Reading text…', 0);
+      const r = await ocrBlob(p.proc, pr => busy('Reading text…', pr));
+      busy(false); openText(r.text, {back: goHome});
+    } else if (m === 'qr') {
+      const c = await blobToCanvas(p.orig, 1600); await loadScript(LIBS.qr);
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = jsQR(d.data, c.width, c.height);
+      if (r && r.data) showQR(r.data, false); else { toast('No QR code found in that photo'); goHome(); }
+    }
+  } catch (e) { busy(false); toast(e.message); }
+}
+async function finishID() {
+  const sides = CAM.idSides || []; if (!sides.length) return;
+  busy('Building ID page…');
+  const W = 1654, H = 2339, long = Math.round(85.6 / 210 * W); // real card size on A4
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  let y = Math.round(H * .1);
+  sides.forEach(s => {
+    const k = long / Math.max(s.width, s.height), w = Math.round(s.width * k), hh = Math.round(s.height * k);
+    x.drawImage(s, Math.round((W - w) / 2), y, w, hh); y += hh + Math.round(H * .07);
+  });
+  const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), W, H);
+  CAM.idSides = []; addPage(p); stopCamera();
+  await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
+}
+function importImages(mode) {
+  const inp = $('#fileImp');
+  inp.multiple = mode === 'doc';
+  inp.onchange = async () => {
+    const files = [...inp.files]; inp.value = '';
+    if (!files.length) return;
+    busy('Importing…');
+    const ps = [];
+    try {
+      for (const [i, f] of files.entries()) {
+        busy(`Importing ${i + 1}/${files.length}…`);
+        const c = await blobToCanvas(f, 3200), b = await canvasToBlob(c, 'image/jpeg', .93);
+        let q = null;
+        if (mode !== 'qr') { try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} }
+        ps.push(newPage(b, c.width, c.height, q));
+      }
+    } catch (e) { busy(false); toast('Couldn\'t open that image'); return; }
+    busy(false);
+    if (mode === 'qr') return afterCrop(ps[0], 'qr');
+    if (CUR === 'cam') stopCamera();
+    if (ps.length === 1) { openCrop(ps[0], {title: 'Crop', onDone: () => afterCrop(ps[0], mode), onBack: () => CUR === 'crop' && (DOC.pages.length ? (show('doc'), renderDoc()) : goHome())}); return; }
+    for (const [i, p] of ps.entries()) { addPage(p); busy(`Enhancing pages ${i + 1}/${ps.length}…`, (i + 1) / ps.length); await renderPage(p); }
+    busy(false); saveDraftSoon(); show('doc'); renderDoc();
+  };
+  inp.click();
+}
+
+/* ================= QR ================= */
+let qrLoading = false;
+function scanQRVideo(v) {
+  if (!window.jsQR) { if (!qrLoading) { qrLoading = true; loadScript(LIBS.qr).catch(e => toast(e.message)).finally(() => qrLoading = false); } return; }
+  const w = 640, hh = Math.round(v.videoHeight * w / v.videoWidth);
+  small.width = w; small.height = hh;
+  const x = small.getContext('2d', {willReadFrequently: true}); x.drawImage(v, 0, 0, w, hh);
+  const d = x.getImageData(0, 0, w, hh), r = jsQR(d.data, w, hh, {inversionAttempts: 'attemptBoth'});
+  if (r && r.data) { CAM.run = false; if (navigator.vibrate) navigator.vibrate(60); showQR(r.data, true); }
+}
+function showQR(data, fromCam) {
+  const isUrl = /^https?:\/\//i.test(data);
+  const wifi = /^WIFI:/i.test(data) ? Object.fromEntries((data.slice(5).match(/([STPH]):((?:\\.|[^;])*)/g) || []).map(s => [s[0], s.slice(2).replace(/\\(.)/g, '$1')])) : null;
+  const body = h('div', {},
+    wifi ? h('div', {}, h('p', {class:'lbl'}, 'Wi-Fi network'), h('p', {style:'font-size:17px;font-weight:600;margin-bottom:6px'}, wifi.S || ''), h('p', {class:'lbl'}, 'Password'), h('p', {style:'font-size:17px;margin-bottom:14px;-webkit-user-select:text;user-select:text'}, wifi.P || '(none)'))
+         : h('p', {style:'font-size:16px;word-break:break-all;margin-bottom:16px;-webkit-user-select:text;user-select:text'}, data),
+    h('div', {style:'display:flex;gap:10px;flex-wrap:wrap'},
+      isUrl && h('button', {class:'btn p sm', onclick: () => window.open(data, '_blank')}, 'Open link'),
+      h('button', {class:'btn o sm', onclick: () => copyText(wifi ? (wifi.P || '') : data)}, wifi ? 'Copy password' : 'Copy'),
+      navigator.share && h('button', {class:'btn o sm', onclick: () => navigator.share({text: data}).catch(() => {})}, 'Share')));
+  sheet('QR code found', body, () => { if (fromCam && CUR === 'cam') { CAM.run = true; setTimeout(loopCam, 600); } });
+}
+
+/* ================= crop ================= */
+const CR = {};
+function openCrop(p, o) {
+  CR.p = p; CR.o = o; CR.pts = p.corners.map(q => q.slice()); CR.auto = undefined;
+  show('crop');
+  $('#crTitle').textContent = o.title || 'Crop';
+  $('#crRetake').style.display = o.retake ? '' : 'none';
+  const img = $('#cropImg');
+  if (CR.url) URL.revokeObjectURL(CR.url);
+  CR.url = URL.createObjectURL(p.orig);
+  img.onload = () => layoutCrop();
+  img.src = CR.url;
+  updateAutoLabel();
+}
+function cropGeom() {
+  const r = $('#cropWrap').getBoundingClientRect(), padd = 26;
+  const s = Math.min((r.width - padd * 2) / CR.p.w, (r.height - padd * 2) / CR.p.h);
+  const dw = CR.p.w * s, dh = CR.p.h * s;
+  return {s, x: (r.width - dw) / 2, y: (r.height - dh) / 2, dw, dh, r};
+}
+function layoutCrop() {
+  if (CUR !== 'crop') return;
+  const g = cropGeom(), img = $('#cropImg');
+  Object.assign(img.style, {left: g.x + 'px', top: g.y + 'px', width: g.dw + 'px', height: g.dh + 'px'});
+  drawCrop();
+}
+function drawCrop() {
+  const g = cropGeom();
+  const P = CR.pts.map(q => [g.x + q[0] * g.s, g.y + q[1] * g.s]);
+  $('#crPoly').setAttribute('points', P.map(q => q.join(',')).join(' '));
+  $$('.hd').forEach((d, i) => { d.style.left = P[i][0] + 'px'; d.style.top = P[i][1] + 'px'; });
+}
+function isFullPts(pts) { const f = fullQ(CR.p.w, CR.p.h); return pts.every((q, i) => Math.abs(q[0] - f[i][0]) < 2 && Math.abs(q[1] - f[i][1]) < 2); }
+function updateAutoLabel() { $('#crAutoL').textContent = isFullPts(CR.pts) ? 'Auto' : 'All'; }
+async function toggleAuto() {
+  if (!isFullPts(CR.pts)) { CR.pts = fullQ(CR.p.w, CR.p.h); drawCrop(); updateAutoLabel(); return; }
+  if (CR.auto === undefined) {
+    try { await needCV(); const c = await blobToCanvas(CR.p.orig, 400); const q = detectQuad(c); CR.auto = q ? q.map(p => [p[0] * CR.p.w / c.width, p[1] * CR.p.w / c.width]) : null; } catch (e) { CR.auto = null; }
+  }
+  if (!CR.auto) { toast('Couldn\'t find the edges — drag the corners'); return; }
+  CR.pts = CR.auto.map(q => q.slice()); drawCrop(); updateAutoLabel();
+}
+function initCropDrag() {
+  const loupe = $('#loupe'), lx = loupe.getContext('2d');
+  $$('.hd').forEach(d => {
+    let off = null;
+    d.addEventListener('pointerdown', e => {
+      e.preventDefault(); d.setPointerCapture(e.pointerId);
+      const g = cropGeom(), i = +d.dataset.i;
+      off = [g.x + CR.pts[i][0] * g.s - (e.clientX - g.r.left), g.y + CR.pts[i][1] * g.s - (e.clientY - g.r.top)];
+      loupe.style.display = 'block';
+    });
+    d.addEventListener('pointermove', e => {
+      if (!off) return;
+      const g = cropGeom(), i = +d.dataset.i;
+      const px = Math.max(0, Math.min(CR.p.w, (e.clientX - g.r.left + off[0] - g.x) / g.s));
+      const py = Math.max(0, Math.min(CR.p.h, (e.clientY - g.r.top + off[1] - g.y) / g.s));
+      CR.pts[i] = [px, py]; drawCrop();
+      loupe.style.left = (e.clientX - g.r.left < g.r.width / 2) ? (g.r.width - 130) + 'px' : '10px';
+      const img = $('#cropImg');
+      const nw = img.naturalWidth / CR.p.w, view = R * 2 / (g.s * 3); // natural px shown
+      lx.fillStyle = '#000'; lx.fillRect(0, 0, 240, 240);
+      lx.drawImage(img, (px - view / 2) * nw, (py - view / 2) * nw, view * nw, view * nw, 0, 0, 240, 240);
+      lx.strokeStyle = '#19BC9C'; lx.lineWidth = 3; lx.beginPath(); lx.moveTo(120, 90); lx.lineTo(120, 150); lx.moveTo(90, 120); lx.lineTo(150, 120); lx.stroke();
+    });
+    const up = () => { off = null; loupe.style.display = 'none'; updateAutoLabel(); };
+    d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+  });
+}
+function cropNext() {
+  const p = CR.p, np = orderPts(CR.pts.map(q => [Math.round(q[0]), Math.round(q[1])]));
+  const changed = np.some((q, i) => Math.abs(q[0] - p.corners[i][0]) > 1 || Math.abs(q[1] - p.corners[i][1]) > 1);
+  if (changed) {
+    if (p.overlay) toast('Crop changed — mark-ups on this page were cleared');
+    p.corners = np; p.overlay = null; p.ocr = null; p._prev = null;
+  }
+  CR.o.onDone();
+}
+
+/* ================= editor ================= */
+const ED = {i: 0, panel: null};
+function openEditor(i) { ED.i = Math.max(0, Math.min(i, DOC.pages.length - 1)); ED.panel = null; show('edit'); renderEditor(); }
+async function renderEditor() {
+  const p = DOC.pages[ED.i]; if (!p) { show('doc'); renderDoc(); return; }
+  $('#edTitle').textContent = `${ED.i + 1} / ${DOC.pages.length}`;
+  $('#edPrev').style.display = ED.i > 0 ? '' : 'none';
+  $('#edNext').style.display = ED.i < DOC.pages.length - 1 ? '' : 'none';
+  $$('#edBar .tb').forEach(b => b.classList.toggle('on', b.dataset.a === ED.panel));
+  if (!p.url) { $('#edSpin').classList.add('on'); try { await renderPage(p); } catch (e) { toast(e.message); } $('#edSpin').classList.remove('on'); }
+  if (DOC.pages[ED.i] === p) $('#edImg').src = p.url;
+  renderPanel();
+}
+async function rerender(p) {
+  $('#edSpin').classList.add('on');
+  try { await renderPage(p); if (DOC.pages[ED.i] === p) $('#edImg').src = p.url; saveDraftSoon(); } catch (e) { toast(e.message); }
+  $('#edSpin').classList.remove('on');
+}
+function renderPanel() {
+  const box = $('#edPanel'), p = DOC.pages[ED.i];
+  box.innerHTML = '';
+  if (!p) return;
+  if (ED.panel === 'filter') {
+    const strip = h('div', {class:'fstrip'}, FILTERS.map(([k, label]) => h('button', {class:'fchip' + (p.filter === k ? ' on' : ''), onclick: () => { if (p.filter === k) return; p.filter = k; renderPanel(); rerender(p); }},
+      h('img', {src: (p._prev && p._prev[k]) || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='}), h('span', {}, label))));
+    box.append(strip, h('button', {class:'linkbtn', onclick: async () => {
+      const f = p.filter, others = DOC.pages.filter(x => x !== p && x.filter !== f);
+      for (const [i, x] of others.entries()) { x.filter = f; busy(`Applying to all pages ${i + 1}/${others.length}…`, (i + 1) / others.length); await renderPage(x); }
+      busy(false); saveDraftSoon(); toast('Filter applied to all pages');
+    }}, 'Apply to all pages'));
+    if (!p._prev) { p._prev = {}; filterPreviews(p).then(pv => { p._prev = pv; if (ED.panel === 'filter' && DOC.pages[ED.i] === p) renderPanel(); }).catch(() => {}); }
+  } else if (ED.panel === 'adjust') {
+    let t;
+    const sl = (label, key) => { const val = h('b', {}, String(p[key])); return h('div', {class:'sl'}, h('span', {}, label), h('input', {type:'range', min:-100, max:100, value:p[key], oninput: e => { p[key] = +e.target.value; val.textContent = p[key]; clearTimeout(t); t = setTimeout(() => rerender(p), 220); }}), val); };
+    box.append(sl('Brightness', 'bright'), sl('Contrast', 'contrast'), h('button', {class:'linkbtn', onclick: () => { p.bright = 0; p.contrast = 0; renderPanel(); rerender(p); }}, 'Reset'));
+  }
+}
+async function rotateOverlay(p, deg) { if (!p.overlay) return; const c = await blobToCanvas(p.overlay); p.overlay = await canvasToBlob(rotateCanvas(c, deg), 'image/png'); }
+async function edAction(a) {
+  const p = DOC.pages[ED.i]; if (!p) return;
+  if (a === 'filter' || a === 'adjust') { ED.panel = ED.panel === a ? null : a; renderEditor(); return; }
+  if (a === 'crop') { openCrop(p, {title: 'Crop', onDone: async () => { busy('Applying…'); try { await renderPage(p); } catch (e) { toast(e.message); } busy(false); saveDraftSoon(); openEditor(ED.i); }, onBack: () => openEditor(ED.i)}); return; }
+  if (a === 'rotl' || a === 'rotr') { const d = a === 'rotl' ? 270 : 90; p.rot = (p.rot + d) % 360; p.ocr = null; p._prev = null; await rotateOverlay(p, d); rerender(p); if (ED.panel === 'filter') renderPanel(); return; }
+  if (a === 'mark') { openMark(p, 'pen'); return; }
+  if (a === 'sign') { openMark(p, 'sign'); return; }
+  if (a === 'text') {
+    try { busy('Reading text…', 0); if (!p.ocr) p.ocr = await ocrBlob(p.proc, pr => busy('Reading text…', pr)); busy(false); saveDraftSoon(); openText(p.ocr.text, {back: () => openEditor(ED.i)}); }
+    catch (e) { busy(false); toast(e.message); }
+    return;
+  }
+  if (a === 'del') {
+    if (!await confirmBox('Delete this page?', '', 'Delete', true)) return;
+    DOC.pages.splice(ED.i, 1); saveDraftSoon();
+    if (!DOC.pages.length) { await clearDoc(); goHome(); return; }
+    openEditor(Math.min(ED.i, DOC.pages.length - 1));
+  }
+}
+
+/* ================= mark up & signatures ================= */
+const MK = {};
+const COLORS = ['#1a1a1a', '#1F5FD6', '#E53935', '#19BC9C', '#FFD400'];
+async function openMark(p, start) {
+  Object.assign(MK, {p, items: [], sel: null, drag: null, draw: null, color: '#1a1a1a', hl: '#FFD400', size: 8});
+  show('mark'); busy('Opening…');
+  const bc = await blobToCanvas(p.proc);
+  if (p.overlay) { const oc = await blobToCanvas(p.overlay); bc.getContext('2d').drawImage(oc, 0, 0, bc.width, bc.height); }
+  busy(false);
+  MK.W = bc.width; MK.H = bc.height; MK.bc = bc;
+  layoutMark();
+  setMkTool(start === 'sign' ? 'move' : 'pen');
+  if (start === 'sign') pickSignature();
+}
+function layoutMark() {
+  const r = $('#markWrap').getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const k = Math.min((r.width - 20) / MK.W, (r.height - 20) / MK.H), dw = Math.round(MK.W * k), dh = Math.round(MK.H * k);
+  MK.k = k;
+  const box = $('#markBox'); box.style.width = dw + 'px'; box.style.height = dh + 'px';
+  for (const c of [$('#mkBase'), $('#mkTop')]) { c.width = Math.round(dw * dpr); c.height = Math.round(dh * dpr); c.style.width = dw + 'px'; c.style.height = dh + 'px'; }
+  $('#mkBase').getContext('2d').drawImage(MK.bc, 0, 0, $('#mkBase').width, $('#mkBase').height);
+  MK.dk = k * dpr; drawMk();
+}
+function itemBox(it, x) {
+  if (it.k === 'img') return [it.x, it.y, it.w, it.h];
+  if (it.k === 'text') { x.save(); x.font = `600 ${it.size}px -apple-system,Helvetica,Arial,sans-serif`; const lines = it.text.split('\n'); const w = Math.max(...lines.map(l => x.measureText(l).width)); x.restore(); return [it.x, it.y, w, it.size * 1.25 * lines.length]; }
+  return null;
+}
+function drawItems(x, k, items, sel) {
+  for (const it of items) {
+    x.save();
+    if (it.k === 'pen' || it.k === 'hl') {
+      x.globalAlpha = it.k === 'hl' ? .38 : 1; x.strokeStyle = it.color; x.lineWidth = it.size * k; x.lineCap = it.k === 'hl' ? 'butt' : 'round'; x.lineJoin = 'round';
+      x.beginPath(); it.pts.forEach((q, i) => i ? x.lineTo(q[0] * k, q[1] * k) : x.moveTo(q[0] * k, q[1] * k));
+      if (it.pts.length === 1) x.lineTo(it.pts[0][0] * k + .1, it.pts[0][1] * k);
+      x.stroke();
+    } else if (it.k === 'text') {
+      x.fillStyle = it.color; x.font = `600 ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; x.textBaseline = 'top';
+      it.text.split('\n').forEach((l, i) => x.fillText(l, it.x * k, (it.y + i * it.size * 1.25) * k));
+    } else if (it.k === 'img') x.drawImage(it.img, it.x * k, it.y * k, it.w * k, it.h * k);
+    x.restore();
+    if (it === sel) { const b = itemBox(it, x); if (b) { x.save(); x.setLineDash([6, 5]); x.strokeStyle = '#19BC9C'; x.lineWidth = 2; x.strokeRect(b[0] * k - 6, b[1] * k - 6, b[2] * k + 12, b[3] * k + 12); x.restore(); } }
+  }
+}
+function drawMk() { const c = $('#mkTop'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); drawItems(x, MK.dk, MK.items, MK.sel); }
+const sizeFor = (tool, v) => tool === 'pen' ? v * MK.W / 900 : tool === 'hl' ? v * MK.W / 260 : tool === 'text' ? v * MK.W / 260 : v * MK.W / 40;
+function setMkTool(t) {
+  MK.tool = t;
+  $$('#mkBar .tb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t !== 'move') MK.sel = null;
+  renderMkOpts(); drawMk();
+}
+function renderMkOpts() {
+  const o = $('#mkOpts'); o.innerHTML = '';
+  const target = MK.sel ? MK.sel.k : MK.tool;
+  if (target === 'move') { o.append(h('span', {style:'color:#aaa;font-size:14px'}, 'Tap a text or signature to select it, then drag to move')); return; }
+  const isImg = target === 'img';
+  if (!isImg) {
+    const cur = MK.sel ? MK.sel.color : (MK.tool === 'hl' ? MK.hl : MK.color);
+    COLORS.forEach(c => o.append(h('button', {class:'sw' + (c === cur ? ' on' : ''), style:`background:${c}`, onclick: () => {
+      if (MK.sel) MK.sel.color = c; else if (MK.tool === 'hl') MK.hl = c; else MK.color = c; renderMkOpts(); drawMk(); }})));
+  }
+  const kind = MK.sel ? (MK.sel.k === 'img' ? 'img' : MK.sel.k) : MK.tool;
+  const curV = MK.sel ? Math.round(MK.sel.k === 'img' ? MK.sel.w / (MK.W / 40) : MK.sel.size / sizeFor(kind, 1)) : MK.size;
+  o.append(h('input', {type:'range', min: 1, max: 40, value: Math.max(1, Math.min(40, curV)), oninput: e => {
+    const v = +e.target.value;
+    if (MK.sel && MK.sel.k === 'img') { const r = MK.sel.h / MK.sel.w, cx = MK.sel.x + MK.sel.w / 2, cy = MK.sel.y + MK.sel.h / 2; MK.sel.w = sizeFor('img', v); MK.sel.h = MK.sel.w * r; MK.sel.x = cx - MK.sel.w / 2; MK.sel.y = cy - MK.sel.h / 2; }
+    else if (MK.sel) MK.sel.size = sizeFor(MK.sel.k, v);
+    else MK.size = v;
+    drawMk(); }}));
+  if (MK.sel) o.append(h('button', {class:'ib', style:'color:#ff6b6b', html: ic('trash'), onclick: () => { MK.items.splice(MK.items.indexOf(MK.sel), 1); MK.sel = null; renderMkOpts(); drawMk(); }}));
+}
+function mkPt(e) { const r = $('#mkTop').getBoundingClientRect(); return [(e.clientX - r.left) / MK.k, (e.clientY - r.top) / MK.k]; }
+function initMark() {
+  const c = $('#mkTop');
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); c.setPointerCapture(e.pointerId);
+    const pt = mkPt(e);
+    if (MK.tool === 'pen' || MK.tool === 'hl') {
+      MK.draw = {k: MK.tool, color: MK.tool === 'hl' ? MK.hl : MK.color, size: sizeFor(MK.tool, MK.size), pts: [pt]};
+      MK.items.push(MK.draw); drawMk(); return;
+    }
+    const x = c.getContext('2d');
+    const hit = MK.items.slice().reverse().find(it => { const b = itemBox(it, x); return b && pt[0] >= b[0] - 20 && pt[0] <= b[0] + b[2] + 20 && pt[1] >= b[1] - 20 && pt[1] <= b[1] + b[3] + 20; });
+    MK.sel = hit || null;
+    if (hit) MK.drag = [pt[0] - hit.x, pt[1] - hit.y];
+    renderMkOpts(); drawMk();
+  });
+  c.addEventListener('pointermove', e => {
+    if (MK.draw) { MK.draw.pts.push(mkPt(e)); drawMk(); }
+    else if (MK.drag && MK.sel) { const pt = mkPt(e); MK.sel.x = pt[0] - MK.drag[0]; MK.sel.y = pt[1] - MK.drag[1]; drawMk(); }
+  });
+  const up = () => { MK.draw = null; MK.drag = null; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  $$('#mkBar .tb').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.t;
+    if (t === 'text') addTextItem();
+    else if (t === 'sign') { setMkTool('move'); pickSignature(); }
+    else setMkTool(t);
+  }));
+  $('#mkUndo').onclick = () => { MK.items.pop(); MK.sel = null; renderMkOpts(); drawMk(); };
+  $('#mkCancel').onclick = async () => { if (MK.items.length && !await confirmBox('Discard mark-ups?', '', 'Discard', true)) return; openEditor(ED.i); };
+  $('#mkDone').onclick = async () => {
+    const p = MK.p;
+    if (MK.items.length) {
+      busy('Saving…');
+      const c2 = document.createElement('canvas'); c2.width = MK.W; c2.height = MK.H;
+      const x = c2.getContext('2d');
+      if (p.overlay) x.drawImage(await blobToCanvas(p.overlay), 0, 0, MK.W, MK.H);
+      drawItems(x, 1, MK.items, null);
+      p.overlay = await canvasToBlob(c2, 'image/png');
+      await refreshView(p); saveDraftSoon(); busy(false);
+    }
+    openEditor(DOC.pages.indexOf(p));
+  };
+}
+async function addTextItem() {
+  const t = await ask('Add text', {placeholder: 'Type here', ok: 'Add'});
+  if (!t) return;
+  const it = {k: 'text', text: t, color: MK.color === '#FFD400' ? '#1a1a1a' : MK.color, size: sizeFor('text', 10), x: MK.W * .1, y: MK.H * .4};
+  MK.items.push(it); MK.sel = it; setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk();
+}
+function addImgItem(src) {
+  const img = new Image();
+  img.onload = () => { const w = MK.W * .35, hh = w * img.height / img.width; const it = {k: 'img', img, x: (MK.W - w) / 2, y: MK.H * .7 - hh / 2, w, h: hh}; MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk(); };
+  img.src = src;
+}
+const getSigs = () => JSON.parse(localStorage.getItem('ms_sigs') || '[]');
+const setSigs = s => localStorage.setItem('ms_sigs', JSON.stringify(s));
+async function pickSignature() {
+  const sigs = getSigs();
+  if (!sigs.length) { const s = await signaturePad(); if (s) addImgItem(s); return; }
+  menu('Choose signature', [...sigs.map(s => ({img: s, label: '', fn: () => addImgItem(s)})), {label: 'New signature', icon: 'plus', fn: async () => { const s = await signaturePad(); if (s) addImgItem(s); }}]);
+}
+function signaturePad() {
+  return new Promise(res => {
+    const c = h('canvas', {class:'sigpad'}); let color = '#1a1a1a', strokes = [], cur = null, saved = false;
+    const redraw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineCap = 'round'; x.lineJoin = 'round'; for (const s of strokes) { x.strokeStyle = s.c; x.lineWidth = 5; x.beginPath(); s.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); } };
+    const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+    c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = {c: color, p: [pt(e)]}; strokes.push(cur); redraw(); });
+    c.addEventListener('pointermove', e => { if (cur) { cur.p.push(pt(e)); redraw(); } });
+    c.addEventListener('pointerup', () => cur = null);
+    const colorBtns = ['#1a1a1a', '#1F5FD6'].map(col => h('button', {class:'sw' + (col === color ? ' on' : ''), style:`background:${col};border-color:#ccc`, onclick: e => { color = col; colorBtns.forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); }}));
+    const body = h('div', {}, h('p', {class:'lbl'}, 'Sign inside the box'), c,
+      h('div', {style:'display:flex;align-items:center;gap:10px;margin-top:14px'}, colorBtns, h('span', {style:'flex:1'}),
+        h('button', {class:'btn o sm', onclick: () => { strokes = []; redraw(); }}, 'Clear'),
+        h('button', {class:'btn p sm', onclick: () => {
+          if (!strokes.length) { toast('Draw your signature first'); return; }
+          const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data;
+          let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+          for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          const o = document.createElement('canvas'); o.width = x1 - x0 + 12; o.height = y1 - y0 + 12;
+          o.getContext('2d').drawImage(c, x0 - 6, y0 - 6, o.width, o.height, 0, 0, o.width, o.height);
+          const url = o.toDataURL('image/png'); const s = getSigs(); s.unshift(url); setSigs(s.slice(0, 6));
+          saved = true; close(); res(url);
+        }}, 'Save')));
+    const close = sheet('New signature', body, () => { if (!saved) res(null); });
+    requestAnimationFrame(() => { const r = c.getBoundingClientRect(); c.width = Math.round(r.width * 2); c.height = Math.round(r.height * 2); });
+  });
+}
+function openSigs() {
+  const sigs = getSigs();
+  const body = h('div', {},
+    sigs.length ? sigs.map((s, i) => h('div', {class:'mi'}, h('img', {src: s}), h('span', {style:'flex:1'}), h('button', {class:'ib', style:'color:var(--red)', html: ic('trash'), onclick: () => { const a = getSigs(); a.splice(i, 1); setSigs(a); close(); openSigs(); }}))) : h('p', {class:'empty'}, 'No signatures yet.'),
+    h('button', {class:'btn p full', style:'margin-top:12px', onclick: async () => { close(); await signaturePad(); openSigs(); }}, 'Add signature'));
+  const close = sheet('My signatures', body);
+}
+
+/* ================= document view ================= */
+function renderDoc() {
+  if (!DOC.pages.length) { goHome(); return; }
+  $('#dcName').innerHTML = `<span>${esc(DOC.name || autoName())}</span>${ic('edit')}`;
+  $('#dcCat').innerHTML = ic('folder') + esc(defaultCat());
+  $('#dcCount').textContent = `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''}`;
+  const grid = $('#pgrid');
+  grid.replaceChildren(...DOC.pages.map((p, i) => h('div', {class:'pg'},
+    h('img', {src: p.url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', onclick: () => openEditor(i)}),
+    h('span', {class:'pgn'}, String(i + 1)),
+    h('button', {class:'pgm', html: ic('more'), onclick: () => pageMenu(i)}))),
+    h('button', {class:'pg add', onclick: () => openCamera('doc')}, h('span', {html: ic('plus')}), 'Add page'));
+  const missing = DOC.pages.filter(p => !p.url);
+  if (missing.length) Promise.all(missing.map(p => renderPage(p))).then(() => CUR === 'doc' && renderDoc()).catch(e => toast(e.message));
+}
+function pageMenu(i) {
+  const mv = async d => { const j = i + d; if (j < 0 || j >= DOC.pages.length) return; [DOC.pages[i], DOC.pages[j]] = [DOC.pages[j], DOC.pages[i]]; saveDraftSoon(); renderDoc(); };
+  menu('Page ' + (i + 1), [
+    {label: 'Edit', icon: 'edit', fn: () => openEditor(i)},
+    i > 0 && {label: 'Move earlier', icon: 'left', fn: () => mv(-1)},
+    i < DOC.pages.length - 1 && {label: 'Move later', icon: 'right', fn: () => mv(1)},
+    {label: 'Delete page', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this page?', '', 'Delete', true)) return; DOC.pages.splice(i, 1); saveDraftSoon(); if (!DOC.pages.length) { await clearDoc(); goHome(); } else renderDoc(); }}
+  ]);
+}
+async function docToText() {
+  try {
+    for (const [i, p] of DOC.pages.entries()) if (!p.ocr) { busy(`Reading text — page ${i + 1}/${DOC.pages.length}…`, i / DOC.pages.length); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading text — page ${i + 1}/${DOC.pages.length}…`, (i + pr) / DOC.pages.length)); }
+    busy(false); saveDraftSoon();
+    openText(joinText(), {back: () => { show('doc'); renderDoc(); }, name: DOC.name});
+  } catch (e) { busy(false); toast(e.message); }
+}
+const joinText = () => DOC.pages.map((p, i) => (DOC.pages.length > 1 ? `— Page ${i + 1} —\n` : '') + ((p.ocr && p.ocr.text) || '').trim()).join('\n\n');
+
+/* ================= OCR ================= */
+let TW = null, TWlang = null, ocrProg = null;
+async function ocrBlob(blob, onP) {
+  await loadScript(LIBS.tess);
+  if (!TW || TWlang !== ST.ocrLang) {
+    if (TW) await TW.terminate().catch(() => {});
+    TW = await Tesseract.createWorker(ST.ocrLang, 1, {logger: m => { if (ocrProg && m.status === 'recognizing text') ocrProg(m.progress); }});
+    TWlang = ST.ocrLang;
+  }
+  ocrProg = onP;
+  const c = await blobToCanvas(blob, 2400);
+  const {data} = await TW.recognize(c);
+  ocrProg = null;
+  return {text: (data.text || '').trim(), w: c.width, h: c.height, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: [w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1]}))};
+}
+const TX = {};
+function openText(text, o = {}) {
+  TX.orig = text; TX.back = o.back || goHome; TX.name = o.name || '';
+  $('#ocrText').value = text || ''; $('#txTitle').textContent = 'Text';
+  if (!text) toast('No text found — try a clearer scan or the B&W filter');
+  show('text');
+}
+async function saveTextAs(kind) {
+  const text = $('#ocrText').value;
+  if (!text.trim()) { toast('There\'s no text to save'); return; }
+  const name = await ask(kind === 'doc' ? 'Save as Google Doc' : 'Save as .txt', {value: (TX.name || autoName()) + ' text', ok: 'Next'});
+  if (!name) return;
+  const cat = await pickCategory(defaultCat()); if (!cat) return;
+  busy('Saving to Drive…');
+  try {
+    const r = kind === 'doc' ? await sendOrQueue('saveDoc', {name: cleanName(name), category: cat, text})
+                             : await sendOrQueue('uploadFile', {name: cleanName(name) + '.txt', mime: 'text/plain', category: cat, data: await blobToB64(new Blob([text], {type: 'text/plain'}))});
+    busy(false);
+    toast(r.queued ? 'Saved offline — uploads when you\'re online' : `Saved to My Scans › ${cat}`);
+    ST.lastCat = cat; saveST();
+  } catch (e) { busy(false); toast(e.message); }
+}
+
+/* ================= export / save ================= */
+function openExport() {
+  const F = Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
+  let cat = defaultCat(), wmOn = !!ST.wmText && !!ST.wmOnLast;
+  const nameIn = h('input', {value: DOC.name || autoName()});
+  const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
+  catBtn.innerHTML = ic('folder') + esc(cat);
+  const fmts = [['pdf', 'PDF'], ['jpg', 'JPG images'], ['long', 'Long image'], ['txt', 'Text (.txt)'], ['gdoc', 'Word / Google Doc']];
+  const chips = h('div', {class:'chips'}, fmts.map(([k, l]) => h('button', {class:'ck' + (F[k] ? ' on' : ''), onclick: e => { F[k] = !F[k]; e.currentTarget.classList.toggle('on', F[k]); pdfBox.style.display = F.pdf ? '' : 'none'; }}, l)));
+  const selEl = (opts, v) => h('select', {}, opts.map(([k, t]) => h('option', {value: k, selected: k === v}, t)));
+  const sizeSel = selEl([['auto','Auto (fit)'],['a4','A4'],['letter','Letter'],['legal','Legal']], ST.pageSize);
+  const qSel = selEl(Object.entries(QUAL).map(([k, v]) => [k, v.label]), ST.quality);
+  const srch = h('input', {type:'checkbox', checked: ST.searchable});
+  const pw = h('input', {type:'password', placeholder:'Optional — locks the PDF', autocomplete:'new-password'});
+  const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
+    h('div', {class:'two'}, h('label', {class:'field'}, h('span', {}, 'Page size'), sizeSel), h('label', {class:'field'}, h('span', {}, 'Quality'), qSel)),
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Searchable PDF (copy/search text)'), h('label', {class:'tog'}, srch, h('span'))),
+    h('label', {class:'field'}, h('span', {}, 'PDF password'), pw));
+  const wmTog = h('input', {type:'checkbox', checked: wmOn});
+  const wmText = h('input', {value: ST.wmText || '', placeholder: 'e.g. FOR VERIFICATION ONLY'});
+  const wmOp = h('input', {type:'range', min: 5, max: 50, value: Math.round(ST.wmOp * 100)});
+  const wmBox = h('div', {style: wmOn ? '' : 'display:none'}, h('label', {class:'field'}, h('span', {}, 'Watermark text'), wmText), h('div', {class:'sl', style:'padding:0 2px 10px'}, h('span', {}, 'Strength'), wmOp));
+  wmTog.onchange = () => wmBox.style.display = wmTog.checked ? '' : 'none';
+  const opts = () => {
+    ST.pageSize = sizeSel.value; ST.quality = qSel.value; ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
+    localStorage.setItem('ms_fmt', JSON.stringify(F));
+    DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
+    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp};
+  };
+  const body = h('div', {},
+    h('label', {class:'field'}, h('span', {}, 'File name'), nameIn),
+    h('div', {class:'lbl'}, 'Save in'), catBtn,
+    h('div', {class:'lbl'}, 'Save as'), chips, pdfBox,
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Watermark'), h('label', {class:'tog'}, wmTog, h('span'))), wmBox,
+    h('div', {style:'display:flex;gap:10px;margin-top:8px'},
+      h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
+      h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
+  const close = sheet('Save document', body);
+}
+async function buildOutputs(o) {
+  const pages = DOC.pages, n = pages.length, Q = QUAL[o.quality] || QUAL.high, outs = [];
+  for (const p of pages) if (!p.proc) await renderPage(p);
+  const needText = o.F.txt || o.F.gdoc || (o.F.pdf && o.searchable);
+  if (needText) {
+    try { for (const [i, p] of pages.entries()) if (!p.ocr) { busy(`Reading text — page ${i + 1}/${n}…`, i / n); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading text — page ${i + 1}/${n}…`, (i + pr) / n)); } saveDraftSoon(); }
+    catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
+  }
+  const text = joinText();
+  if (o.F.pdf) { busy('Making PDF…', 0); outs.push({blob: await buildPDF(pages, o, Q, pr => busy('Making PDF…', pr)), name: o.name + '.pdf', mime: 'application/pdf'}); }
+  if (o.F.jpg) for (const [i, p] of pages.entries()) { busy(`Making images ${i + 1}/${n}…`, (i + 1) / n); const c = await finalCanvas(p, Q.max, o); outs.push({blob: await canvasToBlob(c, 'image/jpeg', Q.q), name: o.name + (n > 1 ? ` - p${i + 1}` : '') + '.jpg', mime: 'image/jpeg'}); }
+  if (o.F.long) { busy('Making long image…'); outs.push({blob: await longImage(pages, o, Q), name: o.name + ' - long.jpg', mime: 'image/jpeg'}); }
+  if (o.F.txt) outs.push({blob: new Blob([text], {type: 'text/plain'}), name: o.name + '.txt', mime: 'text/plain'});
+  return {outs, text};
+}
+function pdfSafe(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ]/g, ''); }
+async function buildPDF(pages, o, Q, onP) {
+  await loadScript(LIBS.pdf);
+  const {jsPDF} = window.jspdf; let doc = null;
+  for (const [i, p] of pages.entries()) {
+    const c = await finalCanvas(p, Q.max, o), iw = c.width, ih = c.height;
+    let pw, ph;
+    if (o.pageSize === 'auto' || !SIZES[o.pageSize]) { pw = 595.28; ph = pw * ih / iw; }
+    else { [pw, ph] = SIZES[o.pageSize]; if (iw > ih) [pw, ph] = [ph, pw]; }
+    const m = SIZES[o.pageSize] ? 18 : 0, s = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih), dw = iw * s, dh = ih * s, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+    const orient = pw > ph ? 'l' : 'p';
+    if (!doc) {
+      const opt = {unit: 'pt', format: [pw, ph], orientation: orient, compress: true};
+      if (o.password) opt.encryption = {userPassword: o.password, ownerPassword: o.password, userPermissions: ['print', 'copy', 'modify', 'annot-forms']};
+      doc = new jsPDF(opt);
+    } else doc.addPage([pw, ph], orient);
+    doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
+    if (o.searchable && p.ocr && p.ocr.words) {
+      const k = dw / p.ocr.w;
+      for (const w of p.ocr.words) {
+        const t = pdfSafe(w.t); if (!t.trim()) continue;
+        const [x0, y0, x1, y1] = w.b, hh = (y1 - y0) * k;
+        if (hh <= 0) continue;
+        doc.setFontSize(Math.max(1, hh * 1.05));
+        doc.text(t, dx + x0 * k, dy + y1 * k - hh * .18, {renderingMode: 'invisible'});
+      }
+    }
+    onP && onP((i + 1) / pages.length);
+  }
+  return doc.output('blob');
+}
+async function longImage(pages, o, Q) {
+  const cs = []; for (const p of pages) cs.push(await finalCanvas(p, Q.max, o));
+  let W = Math.min(1600, Math.max(...cs.map(c => c.width)));
+  let H = cs.reduce((a, c) => a + Math.round(c.height * W / c.width), 0);
+  const lim = 16e6; if (W * H > lim) { const f = Math.sqrt(lim / (W * H)); W = Math.floor(W * f); H = cs.reduce((a, c) => a + Math.round(c.height * W / c.width), 0); }
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const x = out.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  let y = 0; for (const c of cs) { const hh = Math.round(c.height * W / c.width); x.drawImage(c, 0, y, W, hh); y += hh; }
+  return canvasToBlob(out, 'image/jpeg', Q.q);
+}
+async function runExport(o, target) {
+  if (!Object.values(o.F).some(Boolean)) { toast('Pick at least one format'); return; }
+  try {
+    busy('Preparing…');
+    const {outs, text} = await buildOutputs(o);
+    if (target === 'local') {
+      busy(false);
+      if (o.F.gdoc && !outs.length) { toast('Word / Google Doc saves to Drive — use Save to Drive'); return; }
+      const files = outs.map(f => new File([f.blob], f.name, {type: f.mime}));
+      const body = h('div', {}, h('p', {style:'margin-bottom:14px;color:#4A4F57'}, `${files.length} file${files.length > 1 ? 's' : ''} ready.`),
+        h('div', {style:'display:flex;gap:10px'},
+          navigator.canShare && navigator.canShare({files}) && h('button', {class:'btn p', style:'flex:1', onclick: () => navigator.share({files}).catch(() => {})}, 'Share / Save to Files'),
+          h('button', {class:'btn o', style:'flex:1', onclick: () => files.forEach(f => { const a = h('a', {href: URL.createObjectURL(f), download: f.name}); document.body.append(a); a.click(); a.remove(); })}, 'Download')));
+      sheet('Ready to share', body);
+      return;
+    }
+    const saved = []; let queued = 0; const total = outs.length + (o.F.gdoc ? 1 : 0);
+    for (const [i, f] of outs.entries()) {
+      busy(`Uploading to Drive ${i + 1}/${total}…`, i / total);
+      const desc = f.mime === 'application/pdf' && text.trim() ? text.slice(0, 3800) : '';
+      const r = await sendOrQueue('uploadFile', {name: f.name, mime: f.mime, category: o.cat, data: await blobToB64(f.blob), description: desc});
+      if (r.queued) queued++; else saved.push(r.file);
+    }
+    if (o.F.gdoc) {
+      busy(`Creating Google Doc ${total}/${total}…`, (total - 1) / total);
+      const r = await sendOrQueue('saveDoc', {name: o.name, category: o.cat, text: text || '(no text found)'});
+      if (r.queued) queued++; else saved.push(r.file);
+    }
+    busy(false);
+    await clearDoc();
+    const body = h('div', {},
+      h('p', {style:'margin-bottom:12px;color:#4A4F57'}, queued ? `You're offline — ${queued} file${queued > 1 ? 's are' : ' is'} waiting and will upload automatically when you're back online.` : `Saved to My Scans › ${o.cat}`),
+      saved.map(f => h('button', {class:'mi', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'ftype t' + kindOf(f.mime), style:'width:34px;height:40px;font-size:10px'}, kindOf(f.mime)), h('span', {style:'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.name), h('span', {html: ic('open')}))),
+      h('button', {class:'btn p full', style:'margin-top:14px', onclick: () => closeS()}, 'Done'));
+    const closeS = sheet(queued ? 'Saved offline' : 'Saved to Drive ✓', body, () => goHome());
+  } catch (e) { busy(false); toast(isNetErr(e) ? 'Connection problem — try again' : e.message, 3500); }
+}
+
+/* ================= wiring ================= */
+function wire() {
+  fillIcons();
+  $('#lgBtn').onclick = doLogin;
+  $('#lgChange').onclick = () => { $('#apiField').style.display = ''; $('#lgApi').value = ST.api || ''; $('#lgApi').focus(); };
+  $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; tab(b.dataset.t); });
+  $('#fab').onclick = () => startScan('doc');
+  $('#hmRefresh').onclick = () => loadHome();
+  $('#hmDrive').onclick = () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet');
+  let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { HQ = e.target.value.trim(); loadHome(); }, 500); });
+  $('#fBack').onclick = () => { FCAT = null; loadFiles(); };
+  $('#fNew').onclick = () => newCategory();
+  // camera
+  $('#camClose').onclick = () => { stopCamera(); if (DOC.pages.length) { show('doc'); renderDoc(); } else goHome(); };
+  $('#shutter').onclick = () => capture();
+  $('#btnAuto').onclick = () => { ST.auto = !ST.auto; saveST(); syncCamButtons(); toast(ST.auto ? 'Auto-capture on' : 'Auto-capture off', 1000); };
+  $('#btnBatch').onclick = () => { ST.batch = !ST.batch; saveST(); syncCamButtons(); toast(ST.batch ? 'Batch: keep scanning pages' : 'Single: edit after each page', 1300); };
+  $('#btnGrid').onclick = () => { ST.grid = !ST.grid; saveST(); syncCamButtons(); };
+  $('#btnFlash').onclick = async () => { if (!CAM.track) return; CAM.torch = !CAM.torch; try { await CAM.track.applyConstraints({advanced: [{torch: CAM.torch}]}); } catch (e) { CAM.torch = false; } $('#btnFlash').innerHTML = ic(CAM.torch ? 'flash' : 'flashoff'); };
+  $$('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  $('#camImport').onclick = () => importImages(CAM.mode === 'qr' ? 'qr' : CAM.mode === 'ocr' ? 'ocr' : 'doc');
+  $('#camDone').onclick = async () => {
+    if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { await finishID(); return; }
+    if (DOC.pages.length) { stopCamera(); show('doc'); renderDoc(); }
+  };
+  $('#camPhoto').onclick = () => { const inp = $('#fileCam'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 3200); let q = null; try { await needCV(); const s = scaleCanvas(c, 400), qq = detectQuad(s); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (e) {} busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q); const m = CAM.mode; openCrop(p, {title: 'Crop', onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true)}); }; inp.click(); };
+  // crop
+  initCropDrag();
+  $('#crBack').onclick = () => CR.o && CR.o.onBack ? CR.o.onBack() : goHome();
+  $('#crAuto').onclick = toggleAuto;
+  $('#crNext').onclick = cropNext;
+  $('#crRetake').onclick = () => CR.o && CR.o.onBack && CR.o.onBack();
+  window.addEventListener('resize', () => { if (CUR === 'crop') layoutCrop(); if (CUR === 'mark' && MK.bc) layoutMark(); });
+  // editor
+  $('#edBack').onclick = () => { show('doc'); renderDoc(); };
+  $('#edDone').onclick = () => { show('doc'); renderDoc(); };
+  $('#edPrev').onclick = () => openEditor(ED.i - 1);
+  $('#edNext').onclick = () => openEditor(ED.i + 1);
+  $$('#edBar .tb').forEach(b => b.onclick = () => edAction(b.dataset.a));
+  let sx = null; const st = $('#stage');
+  st.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+  st.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) openEditor(ED.i + (dx < 0 ? 1 : -1)); });
+  // doc
+  $('#dcBack').onclick = () => { goHome(); toast('Your scan is kept as a draft on Home', 1800); };
+  $('#dcName').onclick = async () => { const n = await ask('Document name', {value: DOC.name || autoName()}); if (n) { DOC.name = cleanName(n); saveDraftSoon(); renderDoc(); } };
+  $('#dcCat').onclick = async () => { const c = await pickCategory(defaultCat()); if (c) { DOC.category = c; saveDraftSoon(); renderDoc(); } };
+  $('#dcAdd').onclick = () => openCamera('doc');
+  $('#dcImport').onclick = () => importImages('doc');
+  $('#dcText').onclick = docToText;
+  $('#dcSave').onclick = openExport;
+  $('#dcMore').onclick = () => menu('Document', [
+    {label: 'Apply filter to all pages', icon: 'palette', fn: () => menu('Filter for all pages', FILTERS.map(([k, l]) => ({label: l, icon: 'palette', fn: async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = k; busy(`Applying ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); renderDoc(); }})))},
+    {label: 'Reverse page order', icon: 'refresh', fn: () => { DOC.pages.reverse(); saveDraftSoon(); renderDoc(); }},
+    {label: 'Discard scan', icon: 'trash', danger: true, fn: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); goHome(); } }}
+  ]);
+  // mark up
+  initMark();
+  // text
+  $('#txBack').onclick = () => TX.back();
+  $('#txCopy').onclick = () => copyText($('#ocrText').value);
+  $('#txOrig').onclick = () => { $('#ocrText').value = TX.orig || ''; $('#txTitle').textContent = 'Text'; };
+  $('#txShare').onclick = () => navigator.share ? navigator.share({text: $('#ocrText').value}).catch(() => {}) : copyText($('#ocrText').value);
+  $('#txTxt').onclick = () => saveTextAs('txt');
+  $('#txDoc').onclick = () => saveTextAs('doc');
+  $('#txTrans').onclick = () => menu('Translate to', TRANS_LANGS.map(([k, l]) => ({label: l, icon: 'translate', fn: async () => {
+    const t = $('#ocrText').value; if (!t.trim()) { toast('No text to translate'); return; }
+    busy('Translating…'); try { const r = await api('translate', {text: t, to: k}); $('#ocrText').value = r.text; $('#txTitle').textContent = 'Text · ' + l; } catch (e) { toast(isNetErr(e) ? 'Translation needs internet' : e.message); } busy(false);
+  }})));
+  window.addEventListener('online', flushQueue);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && CUR === 'cam') stopCamera(); else if (!document.hidden && CUR === 'cam' && !CAM.stream) openCamera(CAM.mode, true); });
+}
+
+async function init() {
+  wire();
+  $('#lgApi').value = ST.api || '';
+  $('#apiField').style.display = ST.api ? 'none' : '';
+  try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
+  if (AUTH) { goHome(); flushQueue(); } else show('login');
+  setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
+}
+init();
+</script>
+</body>
+</html>

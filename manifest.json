@@ -1,0 +1,9 @@
+{
+  "name": "Scaviar",
+  "short_name": "Scaviar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#19BC9C",
+  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+}
