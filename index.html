@@ -4037,7 +4037,7 @@ function initVault() {
   $('#veBack').onclick = () => { show('vault'); vRender(); };
   $('#veSave').onclick = vSave;
   document.addEventListener('visibilitychange', () => { if (document.hidden) VS.hiddenAt = Date.now(); else if (VS.hiddenAt && Date.now() - VS.hiddenAt > 5 * 60000 && localStorage.getItem('ms_vpin')) { VS.unlocked = 0; if (CUR === 'vault' || CUR === 'vedit') goHome(); } });
-  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}); } catch (e) {}
   setTimeout(() => vAlerts(false), 1500);
 }
 function convertMenu(kind) { // run a tool on the current scan, or get pages first (scan / photos / PDF)
