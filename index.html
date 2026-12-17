@@ -792,6 +792,69 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .dpanel .dthumb{background:rgba(255,255,255,.06);padding:6px}
 .dmine{gap:12px;padding:0 18px}.dmine .dtpl{width:128px}
 .dmore{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}.dmore svg{width:18px;height:18px}
+
+/* vault */
+.vbody{flex:1;overflow-y:auto;padding:8px 0 calc(var(--sb) + 28px)}
+.vhero{margin:6px 16px 14px;border-radius:24px;padding:18px;color:#fff;background:radial-gradient(120% 90% at 10% 0%,#2A2731 0%,#16151B 60%,#0F0F13 100%);box-shadow:0 14px 30px rgba(15,15,19,.25)}
+.vhs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vhs div{display:flex;flex-direction:column;gap:2px}.vhs b{font:700 30px/1 Onest,sans-serif;color:#F4F4F1}.vhs span{font-size:12.5px;color:rgba(255,255,255,.6)}
+.vhs .warn b{color:#E4C98E}.vhs .bad b{color:#F08A76}
+.vhb{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.vgold{background:linear-gradient(135deg,#E8CB84,#B98A3C);color:#1A140A}.vghost{background:rgba(255,255,255,.1);color:#fff}
+.vgold span,.vghost span,.vread span,.vacts .btn span,.vempty .btn span{width:18px;height:18px;display:block}.vgold svg,.vghost svg,.vread svg,.vacts svg,.vempty .btn svg{width:18px;height:18px}
+.vchips{gap:8px;padding:0 16px 12px}
+.vchip{flex:0 0 auto;height:34px;padding:0 14px;border-radius:17px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:550;white-space:nowrap}
+.vchip.on{background:var(--ink);color:#fff;box-shadow:none}
+.vlist{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.vrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-bottom:1px solid var(--line2)}.vrow:last-child{border-bottom:0}
+.vth{width:64px;height:42px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--goldbg);display:grid;place-items:center;color:var(--gold)}
+.vth img{width:100%;height:100%;object-fit:cover}.vth svg{width:22px;height:22px}
+.vinfo{flex:1;min-width:0}.vinfo b{display:block;font-weight:650;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vinfo small{color:var(--ink2);font-size:12.5px}
+.vpill{flex-shrink:0;font-size:11.5px;font-weight:650;padding:5px 9px;border-radius:10px;background:#EEF3EF;color:#2D6E63;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.vpill.due{background:#FBF1DC;color:#8A6A2E}.vpill.expired{background:#F8E4DF;color:#A43A27}.vpill.none{background:#F1F1EC;color:#6A6E76}
+.vpill.big{font-size:13.5px;padding:7px 12px;align-self:flex-start;max-width:none}
+.vempty{text-align:center;padding:30px 30px 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.vempty h3{font-size:20px;font-weight:700}.vempty p{color:var(--ink2);line-height:1.5;max-width:340px}
+.vshield{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#E4C98E;background:radial-gradient(circle at 30% 20%,#2A2731,#0F0F13)}.vshield svg{width:30px;height:30px}
+.vshield.big{width:84px;height:84px;border-radius:26px}.vshield.big svg{width:44px;height:44px}
+.vdet{display:flex;flex-direction:column;gap:14px;padding:4px 0 12px}
+.vphotos{display:flex;gap:10px;overflow-x:auto}
+.vph{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;color:var(--ink2);font-size:12px}
+.vph img{height:120px;max-width:200px;border-radius:10px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.vfield{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--line2);padding-bottom:10px}.vfield small{color:var(--ink2);font-size:12.5px}.vfield b{font-weight:600;font-size:16px}.vfield p{line-height:1.45}
+.vnumrow{display:flex;align-items:center;gap:4px}.vnum{flex:1;font:600 18px/1.2 Onest,sans-serif;letter-spacing:.04em}
+.vacts{display:flex;gap:8px;flex-wrap:wrap}
+.vacts .btn:not(.p){background:var(--bg)}
+.vview{position:fixed;inset:0;z-index:80;background:rgba(10,10,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.vview img{max-width:100%;max-height:80vh;border-radius:10px}.vvt{color:#fff;font-weight:600}.vview .ib{position:absolute;top:calc(var(--st) + 10px);right:12px;color:#fff}
+.vform{padding:6px 16px calc(var(--sb) + 40px)}
+.vkinds{gap:8px;padding:0 0 14px}
+.vslots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.vslot{aspect-ratio:1.586;border-radius:16px;border:1.5px dashed #CDBF9F;background:var(--goldbg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--gold);position:relative;overflow:hidden}
+.vslot svg{width:28px;height:28px}.vslot small{font-size:12.5px;font-weight:600}
+.vslot.has{border:0;background:#000}.vslot.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vslot.has small{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;padding:3px 8px;border-radius:8px}
+.vread{width:100%;margin-bottom:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.vf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.vf>span{font-size:13px;font-weight:600;color:var(--ink2)}
+.vf input,.vf select,.vf textarea{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+.vf textarea{height:auto;padding:12px 14px;resize:vertical}.vf small{color:var(--ink2);font-size:12px;line-height:1.4}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vexph{margin:-4px 2px 14px;color:var(--gold);font-size:13px;font-weight:600}
+.vtog{display:flex;gap:10px;align-items:center;font-size:14.5px;margin:4px 0 18px}.vtog input{width:20px;height:20px;accent-color:#9C7A3C}
+.vdel{width:100%;background:var(--card)}
+.vban{display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding:12px 14px;border-radius:var(--r);text-align:left;width:calc(100% - 32px);background:#FBF1DC;border:1px solid #EBD5A4}
+.vban.expired{background:#F8E4DF;border-color:#EBC0B5}
+.vbi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#E4C98E;background:radial-gradient(circle at 30% 20%,#2A2731,#0F0F13);flex-shrink:0}.vbi svg{width:22px;height:22px}
+.vban div{flex:1;min-width:0}.vban b{display:block;font-weight:650;font-size:15px}.vban small{color:var(--ink2);font-size:12.5px}.vgo svg{width:22px;height:22px;color:var(--ink2)}
+.vlock{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 70% at 50% 0%,#2A2731 0%,#16151B 55%,#0F0F13 100%);display:grid;place-items:center;opacity:0;transition:opacity .2s;outline:none}
+.vlock.on{opacity:1}
+.vlk{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;width:min(320px,86vw)}
+.vlk h2{font-size:22px;font-weight:700}.vmsg{color:rgba(255,255,255,.7);font-size:14.5px;text-align:center;min-height:20px}
+.vdots{display:flex;gap:16px;margin:4px 0 10px}.vdots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(228,201,142,.7)}.vdots i.on{background:#E4C98E}
+.vdots.shake{animation:vshake .35s}@keyframes vshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.vpad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+.vpad button{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font:500 28px Onest,sans-serif;display:grid;place-items:center}
+.vpad button:active{background:rgba(228,201,142,.3)}.vpad .del{background:none}.vpad .del svg{width:26px;height:26px;transform:rotate(0deg)}
+.vlinks{display:flex;gap:28px;margin-top:8px}.vlinks button{color:#E4C98E;font-size:14.5px;font-weight:600}
 </style>
 </head>
 <body>
@@ -822,6 +885,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
       <div class="search lift"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
       <div class="stats" id="stats"></div>
       <div id="draftBox"></div>
+      <div id="vaultBox"></div>
       <div class="sec-h"><span id="recentTitle">Recent</span><span class="sec-a"><button id="hmView" aria-label="Switch grid or list"></button><button id="hmRefresh" aria-label="Refresh"><span data-ic="refresh" style="width:18px;height:18px;display:inline-block"></span></button></span></div>
       <div id="recent"></div>
     </div>
@@ -978,6 +1042,16 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
   </div>
 </section>
 
+<!-- VAULT -->
+<section id="vault" class="screen">
+  <div class="top"><button class="ib" id="vBack" data-ic="back" aria-label="Back"></button><h1>Vault</h1><button class="ib" id="vMore" data-ic="more" aria-label="Vault options"></button><button class="ib g" id="vAdd" data-ic="plus" aria-label="Add item"></button></div>
+  <div class="vbody" id="vBody"></div>
+</section>
+<section id="vedit" class="screen">
+  <div class="top"><button class="ib" id="veBack" data-ic="back" aria-label="Back"></button><h1 id="veTitle">New item</h1><button class="btn p sm" id="veSave">Save</button></div>
+  <div class="vbody vform" id="veBody"></div>
+</section>
+
 <!-- TEXT (OCR) -->
 <section id="text" class="screen">
   <div class="top"><button class="ib" id="txBack" data-ic="back"></button><h1 id="txTitle">Text</h1><button class="ib g" id="txCopy" data-ic="copy"></button></div>
@@ -1018,6 +1092,11 @@ const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  shield:'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z',
+  bell:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+  event:'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
+  receipt:'M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z',
+  next:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   align:'M3 21h18v-2H3v2zm4-4h10v-2H7v2zm-4-4h18v-2H3v2zm4-4h10V7H7v2zM3 3v2h18V3H3z',
   up:'M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z',
   down:'M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z',
@@ -2850,6 +2929,329 @@ function initDesign() {
   const up = e => { P.delete(e.pointerId); if (G && G.k === 'pinch' && P.size) return; if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); };
   wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
 }
+/* ===== Vault: IDs, warranties and documents with expiry reminders (kept on this phone, photos also in Drive) ===== */
+const VKINDS = {
+  id: ['IDs', 'ID', ['Passport', 'Driver\'s License', 'National ID (PhilSys)', 'UMID', 'SSS ID', 'PhilHealth ID', 'Pag-IBIG ID', 'TIN ID', 'PRC License', 'Postal ID', 'Voter\'s ID', 'Senior Citizen ID', 'PWD ID', 'Company ID', 'School ID'], 'ID number', 60, ['Front', 'Back']],
+  warranty: ['Warranties', 'Warranty', ['Phone', 'Laptop', 'TV', 'Aircon', 'Refrigerator', 'Washing machine', 'Appliance', 'Gadget', 'Furniture'], 'Serial number', 30, ['Receipt', 'Product']],
+  insurance: ['Insurance', 'Insurance', ['Health insurance (HMO)', 'Life insurance', 'Car insurance', 'Home insurance', 'Travel insurance'], 'Policy number', 30, ['Policy', 'Card']],
+  vehicle: ['Vehicle', 'Vehicle', ['Car registration (OR/CR)', 'Motorcycle registration', 'Emission test', 'CTPL insurance'], 'Plate number', 30, ['Front', 'Back']],
+  membership: ['Memberships', 'Membership', ['Gym membership', 'Club membership', 'Subscription', 'Loyalty card'], 'Member number', 14, ['Front', 'Back']],
+  other: ['Other', 'Document', ['Contract', 'Lease', 'Business permit', 'Certificate', 'Clearance'], 'Reference number', 30, ['Page 1', 'Page 2']]};
+const VREMIND = [[7, '1 week before'], [14, '2 weeks before'], [30, '1 month before'], [60, '2 months before'], [90, '3 months before'], [180, '6 months before']];
+const VS = {items: [], filter: 'all', unlocked: 0, hiddenAt: 0, edit: null};
+const vToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const vDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const vIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const vAdd = (s, days) => { const d = vDate(s); d.setDate(d.getDate() + days); return vIso(d); };
+const vFmt = s => s ? vDate(s).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+function vExpiry(it) { if (it.expiry) return it.expiry; if (it.kind === 'warranty' && it.issued && it.months) { const d = vDate(it.issued); d.setMonth(d.getMonth() + +it.months); return vIso(d); } return ''; }
+function vStatus(it) {
+  const ex = vExpiry(it); if (!ex) return {k: 'none', days: Infinity, text: 'No expiry'};
+  const days = Math.round((vDate(ex) - vDate(vToday())) / 86400000);
+  if (days < 0) return {k: 'expired', days, text: `Expired ${vFmt(ex)}`};
+  if (days === 0) return {k: 'due', days, text: 'Expires today'};
+  if (days <= (it.remind || 30)) return {k: 'due', days, text: days === 1 ? 'Expires tomorrow' : `${days} days left`};
+  return {k: 'ok', days, text: `Valid until ${vFmt(ex)}`};
+}
+const vMask = n => !n ? '' : n.length <= 4 ? n : '•••• ' + n.replace(/\s/g, '').slice(-4);
+async function vLoad() { VS.items = (await DB.get('vault').catch(() => null)) || []; return VS.items; }
+async function vStore() { await DB.set('vault', VS.items); vAlerts(true); }
+function vDue() { return VS.items.map(it => [it, vStatus(it)]).filter(([, s]) => s.k === 'due' || s.k === 'expired').sort((a, b) => a[1].days - b[1].days); }
+/* --- PIN lock --- */
+async function vHash(pin) { const salt = localStorage.getItem('ms_vsalt') || (() => { const s = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ms_vsalt', s); return s; })(); const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function vPin(mode) { // mode: unlock | set
+  return new Promise(res => {
+    let pin = '', first = null, fails = 0;
+    const dots = h('div', {class: 'vdots'}, [0, 1, 2, 3].map(() => h('i'))), msg = h('p', {class: 'vmsg'}, mode === 'set' ? 'Choose a 4-digit PIN for your Vault' : 'Enter your Vault PIN');
+    const paint = () => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < pin.length));
+    const close = v => { o.classList.remove('on'); setTimeout(() => o.remove(), 200); res(v); };
+    const done = async () => {
+      if (mode === 'set') {
+        if (!first) { first = pin; pin = ''; paint(); msg.textContent = 'Enter it again to confirm'; return; }
+        if (first !== pin) { first = null; pin = ''; paint(); msg.textContent = 'PINs didn\'t match. Choose a PIN again.'; dots.classList.add('shake'); setTimeout(() => dots.classList.remove('shake'), 400); return; }
+        localStorage.setItem('ms_vpin', await vHash(pin)); return close(true);
+      }
+      if (await vHash(pin) === localStorage.getItem('ms_vpin')) return close(true);
+      fails++; pin = ''; paint(); msg.textContent = fails >= 3 ? 'Wrong PIN. Forgot it? Tap “Forgot PIN”.' : 'Wrong PIN, try again'; dots.classList.add('shake'); setTimeout(() => dots.classList.remove('shake'), 400);
+    };
+    const key = k => { if (k === 'del') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k; paint(); if (pin.length === 4) { if (mode === 'set' && !first) done(); else setTimeout(done, 110); } };
+    const pad = h('div', {class: 'vpad'}, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => k ? h('button', {class: k === 'del' ? 'del' : '', 'aria-label': k === 'del' ? 'Delete' : k, onclick: () => key(k), html: k === 'del' ? ic('back') : k}) : h('span')));
+    const o = h('div', {class: 'vlock'}, h('div', {class: 'vlk'}, h('div', {class: 'vshield', html: ic('shield')}), h('h2', {}, 'Vault'), msg, dots, pad,
+      h('div', {class: 'vlinks'}, h('button', {onclick: () => close(false)}, 'Cancel'), mode === 'unlock' ? h('button', {onclick: async () => {
+        if (!await confirmBox('Reset the Vault?', 'Without the PIN, the only way in is to erase the Vault on this phone. Photos already saved to Drive stay in your Vault folder.', 'Erase and reset', true)) return;
+        VS.items = []; await DB.set('vault', []); localStorage.removeItem('ms_vpin'); close(true); }}, 'Forgot PIN') : null)));
+    document.body.append(o); requestAnimationFrame(() => o.classList.add('on'));
+    o.addEventListener('keydown', e => { if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('del'); }); o.tabIndex = -1; setTimeout(() => o.focus(), 50);
+  });
+}
+async function vaultOpen() {
+  await vLoad();
+  if (localStorage.getItem('ms_vpin') && !(VS.unlocked && Date.now() - VS.unlocked < 5 * 60000)) { if (!await vPin('unlock')) return; await vLoad(); }
+  VS.unlocked = Date.now(); show('vault'); vRender();
+}
+/* --- list --- */
+function vRender() {
+  const body = $('#vBody'); body.innerHTML = '';
+  const due = vDue(), exp = due.filter(([, s]) => s.k === 'expired').length, soon = due.length - exp;
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  body.append(h('div', {class: 'vhero'},
+    h('div', {class: 'vhs'}, h('div', {}, h('b', {}, String(VS.items.length)), h('span', {}, VS.items.length === 1 ? 'item' : 'items')), h('div', {class: soon ? 'warn' : ''}, h('b', {}, String(soon)), h('span', {}, 'expiring soon')), h('div', {class: exp ? 'bad' : ''}, h('b', {}, String(exp)), h('span', {}, 'expired'))),
+    VS.items.some(it => vExpiry(it)) ? h('div', {class: 'vhb'},
+      h('button', {class: 'btn sm vgold', onclick: () => vCalendar(VS.items.filter(it => vExpiry(it)))}, h('span', {html: ic('event')}), 'Add reminders to Calendar'),
+      perm === 'default' ? h('button', {class: 'btn sm vghost', onclick: vAskAlerts}, h('span', {html: ic('bell')}), 'Alerts') : null) : null));
+  const kinds = Object.keys(VKINDS).filter(k => VS.items.some(it => it.kind === k));
+  if (kinds.length > 1) body.append(h('div', {class: 'phstrip vchips'}, [['all', 'All']].concat(kinds.map(k => [k, VKINDS[k][0]])).map(([k, l]) => h('button', {class: 'vchip' + (VS.filter === k ? ' on' : ''), onclick: () => { VS.filter = k; vRender(); }}, l))));
+  if (!VS.items.length) {
+    body.append(h('div', {class: 'vempty'}, h('div', {class: 'vshield big', html: ic('shield')}), h('h3', {}, 'Your important cards, all in one place'),
+      h('p', {}, 'Scan your IDs, warranties and policies. Scaviar shows them when you need them and reminds you before they expire.'),
+      h('button', {class: 'btn p', onclick: () => vEdit(null)}, h('span', {html: ic('plus')}), 'Add your first item')));
+    return;
+  }
+  const list = h('div', {class: 'vlist'});
+  VS.items.filter(it => VS.filter === 'all' || it.kind === VS.filter).map(it => [it, vStatus(it)]).sort((a, b) => a[1].days - b[1].days || a[0].title.localeCompare(b[0].title)).forEach(([it, st]) => {
+    list.append(h('button', {class: 'vrow', onclick: () => vDetail(it)},
+      h('div', {class: 'vth'}, it.photos && it.photos[0] ? h('img', {src: it.photos[0].src, alt: ''}) : h('span', {html: ic(it.kind === 'warranty' ? 'receipt' : 'shield')})),
+      h('div', {class: 'vinfo'}, h('b', {}, it.title), h('small', {}, [VKINDS[it.kind][1], vMask(it.number)].filter(Boolean).join('  ·  '))),
+      h('span', {class: 'vpill ' + st.k}, st.text)));
+  });
+  body.append(list);
+}
+/* --- detail --- */
+function vDetail(it) {
+  const st = vStatus(it), K = VKINDS[it.kind], ex = vExpiry(it); let shown = false;
+  const num = h('span', {class: 'vnum'}, vMask(it.number));
+  const rows = [];
+  if (it.number) rows.push(h('div', {class: 'vfield'}, h('small', {}, K[3]), h('div', {class: 'vnumrow'}, num,
+    h('button', {class: 'ib', 'aria-label': 'Show number', html: ic('eye'), onclick: () => { shown = !shown; num.textContent = shown ? it.number : vMask(it.number); }}),
+    h('button', {class: 'ib', 'aria-label': 'Copy number', html: ic('copy'), onclick: () => { navigator.clipboard && navigator.clipboard.writeText(it.number).then(() => toast('Number copied'), () => toast('Couldn\'t copy')); }}))));
+  if (it.issued) rows.push(h('div', {class: 'vfield'}, h('small', {}, it.kind === 'warranty' ? 'Purchased' : 'Issued'), h('b', {}, vFmt(it.issued))));
+  if (ex) rows.push(h('div', {class: 'vfield'}, h('small', {}, it.kind === 'warranty' ? 'Warranty ends' : 'Expires'), h('b', {}, vFmt(ex))), h('div', {class: 'vfield'}, h('small', {}, 'Reminder'), h('b', {}, `${vFmt(vAdd(ex, -(it.remind || 30)))} (${(VREMIND.find(r => r[0] === +it.remind) || [0, `${it.remind} days before`])[1]})`)));
+  if (it.notes) rows.push(h('div', {class: 'vfield'}, h('small', {}, 'Notes'), h('p', {}, it.notes)));
+  const close = sheet(it.title, h('div', {class: 'vdet'},
+    h('span', {class: 'vpill big ' + st.k}, st.text),
+    it.photos && it.photos.length ? h('div', {class: 'vphotos'}, it.photos.map(p => h('button', {class: 'vph', onclick: () => vView(p.src, `${it.title} – ${p.label}`)}, h('img', {src: p.src, alt: p.label}), h('small', {}, p.label)))) : null,
+    rows,
+    h('div', {class: 'vacts'},
+      h('button', {class: 'btn p sm', onclick: () => { close(); vEdit(it); }}, h('span', {html: ic('edit')}), 'Edit'),
+      ex ? h('button', {class: 'btn sm', onclick: () => vCalendar([it])}, h('span', {html: ic('event')}), 'Calendar') : null,
+      h('button', {class: 'btn sm danger', onclick: async () => { if (!await confirmBox(`Delete ${it.title}?`, 'It is removed from the Vault on this phone. Photos already saved to Drive stay.', 'Delete', true)) return; VS.items = VS.items.filter(x => x !== it); await vStore(); close(); vRender(); }}, h('span', {html: ic('trash')}), 'Delete'))));
+}
+function vView(src, title) {
+  const o = h('div', {class: 'vview', onclick: () => o.remove()}, h('img', {src, alt: title}), h('div', {class: 'vvt'}, title), h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close')}));
+  document.body.append(o);
+}
+/* --- add / edit --- */
+function vEdit(it) {
+  VS.edit = it ? JSON.parse(JSON.stringify(it)) : {id: 'v' + Date.now().toString(36), kind: 'id', title: '', number: '', issued: '', expiry: '', months: '', remind: 60, notes: '', photos: [], drive: true};
+  VS.isNew = !it; show('vedit'); $('#veTitle').textContent = it ? 'Edit item' : 'New item'; vForm();
+}
+function vForm() {
+  const e = VS.edit, K = VKINDS[e.kind], f = $('#veBody'); f.innerHTML = '';
+  const field = (label, input, hint) => h('label', {class: 'vf'}, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
+  const inp = (k, o = {}) => { const i = h('input', Object.assign({value: e[k] || ''}, o)); i.oninput = () => { e[k] = i.value; if (k === 'issued' || k === 'expiry' || k === 'months') vExpHint(); }; return i; };
+  f.append(h('div', {class: 'phstrip vkinds'}, Object.entries(VKINDS).map(([k, v]) => h('button', {class: 'vchip' + (e.kind === k ? ' on' : ''), onclick: () => { if (e.kind === k) return; e.kind = k; e.remind = e.title === 'Passport' ? 180 : v[4]; vForm(); }}, v[1]))));
+  // photos
+  const slots = h('div', {class: 'vslots'});
+  K[5].forEach((label, i) => {
+    const p = e.photos[i];
+    slots.append(h('button', {class: 'vslot' + (p ? ' has' : ''), onclick: () => menu(label, [
+      {label: 'Scan with camera', icon: 'scan', fn: () => vCapture(true, label, c => vSetPhoto(i, label, c))},
+      {label: 'Choose a photo', icon: 'gallery', fn: () => vCapture(false, label, c => vSetPhoto(i, label, c))},
+      p ? {label: 'Remove photo', icon: 'trash', danger: true, fn: () => { e.photos.splice(i, 1); vForm(); }} : null])},
+      p ? h('img', {src: p.src, alt: label}) : h('span', {html: ic('scan')}), h('small', {}, label)));
+  });
+  f.append(slots);
+  if (e.photos.length) f.append(h('button', {class: 'btn sm vread', onclick: vReadDates}, h('span', {html: ic('text')}), 'Read dates from the photo'));
+  const dl = h('datalist', {id: 'vSug'}, K[2].map(s => h('option', {value: s})));
+  const title = inp('title', {list: 'vSug', placeholder: K[2][0], autocapitalize: 'words'});
+  title.addEventListener('change', () => { if (title.value === 'Passport' && e.remind < 180) { e.remind = 180; vForm(); toast('Reminder set 6 months before: many countries need 6 months left on your passport'); } });
+  f.append(dl, field('Name', title), field(K[3], inp('number', {placeholder: 'Optional', autocapitalize: 'characters', autocomplete: 'off'})));
+  f.append(h('div', {class: 'vgrid'}, field(e.kind === 'warranty' ? 'Purchase date' : 'Issued', inp('issued', {type: 'date'})),
+    e.kind === 'warranty' ? field('Warranty length', (() => { const s = h('select', {}, h('option', {value: ''}, 'Choose…'), [3, 6, 12, 18, 24, 36, 60, 120].map(m => h('option', {value: m, selected: +e.months === m}, m < 12 ? `${m} months` : `${m / 12} year${m > 12 ? 's' : ''}`))); s.onchange = () => { e.months = s.value; e.expiry = ''; vForm(); }; return s; })())
+      : field('Expires', inp('expiry', {type: 'date'}))));
+  if (e.kind === 'warranty') f.append(field('Warranty ends', inp('expiry', {type: 'date'}), 'Filled in from the purchase date and length. Change it if your receipt says otherwise.'));
+  const rem = h('select', {}, VREMIND.map(([d, l]) => h('option', {value: d, selected: +e.remind === d}, l))); rem.onchange = () => { e.remind = +rem.value; vExpHint(); };
+  f.append(field('Remind me', rem), h('p', {class: 'vexph', id: 'vExpH'}));
+  const notes = h('textarea', {rows: 3, placeholder: 'Where it\'s kept, store branch, agent\'s number…'}); notes.value = e.notes || ''; notes.oninput = () => e.notes = notes.value;
+  f.append(field('Notes', notes));
+  const drv = h('input', {type: 'checkbox', checked: e.drive !== false}); drv.onchange = () => e.drive = drv.checked;
+  f.append(h('label', {class: 'vtog'}, drv, h('span', {}, 'Also save the photos to your Drive (Vault folder)')));
+  if (!VS.isNew) f.append(h('button', {class: 'btn danger vdel', onclick: async () => { if (!await confirmBox(`Delete ${e.title || 'this item'}?`, 'Photos already saved to Drive stay.', 'Delete', true)) return; VS.items = VS.items.filter(x => x.id !== e.id); await vStore(); show('vault'); vRender(); }}, 'Delete item'));
+  if (e.kind === 'warranty' && e.issued && e.months && !e.expiry) { const x = vExpiry(Object.assign({}, e, {expiry: ''})); if (x) { e.expiry = x; f.querySelectorAll('input[type=date]')[1].value = x; } }
+  vExpHint();
+}
+function vExpHint() {
+  const e = VS.edit, el = $('#vExpH'); if (!el) return; const ex = vExpiry(e);
+  el.textContent = ex ? `Reminder on ${vFmt(vAdd(ex, -(e.remind || 30)))}, ${vStatus(e).k === 'expired' ? 'already expired' : vStatus(e).text.replace(/^./, c => c.toLowerCase())}.` : 'Add an expiry date to get a reminder.';
+}
+function vSetPhoto(i, label, c) {
+  const k = Math.min(1, 1400 / Math.max(c.width, c.height)), s = document.createElement('canvas'); s.width = Math.round(c.width * k); s.height = Math.round(c.height * k); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+  VS.edit.photos[i] = {label, src: s.toDataURL('image/jpeg', .88), full: c}; if (i > VS.edit.photos.length) VS.edit.photos.length = i + 1;
+  VS.edit.photos = VS.edit.photos.filter(Boolean); vForm();
+}
+function cardFit(s, q, R = 1.586) { // ID cards are 85.6×54 mm: if the found shape is off that ratio, a dark strip (like a coloured header) was probably missed — extend to the side with a real edge
+  const W = s.width, H = s.height, d = s.getContext('2d').getImageData(0, 0, W, H).data, px = (x, y) => { x = Math.max(0, Math.min(W - 1, Math.round(x))); y = Math.max(0, Math.min(H - 1, Math.round(y))); return (y * W + x) * 4; };
+  const cd = (x1, y1, x2, y2) => { const i = px(x1, y1), j = px(x2, y2); return (Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2])) / 3; }; // colour difference: a blue header on brown wood has little brightness contrast but plenty of colour contrast
+  const L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const edgeScore = (a, b) => { const len = L(a, b), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len; let t = 0, n = 0; for (let i = 2; i <= 58; i++) { const f = i / 60, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f; let m = 0; for (let o = -5; o <= 5; o++) m = Math.max(m, cd(x + nx * (o + 3), y + ny * (o + 3), x + nx * (o - 3), y + ny * (o - 3))); t += m; n++; } return t / n; };
+  const [tl, tr, br, bl] = q, hz = (L(tl, tr) + L(bl, br)) / 2, vt = (L(tl, bl) + L(tr, br)) / 2, ratio = Math.max(hz, vt) / Math.min(hz, vt);
+  if (Math.abs(ratio - R) / R < .08) return q;
+  // which pair of edges moves: if the short side is too short (ratio too big) extend across the short side, else along the long side
+  const extendVert = (hz >= vt) === (ratio > R); // move top or bottom edge
+  const cur = extendVert ? vt : hz, want = extendVert ? (hz >= vt ? hz / R : hz * R) : (vt >= hz ? vt / R : vt * R), extra = want - cur;
+  if (extra <= 0 || extra > cur * .9) return q;
+  const push = (p, from, k) => { const len = L(from, p); return [p[0] + (p[0] - from[0]) / len * k, p[1] + (p[1] - from[1]) / len * k]; };
+  const make = (side, e) => extendVert
+    ? (side ? [tl, tr, push(br, tr, e * L(tr, br) / cur), push(bl, tl, e * L(tl, bl) / cur)] : [push(tl, bl, e * L(tl, bl) / cur), push(tr, br, e * L(tr, br) / cur), br, bl])
+    : (side ? [tl, push(tr, tl, e * L(tl, tr) / cur), push(br, bl, e * L(bl, br) / cur), bl] : [push(tl, tr, e * L(tl, tr) / cur), tr, br, push(bl, br, e * L(bl, br) / cur)]);
+  const newEdge = (c, side) => extendVert ? (side ? [c[2], c[3]] : [c[0], c[1]]) : (side ? [c[1], c[2]] : [c[3], c[0]]);
+  const inside = c => c.every(p => p[0] >= -2 && p[1] >= -2 && p[0] <= W + 1 && p[1] <= H + 1);
+  const edgeAt = (a, b) => { const len = L(a, b), nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len; let t = 0; for (let i = 2; i <= 58; i++) { const f = i / 60, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f; t += cd(x + nx * 2, y + ny * 2, x - nx * 2, y - ny * 2); } return t / 57; };
+  const keep = [edgeScore(tl, tr), edgeScore(tr, br), edgeScore(br, bl), edgeScore(bl, tl)].reduce((a, b) => a + b) / 4;
+  let best = null;
+  for (const side of [0, 1]) { // slide the moved edge outward and keep the strongest colour edge near the expected card size
+    const sc = [];
+    for (let e = Math.round(extra * .55); e <= Math.round(extra * 1.45); e++) { const c = make(side, e); if (!inside(c)) break; sc.push([edgeAt(...newEdge(c, side)), c]); }
+    if (sc.length < 5) continue;
+    const vals = sc.map(v => v[0]).sort((a, b) => a - b), med = vals[vals.length >> 1], top = sc.reduce((m, v) => v[0] > m[0] ? v : m);
+    if (top[0] > Math.max(16, keep * .2) && top[0] > med * 1.8 && (!best || top[0] > best.sc)) best = {sc: top[0], c: top[1]};
+  }
+  return best ? best.c : q;
+}
+function vCapture(cam, title, cb) {
+  const inp = cam ? $('#fileCam') : $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Finding the edges…');
+    try {
+      const c = await blobToCanvas(f, 3000); let q = null;
+      try { await needCV(); const s = scaleCanvas(c, 640); let qq = detectQuad(s); if (qq && /^(id|membership)$/.test(VS.edit.kind)) qq = cardFit(s, qq); if (qq) q = qq.map(p => [p[0] * c.width / s.width, p[1] * c.width / s.width]); } catch (er) {}
+      busy(false); const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), c.width, c.height, q);
+      openCrop(p, {title, onDone: async () => { busy('Cropping…'); let w = await warpedCanvas(p); busy(false);
+        if (/^(id|membership)$/.test(VS.edit.kind)) { const land = w.width >= w.height, r = land ? w.width / w.height : w.height / w.width; if (Math.abs(r / 1.586 - 1) < .12) { const c2 = document.createElement('canvas'), L = Math.max(w.width, w.height); c2.width = land ? L : Math.round(L / 1.586); c2.height = land ? Math.round(L / 1.586) : L; const x = c2.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(w, 0, 0, c2.width, c2.height); w = c2; } } // exact ID-card shape
+        show('vedit'); cb(w); }, onBack: () => show('vedit')});
+    } catch (er) { busy(false); toast('Couldn\'t open that photo'); show('vedit'); }
+  };
+  inp.click();
+}
+function vFindDates(text) { // finds dates in OCR text and guesses which is the expiry and which is the issue date
+  const M = {jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12};
+  const t = text.replace(/[|]/g, '/'), out = [], ok = (y, m, d) => y >= 1950 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+  const push = (i, y, m, d) => { y = +y; m = +m; d = +d; if (y < 100) y += 2000; if (ok(y, m, d)) out.push({i, iso: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`}); };
+  let r;
+  const a = /\b(\d{4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\b/g; while ((r = a.exec(t))) push(r.index, r[1], r[2], r[3]);
+  const b = /\b(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/g; while ((r = b.exec(t))) { if (out.some(o => Math.abs(o.i - r.index) < 6)) continue; const x = +r[1], y = +r[2]; if (x > 12) push(r.index, r[3], y, x); else push(r.index, r[3], x, y); }
+  const c = /\b(\d{1,2})\s*[\-\s]\s*([A-Za-z]{3,9})\.?\s*[\-\s,]\s*(\d{4})\b/g; while ((r = c.exec(t))) { const m = M[r[2].toLowerCase().slice(0, r[2].length > 4 ? 3 : 4)] || M[r[2].toLowerCase().slice(0, 3)]; if (m) push(r.index, r[3], m, r[1]); }
+  const d = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/g; while ((r = d.exec(t))) { const m = M[r[1].toLowerCase().slice(0, 3)]; if (m) push(r.index, r[3], m, r[2]); }
+  const before = (i, re) => re.test(t.slice(Math.max(0, i - 48), i).toLowerCase());
+  const exp = out.find(o => before(o.i, /(exp|valid|until|thru|through|expir|end)[^\n]{0,40}\n?[^\n]{0,24}$/)) || out.filter(o => o.iso > vToday()).sort((x, y) => y.iso.localeCompare(x.iso))[0] || null;
+  const iss = out.find(o => o !== exp && before(o.i, /(issu|purchas|bought|sold|invoice|date:?)[^\n]{0,40}\n?[^\n]{0,24}$/)) || null;
+  return {expiry: exp && exp.iso, issued: iss && iss.iso, all: out.map(o => o.iso)};
+}
+async function vReadDates() {
+  const e = VS.edit; if (!e.photos.length) return;
+  try {
+    let text = '';
+    for (const [n, p] of e.photos.entries()) { busy(`Reading dates… (${n + 1}/${e.photos.length})`, 0); const blob = await (await fetch(p.src)).blob(); const r = await ocrBlob(blob, pr => busy(`Reading dates… (${n + 1}/${e.photos.length})`, pr)); text += '\n' + r.text; }
+    busy(false); const d = vFindDates(text);
+    if (!d.expiry && !d.issued) return toast(d.all.length ? 'Found dates, but couldn\'t tell which is which. Please type them.' : 'No dates found. Please type them in.', 3000);
+    if (d.expiry) e.expiry = d.expiry; if (d.issued) e.issued = d.issued;
+    vForm(); toast([d.expiry && `Expires ${vFmt(d.expiry)}`, d.issued && `issued ${vFmt(d.issued)}`].filter(Boolean).join(', ') + '. Please check.', 3200);
+  } catch (er) { busy(false); toast(er.message); }
+}
+async function vSave() {
+  const e = VS.edit;
+  if (!e.title.trim()) { toast('Add a name first, like “Passport”'); return; }
+  if (e.kind === 'warranty' && !e.expiry) e.expiry = vExpiry(e);
+  const ups = e.drive !== false ? e.photos.filter(p => p.full) : [];
+  if (ups.length) {
+    for (const [i, p] of ups.entries()) {
+      busy(`Saving photos to Drive… ${i + 1}/${ups.length}`);
+      try { const k = Math.min(1, 2400 / Math.max(p.full.width, p.full.height)), c = document.createElement('canvas'); c.width = Math.round(p.full.width * k); c.height = Math.round(p.full.height * k); c.getContext('2d').drawImage(p.full, 0, 0, c.width, c.height);
+        const r = await sendOrQueue('uploadFile', {name: `${e.title} - ${p.label}.jpg`, mime: 'image/jpeg', category: 'Vault', data: await blobToB64(await canvasToBlob(c, 'image/jpeg', .92))}); if (r.file && r.file.id) { p.fileId = r.file.id; THUMBS[r.file.id] = p.src; } }
+      catch (er) { toast('A photo couldn\'t go to Drive; it is still kept here'); }
+    }
+    DB.set('thumbs', THUMBS).catch(() => {});
+  }
+  busy(false);
+  e.photos.forEach(p => delete p.full);
+  const i = VS.items.findIndex(x => x.id === e.id); if (i >= 0) VS.items[i] = e; else VS.items.push(e);
+  e.at = Date.now(); await vStore(); show('vault'); vRender();
+  const st = vStatus(e); toast(`${e.title} saved${st.k === 'none' ? '' : ' · ' + st.text.replace(/^./, c => c.toLowerCase())}`, 2600);
+}
+/* --- reminders: calendar, badge, alerts, home banner --- */
+function vCalendar(items) {
+  const esc = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'), d8 = s => s.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z', today = vToday();
+  const ev = [];
+  for (const it of items) {
+    const ex = vExpiry(it); if (!ex) continue;
+    for (const [date, sum, body] of [[vAdd(ex, -(it.remind || 30)), `Renew ${it.title} (expires ${vFmt(ex)})`, `${it.title} expires on ${vFmt(ex)}. Time to renew.`], [ex, `${it.title} expires today`, `${it.title} expires today.`]]) {
+      if (date < today) continue;
+      ev.push('BEGIN:VEVENT', `UID:${it.id}-${d8(date)}@scaviar`, `DTSTAMP:${now}`, `DTSTART:${d8(date)}T090000`, 'DURATION:PT30M', `SUMMARY:${esc(sum)}`, `DESCRIPTION:${esc(body + ' (from Scaviar Vault)')}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(sum)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+    }
+  }
+  if (!ev.length) return toast('Nothing left to remind: these dates have passed');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scaviar//Vault//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
+  const name = items.length === 1 ? `${items[0].title} reminder.ics` : 'Scaviar Vault reminders.ics';
+  const file = new File([ics], name, {type: 'text/calendar'});
+  const it0 = items.length === 1 ? items[0] : null, ex0 = it0 && vExpiry(it0), rd = ex0 && vAdd(ex0, -(it0.remind || 30));
+  menu(`${ev.length / 13} reminder${ev.length > 13 ? 's' : ''}`, [
+    {label: 'Add to phone Calendar', icon: 'event', fn: () => { const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click(); a.remove(); }},
+    it0 && rd >= vToday() ? {label: 'Add to Google Calendar', icon: 'event', fn: () => open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Renew ${it0.title} (expires ${vFmt(ex0)})`)}&dates=${d8(rd)}/${d8(vAdd(rd, 1))}&details=${encodeURIComponent('From Scaviar Vault')}`, '_blank')} : null,
+    navigator.canShare && navigator.canShare({files: [file]}) ? {label: 'Share calendar file', icon: 'share', fn: () => navigator.share({files: [file]}).catch(() => {})} : null]);
+}
+async function vAskAlerts() {
+  try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Alerts on. You\'ll get a heads-up when you open Scaviar and something is due.' : 'Alerts are off. Calendar reminders still work.', 3200); vAlerts(true); vRender(); } catch (e) { toast('Alerts aren\'t available here. Use Calendar reminders.'); }
+}
+async function vAlerts(quiet) {
+  if (!VS.items.length) await vLoad();
+  const due = vDue();
+  try { if ('setAppBadge' in navigator) due.length ? navigator.setAppBadge(due.length) : navigator.clearAppBadge(); } catch (e) {}
+  vBanner(due);
+  if (quiet || !due.length || !('Notification' in window) || Notification.permission !== 'granted' || localStorage.getItem('ms_vnote') === vToday()) return;
+  localStorage.setItem('ms_vnote', vToday());
+  const body = due.slice(0, 3).map(([it, s]) => `${it.title}: ${s.k === 'expired' ? 'expired' : s.text.replace(/^./, c => c.toLowerCase())}`).join('\n') + (due.length > 3 ? `\n+${due.length - 3} more` : '');
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=2', badge: 'icon.png?v=2'}); else new Notification('Scaviar Vault', {body, tag: 'vault', icon: 'icon.png?v=2'}); } catch (e) {}
+}
+function vBanner(due) {
+  const box = $('#vaultBox'); if (!box) return; box.innerHTML = ''; if (!due || !due.length) return;
+  const [it, s] = due[0];
+  box.append(h('button', {class: 'vban ' + s.k, onclick: vaultOpen}, h('span', {class: 'vbi', html: ic('shield')}),
+    h('div', {}, h('b', {}, `${it.title} ${s.k === 'expired' ? 'has expired' : s.days === 0 ? 'expires today' : `expires in ${s.days} day${s.days === 1 ? '' : 's'}`}`), h('small', {}, due.length > 1 ? `and ${due.length - 1} more in your Vault` : 'Tap to see it in your Vault')),
+    h('span', {class: 'vgo', html: ic('next')})));
+}
+async function vBackup() {
+  if (!VS.items.length) return toast('Your Vault is empty');
+  busy('Backing up to Drive…');
+  try { const json = JSON.stringify({app: 'Scaviar', kind: 'vault', at: Date.now(), items: VS.items}); const blob = new Blob([json], {type: 'application/json'});
+    const r = await sendOrQueue('uploadFile', {name: `Vault backup ${stampText().replace(':', '.')}.json`, mime: 'application/json', category: 'Vault', data: await blobToB64(blob)});
+    busy(false); toast(r.queued ? 'Backup queued — uploads when you\'re online' : `Backed up ${VS.items.length} items to Scaviar › Vault`, 2800); } catch (e) { busy(false); toast(e.message); }
+}
+function vRestore() {
+  const inp = h('input', {type: 'file', accept: 'application/json,.json'});
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.kind !== 'vault' || !Array.isArray(d.items)) throw new Error('That isn\'t a Vault backup file');
+    let n = 0; for (const it of d.items) { if (!VS.items.some(x => x.id === it.id)) { VS.items.push(it); n++; } } await vStore(); vRender(); toast(`Restored ${n} item${n === 1 ? '' : 's'}${d.items.length - n ? ` (${d.items.length - n} already here)` : ''}`, 2800); } catch (e) { toast(e.message); } };
+  inp.click();
+}
+function vMenu() {
+  const hasPin = !!localStorage.getItem('ms_vpin');
+  menu('Vault', [
+    {label: hasPin ? 'Change PIN' : 'Lock the Vault with a PIN', icon: 'lock', fn: async () => { if (hasPin && !await vPin('unlock')) return; if (await vPin('set')) toast('PIN set. The Vault locks after 5 minutes away.', 2600); }},
+    hasPin ? {label: 'Remove PIN', icon: 'lock', fn: async () => { if (await vPin('unlock')) { localStorage.removeItem('ms_vpin'); toast('PIN removed'); } }} : null,
+    hasPin ? {label: 'Lock now', icon: 'lock', fn: () => { VS.unlocked = 0; goHome(); }} : null,
+    {label: 'Back up to Drive', icon: 'cloud', fn: vBackup},
+    {label: 'Restore from a backup file', icon: 'gallery', fn: vRestore},
+    'Notification' in window && Notification.permission === 'default' ? {label: 'Turn on alerts', icon: 'bell', fn: vAskAlerts} : null]);
+}
+function initVault() {
+  $('#vBack').onclick = () => goHome();
+  $('#vAdd').onclick = () => vEdit(null);
+  $('#vMore').onclick = vMenu;
+  $('#veBack').onclick = () => { show('vault'); vRender(); };
+  $('#veSave').onclick = vSave;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) VS.hiddenAt = Date.now(); else if (VS.hiddenAt && Date.now() - VS.hiddenAt > 5 * 60000 && localStorage.getItem('ms_vpin')) { VS.unlocked = 0; if (CUR === 'vault' || CUR === 'vedit') goHome(); } });
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  setTimeout(() => vAlerts(false), 1500);
+}
 function convertMenu(kind) { // run a tool on the current scan, or get pages first (scan / photos / PDF)
   const go = () => {
     if (kind === 'nomarks') { busy('Erasing marks…'); (async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = 'nomarks'; busy(`Erasing marks ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); show('doc'); renderDoc(); toast('Coloured pen & highlighter marks removed — printed text kept', 2600); })(); return; }
@@ -2991,12 +3393,15 @@ function renderTools() {
     ['QR', [
       ['QR Code', 'qr', 'Scan with the camera', () => startScan('qr')],
       ['QR from Photo', 'qr', 'Read a saved screenshot', () => importImages('qr')]]],
+    ['Vault', [
+      ['My Vault', 'shield', 'IDs, warranties, expiry reminders', () => vaultOpen()],
+      ['Add an ID or Warranty', 'plus', 'Scan it, Scaviar tracks the date', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }]]],
     ['Sign & Organize', [
       ['My Signatures', 'sign', 'Draw and save signatures', openSigs],
       ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
   const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
-  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Design: 'tv', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
+  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Design: 'tv', Vault: 'tt', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
   const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg')}, h('h3', {}, title),
     h('div', {class:'tools'}, items.map(([l, i, d, fn]) => h('button', {class:'tool', title: d, 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {}, h('b', {}, l)), h('small', {}, d))))));
   const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
@@ -4135,6 +4540,7 @@ function wire() {
   initMark();
   initPhoto();
   initDesign();
+  initVault();
   // text
   $('#txBack').onclick = () => TX.back();
   $('#txCopy').onclick = () => copyText($('#ocrText').value);
