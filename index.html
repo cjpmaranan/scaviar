@@ -1130,6 +1130,57 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
 .sheet .sh:has(span:empty){padding-top:12px;padding-bottom:0}
 #toast.act{white-space:nowrap;bottom:calc(var(--sb) + 118px)}
 #toast.act span{white-space:nowrap}
+
+/* ===================== v11 responsive: tablet & computer ===================== */
+@media (hover:hover) and (pointer:fine){
+  .trow:hover,.mi:hover,.row[onclick]:hover,.frow:hover{background:rgba(122,91,36,.05)}
+  .gcard:hover .gpage,.fcard:hover,.stile:hover,.qt:hover,.tf:hover{box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 28px rgba(60,48,26,.14)!important}
+  button,.gopen,.trow{cursor:pointer}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+}
+@media (min-width:760px){
+  :root{--cw:860px}
+  .scroll{padding-inline:max(0px,calc((100% - var(--cw)) / 2))}
+  .top{padding-inline:max(10px,calc((100% - var(--cw)) / 2 + 6px))}
+  .nav{left:50%!important;right:auto!important;width:min(560px,calc(100% - 28px));transform:translateX(-50%)}
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .fgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .studio{grid-template-columns:repeat(4,1fr)}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}
+  #doc .savebar{left:50%!important;right:auto!important;width:min(640px,calc(100% - 24px));transform:translateX(-50%)}
+  #edBar,#edPanel,#edStrip,.tbar{max-width:720px;margin-inline:auto;width:100%}
+  .sheet{max-width:600px}
+  .veil{align-items:center}
+  .veil .sheet{border-radius:24px!important;max-height:86vh}
+  #toast{bottom:28px}
+  .liftfx .lf-page{border-radius:6px}
+}
+@media (min-width:1100px){
+  :root{--cw:1040px}
+  #main .nav{left:16px!important;top:16px;bottom:16px;width:92px;height:auto;transform:none;flex-direction:column;justify-content:center;gap:10px;border-radius:28px}
+  #main .nav button{flex:0 0 auto;height:72px;width:100%}
+  #main .nav .fab{order:-1;flex:0 0 auto;height:86px;margin-bottom:12px}
+  #main .tabpane{padding-left:124px}
+  #main .tabpane .scroll{padding-bottom:48px}
+  #toolsBox{column-count:2;column-gap:14px;padding-inline:4px}
+  #toolsBox>*:not(.tsec){column-span:all}
+  #toolsBox .tsec{break-inside:avoid;padding-top:0}
+  .hm .quick{max-width:none}
+  #toast{left:calc(50% + 62px)}
+}
+
+/* fix: the pearl sits dead-centre inside its gold corners, at every size */
+.sc-mark{align-content:center;justify-content:center}
+.sc-mark .pearl{position:absolute!important;inset:0!important;margin:auto!important}
+.row .chev{display:grid;place-items:center;align-self:center;line-height:0}.row .chev svg{width:16px;height:16px;display:block}
+@media (min-width:760px){
+  .dsbody,.vbody{padding-inline:max(0px,calc((100% - var(--cw)) / 2))}
+  .dgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .login{max-width:460px;margin-inline:auto;width:100%}
+  .login .lg-stage{border-radius:0 0 32px 32px}
+  .mkopts,.phpanel,#espTools,#espSigners,.eshint{max-width:760px;margin-inline:auto;width:100%}
+  .vform{max-width:640px;margin-inline:auto}
+}
 </style>
 </head>
 <body>
@@ -1392,6 +1443,16 @@ const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  merge:'M17 20.41L18.41 19 15 15.59 13.59 17 17 20.41zM7.5 8H11v5.59L5.59 19 7 20.41l6-6V8h3.5L12 3.5 7.5 8z',
+  split:'M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3z',
+  compress:'M8 19h3v3h2v-3h3l-4-4-4 4zm8-15h-3V1h-2v3H8l4 4 4-4zM4 9v2h16V9H4zm0 3h16v2H4z',
+  numbers:'M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z',
+  compare:'M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z',
+  layers:'M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z',
+  collage:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+  swap:'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+  magic:'M7.5 5.6L10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5zm-7.63 5.29c-.39-.39-1.02-.39-1.41 0L1.29 18.96c-.39.39-.39 1.02 0 1.41l2.34 2.34c.39.39 1.02.39 1.41 0L16.7 11.05c.39-.39.39-1.02 0-1.41l-2.33-2.35zm-1.03 5.49l-2.12-2.12 2.44-2.44 2.12 2.12-2.44 2.44z',
+  qrimg:'M18 13v7H4V6h5.02c.05-.71.22-1.38.48-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-5l-2-2zm-1.5 5h-11l2.75-3.53 1.96 2.36 2.75-3.54zm2.8-9.11c.44-.7.7-1.51.7-2.39C20 4.01 17.99 2 15.5 2S11 4.01 11 6.5s2.01 4.5 4.49 4.5c.88 0 1.7-.26 2.39-.7L21 13.42 22.42 12 19.3 8.89zM15.5 9C14.12 9 13 7.88 13 6.5S14.12 4 15.5 4 18 5.12 18 6.5 16.88 9 15.5 9z',
   shapes:'M11 13.5v8H3v-8h8zm1.5-11.5L18 11H7l5.5-9zm5 10c2.5 0 4.5 2 4.5 4.5S20 21 17.5 21 13 19 13 16.5s2-4.5 4.5-4.5z',
   redact:'M3 5h18v4H3V5zm0 6h12v4H3v-4zm0 6h18v3H3v-3z',
   tag:'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
@@ -4315,6 +4376,7 @@ function convertMenu(kind) { // run a tool on the current scan, or get pages fir
   menu('Get the pages', [{label: 'Scan with camera', icon: 'scan', fn: () => { CONVERT_AFTER = go; startScan('doc'); }}, {label: 'Photos or PDF', icon: 'gallery', fn: () => importImages('doc', {then: go})}]);
 }
 let CONVERT_AFTER = null;
+function runConvertAfter() { if (!CONVERT_AFTER) return; const f = CONVERT_AFTER; CONVERT_AFTER = null; setTimeout(f, 350); } // a tool asked for a scan: carry on into that tool
 function pickPages(done) { // tap pages to keep, then continue
   const keep = new Set(DOC.pages.map((_, i) => i)), grid = h('div', {class:'pgpick'});
   const cnt = h('b', {}), upd = () => { cnt.textContent = `Keep ${keep.size} of ${DOC.pages.length}`; };
@@ -4401,70 +4463,63 @@ function renderTools() {
   const openDrive = () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet');
   const S = [
     ['Scan', [
-      ['Smart Scan', 'scan', 'Auto edges and enhance', () => startScan('doc')],
+      ['Smart Scan', 'scan', 'Auto edges and clean-up', () => startScan('doc')],
       ['ID Card', 'id', 'Front and back on one page', () => startScan('id')],
-      ['Book Scan', 'book', 'Splits two pages at once', () => startScan('book')],
+      ['Book Scan', 'book', 'Two pages in one shot', () => startScan('book')],
       ['Import Images', 'gallery', 'Turn photos into a PDF', () => importImages('doc')],
-      ['Collage', 'apps', '2 or 4 pages on one page', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
-    ['PDF Tools', [
-      ['Import PDF', 'doc', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
-      ['Merge PDFs', 'plus', 'Pick several PDFs, save as one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => toast('Tap Save to combine everything into one PDF', 2600)}))],
-      ['Split PDF', 'crop', 'One PDF file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
-      ['Compress PDF', 'download', 'Make a smaller file', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
-      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
-      ['PDF to Images', 'gallery', 'Save each page as JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))],
-      ['Edit PDF', 'edit', 'Change text, fill forms, stamp', () => freshDoc(() => importImages('doc', {then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }}))],
-      ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
-      ['Page Numbers', 'doc', 'Number every page', () => convertMenu('pn')],
+      ['Scan to Text', 'text', 'Copy the words from paper', () => startScan('ocr')],
+      ['Photo to Text', 'translate', 'Read text from a saved photo', () => importImages('ocr')],
+      ['QR Code', 'qr', 'Scan a code with the camera', () => startScan('qr')],
+      ['QR from Photo', 'qrimg', 'Read a code from a screenshot', () => importImages('qr')]]],
+    ['PDF', [
+      ['Open PDF', 'open', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
+      ['Merge PDFs', 'merge', 'Combine several PDFs into one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => toast('Tap Save to combine everything into one PDF', 2600)}))],
+      ['Split PDF', 'split', 'One file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
       ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
-      ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
-      ['Redact', 'eraser', 'Black out names, numbers, anything'
-      , () => redactTool()],
+      ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
+      ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
       ['Crop Pages', 'crop', 'Trim the edges of every page', () => cropPagesTool()],
-      ['Compare PDFs', 'pages', 'Find what changed between versions', () => compareTool()],
-      ['Flatten PDF', 'doc', 'Make forms & notes part of the page', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF'})})],
-      ['Remove Password', 'unlock', 'Save a locked PDF without it', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))]]],
+      ['Page Numbers', 'numbers', 'Number every page', () => convertMenu('pn')],
+      ['Flatten PDF', 'layers', 'Make forms and notes permanent', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF'})})],
+      ['Compare PDFs', 'compare', 'See what changed between versions', () => compareTool()]]],
+    ['Security', [
+      ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
+      ['Remove Password', 'unlock', 'Save a copy without the password', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))],
+      ['Redact', 'redact', 'Black out names and numbers', () => redactTool()]]],
+    ['Sign & Send', [
+      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
+      ['Send for Signature', 'share', 'Others sign on their phone', () => esignStart()],
+      ['Signing Requests', 'event', 'Who signed, reminders, copies', () => esRequests()],
+      ['Fill PDF Form', 'check', 'Type into the form boxes', () => fillForm()],
+      ['My Signatures', 'pen', 'Draw and save signatures', openSigs],
+      ['Shared Links', 'link', 'Links with password and expiry', () => sharedLinks()]]],
     ['Convert', [
-      ['Receipts → Excel', 'download', 'Store, date & total into a sheet', () => convertMenu('receipts')],
+      ['PDF to Images', 'download', 'Each page as a JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))],
+      ['To Word', 'doc', 'An editable document', () => convertMenu('gdoc')],
       ['To Excel', 'table', 'Tables from a scan or PDF', () => convertMenu('xlsx')],
       ['To PowerPoint', 'slides', 'Each page as a slide', () => convertMenu('pptx')],
-      ['Word/Excel/PPT to PDF', 'doc', 'Office files into a PDF, free', () => officeToPdf()],
-      ['To Word', 'edit', 'Editable text document', () => convertMenu('gdoc')]]],
+      ['Receipts to Excel', 'receipt', 'Store, date and total in a sheet', () => convertMenu('receipts')],
+      ['Office to PDF', 'swap', 'Word, Excel or PowerPoint to PDF', () => officeToPdf()]]],
     ['Edit', [
+      ['Edit PDF', 'edit', 'Change text, fill and stamp', () => freshDoc(() => importImages('doc', {then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }}))],
       ['Add Watermark', 'water', 'Stamp text across pages', () => convertMenu('wm')],
-      ['Timestamp', 'clock', 'Add date & time to pages', () => convertMenu('ts')],
-      ['Erase Marks', 'eraser', 'Remove pen & highlighter marks', () => convertMenu('nomarks')],
-      ['Smart Erase', 'eraser', 'Brush away anything on a page', () => DOC.pages.length ? (openEditor(0), setTimeout(() => openMark(DOC.pages[0], 'erase'), 300)) : convertMenu('erase')],
-      ['ID Photo Maker', 'person', '1×1, 2×2 & passport photos', idPhoto]]],
-    ['Text', [
-      ['Image to Text', 'text', 'Scan and copy the words', () => startScan('ocr')],
-      ['Photo to Text', 'translate', 'Read text from a photo', () => importImages('ocr')]]],
-    ['Design', [
-      ['Create a Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
-      ['Templates', 'palette', '12 ready-made designs', () => designHome()]]],
-    ['Photo', [
-      ['Edit a Photo', 'photo', 'Light, colour, looks, crop', () => photoOpen()],
-      ['Photo from Camera', 'camera', 'Take one, then edit', () => photoOpen(true)]]],
-    ['QR', [
-      ['QR Code', 'qr', 'Scan with the camera', () => startScan('qr')],
-      ['QR from Photo', 'qr', 'Read a saved screenshot', () => importImages('qr')]]],
-    ['Sign & Send', [
-      ['Send for Signature', 'sign', 'People sign on their phone, no app', () => esignStart()],
-      ['Signing Requests', 'event', 'Who signed, reminders, signed copies', () => esRequests()],
-      ['Fill PDF Form', 'edit', 'Type into a PDF\'s own form boxes', () => fillForm()],
-      ['Shared Links', 'link', 'Links with password & end date', () => sharedLinks()]]],
-    ['Vault', [
-      ['My Vault', 'shield', 'IDs, warranties, expiry reminders', () => vaultOpen()],
-      ['Add an ID or Warranty', 'plus', 'Scan it, Scaviar tracks the date', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }]]],
-    ['Sign & Organize', [
-      ['My Signatures', 'sign', 'Draw and save signatures', openSigs],
+      ['Timestamp', 'clock', 'Add the date and time', () => convertMenu('ts')],
+      ['Erase Marks', 'eraser', 'Remove pen and highlighter', () => convertMenu('nomarks')],
+      ['Smart Erase', 'magic', 'Brush away anything', () => DOC.pages.length ? (openEditor(0), setTimeout(() => openMark(DOC.pages[0], 'erase'), 300)) : convertMenu('erase')],
+      ['Collage', 'collage', '2 or 4 pages on one page', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
+    ['Create', [
+      ['Create Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
+      ['Templates', 'palette', '12 ready-made designs', () => designHome()],
+      ['Edit Photo', 'photo', 'Light, colour, looks and crop', () => photoOpen()],
+      ['Photo from Camera', 'camera', 'Take a photo, then edit it', () => photoOpen(true)],
+      ['ID Photo Maker', 'person', '1×1, 2×2 and passport sizes', idPhoto]]],
+    ['Vault & Drive', [
+      ['My Vault', 'shield', 'IDs and warranties with reminders', () => vaultOpen()],
+      ['Add ID or Warranty', 'plus', 'Scan it and track the expiry', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }],
       ['Open in Drive', 'folder', 'Your Scaviar folder', openDrive]]]
   ];
   const q = h('input', {type:'search', placeholder:'Find a tool', 'aria-label':'Find a tool', enterkeyhint:'search'});
-  const tone = {Scan: 'tg', 'PDF Tools': 'tr', Convert: 'tb', Edit: 'tv', Photo: 'tp', Design: 'tv', Vault: 'tt', 'Sign & Send': 'tb', Text: 'tt', QR: 'ta', 'Sign & Organize': 'tg'};
-  const ORDER = ['Scan', 'PDF Tools', 'Sign & Send', 'Convert', 'Edit', 'Design', 'Photo', 'Text', 'Vault', 'QR', 'Sign & Organize'];
-  S.sort((a, b) => (ORDER.indexOf(a[0]) + 99) % 99 - (ORDER.indexOf(b[0]) + 99) % 99);
-  const secs = S.map(([title, items]) => h('div', {class:'tsec ' + (tone[title] || 'tg'), id: 'ts-' + title.replace(/\W+/g, '')}, h('h3', {}, title, h('span', {}, String(items.length))),
+  const secs = S.map(([title, items]) => h('div', {class:'tsec', id: 'ts-' + title.replace(/\W+/g, '')}, h('h3', {}, title, h('span', {}, String(items.length))),
     h('div', {class:'tcard'}, items.map(([l, i, d, fn]) => h('button', {class:'tool trow', 'data-k': (l + ' ' + d + ' ' + title).toLowerCase(), onclick: fn}, h('i', {html: ic(i)}), h('span', {class:'tt'}, h('b', {}, l), h('small', {}, d)), h('span', {class:'tc', html: ic('right')}))))));
   const jump = h('div', {class:'phstrip tjump'}, S.map(([title]) => h('button', {class:'vchip', onclick: () => { const el = $('#ts-' + title.replace(/\W+/g, '')); el && el.scrollIntoView({behavior: 'smooth', block: 'start'}); }}, title)));
   const none = h('div', {class:'tnone', style:'display:none'}, 'No tool matches that. Try “pdf”, “sign” or “excel”.');
@@ -4474,8 +4529,8 @@ function renderTools() {
   const feat = h('div', {class:'tfeat'},
     h('button', {class:'tf dark', onclick: () => startScan('doc')}, h('span', {class:'sc-mark sm'}, h('span', {class:'pearl'})), h('b', {}, 'Smart Scan'), h('small', {}, 'Edges, clean-up and saving, all automatic')),
     h('div', {class:'tfcol'},
-      h('button', {class:'tf tb', onclick: () => startScan('ocr')}, h('i', {html: ic('text')}), h('b', {}, 'Extract text')),
-      h('button', {class:'tf tr', onclick: () => freshDoc(() => importImages('doc', {pdfOnly: true}))}, h('i', {html: ic('doc')}), h('b', {}, 'Open a PDF'))));
+      h('button', {class:'tf tb', onclick: () => startScan('ocr')}, h('i', {html: ic('text')}), h('b', {}, 'Scan to Text')),
+      h('button', {class:'tf tr', onclick: () => freshDoc(() => importImages('doc', {pdfOnly: true}))}, h('i', {html: ic('open')}), h('b', {}, 'Open PDF'))));
   $('#toolsBox').replaceChildren(h('div', {class:'search tsearch'}, h('span', {html: ic('search')}), q), jump, feat, ...secs, none);
   q.addEventListener('input', () => { feat.style.display = jump.style.display = q.value.trim() ? 'none' : ''; });
 }
@@ -4629,7 +4684,7 @@ function handleQuad(q, sw) {
   hint.textContent = !CAM.quad ? 'Looking for a document…' : (ST.auto && CAM.armed ? (CAM.stable > 1 ? 'Document found · hold steady' : 'Document found') : (ST.auto && !CAM.armed ? 'Move to the next page' : 'Document found'));
   hint.classList.toggle('found', !!CAM.quad && (CAM.armed || !ST.auto));
   setRing(ST.auto && !ST.hq && autoMode && CAM.quad && CAM.armed ? Math.min(1, CAM.stable / 7) : 0);
-  if (ST.auto && !ST.hq && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { CAM.armed = false; CAM.stable = 0; capture(); }
+  if (ST.auto && !ST.hq && autoMode && CAM.quad && CAM.armed && CAM.stable >= 7 && !CAM.busy) { const st = CAM.stable; CAM.armed = false; CAM.stable = 0; capture(st); }
 }
 function setRing(f) { const c = document.querySelector('#shutter .ring circle'); if (c) c.style.strokeDashoffset = String(257 * (1 - f)); }
 function frameSharpness(canvas) {
@@ -4663,8 +4718,8 @@ function nativeShot() { // full-quality photo from the iPhone Camera (HDR, Deep 
   };
   inp.click();
 }
-async function capture() {
-  const v = $('#video');
+async function capture(st0) {
+  const v = $('#video'), steady = typeof st0 === 'number' ? st0 : CAM.stable;
   if (CAM.busy || !v.videoWidth) return;
   CAM.busy = true;
   const fx = $('#flashfx'); fx.style.transition = 'none'; fx.style.opacity = .8; requestAnimationFrame(() => { fx.style.transition = 'opacity .3s'; fx.style.opacity = 0; });
@@ -4673,7 +4728,7 @@ async function capture() {
     const c = await sharpestFrame(v);
     const q = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
     const blob = await canvasToBlob(c, 'image/jpeg', .93);
-    const sure = quadSure(q, c.width, c.height, CAM.stable); buzz(15);
+    const sure = quadSure(q, c.width, c.height, steady);
     await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode, sure ? {blob, q, cw: c.width} : null);
   } catch (e) { toast('Capture failed: ' + e.message); }
   CAM.busy = false;
@@ -4735,7 +4790,7 @@ async function onCaptured(p, m, shot) {
         if (fx) await fx.rise(p.url, p.pw || p.w, p.ph || p.h, im.getBoundingClientRect());
         im.style.visibility = '';
       } catch (e) { $('#edImg').style.visibility = ''; toast(e.message); if (CUR !== 'edit') openEditor(DOC.pages.length - 1); }
-      saveDraftSoon(); if (fx) fx.done();
+      saveDraftSoon(); if (fx) fx.done(); runConvertAfter();
       return;
     }
     await wait; if (fx) fx.done();
@@ -4747,7 +4802,7 @@ async function onCaptured(p, m, shot) {
 async function afterCrop(p, m) {
   try {
     if (m === 'doc') {
-      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
+      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1); runConvertAfter();
     } else if (m === 'book') {
       busy('Splitting pages…');
       const c = await warpedCanvas(p), half = Math.floor(c.width / 2);
@@ -4853,6 +4908,7 @@ function importImages(mode, o = {}) {
     if (!ps.length) { toast('No pages found'); return; }
     if (mode === 'qr') return afterCrop(ps[0], 'qr');
     if (CUR === 'cam') stopCamera();
+    if (ps.length === 1 && !ps[0].fromPdf && ['doc', 'ocr'].includes(mode) && quadSure(ps[0].corners, ps[0].w, ps[0].h, 99)) { return afterCrop(ps[0], mode); } // clear edges: straight to the result (Crop stays in the editor)
     if (ps.length === 1 && !ps[0].fromPdf) { openCrop(ps[0], {title: 'Crop', onDone: () => afterCrop(ps[0], mode), onBack: () => CUR === 'crop' && (DOC.pages.length ? (show('doc'), renderDoc()) : goHome())}); return; }
     for (const [i, p] of ps.entries()) { addPage(p); busy(`Preparing pages ${i + 1}/${ps.length}…`, (i + 1) / ps.length); await renderPage(p); }
     busy(false); saveDraftSoon(); show('doc'); renderDoc();
