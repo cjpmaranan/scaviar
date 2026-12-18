@@ -4422,21 +4422,38 @@ function redactMatch(words, terms, o) { // returns indexes of OCR words to cover
 }
 async function redactRun(terms, o) {
   if (!terms.length && !o.phone && !o.email && !o.num) return toast('Type something to find, or tick a kind');
-  let total = 0, pages = 0;
+  let total = 0, pages = 0; const found = [];
   try {
     for (const [i, p] of DOC.pages.entries()) {
       if (!p.proc) await renderPage(p);
       busy(`Reading page ${i + 1}/${DOC.pages.length}…`, i / DOC.pages.length);
       const ocr = p.ocr || await pageOcr(p, pr => busy(`Reading page ${i + 1}/${DOC.pages.length}…`, (i + pr) / DOC.pages.length));
       const idx = redactMatch(ocr.words || [], terms, o); if (!idx.length) { p.ocr = ocr; continue; }
-      const pad = 3, boxes = idx.map(k => { const b = ocr.words[k].b; return [(b[0] - pad) / ocr.w, (b[1] - pad) / ocr.h, (b[2] - b[0] + pad * 2) / ocr.w, (b[3] - b[1] + pad * 2) / ocr.h]; });
+      const pad = 3, boxes = idx.map(k => { const b = ocr.words[k].b, px = pad + (b[3] - b[1]) * .25; return [(b[0] - px) / ocr.w, (b[1] - pad) / ocr.h, (b[2] - b[0] + px * 2) / ocr.w, (b[3] - b[1] + pad * 2) / ocr.h, ocr.words[k].t]; });
       boxes.sort((a, b) => a[1] - b[1] || a[0] - b[0]); const merged = []; // one bar per phrase, no gaps between words
-      for (const bx of boxes) { const m = merged.find(q => Math.abs((q[1] + q[3] / 2) - (bx[1] + bx[3] / 2)) < Math.min(q[3], bx[3]) * .5 && bx[0] - (q[0] + q[2]) < Math.max(q[3], bx[3]) * 1.3 && bx[0] >= q[0]); if (m) { const x1 = Math.max(m[0] + m[2], bx[0] + bx[2]), y0 = Math.min(m[1], bx[1]), y1 = Math.max(m[1] + m[3], bx[1] + bx[3]); m[2] = x1 - m[0]; m[1] = y0; m[3] = y1 - y0; } else merged.push(bx.slice()); }
+      for (const bx of boxes) { const m = merged.find(q => Math.abs((q[1] + q[3] / 2) - (bx[1] + bx[3] / 2)) < Math.min(q[3], bx[3]) * .5 && bx[0] - (q[0] + q[2]) < Math.max(q[3], bx[3]) * .6 && bx[0] >= q[0]); if (m) { const x1 = Math.max(m[0] + m[2], bx[0] + bx[2]), y0 = Math.min(m[1], bx[1]), y1 = Math.max(m[1] + m[3], bx[1] + bx[3]); m[2] = x1 - m[0]; m[1] = y0; m[3] = y1 - y0; m[4] += ' ' + bx[4]; } else merged.push(bx.slice()); }
       boxes.length = 0; boxes.push(...merged);
-      redactPages(p, boxes); busy(`Blacking out page ${i + 1}…`); await renderPage(p); total += boxes.length; pages++;
+      p.ocr = ocr; boxes.forEach(bx => found.push({p, i, bx}));
     }
+    busy(false);
+    if (!found.length) return toast('Nothing matched on these pages', 3000);
+    // review first (like Acrobat): every match listed with a preview, untick anything that shouldn't be blacked out
+    const list = h('div', {}), cnt = h('b', {});
+    const upd = () => { const n = found.filter(f => f.on !== false).length; cnt.textContent = `Black out ${n} of ${found.length}`; };
+    for (const f of found) { const c = document.createElement('canvas'), src = await blobToCanvas(f.p.proc, 1600), [x0, y0, w0, h0] = f.bx, ex = h0 * 2.2;
+      const sx = Math.max(0, (x0 - ex) * src.width), sy = Math.max(0, (y0 - h0 * .6) * src.height), sw = Math.min(src.width - sx, (w0 + ex * 2) * src.width), sh = Math.min(src.height - sy, h0 * 2.2 * src.height);
+      c.width = Math.max(1, Math.round(sw)); c.height = Math.max(1, Math.round(sh)); const cx = c.getContext('2d'); cx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height); cx.fillStyle = 'rgba(0,0,0,.78)'; cx.fillRect(x0 * src.width - sx, y0 * src.height - sy, w0 * src.width, h0 * src.height);
+      Object.assign(c.style, {maxWidth: '100%', height: '34px', objectFit: 'contain', borderRadius: '6px', background: '#fff', display: 'block', marginTop: '4px'});
+      const chk = h('input', {type: 'checkbox', checked: true, onchange: e => { f.on = e.target.checked; upd(); }});
+      list.append(h('label', {style: 'display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)'}, chk, h('div', {style: 'flex:1;min-width:0'}, h('div', {style: 'font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}, f.bx[4]), h('small', {style: 'color:var(--s)'}, `Page ${f.i + 1}`), c))); }
+    upd();
+    const go = await new Promise(res => { const close = sheet(`Found ${found.length} match${found.length > 1 ? 'es' : ''}`, h('div', {}, h('p', {style: 'color:var(--s);font-size:13px;margin:0 2px 8px'}, 'Untick anything that should stay visible.'), list,
+      h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: () => { res(true); close(); }}, cnt)), () => res(false)); });
+    if (!go) return;
+    const byPage = new Map(); for (const f of found) if (f.on !== false) { if (!byPage.has(f.p)) byPage.set(f.p, []); byPage.get(f.p).push(f.bx.slice(0, 4)); }
+    for (const [p, bx] of byPage) { busy(`Blacking out page ${DOC.pages.indexOf(p) + 1}…`); redactPages(p, bx); await renderPage(p); total += bx.length; pages++; }
     busy(false); saveDraftSoon(); show('doc'); renderDoc();
-    toast(total ? `Blacked out ${total} word${total > 1 ? 's' : ''} on ${pages} page${pages > 1 ? 's' : ''}. The hidden text is removed too.` : 'Nothing matched on these pages', 3600);
+    toast(total ? `Blacked out ${total} item${total > 1 ? 's' : ''} on ${pages} page${pages > 1 ? 's' : ''}. The hidden text is removed too.` : 'Nothing was blacked out', 3600);
   } catch (e) { busy(false); toast(e.message); }
 }
 
@@ -4999,7 +5016,7 @@ function renderTools() {
       ['Collage', 'collage', '2 or 4 pages on one page', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
     ['Create', [
       ['Create Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
-      ['Templates', 'palette', '12 ready-made designs', () => designHome()],
+      ['Templates', 'palette', `${DTEMPLATES.length} ready-made designs`, () => designHome()],
       ['Edit Photo', 'photo', 'Light, colour, looks and crop', () => photoOpen()],
       ['Photo from Camera', 'camera', 'Take a photo, then edit it', () => photoOpen(true)],
       ['ID Photo Maker', 'person', '1×1, 2×2 and passport sizes', idPhoto]]],
@@ -6148,6 +6165,7 @@ const joinText = () => DOC.pages.map((p, i) => (DOC.pages.length > 1 ? `— Page
 
 /* ================= OCR ================= */
 var OCRV = {};
+const MX = document.createElement('canvas').getContext('2d');
 async function pdfTextOf(p) { // a PDF page that already has real text: read it directly (exact, instant) instead of OCR-ing a picture of it
   if (!(p.fromPdf && p.src && p.src.text && !p.covers && !(p.redact && p.redact.length) && !p.rot && isFull(p))) return null;
   const bytes = await srcBytes(p.src.id); if (!bytes) return null;
@@ -6158,8 +6176,10 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
     for (const t of tc.items) { if (!t.str || !t.str.trim()) { if (t.hasEOL && lines.length) lines[lines.length - 1].eol = true; continue; }
       const m = lib.Util.transform(vp.transform, t.transform), fh = Math.hypot(m[2], m[3]) || 10, x0 = m[4], yb = m[5], tw = (t.width || 0) * vp.scale;
       lines.push({x: x0, y: yb, h: fh, s: t.str, eol: t.hasEOL});
-      const parts = t.str.split(/(\s+)/); let cx = x0; const per = tw / Math.max(1, t.str.length);
-      for (const w of parts) { const ww = w.length * per; if (w.trim()) words.push({t: w, b: [Math.round(cx), Math.round(yb - fh * .8), Math.round(cx + ww), Math.round(yb + fh * .2)]}); cx += ww; } }
+      const st = tc.styles && tc.styles[t.fontName], fam = st && st.fontFamily || 'sans-serif', bold = /bold|black|heavy/i.test(t.fontName + ' ' + fam) ? 700 : 400; // split the run by real glyph widths (digits, letters and spaces differ)
+      MX.font = `${bold} 100px ${/serif/i.test(fam) && !/sans/i.test(fam) ? 'Times New Roman,serif' : /mono/i.test(fam) ? 'Courier New,monospace' : 'Helvetica,Arial,sans-serif'}`;
+      const full = MX.measureText(t.str).width || 1, k = tw / full, parts = t.str.split(/(\s+)/); let pre = '';
+      for (const w of parts) { const a = MX.measureText(pre).width * k, b2 = MX.measureText(pre + w).width * k; if (w.trim()) words.push({t: w, b: [Math.round(x0 + a), Math.round(yb - fh * .8), Math.round(x0 + b2), Math.round(yb + fh * .2)]}); pre += w; } }
     // rebuild reading order: rows by baseline, left to right
     lines.sort((a, b) => Math.abs(a.y - b.y) < a.h * .5 ? a.x - b.x : a.y - b.y);
     let text = '', lastY = null, lastH = 0, lastEnd = 0;
