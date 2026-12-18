@@ -157,7 +157,7 @@ function pad(f) {
   function redraw() { x.clearRect(0, 0, c.width, c.height); x.strokeStyle = '#1D2B53'; x.lineCap = x.lineJoin = 'round'; for (const s of strokes) { x.beginPath(); for (let i = 0; i < s.length; i++) { const p = s[i]; x.lineWidth = p[2]; if (!i) x.moveTo(p[0], p[1]); else { const q = s[i - 1]; x.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } } if (s.length === 1) x.lineTo(s[0][0] + .1, s[0][1]); x.stroke(); } }
   const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, (e.pressure && e.pointerType === 'pen' ? 1.5 + e.pressure * 3 : 3) * k]; };
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); redraw(); };
-  c.onpointermove = e => { if (cur) { cur.push(pt(e)); redraw(); } };
+  c.onpointermove = e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) cur.push(pt(ev)); redraw(); }; // every touch sample → smooth fast strokes
   c.onpointerup = c.onpointercancel = () => cur = null;
   function trim(src) { const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; let x0 = src.width, y0 = src.height, x1 = 0, y1 = 0; for (let y = 0; y < src.height; y++) for (let xx = 0; xx < src.width; xx++) if (d[(y * src.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < x0) return null; const p = 8, o = h('canvas'); o.width = x1 - x0 + p * 2; o.height = y1 - y0 + p * 2; o.getContext('2d').drawImage(src, x0 - p, y0 - p, o.width, o.height, 0, 0, o.width, o.height); return o; }
   async function adopt() {

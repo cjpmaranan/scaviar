@@ -1460,7 +1460,7 @@ const LIBS = {
   pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-  pdflib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js',
   pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
@@ -1761,7 +1761,7 @@ function rotateCanvas(c, deg) {
   const x = o.getContext('2d'); x.translate(o.width / 2, o.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2);
   return o;
 }
-function subCanvas(c, sx, sw) { const o = document.createElement('canvas'); o.width = sw; o.height = c.height; o.getContext('2d').drawImage(c, sx, 0, sw, c.height, 0, 0, sw, c.height); return o; }
+function subCanvas(c, sx, sw, sy = 0, sh = c.height) { const o = document.createElement('canvas'); o.width = sw; o.height = sh; o.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh); return o; }
 
 /* ================= document detection & enhancement (OpenCV) ================= */
 function orderPts(p) {
@@ -4204,13 +4204,33 @@ function serverUpdateHelp(why) {
 }
 
 /* ===================== FILL PDF FORM (real form fields, keeps the PDF sharp) ===================== */
+async function formOrder(doc, fields, bytes, pw) { // questions in reading order (page, top → bottom, left → right) with real labels ("Full name") instead of box names ("Text3")
+  const {PDFName} = window.PDFLib, pages = doc.getPages(), where = new Map();
+  pages.forEach((pg, pi) => { const an = pg.node.Annots(); if (an) an.asArray().forEach(r => where.set(String(r), pi)); });
+  const info = fields.map((fd, k) => { let pi = 0, rc = {x: 0, y: 0, width: 0, height: 0}; try { const w = fd.acroField.getWidgets()[0]; rc = w.getRectangle(); const ref = doc.context.getObjectRef(w.dict); if (ref && where.has(String(ref))) pi = where.get(String(ref)); } catch (e) {}
+    let tu = ''; try { const v = fd.acroField.dict.get(PDFName.of('TU')); if (v) tu = (v.decodeText ? v.decodeText() : String(v)).replace(/^\(|\)$/g, ''); } catch (e) {}
+    return {fd, k, pi, rc, tu}; });
+  let texts = null; // printed words near each box, read once
+  const generic = n => /^\s*(text|text ?field|check ?box|dropdown|combo ?box|list ?box|group|radio( ?button)?|field|untitled|button|fill)?[\s_#.-]*\d*\s*$/i.test(n) || !/[a-z]{3}/i.test(n); // "Text3", "Check Box 4", "Group1", "f_12"
+  if (info.some(i => !i.tu && generic(i.fd.getName()))) { try { const lib = await needPdfJs(), pdf = await lib.getDocument(Object.assign({data: bytes.slice(0)}, pw ? {password: pw} : {})).promise; texts = [];
+      for (let i = 1; i <= pdf.numPages; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); texts.push(tc.items.filter(t => t.str && t.str.trim()).map(t => ({s: t.str.trim(), x: t.transform[4], y: t.transform[5], w: t.width || 0, h: Math.hypot(t.transform[2], t.transform[3]) || 10}))); } pdf.destroy(); } catch (e) { texts = null; } }
+  for (const it of info) { const n = it.fd.getName(); if (it.tu) it.fd._label = it.tu;
+    else if (texts && generic(n) && texts[it.pi]) { const r = it.rc, cy = r.y + r.height / 2, T = texts[it.pi];
+      const left = T.filter(t => t.x + t.w <= r.x + 2 && Math.abs(t.y + t.h * .35 - cy) < Math.max(r.height, t.h)).sort((a, b) => (b.x + b.w) - (a.x + a.w))[0]; // label on the same line, just left of the box
+      const above = T.filter(t => t.y > r.y + r.height - 2 && t.y - (r.y + r.height) < 30 && t.x < r.x + r.width && t.x + t.w > r.x - 10).sort((a, b) => a.y - b.y)[0]; // or right above it
+      const lab = left || above; if (lab && /[a-z]/i.test(lab.s)) it.fd._label = lab.s.replace(/[:_.\s]+$/, ''); } }
+  info.sort((a, b) => a.pi - b.pi || (Math.abs((b.rc.y + b.rc.height) - (a.rc.y + a.rc.height)) > 6 ? (b.rc.y + b.rc.height) - (a.rc.y + a.rc.height) : a.rc.x - b.rc.x));
+  return info.map(i => i.fd);
+}
 function fillForm() {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'application/pdf,.pdf';
   inp.onchange = async () => {
     const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Reading the form…');
     try {
       await loadScript(LIBS.pdflib); const {PDFDocument} = PDFLib;
-      const bytes = new Uint8Array(await f.arrayBuffer()), doc = await PDFDocument.load(bytes, {ignoreEncryption: true}), form = doc.getForm(), fields = form.getFields(); busy(false);
+      const bytes = new Uint8Array(await f.arrayBuffer()); let doc, pw = null;
+      try { doc = await PDFDocument.load(bytes); } catch (e) { if (!/encrypt|password/i.test(e.message)) throw e; busy(false); pw = await ask('This form is locked', {placeholder: 'PDF password', type: 'password', ok: 'Open'}); if (!pw) return; busy('Reading the form…'); doc = await PDFDocument.load(bytes, {password: pw}); } // locked forms: ask once
+      const form = doc.getForm(), fields = await formOrder(doc, form.getFields(), bytes, pw); busy(false);
       if (!fields.length) return menu('No form boxes in this PDF', [{label: 'Type on it with Edit PDF instead', icon: 'edit', fn: () => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }})}]);
       const rows = [], nice = n => n.replace(/[_.]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
       for (const fd of fields) {
@@ -4220,7 +4240,7 @@ function fillForm() {
         else if (t === 'PDFDropdown' || t === 'PDFOptionList') { el = h('select', {}, h('option', {value: ''}, '—'), fd.getOptions().map(o => h('option', {value: o}, o))); el.value = (fd.getSelected() || [])[0] || ''; get = () => { if (el.value) fd.select(el.value); }; }
         else if (t === 'PDFRadioGroup') { el = h('select', {}, h('option', {value: ''}, '—'), fd.getOptions().map(o => h('option', {value: o}, o))); el.value = fd.getSelected() || ''; get = () => { if (el.value) fd.select(el.value); }; }
         else continue;
-        rows.push({el, get, label: nice(n), check: t === 'PDFCheckBox'});
+        rows.push({el, get, label: fd._label || nice(n), check: t === 'PDFCheckBox'});
       }
       const flat = h('input', {type: 'checkbox', checked: true});
       const close = sheet(`Fill “${f.name}”`, h('div', {class: 'vform', style: 'padding:0'}, h('p', {style: 'color:var(--ink2);margin-bottom:12px'}, `${rows.length} boxes found. The PDF stays sharp and keeps its original text.`),
@@ -5202,7 +5222,7 @@ async function afterCrop(p, m) {
       addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1); runConvertAfter();
     } else if (m === 'book') {
       busy('Splitting pages…');
-      const c = await warpedCanvas(p), half = Math.floor(c.width / 2);
+      const c = await warpedCanvas(p), half = bookGutter(c);
       for (const part of [subCanvas(c, 0, half), subCanvas(c, half, c.width - half)]) {
         const np = newPage(await canvasToBlob(part, 'image/jpeg', .93), part.width, part.height); np.filter = p.filter; addPage(np); await renderPage(np);
       }
@@ -5216,11 +5236,33 @@ async function afterCrop(p, m) {
       const r = await pageOcr(p, pr => busy('Reading text…', pr));
       busy(false); openText(r.text, {back: goHome});
     } else if (m === 'qr') {
-      const c = await blobToCanvas(p.orig, 1600); await loadScript(LIBS.qr);
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = jsQR(d.data, c.width, c.height);
-      if (r && r.data) showQR(r.data, false); else { toast('No QR code found in that photo'); goHome(); }
+      busy('Looking for a QR code…'); const t = await qrDecode(p.orig); busy(false);
+      if (t) showQR(t, false); else { toast('No QR code found in that photo'); goHome(); }
     }
   } catch (e) { busy(false); toast(e.message); }
+}
+async function qrDecode(blob) { // QR from a photo: phone's own reader first, then several sizes, tiles (small code in a big photo), more contrast and light-on-dark
+  try { if ('BarcodeDetector' in window) { const fm = await BarcodeDetector.getSupportedFormats(); if (fm.includes('qr_code')) { const r = await new BarcodeDetector({formats: ['qr_code']}).detect(await createImageBitmap(blob)); if (r[0] && r[0].rawValue) return r[0].rawValue; } } } catch (e) {}
+  await loadScript(LIBS.qr); const big = await blobToCanvas(blob, 2400);
+  const tryC = (c, inv) => { const d = c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, c.width, c.height), r = jsQR(d.data, c.width, c.height, {inversionAttempts: inv ? 'attemptBoth' : 'dontInvert'}); return r && r.data ? r.data : ''; };
+  const sized = (src, m) => { const k = Math.min(1, m / Math.max(src.width, src.height)), c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  const boost = c => { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), a = d.data, h = new Uint32Array(256); for (let i = 0; i < a.length; i += 4) { const g = (a[i] * 3 + a[i + 1] * 6 + a[i + 2]) / 10 | 0; a[i] = a[i + 1] = a[i + 2] = g; h[g]++; }
+    let n = 0, lo = 0, hi = 255; const t = a.length / 4 * .02; for (; lo < 255 && (n += h[lo]) < t; lo++); n = 0; for (; hi > 0 && (n += h[hi]) < t; hi--); const k = 255 / Math.max(8, hi - lo); for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = Math.max(0, Math.min(255, (a[i] - lo) * k)); x.putImageData(d, 0, 0); return c; };
+  for (const m of [1000, 1600, 600]) { const r = tryC(sized(big, m), m === 1000); if (r) return r; }
+  const b = boost(sized(big, 1200)); { const r = tryC(b, true); if (r) return r; }
+  const t0 = performance.now();
+  for (const f of [.5, .34]) { if (performance.now() - t0 > 6000) break; const tw = Math.round(big.width * f * 1.4), th = Math.round(big.height * f * 1.4), sx = (big.width - tw) / Math.max(1, Math.round(1 / f) * 2 - 2), sy = (big.height - th) / Math.max(1, Math.round(1 / f) * 2 - 2);
+    for (let y = 0; y <= big.height - th + 1; y += Math.max(1, sy)) for (let x = 0; x <= big.width - tw + 1; x += Math.max(1, sx)) { if (performance.now() - t0 > 6000) return ''; const r = tryC(boost(sized(subCanvas(big, Math.round(x), Math.round(tw), Math.round(y), Math.round(th)), 900)), true); if (r) return r; } }
+  return '';
+}
+function bookGutter(c) { // where the two open pages meet: the darkest / most shadowed vertical band near the middle (books are rarely split exactly in half)
+  const W = 400, k = W / c.width, H = Math.max(1, Math.round(c.height * k)), t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(c, 0, 0, W, H);
+  const d = t.getContext('2d').getImageData(0, 0, W, H).data, col = new Float32Array(W), y0 = Math.round(H * .08), y1 = Math.round(H * .92);
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = y0; y < y1; y++) { const i = (y * W + x) * 4; s += d[i] + d[i + 1] + d[i + 2]; } col[x] = s / ((y1 - y0) * 3); }
+  const sm = new Float32Array(W); for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let j = -3; j <= 3; j++) if (col[x + j] !== undefined) { s += col[x + j]; n++; } sm[x] = s / n; }
+  const a = Math.round(W * .38), b = Math.round(W * .62); let best = W / 2, bv = 1e9; for (let x = a; x <= b; x++) { const v = sm[x] + Math.abs(x - W / 2) * .08; if (v < bv) { bv = v; best = x; } }
+  const side = (sm[Math.max(0, best - 30)] + sm[Math.min(W - 1, best + 30)]) / 2; // only trust a real shadow
+  return side - sm[best] > 6 ? Math.round(best / k) : Math.floor(c.width / 2);
 }
 async function finishID() {
   const sides = CAM.idSides || []; if (!sides.length) return;
@@ -5245,7 +5287,7 @@ async function needPdfJs() {
   pdfjsLib.__ready = 1; return pdfjsLib;
 }
 const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
-const SRC = new Map(); // original PDF bytes by id
+const SRC = new Map(), SRCPW = new Map(); // original PDF bytes by id; passwords of locked originals (this session only, never saved)
 async function srcBytes(id) { if (SRC.has(id)) return SRC.get(id); const b = await DB.get('pdfsrc:' + id).catch(() => null); if (b) SRC.set(id, b); return b; }
 async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp image page (about 3000 px)
   const lib = await needPdfJs(), data = await file.arrayBuffer();
@@ -5255,7 +5297,7 @@ async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp
     if (e && e.name === 'PasswordException') {
       const pw = await ask('This PDF is locked', {placeholder: 'PDF password', type: 'password', ok: 'Open'});
       if (!pw) throw new Error('Locked PDF skipped');
-      pdf = await lib.getDocument({data: data.slice(0), password: pw}).promise; pdf._pw = true;
+      pdf = await lib.getDocument({data: data.slice(0), password: pw}).promise; pdf._pw = pw;
     } else throw e;
   }
   const out = [], srcId = 'src' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // keep the original PDF so signatures and notes go ON it (text stays real text, file stays small)
@@ -5273,7 +5315,7 @@ async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp
         const lbl = t.str.match(/^[^_:]*:?/)[0], lw = (t.width || 0) * vp.scale * (lbl.length / Math.max(1, t.str.length));
         spots.push({x: (x0 + lw + fh * .5) / c.width, y: yb / c.height, h: fh / c.height}); }
     } catch (e) {}
-    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true; p.src = {id: srcId, i: i - 1, rot: pg.rotate || 0, locked: !!(pdf._pw), text: hasText}; if (spots.length) p.signSpots = spots;
+    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true; p.src = {id: srcId, i: i - 1, rot: pg.rotate || 0, text: hasText}; if (pdf._pw) { SRCPW.set(srcId, pdf._pw); p.src.locked = true; } if (spots.length) p.signSpots = spots;
     out.push(p); onP && onP(i, pdf.numPages); pg.cleanup();
   }
   pdf.destroy();
@@ -5566,6 +5608,7 @@ function drawItems(x, k, items, sel) {
       x.beginPath(); it.pts.forEach((q, i) => i ? x.lineTo(q[0] * k, q[1] * k) : x.moveTo(q[0] * k, q[1] * k));
       if (it.pts.length === 1) x.lineTo(it.pts[0][0] * k + .1, it.pts[0][1] * k);
       x.stroke();
+    } else if (it.k === 'heal') { const [bx, by, bw, bh] = it.box; x.drawImage(it.img, bx, by, bw, bh, bx * k, by * k, bw * k, bh * k);
     } else if (it.k === 'patch') { x.fillStyle = it.color; x.fillRect(it.x * k, it.y * k, it.w * k, it.h * k);
     } else if (it.k === 'text') {
       if (it.box) { x.save(); x.font = `${it.bold ? 800 : 600} ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; const ls = it.text.split('\n'), tw = Math.max(...ls.map(l => x.measureText(l).width)), pd = it.size * .35;
@@ -5645,7 +5688,7 @@ function initMark() {
     else if (MK.draw) { MK.draw.pts.push(mkPt(e)); drawMk(); }
     else if (MK.drag && MK.sel) { const pt = mkPt(e); MK.sel.x = pt[0] - MK.drag[0]; MK.sel.y = pt[1] - MK.drag[1]; drawMk(); }
   });
-  const up = () => { if (MK.draw && MK.draw.k === 'redact' && (MK.draw.w < 4 || MK.draw.h < 4)) MK.items.splice(MK.items.indexOf(MK.draw), 1); if (MK.draw && MK.draw.k === 'shape' && Math.hypot(MK.draw.x2 - MK.draw.x1, MK.draw.y2 - MK.draw.y1) < 6) MK.items.splice(MK.items.indexOf(MK.draw), 1); MK.draw = null; MK.drag = null; drawMk(); };
+  const up = () => { if (MK.draw && MK.draw.erase) { try { eraseFit(MK.draw); } catch (e) {} drawMk(); } if (MK.draw && MK.draw.k === 'redact' && (MK.draw.w < 4 || MK.draw.h < 4)) MK.items.splice(MK.items.indexOf(MK.draw), 1); if (MK.draw && MK.draw.k === 'shape' && Math.hypot(MK.draw.x2 - MK.draw.x1, MK.draw.y2 - MK.draw.y1) < 6) MK.items.splice(MK.items.indexOf(MK.draw), 1); MK.draw = null; MK.drag = null; drawMk(); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   $$('#mkBar .tb').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.t;
@@ -5657,6 +5700,29 @@ function initMark() {
   }));
   $('#mkUndo').onclick = () => { MK.items.pop(); MK.sel = null; renderMkOpts(); drawMk(); };
   $('#mkCancel').onclick = async () => { if (MK.items.length && !await confirmBox('Discard mark-ups?', '', 'Discard', true)) return; openEditor(ED.i); };
+function eraseFit(st) { // long strokes over shaded paper: each short piece takes its own local paper colour, so the fill follows the shading
+  const P = st.pts, R = st.size / 2; let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  if (L > R * 6 && P.length > 2) { const pieces = []; let cur = [P[0]], acc = 0; for (let i = 1; i < P.length; i++) { cur.push(P[i]); acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc >= R * 2.5 || i === P.length - 1) { pieces.push(cur); cur = [P[i]]; acc = 0; } }
+    const it = pieces.map(pts => { const q = {k: 'pen', size: st.size, pts, color: st.color}; eraseFit1(q); return q; });
+    if (it.every(q => q.k === 'pen')) { const c = document.createElement('canvas'); c.width = MK.bc.width; c.height = MK.bc.height; const x = c.getContext('2d'); x.drawImage(MK.bc, 0, 0); drawItems(x, 1, it, null);
+      const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.max(0, Math.floor(Math.min(...xs) - R - 2)), y0 = Math.max(0, Math.floor(Math.min(...ys) - R - 2));
+      Object.assign(st, {k: 'heal', img: c, box: [x0, y0, Math.min(c.width, Math.ceil(Math.max(...xs) + R + 2)) - x0, Math.min(c.height, Math.ceil(Math.max(...ys) + R + 2)) - y0]}); return; } }
+  eraseFit1(st);
+}
+function eraseFit1(st) { // Smart Erase: match what's AROUND the stroke — local paper shade on documents, copied texture on photos / patterned backgrounds
+  const bc = MK.bc, W = bc.width, H = bc.height, R = st.size / 2, P = st.pts, m = Math.max(4, R * .8);
+  const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.max(0, Math.floor(Math.min(...xs) - R - m)), y0 = Math.max(0, Math.floor(Math.min(...ys) - R - m)), x1 = Math.min(W, Math.ceil(Math.max(...xs) + R + m)), y1 = Math.min(H, Math.ceil(Math.max(...ys) + R + m));
+  if (x1 - x0 < 2 || y1 - y0 < 2) return; const d = bc.getContext('2d', {willReadFrequently: true}).getImageData(x0, y0, x1 - x0, y1 - y0).data, bw = x1 - x0;
+  const segs = P.length === 1 ? [[P[0], P[0]]] : P.slice(1).map((q, i) => [P[i], q]), ring = [];
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { let b = 1e9; for (const [a, c] of segs) { const vx = c[0] - a[0], vy = c[1] - a[1], L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L)) : 0; b = Math.min(b, (x - a[0] - t * vx) ** 2 + (y - a[1] - t * vy) ** 2); }
+    b = Math.sqrt(b); if (b > R && b <= R + m) { const i = ((y - y0) * bw + (x - x0)) * 4; ring.push([d[i] + d[i + 1] + d[i + 2], d[i], d[i + 1], d[i + 2]]); } }
+  if (ring.length < 6) return; ring.sort((a, b) => b[0] - a[0]); const lite = ring.slice(0, Math.max(3, Math.round(ring.length * .6))); // ink near the stroke doesn't count
+  const mean = k => lite.reduce((s, q) => s + q[k], 0) / lite.length, mr = mean(1), mg = mean(2), mb = mean(3), sd = Math.sqrt(lite.reduce((s, q) => s + (q[1] - mr) ** 2 + (q[2] - mg) ** 2 + (q[3] - mb) ** 2, 0) / lite.length / 3);
+  if (sd < 7) { st.color = `rgb(${Math.round(mr)},${Math.round(mg)},${Math.round(mb)})`; return; } // plain or shaded paper → its own local colour
+  try { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(bc, 0, 0); healStroke(c, {r: R / Math.min(W, H), pts: P.map(q => [q[0] / W, q[1] / H])}); // busy background → heal with nearby texture
+    st.k = 'heal'; st.img = c; st.box = [x0, y0, x1 - x0, y1 - y0]; } catch (e) {}
+}
+window.eraseFit = eraseFit;
   $('#mkDone').onclick = async () => {
     const p = MK.p;
     const red = MK.items.filter(it => it.k === 'redact');
@@ -5670,7 +5736,7 @@ function initMark() {
       const x = c2.getContext('2d');
       if (p.overlay) x.drawImage(await blobToCanvas(p.overlay), 0, 0, MK.W, MK.H);
       drawItems(x, 1, MK.items, null);
-      if (MK.items.some(it => it.erase || it.k === 'patch')) p.covers = true; // erased / replaced text must really be gone → this page is saved flattened
+      if (MK.items.some(it => it.erase || it.k === 'patch' || it.k === 'heal')) p.covers = true; // erased / replaced text must really be gone → this page is saved flattened
       p.overlay = await canvasToBlob(c2, 'image/png');
       await refreshView(p); saveDraftSoon(); busy(false);
     }
@@ -5888,7 +5954,7 @@ const joinText = () => DOC.pages.map((p, i) => (DOC.pages.length > 1 ? `— Page
 /* ================= OCR ================= */
 var OCRV = {};
 async function pdfTextOf(p) { // a PDF page that already has real text: read it directly (exact, instant) instead of OCR-ing a picture of it
-  if (!(p.fromPdf && p.src && p.src.text && !p.covers && !(p.redact && p.redact.length) && !p.rot)) return null;
+  if (!(p.fromPdf && p.src && p.src.text && !p.covers && !(p.redact && p.redact.length) && !p.rot && isFull(p))) return null;
   const bytes = await srcBytes(p.src.id); if (!bytes) return null;
   const lib = await needPdfJs(), pdf = await lib.getDocument({data: bytes.slice(0)}).promise;
   try {
@@ -6169,30 +6235,56 @@ async function buildPptx(pages, o, Q) {
   return await pp.write({outputType: 'blob'});
 }
 function pdfSafe(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ]/g, ''); }
+function cropRect(p) { // a straight rectangular crop of a PDF page → its share of the page [x0, y0, x1, y1]; null if it's not a plain rectangle
+  const c = p.corners, t = 2; if (!c) return null; const [a, b, d, e] = orderPts(c);
+  if (Math.abs(a[1] - b[1]) > t || Math.abs(d[1] - e[1]) > t || Math.abs(a[0] - e[0]) > t || Math.abs(b[0] - d[0]) > t) return null;
+  return [a[0] / p.w, a[1] / p.h, d[0] / p.w, d[1] / p.h];
+}
 function keepable(p) { // can this page be saved as the ORIGINAL PDF page with the marks laid on top?
-  return !!(p.fromPdf && p.src && !p.src.locked && !p.src.rot && !p.covers && !(p.redact && p.redact.length) && p.filter === 'original' && !p.bright && !p.contrast && isFull(p));
+  return !!(p.fromPdf && p.src && (!p.src.locked || SRCPW.has(p.src.id)) && !p.covers && !(p.redact && p.redact.length) && p.filter === 'original' && !p.bright && !p.contrast && (isFull(p) || (!p.src.rot && cropRect(p))));
 }
 async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they are (real text, exact size, small file); only the signatures / notes are added on top
   await loadScript(LIBS.pdflib); const {PDFDocument, degrees} = window.PDFLib, out = await PDFDocument.create(), copied = new Map();
   // copy each source's pages in ONE go, so pictures/fonts shared by several pages are stored once (not once per page)
   const bySrc = new Map(); pages.forEach(p => { if (keepable(p)) { const a = bySrc.get(p.src.id) || []; if (!a.includes(p.src.i)) a.push(p.src.i); bySrc.set(p.src.id, a); } });
-  for (const [id, idx] of bySrc) { try { const b = await srcBytes(id); if (!b) continue; const sd = await PDFDocument.load(b); const cp = await out.copyPages(sd, idx); idx.forEach((k, j) => copied.set(id + ':' + k, cp[j])); } catch (e) { console.warn('keep source', e); } }
+  for (const [id, idx] of bySrc) { try { const b = await srcBytes(id); if (!b) continue; const sd = await PDFDocument.load(b, SRCPW.has(id) ? {password: SRCPW.get(id)} : {}); if (o.flatten) { try { sd.getForm().flatten(); } catch (e) {} } const cp = await out.copyPages(sd, idx); idx.forEach((k, j) => copied.set(id + ':' + k, cp[j])); } catch (e) { console.warn('keep source', e); } }
   const usedOnce = new Set();
   for (const [i, p] of pages.entries()) {
     let pg = keepable(p) ? copied.get(p.src.id + ':' + p.src.i) : null;
-    if (pg && usedOnce.has(pg)) { try { const sd = await PDFDocument.load(await srcBytes(p.src.id)); [pg] = await out.copyPages(sd, [p.src.i]); } catch (e) { pg = null; } } // same page used twice (duplicated page)
+    if (pg && usedOnce.has(pg)) { try { const sd = await PDFDocument.load(await srcBytes(p.src.id), SRCPW.has(p.src.id) ? {password: SRCPW.get(p.src.id)} : {}); [pg] = await out.copyPages(sd, [p.src.i]); } catch (e) { pg = null; } } // same page used twice (duplicated page)
     if (pg) { usedOnce.add(pg); out.addPage(pg);
-      if (p.overlay) { let ov = p.overlay; if (p.rot) { const c = rotateCanvas(await blobToCanvas(ov), (360 - p.rot) % 360); ov = await canvasToBlob(c, 'image/png'); } // marks were drawn on the turned page → turn them back to the page's own orientation
+      if (!isFull(p)) { const cr = cropRect(p), cb = pg.getCropBox(), nb = [cb.x + cr[0] * cb.width, cb.y + (1 - cr[3]) * cb.height, (cr[2] - cr[0]) * cb.width, (cr[3] - cr[1]) * cb.height]; pg.setMediaBox(...nb); pg.setCropBox(...nb); } // Crop Pages: just change the page's visible area — text stays real text
+      const tr = ((p.src.rot || 0) + (p.rot || 0)) % 360; // how the page is shown = its own turn + any turn you added
+      if (p.overlay) { let ov = p.overlay; if (tr) { const c = rotateCanvas(await blobToCanvas(ov), (360 - tr) % 360); ov = await canvasToBlob(c, 'image/png'); } // marks were drawn on the turned page → turn them back to the page's own orientation
         const png = await out.embedPng(new Uint8Array(await ov.arrayBuffer())), cb = pg.getCropBox(); pg.drawImage(png, {x: cb.x, y: cb.y, width: cb.width, height: cb.height}); }
       if (p.rot) pg.setRotation(degrees(((pg.getRotation().angle || 0) + p.rot) % 360)); // turning a page = a flag in the PDF, the page itself stays as it is
     } else { // this page has to be a picture (cleaned scan, black-outs, erased text…)
-      const c = await finalCanvas(p, Q.max, o), pw = 595.28, ph = pw * c.height / c.width, np = out.addPage([pw, ph]);
+      const c = await finalCanvas(p, Q.max, Object.assign({}, o, {wm: false, ts: false})), pw = 595.28, ph = pw * c.height / c.width, np = out.addPage([pw, ph]); // stamps are added as text for every page below
       const jpg = await out.embedJpg(await (await canvasToBlob(c, 'image/jpeg', Q.q)).arrayBuffer()); np.drawImage(jpg, {x: 0, y: 0, width: pw, height: ph});
+      if (o.searchable !== false && p.ocr && p.ocr.words && p.ocr.words.length) { const {StandardFonts} = window.PDFLib, hf = await out.embedFont(StandardFonts.Helvetica), k = pw / p.ocr.w; // invisible text over the picture → the page stays searchable / copyable
+        for (const w of p.ocr.words) { const t = pdfSafe(w.t); if (!t.trim()) continue; const [x0, y0, x1, y1] = w.b, hh = (y1 - y0) * k; if (hh <= 0) continue; try { const sz = Math.max(1, hh * .9), tw = hf.widthOfTextAtSize(t, sz); np.drawText(t, {x: x0 * k, y: ph - y1 * k + hh * .18, size: sz, font: hf, opacity: 0, xSkew: undefined, maxWidth: undefined, lineHeight: sz}); } catch (e) {} } }
     }
     onP && onP((i + 1) / pages.length);
   }
+  if (o.wm || o.pn || o.ts) await stampPdf(out, o);
   if (o.compress) await shrinkPdfImages(out, o.compressMax || 1800, o.compressQ || .72);
+  if (o.password) out.encrypt({userPassword: o.password, ownerPassword: o.password, permissions: {printing: 'highResolution', copying: true, modifying: true, annotating: true, fillingForms: true}}); // AES-256
   return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
+}
+async function stampPdf(doc, o) { // watermark, page numbers and date stamp as real text on every page (the page underneath stays as it is)
+  const {StandardFonts, rgb, degrees} = window.PDFLib, fB = await doc.embedFont(StandardFonts.HelveticaBold), pages = doc.getPages(), n = pages.length, wmT = o.wm ? pdfSafe(o.wmText || '') : '', tsT = o.ts ? pdfSafe(o.tsText || stampText()) : '';
+  if (o.wm && wmT) fB.widthOfTextAtSize(wmT, 10); // throws if a letter can't be drawn → caller falls back to the picture PDF
+  pages.forEach((pg, i) => {
+    const cb = pg.getCropBox(), a = ((pg.getRotation().angle || 0) % 360 + 360) % 360, W = a % 180 ? cb.height : cb.width, H = a % 180 ? cb.width : cb.height;
+    const P = (u, v) => a === 90 ? [cb.x + cb.width - v, cb.y + u] : a === 180 ? [cb.x + cb.width - u, cb.y + cb.height - v] : a === 270 ? [cb.x + v, cb.y + cb.height - u] : [cb.x + u, cb.y + v]; // upright (as seen) → page space
+    const text = (t, u, v, size, color, rot = 0, opacity = 1) => { const [x, y] = P(u, v); pg.drawText(t, {x, y, size, font: fB, color, opacity, rotate: degrees(rot + a)}); };
+    if (o.wm && wmT) { const fs = W / 16, tw = fB.widthOfTextAtSize(wmT, fs) + fs * 2.5, step = fs * 4, R = Math.hypot(W, H) / 2 + tw, th = 30 * Math.PI / 180, cx = W / 2, cy = H / 2; let row = 0;
+      for (let yy = -R; yy < R; yy += step, row++) for (let xx = -R; xx < R; xx += tw) { const lx = xx + (row % 2 ? tw / 2 : 0) - fB.widthOfTextAtSize(wmT, fs) / 2, ly = yy - fs * .35; // same tiled diagonal look as before
+        const u = cx + lx * Math.cos(th) - ly * Math.sin(th), v = cy + lx * Math.sin(th) + ly * Math.cos(th); if (u < -tw || u > W + tw || v < -tw || v > H + tw) continue; text(wmT, u, v, fs, rgb(.42, .44, .46), 30, o.wmOp || .15); } }
+    if (o.pn) { const t = `${i + 1} / ${n}`, fs = 9; text(t, W / 2 - fB.widthOfTextAtSize(t, fs) / 2, 10, fs, rgb(.43, .43, .43)); }
+    if (o.ts && tsT) { const fs = Math.max(8, W / 45), tw = fB.widthOfTextAtSize(tsT, fs), pad = fs * .9, bx = W - pad - tw - fs * .4, by = pad - fs * .3;
+      const [x0, y0] = P(bx, by); pg.drawRectangle({x: x0, y: y0, width: tw + fs * .8, height: fs * 1.4, color: rgb(1, 1, 1), opacity: .85, rotate: degrees(a)}); text(tsT, W - pad - tw, pad + fs * .1, fs, rgb(.75, .22, .17)); }
+  });
 }
 function a85(u) { // ASCII85 → bytes
   const out = []; let t = 0, n = 0;
@@ -6222,8 +6314,15 @@ async function shrinkPdfImages(doc, maxSide, q) { // Compress PDF: re-save overs
   }
   return n;
 }
+async function onlyFormAnnots(pages) { // can every note on these pages be made permanent while keeping the text? (form boxes: yes; sticky notes, stamps, drawings: not without a picture)
+  await loadScript(LIBS.pdflib); const {PDFDocument, PDFName} = window.PDFLib, seen = new Set();
+  for (const p of pages) { if (!keepable(p) || seen.has(p.src.id)) continue; seen.add(p.src.id); const b = await srcBytes(p.src.id); if (!b) return false; const sd = await PDFDocument.load(b, SRCPW.has(p.src.id) ? {password: SRCPW.get(p.src.id)} : {});
+    for (const pg of sd.getPages()) { const an = pg.node.Annots(); if (!an) continue; for (const r of an.asArray()) { const d = sd.context.lookup(r); const st = d && d.get && d.get(PDFName.of('Subtype')); if (st && st !== PDFName.of('Widget') && st !== PDFName.of('Link')) return false; } } }
+  return true;
+}
 async function buildPDF(pages, o, Q, onP) {
-  if (!o._pic && !o.flatten && !o.password && !o.wm && !o.ts && !o.pn && (o.pageSize === 'auto' || !o.pageSize || !SIZES[o.pageSize]) && pages.some(keepable)) { try {
+  if (o.flatten && pages.some(keepable)) { try { if (await onlyFormAnnots(pages)) return await buildPDFKeep(pages, o, Q, onP); } catch (e) { console.warn('flatten keep', e); } } // forms only → flatten and keep the text
+  if (!o._pic && !o.flatten && (o.pageSize === 'auto' || !o.pageSize || !SIZES[o.pageSize]) && pages.some(keepable)) { try {
       const keep = await buildPDFKeep(pages, o, Q, onP);
       if (!o.compress) return keep;
       if (pages.some(p => p.src && p.src.text)) return keep; // real text is never thrown away to save space
