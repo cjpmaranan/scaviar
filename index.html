@@ -3544,6 +3544,27 @@ const DEP = (x, y, w, h, o = {}) => Object.assign({t: 'ellipse', x, y, w, h, fil
 const DLN = (x, y, w, o = {}) => Object.assign({t: 'line', x, y, w, h: o.sw || 4, sw: o.sw || 4, color: '#1D1F24', rot: 0, op: 1}, o);
 const DIM = (x, y, w, h, o = {}) => Object.assign({t: 'image', x, y, w, h, src: '', r: 0, look: 'none', rot: 0, op: 1}, o);
 const DM8 = 'Montserrat';
+const DDECO = [
+  ['wave', 'Wave', '0 0 200 40', '<path fill="currentColor" d="M0 22C25 6 50 6 75 22s50 16 75 0 35-14 50-6v24H0z"/>'],
+  ['waves2', 'Double wave', '0 0 200 40', '<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 14c16-10 32-10 48 0s32 10 48 0 32-10 48 0 32 10 48 0M2 30c16-10 32-10 48 0s32 10 48 0 32-10 48 0 32 10 48 0"/>'],
+  ['blob1', 'Blob', '0 0 200 200', '<path fill="currentColor" d="M44 32c26-26 78-30 110-8s38 66 22 98-48 64-88 58-74-30-80-66 10-56 36-82z"/>'],
+  ['blob2', 'Blob 2', '0 0 200 200', '<path fill="currentColor" d="M100 12c30 0 46 22 66 40s28 52 12 78-46 58-82 56-64-26-76-58 0-62 22-84 28-32 58-32z"/>'],
+  ['brush', 'Brush stroke', '0 0 300 80', '<path fill="currentColor" d="M10 24c36-14 100-18 160-16s104 6 120 12c8 4 6 12-4 14-16 3-34 2-34 6 10 4 28 5 26 12-2 6-34 9-80 9-56 1-118 3-170-2-14-1-22-9-14-15 6-4 26-4 26-8-10-3-28-1-32-7-2-3 0-4 2-5z"/><path fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" d="M30 30c60-6 150-8 230-2M24 52c70-2 160-2 230 2"/>'],
+  ['scribble', 'Underline', '0 0 220 40', '<path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M6 26c40-10 90-14 140-12s58 4 66 6M30 34c40-6 90-8 150-4"/>'],
+  ['circle', 'Hand circle', '0 0 220 120', '<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M120 10C60 6 12 28 10 60s40 52 104 50 100-24 96-54S150 8 96 14"/>'],
+  ['arrow', 'Hand arrow', '0 0 200 120', '<path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M12 100C40 40 100 22 172 30M150 12l24 18-22 20"/>'],
+  ['sparkles', 'Sparkles', '0 0 120 120', '<path fill="currentColor" d="M60 6c4 24 14 34 38 38-24 4-34 14-38 38-4-24-14-34-38-38 24-4 34-14 38-38zM100 72c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16 10-2 14-6 16-16zM22 78c2 8 5 11 13 13-8 2-11 5-13 13-2-8-5-11-13-13 8-2 11-5 13-13z"/>'],
+  ['confetti', 'Confetti', '0 0 200 120', '<g fill="currentColor"><rect x="20" y="20" width="8" height="18" rx="2" transform="rotate(-30 24 29)"/><rect x="70" y="10" width="8" height="18" rx="2" transform="rotate(25 74 19)"/><circle cx="120" cy="30" r="6"/><rect x="160" y="18" width="8" height="18" rx="2" transform="rotate(60 164 27)"/><circle cx="40" cy="80" r="5"/><rect x="96" y="70" width="8" height="18" rx="2" transform="rotate(-50 100 79)"/><circle cx="150" cy="86" r="7"/><rect x="180" y="70" width="6" height="14" rx="2" transform="rotate(20 183 77)"/><circle cx="8" cy="50" r="4"/></g>'],
+  ['ribbon', 'Ribbon banner', '0 0 300 80', '<path fill="currentColor" d="M40 10h220v50H40z"/><path fill="currentColor" opacity=".7" d="M40 20H0l16 20L0 60h40zM260 20h40l-16 20 16 20h-40z"/><path fill="#000" opacity=".25" d="M40 60l14 12V60zM260 60l-14 12V60z"/>'],
+  ['seal', 'Seal badge', '0 0 200 200', '<path fill="currentColor" d="' + Array.from({length: 48}, (_, i) => { const a = i / 48 * Math.PI * 2, r = i % 2 ? 92 : 100; return (i ? 'L' : 'M') + (100 + Math.cos(a) * r).toFixed(1) + ' ' + (100 + Math.sin(a) * r).toFixed(1); }).join('') + 'z"/><circle cx="100" cy="100" r="74" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>'],
+  ['torn', 'Torn paper', '0 0 300 60', '<path fill="currentColor" d="M0 20l12-6 10 8 14-10 12 9 16-7 10 8 18-11 12 10 14-6 16 9 12-8 14 7 18-10 12 9 16-6 10 8 14-9 12 7 16-8 12 6V60H0z"/>'],
+  ['corners', 'Corner frame', '0 0 200 200', '<path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M10 50V10h40M150 10h40v40M190 150v40h-40M50 190H10v-40"/>'],
+  ['leaf', 'Leaf', '0 0 120 200', '<path fill="currentColor" d="M60 4C110 50 116 126 62 196 6 126 12 50 60 4z"/><path fill="none" stroke="#fff" stroke-width="2.5" opacity=".6" d="M61 30v160M61 80l-22-20M61 110l24-22M61 140l-24-20"/>'],
+  ['squiggle', 'Squiggle', '0 -6 220 76', '<path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M6 40c14-30 28-30 34 0s20 30 34 0 26-30 34 0 22 30 34 0 26-30 34 0 20 22 30 4"/>'],
+  ['dotsline', 'Dotted line', '0 0 300 20', '<g fill="currentColor">' + Array.from({length: 20}, (_, i) => `<circle cx="${8 + i * 15}" cy="10" r="4"/>`).join('') + '</g>'],
+  ['star4', 'Twinkle', '0 0 100 100', '<path fill="currentColor" d="M50 0c6 34 16 44 50 50-34 6-44 16-50 50-6-34-16-44-50-50 34-6 44-16 50-50z"/>'],
+  ['halfcircle', 'Half circle', '0 0 200 100', '<path fill="currentColor" d="M0 100a100 100 0 0 1 200 0z"/>'],
+  ['quote', 'Quote mark', '0 0 120 100', '<path fill="currentColor" d="M8 96V58C8 26 24 8 52 4v18C36 28 30 40 30 54h22v42zm60 0V58c0-32 16-50 44-54v18c-16 6-22 18-22 32h22v42z"/>']];
 const DSTYLES = [
   {n: 'Gold & ink', dark: '#1D1F24', light: '#FBF8F2', a: ['#C9A867', '#9C7A3C', '#E9DCC4'], head: 'Playfair Display', body: 'Montserrat'},
   {n: 'Coral pop', dark: '#2B2D42', light: '#FFF4EE', a: ['#FF6B5B', '#FFB547', '#5BC0BE'], head: 'Poppins', body: 'Poppins'},
@@ -3604,7 +3625,7 @@ const DTEMPLATES = [
     DTX('We apologize for the inconvenience. Thank you for your understanding.', 140, 1320, 960, 38, DM8, {weight: 500, lh: 1.45, color: '#4C5059'}),
     DTX('Building Administration', 100, 1560, 1040, 40, DM8, {weight: 700, color: '#9C7A3C'})]],
   ['Property for sale', 'portrait', {type: 'solid', c1: '#F4F4F1'}, [
-    DIM(0, 0, 1080, 820),
+    DIM(0, 0, 1080, 820, {ph: 'house'}),
     DRC(60, 740, 420, 120, {r: 18, fill: '#9C7A3C'}), DTX('For sale', 60, 769, 420, 52, DM8, {weight: 800, upper: true, ls: 120, color: '#FFFFFF'}),
     DTX('Modern 3-Bedroom House', 60, 915, 960, 66, DM8, {weight: 800, align: 'left'}),
     DTX('Quezon City  •  150 sqm  •  2-car garage', 60, 1010, 960, 34, DM8, {weight: 500, align: 'left', color: '#4C5059'}),
@@ -3620,11 +3641,11 @@ const DTEMPLATES = [
     ...[['Ensaymada', 85], ['Pandesal (6 pcs)', 60], ['Ube Cheese Roll', 95], ['Banana Loaf', 90]].flatMap(([n, p], i) => [DTX(n, 140, 1040 + i * 90, 700, 54, 'DM Serif Display', {color: '#F3E9D2', align: 'left'}), DTX(String(p), 840, 1046 + i * 90, 260, 46, DM8, {weight: 600, color: '#F3E9D2', align: 'right'})]),
     DTX('Open daily  7 AM – 9 PM', 100, 1560, 1040, 36, DM8, {weight: 500, color: '#C9A867'})]],
   ['Photo collage', 'post', {type: 'solid', c1: '#FFFFFF'}, [
-    DIM(20, 20, 510, 510, {r: 18}), DIM(550, 20, 510, 510, {r: 18}), DIM(20, 550, 510, 510, {r: 18}), DIM(550, 550, 510, 510, {r: 18}),
+    DIM(20, 20, 510, 510, {r: 18, ph: 'beach'}), DIM(550, 20, 510, 510, {r: 18, ph: 'morningcoffee'}), DIM(20, 550, 510, 510, {r: 18, ph: 'friends'}), DIM(550, 550, 510, 510, {r: 18, ph: 'road'}),
     DEP(350, 350, 380, 380, {fill: '#FFFFFF'}),
     DTX('Thank\nyou', 350, 420, 380, 120, 'Great Vibes', {color: '#9C7A3C', lh: 1})]],
   ['YouTube thumbnail', 'yt', {type: 'grad', c1: '#FFD23F', c2: '#FF7B54', angle: 135}, [
-    DIM(700, 0, 580, 720),
+    DIM(700, 0, 580, 720, {ph: 'laptop'}),
     DTX('5 tips', 60, 80, 620, 260, 'Bebas Neue', {color: '#1D1F24', align: 'left', lh: .9}),
     DTX('to save money every month', 60, 330, 600, 70, DM8, {weight: 800, color: '#FFFFFF', align: 'left', lh: 1.1, shadow: true}),
     DRC(60, 580, 180, 80, {r: 14}), DTX('NEW', 60, 593, 180, 44, DM8, {weight: 800, color: '#FFD23F'})]],
@@ -3659,7 +3680,7 @@ const DTEMPLATES = [
     DLN(1084, 1010, 420, {color: '#1D1F24', sw: 2}), DTX('December 18, 2026\nDate', 1084, 1030, 420, 32, DM8, {weight: 600, lh: 1.4}),
     DEP(797, 900, 160, 160, {fill: '#C9A867'}), DEP(817, 920, 120, 120, {fill: '', stroke: '#FFFDF7', sw: 4})]],
   ['Resume', 'letter', {type: 'solid', c1: '#FFFFFF'}, [
-    DRC(0, 0, 420, 1650, {fill: '#1F2A37'}), DIM(90, 90, 240, 240, {r: 120}),
+    DRC(0, 0, 420, 1650, {fill: '#1F2A37'}), DIM(90, 90, 240, 240, {r: 120, ph: 'man'}),
     DTX('Contact', 60, 400, 300, 30, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
     DTX('0917 123 4567\nname@email.com\nQuezon City', 60, 450, 320, 28, DM8, {weight: 500, color: '#FFFFFF', align: 'left', lh: 1.7}),
     DTX('Skills', 60, 650, 300, 30, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
@@ -3702,7 +3723,7 @@ const DTEMPLATES = [
     ...[['Wash, dry & fold (per kg)', '₱45'], ['Comforter', '₱250'], ['Curtains (per pc)', '₱120'], ['Barong / gown dry clean', '₱350'], ['Shoes cleaning', '₱300'], ['Express (same day)', '+₱100']].flatMap(([n, p], i) => [DTX(n, 80, 360 + i * 130, 700, 44, DM8, {weight: 600, align: 'left'}), DTX(p, 780, 360 + i * 130, 220, 48, DM8, {weight: 800, align: 'right', color: '#9C7A3C'}), DLN(80, 440 + i * 130, 920, {color: '#E2DCCF', sw: 2})]),
     DTX('Free pickup within 3 km • Open 8 AM – 8 PM', 80, 1210, 920, 32, DM8, {weight: 600, color: '#4C5059'})]],
   ['Open house', 'story', {type: 'solid', c1: '#F4F4F1'}, [
-    DIM(0, 0, 1080, 1100),
+    DIM(0, 0, 1080, 1100, {ph: 'living'}),
     DRC(0, 1000, 1080, 920, {fill: '#1D1F24'}),
     DTX('Open house', 80, 1080, 920, 130, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
     DTX('Sunday, Dec 28  •  10 AM – 4 PM', 80, 1240, 920, 46, DM8, {weight: 700, color: '#C9A867', align: 'left'}),
@@ -3738,7 +3759,7 @@ const DTEMPLATES = [
     DTX('Total', 600, 880, 300, 40, DM8, {weight: 800, align: 'right'}), DTX('₱8,550.00', 900, 880, 265, 40, DM8, {weight: 800, align: 'right', color: '#9C7A3C'}),
     DTX('Thank you for your business!', 80, 1450, 1115, 32, DM8, {weight: 600, color: '#4C5059'})]],
   ['New product', 'post', {type: 'solid', c1: '#F4EFE6'}, [
-    DIM(140, 120, 800, 620, {r: 28}),
+    DIM(140, 120, 800, 620, {r: 28, ph: 'coffee'}),
     DEP(800, 80, 210, 210, {fill: '#C8553D'}), DTX('NEW', 800, 150, 210, 62, 'Bebas Neue', {color: '#FFFFFF', ls: 80}),
     DTX('Meet our latest', 100, 790, 880, 40, DM8, {weight: 600, upper: true, ls: 260, color: '#8C6A43'}),
     DTX('Signature Blend', 100, 850, 880, 96, 'DM Serif Display', {color: '#2E2A24'}),
@@ -3761,7 +3782,7 @@ const DTEMPLATES = [
     DTX('1. Follow us   2. Like this post   3. Tag 3 friends', 100, 620, 880, 42, DM8, {weight: 700, color: '#FFFFFF', lh: 1.4}),
     DRC(290, 820, 500, 100, {r: 50, fill: '#FFFFFF'}), DTX('Ends Dec 31', 290, 846, 500, 44, DM8, {weight: 800, color: '#8A5CFF'})]],
   ['Today\'s special', 'post', {type: 'solid', c1: '#1D1F24'}, [
-    DIM(0, 0, 1080, 700),
+    DIM(0, 0, 1080, 700, {ph: 'meal'}),
     DEP(700, 560, 300, 300, {fill: '#FFC914'}), DTX('₱149', 700, 660, 300, 84, 'Anton', {color: '#1D1F24'}),
     DTX('Today\'s special', 80, 740, 640, 44, DM8, {weight: 700, upper: true, ls: 220, color: '#FFC914', align: 'left'}),
     DTX('Chicken Inasal', 80, 805, 600, 80, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
@@ -3772,7 +3793,7 @@ const DTEMPLATES = [
     DLN(440, 1060, 200, {color: '#E0B04B', sw: 5}), DTX('@yourpage', 90, 1110, 900, 38, DM8, {weight: 600, color: '#A3C9A8'})]],
   ['This or that', 'story', {type: 'solid', c1: '#FFF4EE'}, [
     DTX('This or that?', 60, 150, 960, 110, 'Poppins', {weight: 800, color: '#2B2D42'}),
-    DIM(80, 360, 440, 1100, {r: 36}), DIM(560, 360, 440, 1100, {r: 36}),
+    DIM(80, 360, 440, 1100, {r: 36, ph: 'blackcoffee'}), DIM(560, 360, 440, 1100, {r: 36, ph: 'tea'}),
     DEP(440, 820, 200, 200, {fill: '#FF6B5B'}), DTX('OR', 440, 880, 200, 70, 'Anton', {color: '#FFFFFF'}),
     DTX('Vote in the poll ↓', 60, 1560, 960, 50, DM8, {weight: 700, color: '#FF6B5B'})]],
   ['Countdown', 'story', {type: 'grad', c1: '#0E0B1F', c2: '#2A1B5C', angle: 180}, [
@@ -3791,7 +3812,7 @@ const DTEMPLATES = [
     ...[['General cleaning', 'from ₱800'], ['Freon recharge', 'from ₱1,500'], ['Repair & parts', 'free check-up'], ['Installation', 'from ₱2,500']].flatMap(([n, pr], i) => [DEP(90, 730 + i * 170, 60, 60, {fill: '#F4A259'}), DTX(n, 190, 730 + i * 170, 600, 50, DM8, {weight: 700, align: 'left'}), DTX(pr, 190, 790 + i * 170, 600, 36, DM8, {weight: 500, align: 'left', color: '#5A6270'})]),
     DRC(90, 1470, 1060, 170, {r: 24, fill: '#F4A259'}), DTX('Call or text 0917 123 4567', 90, 1520, 1060, 56, DM8, {weight: 800, color: '#0B2545'})]],
   ['Listing 3 photos', 'fb', {type: 'solid', c1: '#FFFFFF'}, [
-    DIM(0, 0, 700, 630), DIM(710, 0, 490, 310), DIM(710, 320, 490, 310),
+    DIM(0, 0, 700, 630, {ph: 'house2'}), DIM(710, 0, 490, 310, {ph: 'sofa'}), DIM(710, 320, 490, 310, {ph: 'minimal'}),
     DRC(30, 440, 640, 160, {r: 18, fill: '#1D1F24', op: .88}),
     DTX('₱8,900,000', 60, 460, 600, 60, DM8, {weight: 800, color: '#FFFFFF', align: 'left'}), DTX('3BR townhouse · Antipolo', 60, 535, 600, 34, DM8, {weight: 500, color: '#E9DCC4', align: 'left'})]],
   ['Product label', 'label', {type: 'solid', c1: '#FAF3EA'}, [
@@ -3830,7 +3851,7 @@ const DTEMPLATES = [
     DTX('Barangay San Isidro · January 15, 2027', 100, 720, 1960, 70, DM8, {weight: 800, color: '#1D1F24'}),
     DTX('Mula sa inyong Barangay Council', 100, 860, 1960, 50, DM8, {weight: 600, color: '#FFFFFF'})]],
   ['Graduation tarpaulin', 'tarp', {type: 'solid', c1: '#0B2545'}, [
-    DIM(120, 140, 640, 800, {r: 30}),
+    DIM(120, 140, 640, 800, {r: 30, ph: 'woman'}),
     DTX('Congratulations', 860, 170, 1200, 150, 'Great Vibes', {color: '#E6C766', align: 'left'}),
     DTX('JUAN DELA CRUZ', 860, 360, 1200, 150, 'Bebas Neue', {color: '#FFFFFF', align: 'left', ls: 40}),
     DTX('Bachelor of Science in Engineering', 860, 560, 1200, 56, DM8, {weight: 700, color: '#8DB8D8', align: 'left'}),
@@ -3838,7 +3859,7 @@ const DTEMPLATES = [
     DTX('🎓', 1880, 820, 200, 150, 'Onest')]],
   ['Debut 18th', 'tarp', {type: 'solid', c1: '#FFF6F4'}, [
     DEP(-200, -260, 900, 900, {fill: '#F3D1C6'}), DEP(1600, 600, 800, 800, {fill: '#F3D1C6'}),
-    DIM(1340, 130, 620, 820, {r: 310}),
+    DIM(1340, 130, 620, 820, {r: 310, ph: 'roses'}),
     DTX('Maria\'s', 140, 220, 1150, 180, 'Great Vibes', {color: '#B5523B', align: 'left'}),
     DTX('18th Birthday', 140, 420, 1150, 150, 'Playfair Display', {weight: 700, color: '#3C2A2E', align: 'left'}),
     DTX('January 9, 2027 · 6 PM · The Garden Hall', 140, 640, 1150, 56, DM8, {weight: 600, color: '#B5523B', align: 'left'})]],
@@ -3874,14 +3895,14 @@ const DTEMPLATES = [
     DTX('Three things to remember', 120, 100, 1680, 86, 'DM Serif Display', {align: 'left'}),
     ...[['01', 'Save energy', 'Clean filters monthly to cut power use by up to 15%.'], ['02', 'Schedule early', 'Book maintenance before summer to avoid the rush.'], ['03', 'Track costs', 'Log every repair so budgets are easy to plan.']].flatMap(([n, t, d], i) => [DRC(120 + i * 570, 300, 530, 620, {r: 28, fill: ['#F4EFE6', '#E9DCC4', '#F4EFE6'][i]}), DTX(n, 170 + i * 570, 350, 430, 90, 'Anton', {color: '#9C7A3C', align: 'left'}), DTX(t, 170 + i * 570, 500, 430, 54, DM8, {weight: 800, align: 'left'}), DTX(d, 170 + i * 570, 600, 430, 36, DM8, {weight: 500, align: 'left', color: '#4C5059', lh: 1.45})])]],
   ['Vlog thumbnail', 'yt', {type: 'solid', c1: '#111114'}, [
-    DIM(560, 0, 720, 720),
+    DIM(560, 0, 720, 720, {ph: 'road'}),
     DRC(0, 0, 640, 720, {fill: '#111114'}),
     DTX('I TRIED', 50, 120, 600, 130, 'Anton', {color: '#FFFFFF', align: 'left'}),
     DTX('EVERY', 50, 250, 600, 130, 'Anton', {color: '#FFC914', align: 'left'}),
     DTX('UBE DESSERT', 50, 395, 580, 108, 'Anton', {color: '#FFFFFF', align: 'left'}),
     DRC(50, 560, 280, 80, {r: 14, fill: '#EE4266'}), DTX('in Manila', 50, 578, 280, 42, DM8, {weight: 800, color: '#FFFFFF'})]],
   ['Recipe pin', 'pin', {type: 'solid', c1: '#FAF3EA'}, [
-    DIM(0, 0, 1000, 820),
+    DIM(0, 0, 1000, 820, {ph: 'salad'}),
     DRC(60, 740, 880, 640, {r: 30, fill: '#FFFFFF'}),
     DTX('Easy 30-minute', 60, 800, 880, 44, DM8, {weight: 700, upper: true, ls: 240, color: '#C8553D'}),
     DTX('Chicken Adobo', 60, 870, 880, 110, 'DM Serif Display', {color: '#3B2418'}),
@@ -3903,6 +3924,50 @@ const DTCAT = {Social: ['Big sale', 'Quote post', 'Photo collage', 'Quote card',
   Print: ['Notice', 'Café menu', 'Certificate', 'Resume', 'Invoice', 'Letterhead', 'Meeting agenda', 'Holiday schedule', 'Services flyer', 'Thank you card', 'Event poster', 'Product label'],
   School: ['Class schedule', 'Certificate', 'Graduation tarpaulin', '3 key points', 'Section slide'],
   Slides: ['Presentation title', 'Section slide', '3 key points', 'Class schedule', 'YouTube thumbnail', 'Vlog thumbnail', 'Recipe pin']};
+/* Premium finish for the base templates: paper/grain/pattern textures + hand-drawn decorations */
+const DDC = (name, x, y, w, color, o = {}) => { const d = DDECO.find(q => q[0] === name), [, , W0, H0] = d[2].split(' ').map(Number); return DIM(x, y, w, w * H0 / W0, Object.assign({src: dDecoSrc(d, color), fit: 'contain', svg: {set: 'dc', name, color}}, o)); };
+const DPOLISH = {
+  'Big sale': [{kind: 'halftone', op: 16}, ['sparkles', 860, 50, 170, '#FFD23F'], ['confetti', 40, 860, 280, '#FFD23F', {op: .85}]],
+  'Birthday invite': [{kind: 'confetti', op: 28}, ['star4', 900, 250, 100, '#FFB84D'], ['sparkles', 60, 1560, 170, '#FF8FAB']],
+  'Save the date': [{kind: 'paper', op: 45}, ['leaf', 70, 1690, 150, '#C9A867', {op: .45, rot: -25}], ['leaf', 1280, 110, 150, '#C9A867', {op: .45, rot: 155}]],
+  'Quote post': [{kind: 'grain', op: 35}],
+  'Café menu': [{kind: 'paper', op: 22}],
+  'YouTube thumbnail': [{kind: 'halftone', op: 18}],
+  'Announcement': [{kind: 'grain', op: 35}],
+  'Merry Christmas': [{kind: 'grain', op: 30}, ['sparkles', 60, 60, 150, '#E8C26A'], ['sparkles', 870, 860, 150, '#E8C26A']],
+  'Happy New Year': [{kind: 'rays', op: 7}],
+  'Certificate': [{kind: 'paper', op: 40}],
+  'We are hiring': [{kind: 'halftone', op: 14}],
+  'Wedding invitation': [{kind: 'paper', op: 45}, ['leaf', 60, 1720, 140, '#B9A06A', {op: .4, rot: -30}], ['leaf', 1300, 90, 140, '#B9A06A', {op: .4, rot: 150}]],
+  'Event poster': [{kind: 'grain', op: 40}],
+  'Price list': [{kind: 'paper', op: 40}],
+  'Thank you card': [{kind: 'paper', op: 40}, ['sparkles', 905, 30, 110, '#E8A598']],
+  'Quote card': [{kind: 'grain', op: 30}],
+  'Facebook cover': [{kind: 'waves', op: 12}],
+  'Flash sale story': [{kind: 'grain', op: 30}],
+  'Customer review': [{kind: 'dots', op: 22, col: '#E8A598'}],
+  'Giveaway': [{kind: 'confetti', op: 30}],
+  'Today\'s special': [{kind: 'grain', op: 25}],
+  'Motivation': [{kind: 'grain', op: 30}],
+  'This or that': [{kind: 'dots', op: 22, col: '#FF6B5B'}],
+  'Countdown': [{kind: 'grain', op: 30}, ['sparkles', 80, 170, 160, '#B49CFF']],
+  'Coffee menu story': [{kind: 'paper', op: 45}],
+  'Product label': [{kind: 'kraft', op: 40}],
+  'Event ticket': [{kind: 'grain', op: 30}],
+  'Gift certificate': [{kind: 'paper', op: 40}],
+  'Fiesta tarpaulin': [{kind: 'halftone', op: 16}, ['confetti', 60, 760, 320, '#FFFFFF', {op: .6}], ['confetti', 1780, 60, 320, '#FFFFFF', {op: .6}]],
+  'Graduation tarpaulin': [{kind: 'grain', op: 25}, ['sparkles', 1930, 70, 170, '#E8C26A']],
+  'Debut 18th': [{kind: 'paper', op: 35}, ['sparkles', 1960, 60, 150, '#E8A598']],
+  'Christening invite': [{kind: 'paper', op: 35}, ['star4', 1270, 150, 110, '#9DB8D9']],
+  'Valentine\'s post': [{kind: 'dots', op: 16, col: '#FF6B81'}],
+  'Class schedule': [{kind: 'grid', op: 18}],
+  'Section slide': [{kind: 'grain', op: 30}],
+  '5 quick tips': [{kind: 'dots', op: 10}],
+  'Vlog thumbnail': [{kind: 'grain', op: 30}],
+  'Recipe pin': [{kind: 'paper', op: 40}],
+  'New product': [{kind: 'paper', op: 35}],
+  'Presentation title': [{kind: 'paper', op: 30}]};
+for (const T of DTEMPLATES) { const P = DPOLISH[T[0]]; if (!P) continue; const [tex, ...deco] = P; if (tex) T[2] = Object.assign({}, T[2], {tex}); for (const [n, x, y, w, c, o] of deco) T[3].push(DDC(n, x, y, w, c, o)); }
 const DTBASE = DTEMPLATES.length;
 DTEMPLATES.slice().forEach((t, i) => { for (let k = 1; k <= 3; k++) { const st = DSTYLES[(i * 5 + k * 4) % DSTYLES.length]; DTEMPLATES.push([t[0], t[1], t[2], t[3], st]); } }); // each design in 3 curated colour + font styles
 const dTCats = t => Object.keys(DTCAT).filter(c => DTCAT[c].includes(t[0]));
@@ -3959,10 +4024,13 @@ function dPolyPath(c, kind, w, hh) { // shapes drawn inside a w×hh box centred 
 }
 const DS = {D: null, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null, vk: 1, lastTap: 0};
 let duid = 1; const did = () => 'e' + Date.now().toString(36) + (duid++);
+const WMPH = {house: '0/0f/White_house_%28Unsplash%29.jpg', house2: 'b/b4/White-house-spring_%28Unsplash%29.jpg', living: 'b/b3/Furnished_living_room._%28Unsplash%29.jpg', sofa: '0/02/Cozy_interior_with_a_sofa_%28Unsplash%29.jpg', minimal: '1/1f/White_minimal_interior_%28Unsplash%29.jpg', beach: 'b/bd/Sunset_over_beach_%28Unsplash%29.jpg', coffee: '7/71/Coffee_%28Unsplash%29.jpg', blackcoffee: '1/1b/Black_coffee_cup_%28Unsplash%29.jpg', morningcoffee: '6/6c/Morning_coffee_%28Unsplash%29.jpg', tea: 'c/c7/Tea_cup_%28Unsplash%29.jpg', meal: '9/9c/Adam_Jaime_2016-08-04_%28Unsplash%29.jpg', salad: '3/3a/Brooke_Lark_2017-03-27_%28Unsplash%29.jpg', pasta: 'e/e8/Food_cutlery_and_beer_%28Unsplash%29.jpg', friends: '4/40/Coffee_and_Friends_%28Unsplash%29.jpg', road: 'b/b6/Roadtrip_%28Unsplash%29.jpg', laptop: '7/73/Woman_with_a_MacBook_on_a_sofa_%28Unsplash%29.jpg', man: '9/91/Portrait_of_a_man_%28Unsplash%29.jpg', woman: '1/16/Brunette_woman_portrait_%28Unsplash%29.jpg', roses: 'c/c4/Roses_Portrait_%28Unsplash%29.jpg', flowers: '2/2e/Flowers_%28Unsplash%29.jpg'};
+const wmPh = (k, w) => WMPH[k] ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${WMPH[k]}/${w}px-${WMPH[k].split('/')[2]}` : ''; // free CC0 photos (Wikimedia Commons, from Unsplash)
+function dPhFill(D, w) { for (const pg of D.pages) for (const e of pg.els) if (e.t === 'image' && e.ph && (!e.src || e.src.startsWith('https://upload.wikimedia.org/'))) e.src = wmPh(e.ph, w); return D; }
 function dNew(sizeKey, tpl) {
   const [label, W, H] = DSIZES[sizeKey], T = tpl ? JSON.parse(JSON.stringify(tpl)) : null;
   if (T && T[4]) { const D = dNew(sizeKey, T.slice(0, 4)); D.name = T[0]; dRestyle(D, T[4], true); return D; }
-  return dLink({id: 'd' + Date.now().toString(36), name: T ? T[0] : label, size: sizeKey, W, H, pages: [{bg: T ? T[2] : {type: 'solid', c1: '#FFFFFF'}, els: (T ? T[3] : []).map(e => Object.assign(e, {id: did()}))}], pi: 0, at: Date.now()});
+  return dPhFill(dLink({id: 'd' + Date.now().toString(36), name: T ? T[0] : label, size: sizeKey, W, H, pages: [{bg: T ? T[2] : {type: 'solid', c1: '#FFFFFF'}, els: (T ? T[3] : []).map(e => Object.assign(e, {id: did()}))}], pi: 0, at: Date.now()}), 1280);
 }
 function dLink(D) { // D.bg / D.els always point at the page being edited
   if (!D.pages) D.pages = [{bg: D.bg || {type: 'solid', c1: '#FFFFFF'}, els: D.els || []}];
@@ -3997,7 +4065,7 @@ const DIMG = {};
 const dKey = (src, look) => src.length + ':' + src.slice(-48) + ':' + (look || 'none');
 function dImgP(src, look) {
   const k = dKey(src, look);
-  if (!DIMG[k]) { const rec = DIMG[k] = {}; rec.p = new Promise(res => { const im = new Image(); im.onload = () => { rec.c = look && look !== 'none' ? phDevelop(im, Object.assign({}, PDEF, {look}), document.createElement('canvas')) : im; res(rec.c); }; im.onerror = () => res(null); im.src = src; }); rec.p.then(() => DS.D && dRender()); }
+  if (!DIMG[k]) { const rec = DIMG[k] = {}; rec.p = new Promise(res => { const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => { rec.c = look && look !== 'none' ? phDevelop(im, Object.assign({}, PDEF, {look}), document.createElement('canvas')) : im; res(rec.c); }; im.onerror = () => res(null); im.src = src; }); rec.p.then(() => DS.D && dRender()); }
   return DIMG[k].p;
 }
 const dImg = (src, look) => { if (!src) return null; const k = dKey(src, look); if (!DIMG[k]) dImgP(src, look); return DIMG[k].c || null; };
@@ -4010,6 +4078,7 @@ function dDraw(c, D, k, opt = {}) {
   const A = opt.anim; if (A && A.kind === 'zoom') { const z = 1.12 - .12 * Math.min(1, A.t / A.len); c.translate(D.W / 2, D.H / 2); c.scale(z, z); c.translate(-D.W / 2, -D.H / 2); } // slow zoom (Ken Burns)
   if (!opt.noBg) c.fillRect(0, 0, D.W, D.H);
   if (!opt.noBg && b.type === 'image' && b.src) { const im = dImg(b.src, b.look); if (im) dCover(c, im, 0, 0, D.W, D.H); if (b.dim) { c.fillStyle = `rgba(0,0,0,${b.dim / 100})`; c.fillRect(0, 0, D.W, D.H); } }
+  if (!opt.noBg && b.tex) dTexture(c, D, b);
   const vis = A ? D.els.filter(e => !e.hide) : null;
   for (let e of D.els) {
     if (e.hide) continue; dTextH(e);
@@ -4211,6 +4280,7 @@ function dPanel() {
       sh('Ring', '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       ...DPOLYS.map(([k, l]) => { const c2 = document.createElement('canvas'); c2.width = c2.height = 80; const x2 = c2.getContext('2d'); x2.translate(40, 40); dPolyPath(x2, k, 56, k === 'arrowR' || k === 'ribbon' ? 34 : 56); x2.fillStyle = '#E4C98E'; x2.fill(); const b = h('button', {class: 'dshp', 'aria-label': l, onclick: () => dAdd({t: 'poly', kind: k, x: cx, y: k === 'arrowR' || k === 'ribbon' ? (H - m * .6) / 2 : cy, w: m, h: k === 'arrowR' || k === 'ribbon' ? m * .6 : m, fill: '#9C7A3C', stroke: '', sw: 0, rot: 0, op: 1})}, c2, h('span', {}, l)); return b; })),
       h('p', {class: 'dhint'}, 'Graphics'), gfxBrowser(dAddGfx, true),
+      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Decorations'), h('div', {class: 'phstrip'}, DDECO.map(d => h('button', {class: 'dshp', 'aria-label': d[1], onclick: () => dAddDeco(d), html: `<img src="${dDecoSrc(d, '#E4C377')}" alt="" style="width:40px;height:34px;object-fit:contain"><span>${d[1]}</span>`}))),
       h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Photo grids'),
       h('div', {class: 'phstrip'}, DGRIDS.map(([name, cells]) => h('button', {class: 'dshp', 'aria-label': name, onclick: () => dAddGrid(cells), html: `<svg viewBox="0 0 40 40">${cells.map(([cx, cy, cw, ch]) => `<rect x="${4 + cx * 32 + 1}" y="${4 + cy * 32 + 1}" width="${cw * 32 - 2}" height="${ch * 32 - 2}" rx="2" fill="currentColor"/>`).join('')}</svg><span>${name}</span>`}))),
       h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Frames — drop a photo into a shape'),
@@ -4228,7 +4298,11 @@ function dPanel() {
       h('div', {class: 'phstrip dsw'}, DGRADS.map(([a, z, ang]) => h('button', {class: 'swt grad' + (b.type === 'grad' && b.c1 === a && b.c2 === z ? ' on' : ''), style: `background:linear-gradient(${ang}deg,${a},${z})`, 'aria-label': 'Gradient', onclick: () => { dPush(); dSetBg(D, {type: 'grad', c1: a, c2: z, angle: ang}); dRender(); dPanel(); }}))),
       h('div', {class: 'phrow'}, dChip('Photo background', () => dPickImage(src => { dPush(); dSetBg(D, {type: 'image', src, c1: '#000000', dim: 0}); dRender(); dPanel(); }), {icon: 'photo'}),
         b.type === 'grad' ? dChip('Flip gradient', () => { dPush(); b.angle = ((b.angle ?? 180) + 180) % 360; dRender(); }, {icon: 'rotr'}) : null),
-      b.type === 'image' ? dSlider('Darken', () => b.dim || 0, v => b.dim = v, 0, 80) : null);
+      b.type === 'image' ? dSlider('Darken', () => b.dim || 0, v => b.dim = v, 0, 80) : null,
+      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Texture & pattern'),
+      h('div', {class: 'phstrip'}, [['', 'None'], ...DTEX].map(([k, l]) => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#2A2C33'; x.fillRect(0, 0, 64, 64); if (k) dTexture(x, {W: 64, H: 64}, {c1: '#2A2C33', tex: {kind: k, op: 70, col: '#E4C377'}});
+        return h('button', {class: 'dshp' + ((b.tex && b.tex.kind || '') === k ? ' on' : ''), onclick: () => { dPush(); b.tex = k ? Object.assign({op: 35}, b.tex || {}, {kind: k}) : null; dRender(); dPanel(); }}, h('img', {src: cv.toDataURL(), alt: '', style: 'width:40px;height:40px;border-radius:8px'}), h('span', {}, l)); })),
+      b.tex ? dSlider('Strength', () => b.tex.op ?? 35, v => b.tex.op = v, 5, 100) : null, b.tex ? h('div', {}, h('p', {class: 'dhint'}, 'Pattern colour'), dSwatches(() => b.tex.col || '', v => { b.tex.col = v || ''; }, true)) : null);
   } else if (DS.tab === 'layers') {
     const L = h('div', {class: 'dlayers'});
     if (!D.els.length) L.append(h('p', {class: 'dhint'}, 'Nothing on this page yet.'));
@@ -4362,7 +4436,8 @@ function dRestyle(D, st, quiet) {
   sat.forEach((c, i) => map[c] = st.a[i % st.a.length]);
   for (const c of Object.keys(W)) if (NEUTRAL(c)) { const L = dLum(c); map[c] = L < .12 ? st.dark : L > .7 ? st.light : dMix(st.dark, st.light, Math.min(.85, Math.max(.15, L * 1.4))); }
   const sw = c => c && map[c.toUpperCase()] || c;
-  for (const pg of D.pages) { const b = pg.bg || {}; if (b.c1) b.c1 = sw(b.c1); if (b.c2) b.c2 = sw(b.c2);
+  for (const pg of D.pages) { const b = pg.bg || {}; if (b.c1) b.c1 = sw(b.c1); if (b.c2) b.c2 = sw(b.c2); if (b.tex && b.tex.col) b.tex = Object.assign({}, b.tex, {col: sw(b.tex.col)});
+    for (const e of pg.els) if (e.svg && e.svg.set === 'dc') { e.svg = Object.assign({}, e.svg, {color: st.a[st.a.length > 1 ? 1 : 0]}); e.src = dDecoSrc(DDECO.find(d => d[0] === e.svg.name), e.svg.color); }
     const tx = pg.els.filter(e => e.t === 'text'), sizes = tx.map(e => e.size).sort((a, b) => b - a), med = sizes[sizes.length >> 1] || 0, cut = Math.max(sizes[Math.max(0, Math.ceil(sizes.length / 3) - 1)] || 0, med * 1.3);
     for (const e of pg.els) { if (e.fill) e.fill = sw(e.fill); if (e.stroke) e.stroke = sw(e.stroke); if (e.fxc) e.fxc = sw(e.fxc); if (e.color) e.color = sw(e.color);
       if (e.t === 'text' && !/Great Vibes|Caveat/.test(e.font)) { const f0 = e.font; e.font = e.size >= cut ? st.head : st.body; if (e.font !== f0) dKeepFit(e, f0); } }
@@ -4466,6 +4541,37 @@ async function stockAdd(it) {
 }
 function dAddGfx(it) { const D = DS.D, z = Math.min(D.W, D.H) * (it.set === 'tb' ? .22 : .3), c = it.set === 'tb' ? (dLum((D.bg && D.bg.c1) || '#FFFFFF') < .35 ? '#FFFFFF' : '#1D1F24') : null;
   dAdd(DIM((D.W - z) / 2, (D.H - z) / 2, z, z * it.H / it.W, {src: gfxSrc(it.set, it.body, it.W, it.H, c), fit: 'contain', svg: {set: it.set, name: it.name, body: it.body, W: it.W, H: it.H, color: c}})); }
+/* Textures & patterns (made on the phone, so they work offline and print sharp) */
+const DTEX = [['paper', 'Paper'], ['grain', 'Film grain'], ['linen', 'Linen'], ['kraft', 'Kraft'], ['halftone', 'Halftone'], ['dots', 'Polka dots'], ['grid', 'Grid'], ['stripes', 'Stripes'], ['waves', 'Waves'], ['terrazzo', 'Terrazzo'], ['confetti', 'Confetti'], ['rays', 'Sun rays']];
+const DTEXC = {};
+function dTexTile(kind, col, S) { // one tile (S px) of a pattern, cached
+  const key = kind + col + S; if (DTEXC[key]) return DTEXC[key];
+  const t = document.createElement('canvas'); t.width = t.height = S; const x = t.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = x.strokeStyle = col;
+  if (kind === 'paper' || kind === 'grain' || kind === 'kraft') { const id = x.createImageData(S, S), d = id.data, [r, g, b] = dRGB(col) || [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { const n = rnd(); d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = kind === 'grain' ? n * 120 : n * 60; } x.putImageData(id, 0, 0);
+    if (kind !== 'grain') { x.globalAlpha = .18; x.lineWidth = S / 400; for (let i = 0; i < 70; i++) { const x0 = rnd() * S, y0 = rnd() * S, a = rnd() * Math.PI, l = S * (.02 + rnd() * .05); x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(x0 + Math.cos(a) * l / 2 + rnd() * 4, y0 + Math.sin(a) * l / 2, x0 + Math.cos(a) * l, y0 + Math.sin(a) * l); x.stroke(); } } }
+  else if (kind === 'linen') { x.globalAlpha = .5; x.lineWidth = 1; for (let i = 0; i < S; i += 3) { x.globalAlpha = .15 + rnd() * .35; x.beginPath(); x.moveTo(0, i + .5); x.lineTo(S, i + .5); x.stroke(); x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, S); x.stroke(); } }
+  else if (kind === 'halftone') { const n = 16, st = S / n; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const r = st * .48 * (j / n); x.beginPath(); x.arc(i * st + (j % 2 ? st / 2 : 0), j * st, r, 0, Math.PI * 2); x.fill(); } }
+  else if (kind === 'dots') { const st = S / 6; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { x.beginPath(); x.arc(i * st + st / 2 + (j % 2 ? st / 2 : 0), j * st + st / 2, st * .12, 0, Math.PI * 2); x.fill(); } }
+  else if (kind === 'grid') { x.lineWidth = Math.max(2, S / 150); const st = S / 8; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * st, 0); x.lineTo(i * st, S); x.stroke(); x.beginPath(); x.moveTo(0, i * st); x.lineTo(S, i * st); x.stroke(); } }
+  else if (kind === 'stripes') { x.lineWidth = S / 14; for (let i = -S; i <= S; i += S / 4) { x.beginPath(); x.moveTo(i - S / 4, -S / 4); x.lineTo(i + S * 1.25, S * 1.25); x.stroke(); } }
+  else if (kind === 'waves') { x.lineWidth = S / 90; const st = S / 6; for (let j = 0; j < 7; j++) { x.beginPath(); for (let i = 0; i <= S; i += 4) { const y = j * st + Math.sin(i / S * Math.PI * 4) * st * .22; i ? x.lineTo(i, y) : x.moveTo(i, y); } x.stroke(); } }
+  else if (kind === 'terrazzo') { for (let i = 0; i < 46; i++) { const cx = rnd() * S, cy = rnd() * S, r = S * (.008 + rnd() * .03), n = 5 + (rnd() * 3 | 0); x.globalAlpha = .4 + rnd() * .6; x.beginPath(); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, rr = r * (.6 + rnd() * .6); k ? x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.fill(); } }
+  else if (kind === 'confetti') { for (let i = 0; i < 40; i++) { const cx = rnd() * S, cy = rnd() * S, w = S * .02, hh = S * .045; x.globalAlpha = .55 + rnd() * .45; x.save(); x.translate(cx, cy); x.rotate(rnd() * Math.PI); if (i % 3) x.fillRect(-w / 2, -hh / 2, w, hh); else { x.beginPath(); x.arc(0, 0, w * .7, 0, Math.PI * 2); x.fill(); } x.restore(); } }
+  return DTEXC[key] = t;
+}
+function dTexture(c, D, b) {
+  const T = b.tex, back = b.type === 'grad' ? dMix(b.c1, b.c2 || b.c1, .5) : b.c1 || '#FFFFFF', col = T.col || (T.kind === 'kraft' ? '#5A3E22' : dLum(back) < .35 ? '#FFFFFF' : '#1D1F24'), S = Math.round(Math.max(D.W, D.H) / (['paper', 'grain', 'linen', 'kraft'].includes(T.kind) ? 2 : 3));
+  c.save(); c.globalAlpha = (T.op ?? 40) / 100;
+  if (T.kind === 'halftone') { c.fillStyle = col; const st = Math.max(D.W, D.H) / 34; for (let y = 0; y < D.H + st; y += st) for (let x = 0, k = 0; x < D.W + st; x += st, k++) { const f = Math.max(0, 1 - Math.hypot(x / D.W, y / D.H) / 1.15), r = st * .5 * f; if (r > .3) { c.beginPath(); c.arc(x + (Math.round(y / st) % 2 ? st / 2 : 0), y, r, 0, Math.PI * 2); c.fill(); } } }
+  else if (T.kind === 'rays') { c.translate(D.W / 2, D.H / 2); c.fillStyle = col; const R = Math.hypot(D.W, D.H); for (let i = 0; i < 24; i++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * Math.PI / 12, i * Math.PI / 12 + Math.PI / 24); c.closePath(); c.fill(); } }
+  else { if (T.kind === 'kraft') { c.globalAlpha = 1; c.fillStyle = 'rgba(176,132,82,' + (T.op ?? 40) / 140 + ')'; c.fillRect(0, 0, D.W, D.H); c.globalAlpha = (T.op ?? 40) / 100; } const tile = dTexTile(T.kind, col, S), pat = c.createPattern(tile, 'repeat'); c.fillStyle = pat; c.fillRect(0, 0, D.W, D.H); }
+  c.restore();
+}
+/* Decorations: hand-made vector shapes, recolourable (currentColor) */
+function dDecoSrc(d, color) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d[2]}" width="600" color="${color}">${d[3]}</svg>`); }
+function dAddDeco(d) { const D = DS.D, [, , , W0, H0] = [0, 0, 0, ...d[2].split(' ').slice(2).map(Number)], z = Math.min(D.W, D.H) * .45, w = z, hh = z * H0 / W0, col = (BRAND.colors || []).find(c => !NEUTRAL(c)) || '#C9A867';
+  dAdd(DIM((D.W - w) / 2, (D.H - hh) / 2, w, hh, {src: dDecoSrc(d, col), fit: 'contain', svg: {set: 'dc', name: d[0], color: col}})); }
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
@@ -4480,7 +4586,7 @@ function dSelPanel(box, s) {
   if (sub === 'opacity') area.append(dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
   if (sub === 'corner') area.append(dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
   if (sub === 'toutline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.osw) s.osw = 6; }, true), dSlider('Thickness', () => s.osw || 0, v => s.osw = v, 0, 25));
-  if (sub === 'svgc') area.append(dSwatches(() => s.svg.color, v => { s.svg.color = v || '#1D1F24'; s.src = gfxSrc('tb', s.svg.body, s.svg.W, s.svg.H, s.svg.color); }, false));
+  if (sub === 'svgc') area.append(dSwatches(() => s.svg.color, v => { s.svg.color = v || '#1D1F24'; s.src = s.svg.set === 'dc' ? dDecoSrc(DDECO.find(d => d[0] === s.svg.name), s.svg.color) : gfxSrc('tb', s.svg.body, s.svg.W, s.svg.H, s.svg.color); }, false));
   if (sub === 'grad') { area.append(h('p', {class: 'dhint'}, 'Second colour (tap the first to turn gradient off)'), dSwatches(() => s.fill2 || '', v => { s.fill2 = v || ''; }, true),
       h('div', {class: 'phstrip'}, [[90, '↓'], [0, '→'], [135, '↘'], [45, '↗']].map(([g, l]) => dChip(l, () => { dPush(); s.gang = g; if (!s.fill2) s.fill2 = dMix(s.fill || '#1D1F24', '#FFFFFF', .55); dRender(); dPanel(); }, {on: s.fill2 && (s.gang == null ? 135 : s.gang) === g})))); }
   if (sub === 'frame') area.append(h('div', {class: 'phstrip'}, [['', 'Rounded'], ['circle', 'Circle'], ['heart', 'Heart'], ['star5', 'Star'], ['arch', 'Arch'], ['blob', 'Blob'], ['hexagon', 'Hexagon'], ['diamond', 'Diamond']].map(([k, l]) => dChip(l, () => { dPush(); s.mask = k; if (k && k !== 'arch' && k !== 'blob' && Math.abs(s.w - s.h) > 2) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); }, {on: (s.mask || '') === k}))));
@@ -4496,7 +4602,7 @@ function dSelPanel(box, s) {
   if (s.t === 'icon' || s.t === 'path') chips.push(subChip('color', 'Colour', 'palette'));
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
-  if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' ? subChip('svgc', 'Colour', 'palette') : null, dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
+  if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' || s.svg.set === 'dc' ? subChip('svgc', 'Colour', 'palette') : null, dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
   else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src ? dChip('Remove background', async () => { busy('Removing the background…'); try { const r = await dCutout(s.src); busy(false); if (!r) return toast('Works best on a plain wall or sheet behind the subject', 3200); dPush(); s.src = r; s.look = 'none'; dRender(); dPanel(); toast('Background removed — tap Undo to bring it back'); } catch (e) { busy(false); toast(e.message); } }, {icon: 'magic'}) : null,
@@ -4515,7 +4621,7 @@ const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es =>
 function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
   const [, W, H] = DSIZES[t[1]], c = document.createElement('canvas'), k = size * 2 / Math.max(W, H);
   c.width = Math.round(W * k); c.height = Math.round(H * k);
-  const draw = () => dDraw(c.getContext('2d'), dNew(t[1], t), k); c._draw = () => { draw(); dFonts().then(draw); };
+  const D0 = dPhFill(dNew(t[1], t), 500), draw = () => dDraw(c.getContext('2d'), D0, k); c._draw = () => { draw(); dFonts().then(draw); };
   if (dTplIO) dTplIO.observe(c); else c._draw();
   return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]), t[4] ? h('small', {class: 'dtst'}, t[4].n) : null);
 }
