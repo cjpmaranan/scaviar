@@ -6217,7 +6217,7 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
       const st = tc.styles && tc.styles[t.fontName], fam = st && st.fontFamily || 'sans-serif', bold = /bold|black|heavy/i.test(t.fontName + ' ' + fam) ? 700 : 400; // split the run by real glyph widths (digits, letters and spaces differ)
       MX.font = `${bold} 100px ${/serif/i.test(fam) && !/sans/i.test(fam) ? 'Times New Roman,serif' : /mono/i.test(fam) ? 'Courier New,monospace' : 'Helvetica,Arial,sans-serif'}`;
       const full = MX.measureText(t.str).width || 1, k = tw / full, parts = t.str.split(/(\s+)/); let pre = '';
-      for (const w of parts) { const a = MX.measureText(pre).width * k, b2 = MX.measureText(pre + w).width * k; if (w.trim()) words.push({t: w, b: [Math.round(x0 + a), Math.round(yb - fh * .8), Math.round(x0 + b2), Math.round(yb + fh * .2)]}); pre += w; } }
+      for (const w of parts) { const a = MX.measureText(pre).width * k, b2 = MX.measureText(pre + w).width * k; if (w.trim()) words.push({t: w, b: [Math.round(x0 + a), Math.round(yb - fh * .8), Math.round(x0 + b2), Math.round(yb + fh * .2)], bold: bold === 700}); pre += w; } }
     // rebuild reading order: rows by baseline, left to right
     lines.sort((a, b) => Math.abs(a.y - b.y) < a.h * .5 ? a.x - b.x : a.y - b.y);
     let text = '', lastY = null, lastH = 0, lastEnd = 0;
@@ -6506,6 +6506,19 @@ async function buildDocx(pages) {
   return await z.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 /* ===== To PowerPoint: one page per slide, full quality ===== */
+function pptSegments(ocr) { // OCR words → text runs: one per line, split where there's a wide gap (columns, table cells)
+  const W = (ocr.words || []).filter(w => w.t && w.t.trim()); if (!W.length) return [];
+  const hs = W.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 10, lines = [];
+  for (const w of W.slice().sort((a, b) => (a.b[1] + a.b[3]) - (b.b[1] + b.b[3]))) { const cy = (w.b[1] + w.b[3]) / 2, l = lines[lines.length - 1]; if (l && Math.abs(cy - l.cy) < Math.min(mh, w.b[3] - w.b[1]) * .55) { l.w.push(w); l.cy = (l.cy * (l.w.length - 1) + cy) / l.w.length; } else lines.push({cy, w: [w]}); }
+  const out = [];
+  for (const l of lines) { l.w.sort((a, b) => a.b[0] - b.b[0]); let cur = null;
+    for (const w of l.w) { const h = w.b[3] - w.b[1]; if (cur && w.b[0] - cur.x1 < Math.max(cur.h, h) * 1.6) { cur.t += ' ' + w.t; cur.x1 = w.b[2]; cur.y0 = Math.min(cur.y0, w.b[1]); cur.y1 = Math.max(cur.y1, w.b[3]); cur.hs.push(h); cur.nb += w.bold ? 1 : 0; cur.n++; }
+      else { cur && out.push(cur); cur = {t: w.t, x0: w.b[0], x1: w.b[2], y0: w.b[1], y1: w.b[3], h, hs: [h], nb: w.bold ? 1 : 0, n: 1}; } }
+    cur && out.push(cur); }
+  for (const g of out) { g.hs.sort((a, b) => a - b); g.h = g.hs[g.hs.length >> 1]; g.bold = g.nb > g.n / 2; }
+  if (!ocr.fromPdf) { const all = out.map(g => g.h).sort((a, b) => a - b), med = all[all.length >> 1]; for (const g of out) if (Math.abs(g.h / med - 1) < .3) g.h = med; } // OCR boxes wobble: body lines share one size
+  return out;
+}
 async function buildPptx(pages, o, Q) {
   await loadScript(LIBS.pptx);
   const pp = new PptxGenJS(), first = await finalCanvas(pages[0], 10, {}), portrait = first.height > first.width;
@@ -6513,8 +6526,24 @@ async function buildPptx(pages, o, Q) {
   const SW = portrait ? 7.5 : 13.333, SH = portrait ? 10 : 7.5;
   for (const p of pages) {
     const c = await finalCanvas(p, Math.min(Q.max, 2400), o), k = Math.min(SW / c.width, SH / c.height), w = c.width * k, hh = c.height * k;
-    const sl = pp.addSlide(); sl.background = {color: 'FFFFFF'};
-    sl.addImage({data: c.toDataURL('image/jpeg', Math.max(.85, Q.q)), x: (SW - w) / 2, y: (SH - hh) / 2, w, h: hh});
+    const sl = pp.addSlide(), X0 = (SW - w) / 2, Y0 = (SH - hh) / 2; sl.background = {color: 'FFFFFF'};
+    let ocr = null; try { ocr = p.ocr || await pageOcr(p); p.ocr = ocr; } catch (e) {}
+    const segs = ocr ? pptSegments(ocr) : [];
+    if (segs.length < 3) { sl.addImage({data: c.toDataURL('image/jpeg', Math.max(.85, Q.q)), x: X0, y: Y0, w, h: hh}); continue; } // a photo, not a text page: keep the picture
+    // editable slide (like Acrobat's PDF → PowerPoint): the page with its text lifted off, and the text as real text boxes on top
+    const sx = c.width / ocr.w, sy = c.height / ocr.h, bg = document.createElement('canvas'); bg.width = c.width; bg.height = c.height; const bx = bg.getContext('2d'); bx.drawImage(c, 0, 0);
+    const src = c.getContext('2d', {willReadFrequently: true}), boxes = [];
+    for (const g of segs) { const x0 = Math.max(0, Math.floor(g.x0 * sx) - 3), y0 = Math.max(0, Math.floor(g.y0 * sy) - 3), x1 = Math.min(c.width, Math.ceil(g.x1 * sx) + 3), y1 = Math.min(c.height, Math.ceil(g.y1 * sy) + 3);
+      const d = src.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data, px = []; for (let i = 0; i < d.length; i += 4) px.push([d[i] + d[i + 1] + d[i + 2], d[i], d[i + 1], d[i + 2]]); px.sort((a, b) => b[0] - a[0]);
+      const avg = arr => [1, 2, 3].map(k => Math.round(arr.reduce((t, q) => t + q[k], 0) / arr.length)), paper = avg(px.slice(0, Math.max(1, px.length * .35 | 0))), ink = avg(px.slice(-Math.max(1, px.length * .06 | 0)));
+      const ps = paper[0] + paper[1] + paper[2], dark = px.filter(q => q[0] < ps * .55).length / px.length;
+      boxes.push({g, x0, y0, x1, y1, paper, ink, dark}); }
+    { const ds = boxes.map(b => b.dark).sort((a, b) => a - b), md = ds[ds.length >> 1]; boxes.forEach(b => { b.g.bold = b.g.bold || (b.dark > md * 1.3 && b.g.t.length > 2); }); } // thicker strokes than the body text = bold
+    for (const b of boxes) { bx.fillStyle = `rgb(${b.paper})`; bx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); }
+    sl.addImage({data: bg.toDataURL('image/jpeg', Math.max(.85, Q.q)), x: X0, y: Y0, w, h: hh});
+    const hx = n => n.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    for (const b of boxes) { const g = b.g, fpt = g.h * sy * k * 72 * (ocr.fromPdf ? 1 : 1.3), ink = b.ink.map(v => Math.min(v, 90)); // text height on the page → font size in points
+      sl.addText(g.t, {x: X0 + g.x0 * sx * k - .02, y: Y0 + (g.y0 * sy * k) - fpt / 72 * .22, w: (g.x1 - g.x0) * sx * k * 1.12 + .3, h: fpt / 72 * 1.45, fontFace: 'Arial', fontSize: Math.max(5, Math.round(fpt * 2) / 2), color: hx(ink), bold: g.bold, margin: 0, valign: 'top', fit: 'none', wrap: false}); }
   }
   return await pp.write({outputType: 'blob'});
 }
