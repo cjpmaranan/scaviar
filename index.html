@@ -784,6 +784,12 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 #fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
 #fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
+.dtsearch{width:100%;height:42px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.25));padding:0 14px;font:inherit;background:var(--card,rgba(255,255,255,.06));color:inherit;margin:4px 0 8px}
+.dcats{gap:6px;margin-bottom:4px}.dcat{flex:0 0 auto;height:34px;padding:0 14px;border-radius:17px;background:rgba(127,127,127,.13);color:inherit;font:600 13px/1 inherit;white-space:nowrap}.dcat.on{background:#1D1F24;color:#E4C377}#design .dcat.on{background:#E4C377;color:#1D1F24}
+#dsBody .dtsearch{width:calc(100% - 32px);margin:4px 16px 8px}#dsBody .dcats{padding:0 16px}#dsBody .dtcount{margin:4px 18px 8px}
+#design .dtsearch{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}#design .dtsearch::placeholder{color:rgba(255,255,255,.5)}
+.dtcount{display:block;opacity:.6;margin:4px 2px 8px;font-size:12px}.dtpl .dtst{display:block;opacity:.6;font-size:11px;margin-top:-2px}
+.dstyle{flex:0 0 auto;width:96px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;text-align:left;font:600 11px/1.2 inherit}.dstyle b{display:block;font-size:22px;margin:6px 0 2px}.dsw4{display:flex;height:22px;border-radius:7px;overflow:hidden}.dsw4 i{flex:1}
 .dcombo{min-width:150px;text-align:left;padding:12px}
 .dfx{flex:0 0 auto;min-width:70px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:600 11.5px/1 inherit;text-align:center}.dfx.on{box-shadow:inset 0 0 0 2px #E4C377}
 .swt.brand{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #C9A24B}
@@ -3515,7 +3521,7 @@ function initPhoto() {
 }
 /* ===== Design studio (Canva-style): templates, text, photos, shapes, backgrounds — all free, all on the phone ===== */
 const DFONTS = ['Onest', 'Montserrat', 'Poppins', 'Bebas Neue', 'Anton', 'Playfair Display', 'DM Serif Display', 'Cormorant Garamond', 'Great Vibes', 'Caveat'];
-const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600], cert: ['Certificate', 1754, 1240], letter: ['Letter / resume', 1275, 1650], cover: ['Facebook cover', 1640, 624]};
+const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600], cert: ['Certificate', 1754, 1240], letter: ['Letter / resume', 1275, 1650], cover: ['Facebook cover', 1640, 624], tarp: ['Tarpaulin 6×3 ft', 2160, 1080], pin: ['Pinterest pin', 1000, 1500], ticket: ['Ticket / voucher', 1800, 700], label: ['Product label', 1200, 800]};
 const DCOLORS = ['#FFFFFF', '#F4F4F1', '#FAF6EE', '#1D1F24', '#000000', '#4C5059', '#9C7A3C', '#C9A867', '#E2472F', '#B5172F', '#FF8FAB', '#D94F78', '#FFC75F', '#FFD23F', '#FF7B54', '#8ED1FC', '#2F558A', '#2D6E63', '#1F2A24', '#B8E986', '#5A4A9A', '#7A4B5C'];
 const DGRADS = [['#E2472F', '#B5172F', 135], ['#2A2731', '#0F0F13', 160], ['#FFF1E6', '#FFD6E0', 180], ['#FFD23F', '#FF7B54', 135], ['#8ED1FC', '#2F558A', 160], ['#B8E986', '#2D6E63', 150], ['#F5EFE2', '#C9A867', 180], ['#EEECF7', '#5A4A9A', 160], ['#FAF6EE', '#E9DCC3', 180], ['#1F2A24', '#0E1411', 180]];
 let fontsP = null;
@@ -3534,6 +3540,19 @@ const DEP = (x, y, w, h, o = {}) => Object.assign({t: 'ellipse', x, y, w, h, fil
 const DLN = (x, y, w, o = {}) => Object.assign({t: 'line', x, y, w, h: o.sw || 4, sw: o.sw || 4, color: '#1D1F24', rot: 0, op: 1}, o);
 const DIM = (x, y, w, h, o = {}) => Object.assign({t: 'image', x, y, w, h, src: '', r: 0, look: 'none', rot: 0, op: 1}, o);
 const DM8 = 'Montserrat';
+const DSTYLES = [
+  {n: 'Gold & ink', dark: '#1D1F24', light: '#FBF8F2', a: ['#C9A867', '#9C7A3C', '#E9DCC4'], head: 'Playfair Display', body: 'Montserrat'},
+  {n: 'Coral pop', dark: '#2B2D42', light: '#FFF4EE', a: ['#FF6B5B', '#FFB547', '#5BC0BE'], head: 'Poppins', body: 'Poppins'},
+  {n: 'Forest', dark: '#14281D', light: '#F1F5EE', a: ['#2E7D4F', '#E0B04B', '#A3C9A8'], head: 'DM Serif Display', body: 'Onest'},
+  {n: 'Ocean', dark: '#0B2545', light: '#EEF4FA', a: ['#1F7A8C', '#F4A259', '#8DB8D8'], head: 'Montserrat', body: 'Onest'},
+  {n: 'Blush', dark: '#3C2A2E', light: '#FFF6F4', a: ['#D9858F', '#B5523B', '#F3D1C6'], head: 'Cormorant Garamond', body: 'Poppins'},
+  {n: 'Neon night', dark: '#0E0B1F', light: '#F4F1FF', a: ['#8A5CFF', '#FF4FA3', '#3DF5D2'], head: 'Bebas Neue', body: 'Montserrat'},
+  {n: 'Sunny', dark: '#2A2A2A', light: '#FFFBEA', a: ['#FFC914', '#EE4266', '#3BCEAC'], head: 'Anton', body: 'Poppins'},
+  {n: 'Minimal', dark: '#111111', light: '#FFFFFF', a: ['#111111', '#7A7A7A', '#D9D9D9'], head: 'Montserrat', body: 'Onest'},
+  {n: 'Terracotta', dark: '#3B2418', light: '#FAF3EA', a: ['#C8553D', '#588B8B', '#F2D0A4'], head: 'DM Serif Display', body: 'Montserrat'},
+  {n: 'Royal', dark: '#1B1035', light: '#F7F3FF', a: ['#5B3FA0', '#E6C766', '#C9B6F2'], head: 'Playfair Display', body: 'Poppins'},
+  {n: 'Fresh mint', dark: '#12312B', light: '#F2FBF7', a: ['#2EC4B6', '#FF9F1C', '#CBF3F0'], head: 'Poppins', body: 'Onest'},
+  {n: 'Kraft', dark: '#2E2A24', light: '#F3EBDD', a: ['#8C6A43', '#4F6D5A', '#D9B98C'], head: 'Caveat', body: 'Montserrat'}];
 const DTEMPLATES = [
   ['Big sale', 'post', {type: 'grad', c1: '#E2472F', c2: '#B5172F', angle: 135}, [
     DEP(640, -180, 640, 640, {fill: '#FFFFFF', op: .08}), DEP(-200, 700, 560, 560, {fill: '#FFFFFF', op: .06}),
@@ -3714,6 +3733,156 @@ const DTEMPLATES = [
     ...[['Aircon cleaning (3 units)', '₱4,500.00'], ['Freon recharge', '₱2,800.00'], ['Parts and materials', '₱1,250.00']].flatMap(([n, p], i) => [DTX(n, 110, 600 + i * 80, 700, 30, DM8, {weight: 500, align: 'left'}), DTX(p, 900, 600 + i * 80, 265, 30, DM8, {weight: 600, align: 'right'}), DLN(80, 655 + i * 80, 1115, {color: '#E2DED3', sw: 2})]),
     DTX('Total', 600, 880, 300, 40, DM8, {weight: 800, align: 'right'}), DTX('₱8,550.00', 900, 880, 265, 40, DM8, {weight: 800, align: 'right', color: '#9C7A3C'}),
     DTX('Thank you for your business!', 80, 1450, 1115, 32, DM8, {weight: 600, color: '#4C5059'})]],
+  ['New product', 'post', {type: 'solid', c1: '#F4EFE6'}, [
+    DIM(140, 120, 800, 620, {r: 28}),
+    DEP(800, 80, 210, 210, {fill: '#C8553D'}), DTX('NEW', 800, 150, 210, 62, 'Bebas Neue', {color: '#FFFFFF', ls: 80}),
+    DTX('Meet our latest', 100, 790, 880, 40, DM8, {weight: 600, upper: true, ls: 260, color: '#8C6A43'}),
+    DTX('Signature Blend', 100, 850, 880, 96, 'DM Serif Display', {color: '#2E2A24'}),
+    DTX('Available in store and online', 100, 975, 880, 36, DM8, {weight: 500, color: '#5A5148'})]],
+  ['5 quick tips', 'post', {type: 'solid', c1: '#0B2545'}, [
+    DEP(-160, 640, 620, 620, {fill: '#1F7A8C', op: .55}), DEP(760, -180, 520, 520, {fill: '#F4A259', op: .9}),
+    DTX('5', 90, 150, 300, 380, 'Anton', {color: '#F4A259', align: 'left', lh: .9}),
+    DTX('quick tips to save on your electric bill', 90, 560, 760, 82, 'Montserrat', {weight: 800, color: '#FFFFFF', align: 'left', lh: 1.1}),
+    DTX('Swipe to read  →', 90, 930, 600, 38, DM8, {weight: 600, color: '#8DB8D8', align: 'left'})]],
+  ['Customer review', 'post', {type: 'solid', c1: '#FFF6F4'}, [
+    DRC(90, 90, 900, 900, {r: 40, fill: '#FFFFFF', stroke: '#F3D1C6', sw: 4}),
+    DTX('⭐⭐⭐⭐⭐', 90, 210, 900, 64, 'Onest'),
+    DTX('“Fast service, friendly staff and the best halo-halo in town!”', 170, 340, 740, 64, 'Playfair Display', {weight: 700, color: '#3C2A2E', lh: 1.3}),
+    DLN(440, 700, 200, {color: '#D9858F', sw: 5}),
+    DTX('Ana R. — Quezon City', 90, 740, 900, 38, DM8, {weight: 700, upper: true, ls: 160, color: '#B5523B'})]],
+  ['Giveaway', 'post', {type: 'grad', c1: '#8A5CFF', c2: '#FF4FA3', angle: 135}, [
+    ...[[90, 120, 18], [940, 200, 12], [160, 900, 14], [900, 930, 20], [520, 80, 10]].map(([x, y, r]) => DEP(x, y, r * 2, r * 2, {fill: '#FFFFFF', op: .7})),
+    DTX('🎁', 90, 150, 900, 150, 'Onest'),
+    DTX('GIVEAWAY', 60, 340, 960, 230, 'Bebas Neue', {color: '#FFFFFF', ls: 30}),
+    DTX('1. Follow us   2. Like this post   3. Tag 3 friends', 100, 620, 880, 42, DM8, {weight: 700, color: '#FFFFFF', lh: 1.4}),
+    DRC(290, 820, 500, 100, {r: 50, fill: '#FFFFFF'}), DTX('Ends Dec 31', 290, 846, 500, 44, DM8, {weight: 800, color: '#8A5CFF'})]],
+  ['Today\'s special', 'post', {type: 'solid', c1: '#1D1F24'}, [
+    DIM(0, 0, 1080, 700),
+    DEP(700, 560, 300, 300, {fill: '#FFC914'}), DTX('₱149', 700, 660, 300, 84, 'Anton', {color: '#1D1F24'}),
+    DTX('Today\'s special', 80, 740, 640, 44, DM8, {weight: 700, upper: true, ls: 220, color: '#FFC914', align: 'left'}),
+    DTX('Chicken Inasal', 80, 805, 600, 80, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    DTX('Meal with rice, soup and drink', 80, 925, 600, 38, DM8, {weight: 500, color: '#BDBDBD', align: 'left'})]],
+  ['Motivation', 'portrait', {type: 'grad', c1: '#14281D', c2: '#2E7D4F', angle: 160}, [
+    DTX('MONDAY', 90, 160, 900, 40, DM8, {weight: 700, ls: 500, color: '#E0B04B'}),
+    DTX('Start where you are. Use what you have. Do what you can.', 110, 380, 860, 104, 'DM Serif Display', {color: '#FFFFFF', lh: 1.2}),
+    DLN(440, 1060, 200, {color: '#E0B04B', sw: 5}), DTX('@yourpage', 90, 1110, 900, 38, DM8, {weight: 600, color: '#A3C9A8'})]],
+  ['This or that', 'story', {type: 'solid', c1: '#FFF4EE'}, [
+    DTX('This or that?', 60, 150, 960, 110, 'Poppins', {weight: 800, color: '#2B2D42'}),
+    DIM(80, 360, 440, 1100, {r: 36}), DIM(560, 360, 440, 1100, {r: 36}),
+    DEP(440, 820, 200, 200, {fill: '#FF6B5B'}), DTX('OR', 440, 880, 200, 70, 'Anton', {color: '#FFFFFF'}),
+    DTX('Vote in the poll ↓', 60, 1560, 960, 50, DM8, {weight: 700, color: '#FF6B5B'})]],
+  ['Countdown', 'story', {type: 'grad', c1: '#0E0B1F', c2: '#2A1B5C', angle: 180}, [
+    DEP(140, 520, 800, 800, {fill: '', stroke: '#8A5CFF', sw: 14}), DEP(200, 580, 680, 680, {fill: '', stroke: '#3DF5D2', sw: 4, op: .7}),
+    DTX('3', 140, 650, 800, 420, 'Anton', {color: '#FFFFFF', lh: 1}),
+    DTX('DAYS TO GO', 90, 1380, 900, 90, 'Bebas Neue', {color: '#3DF5D2', ls: 120}),
+    DTX('Grand opening · Dec 22', 90, 1520, 900, 48, DM8, {weight: 600, color: '#FFFFFF'})]],
+  ['Coffee menu story', 'story', {type: 'solid', c1: '#F3EBDD'}, [
+    DTX('Kapehan', 90, 170, 900, 140, 'DM Serif Display', {color: '#2E2A24'}), DTX('Today\'s brews', 90, 330, 900, 42, 'Caveat', {weight: 700, color: '#8C6A43'}),
+    ...[['Barako', '120'], ['Spanish Latte', '160'], ['Sea Salt Latte', '170'], ['Ube Latte', '170'], ['Iced Mocha', '170'], ['Matcha', '175']].flatMap(([n, pr], i) => [DTX(n, 120, 520 + i * 150, 620, 56, DM8, {weight: 600, align: 'left', color: '#2E2A24'}), DTX(pr, 740, 520 + i * 150, 220, 56, DM8, {weight: 800, align: 'right', color: '#8C6A43'}), DLN(120, 610 + i * 150, 840, {color: '#D9B98C', sw: 3})]),
+    DTX('Open 7 AM – 9 PM', 90, 1640, 900, 44, DM8, {weight: 600, color: '#4F6D5A'})]],
+  ['Services flyer', 'a4', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 1240, 620, {fill: '#0B2545'}), DEP(820, -160, 600, 600, {fill: '#1F7A8C', op: .6}),
+    DTX('Aircon cleaning & repair', 90, 170, 900, 104, 'Montserrat', {weight: 800, color: '#FFFFFF', align: 'left', lh: 1.1}),
+    DTX('Home • Office • Commercial', 90, 450, 900, 42, DM8, {weight: 600, color: '#8DB8D8', align: 'left'}),
+    ...[['General cleaning', 'from ₱800'], ['Freon recharge', 'from ₱1,500'], ['Repair & parts', 'free check-up'], ['Installation', 'from ₱2,500']].flatMap(([n, pr], i) => [DEP(90, 730 + i * 170, 60, 60, {fill: '#F4A259'}), DTX(n, 190, 730 + i * 170, 600, 50, DM8, {weight: 700, align: 'left'}), DTX(pr, 190, 790 + i * 170, 600, 36, DM8, {weight: 500, align: 'left', color: '#5A6270'})]),
+    DRC(90, 1470, 1060, 170, {r: 24, fill: '#F4A259'}), DTX('Call or text 0917 123 4567', 90, 1520, 1060, 56, DM8, {weight: 800, color: '#0B2545'})]],
+  ['Listing 3 photos', 'fb', {type: 'solid', c1: '#FFFFFF'}, [
+    DIM(0, 0, 700, 630), DIM(710, 0, 490, 310), DIM(710, 320, 490, 310),
+    DRC(30, 440, 640, 160, {r: 18, fill: '#1D1F24', op: .88}),
+    DTX('₱8,900,000', 60, 460, 600, 60, DM8, {weight: 800, color: '#FFFFFF', align: 'left'}), DTX('3BR townhouse · Antipolo', 60, 535, 600, 34, DM8, {weight: 500, color: '#E9DCC4', align: 'left'})]],
+  ['Product label', 'label', {type: 'solid', c1: '#FAF3EA'}, [
+    DRC(30, 30, 1140, 740, {r: 30, fill: '', stroke: '#3B2418', sw: 6}),
+    DTX('Lola\'s', 60, 110, 1080, 90, 'Great Vibes', {color: '#C8553D'}),
+    DTX('UBE JAM', 60, 230, 1080, 190, 'Bebas Neue', {color: '#3B2418', ls: 60}),
+    DTX('Homemade • No preservatives', 60, 450, 1080, 40, DM8, {weight: 600, upper: true, ls: 160, color: '#588B8B'}),
+    DLN(450, 540, 300, {color: '#C8553D', sw: 4}), DTX('Net wt. 250 g', 60, 590, 1080, 40, DM8, {weight: 600, color: '#3B2418'})]],
+  ['Event ticket', 'ticket', {type: 'solid', c1: '#1B1035'}, [
+    DRC(1300, 0, 500, 700, {fill: '#E6C766'}), ...[...Array(14)].map((_, i) => DEP(1282, 10 + i * 50, 36, 36, {fill: '#1B1035'})),
+    DTX('ADMIT ONE', 90, 90, 1100, 40, DM8, {weight: 700, ls: 500, color: '#C9B6F2', align: 'left'}),
+    DTX('Year-End Party', 90, 170, 1150, 150, 'Playfair Display', {weight: 700, color: '#FFFFFF', align: 'left'}),
+    DTX('Dec 28, 2026 · 7 PM · Grand Ballroom', 90, 400, 1150, 46, DM8, {weight: 600, color: '#E6C766', align: 'left'}),
+    DTX('No. 0001', 1300, 300, 500, 70, 'Bebas Neue', {color: '#1B1035', rot: -90})]],
+  ['Gift certificate', 'ticket', {type: 'solid', c1: '#FBF8F2'}, [
+    DRC(30, 30, 1740, 640, {fill: '', stroke: '#C9A867', sw: 6}), DRC(55, 55, 1690, 590, {fill: '', stroke: '#E9DCC4', sw: 2}),
+    DTX('Gift Certificate', 100, 120, 1100, 130, 'Great Vibes', {color: '#9C7A3C', align: 'left'}),
+    DTX('This entitles the bearer to', 110, 300, 1000, 40, DM8, {weight: 500, color: '#4C5059', align: 'left'}),
+    DTX('One full body massage', 110, 360, 1100, 70, 'Playfair Display', {weight: 700, align: 'left'}),
+    DTX('Valid until March 31, 2027 · No. 0451', 110, 500, 1100, 34, DM8, {weight: 600, color: '#9C7A3C', align: 'left'}),
+    DEP(1340, 170, 340, 340, {fill: '#C9A867'}), DTX('₱1,500', 1340, 300, 340, 80, 'Playfair Display', {weight: 700, color: '#FFFFFF'})]],
+  ['Meeting agenda', 'letter', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 1275, 260, {fill: '#1F2A37'}), DTX('Meeting Agenda', 90, 80, 1000, 86, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    DTX('Monday, Dec 21 · 9:00 AM · Conference Room B', 90, 330, 1100, 34, DM8, {weight: 600, color: '#9C7A3C', align: 'left'}),
+    ...[['9:00', 'Welcome and updates'], ['9:15', 'Q4 maintenance results'], ['9:45', 'Budget for 2027'], ['10:15', 'Contractor schedules'], ['10:40', 'Open forum'], ['11:00', 'Wrap-up']].flatMap(([t, n], i) => [DTX(t, 90, 460 + i * 150, 200, 40, DM8, {weight: 800, align: 'left', color: '#9C7A3C'}), DTX(n, 300, 460 + i * 150, 880, 40, DM8, {weight: 500, align: 'left'}), DLN(90, 540 + i * 150, 1095, {color: '#E2DED3', sw: 2})])]],
+  ['Letterhead', 'letter', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 1275, 24, {fill: '#9C7A3C'}), DTX('YOUR COMPANY', 90, 90, 700, 50, DM8, {weight: 800, ls: 200, align: 'left'}),
+    DTX('123 Mabini St., Quezon City\n0917 123 4567 · hello@company.com', 700, 86, 485, 26, DM8, {weight: 500, align: 'right', color: '#5A6270', lh: 1.5}),
+    DLN(90, 190, 1095, {color: '#E2DED3', sw: 3}),
+    DTX('December 19, 2026\n\nDear Sir/Madam,\n\nWrite your letter here.', 90, 260, 1095, 32, DM8, {weight: 400, align: 'left', lh: 1.6, color: '#2A2D33'}),
+    DLN(90, 1560, 1095, {color: '#E2DED3', sw: 2}), DTX('www.company.com', 90, 1580, 1095, 26, DM8, {weight: 600, color: '#9C7A3C'})]],
+  ['Fiesta tarpaulin', 'tarp', {type: 'grad', c1: '#C8102E', c2: '#FFB81C', angle: 120}, [
+    ...[...Array(18)].map((_, i) => DRC(i * 120, 0, 110, 90, {fill: ['#FFB81C', '#0038A8', '#FFFFFF'][i % 3], rot: 0})),
+    DTX('Maligayang', 100, 200, 1960, 140, 'Great Vibes', {color: '#FFFFFF'}),
+    DTX('PIYESTA', 100, 330, 1960, 330, 'Anton', {color: '#FFFFFF', ls: 40}),
+    DTX('Barangay San Isidro · January 15, 2027', 100, 720, 1960, 70, DM8, {weight: 800, color: '#1D1F24'}),
+    DTX('Mula sa inyong Barangay Council', 100, 860, 1960, 50, DM8, {weight: 600, color: '#FFFFFF'})]],
+  ['Graduation tarpaulin', 'tarp', {type: 'solid', c1: '#0B2545'}, [
+    DIM(120, 140, 640, 800, {r: 30}),
+    DTX('Congratulations', 860, 170, 1200, 150, 'Great Vibes', {color: '#E6C766', align: 'left'}),
+    DTX('JUAN DELA CRUZ', 860, 360, 1200, 150, 'Bebas Neue', {color: '#FFFFFF', align: 'left', ls: 40}),
+    DTX('Bachelor of Science in Engineering', 860, 560, 1200, 56, DM8, {weight: 700, color: '#8DB8D8', align: 'left'}),
+    DTX('Class of 2027 · We are so proud of you!', 860, 680, 1200, 50, DM8, {weight: 500, color: '#FFFFFF', align: 'left'}),
+    DTX('🎓', 1880, 820, 200, 150, 'Onest')]],
+  ['Debut 18th', 'tarp', {type: 'solid', c1: '#FFF6F4'}, [
+    DEP(-200, -260, 900, 900, {fill: '#F3D1C6'}), DEP(1600, 600, 800, 800, {fill: '#F3D1C6'}),
+    DIM(1340, 130, 620, 820, {r: 310}),
+    DTX('Maria\'s', 140, 220, 1150, 180, 'Great Vibes', {color: '#B5523B', align: 'left'}),
+    DTX('18th Birthday', 140, 420, 1150, 150, 'Playfair Display', {weight: 700, color: '#3C2A2E', align: 'left'}),
+    DTX('January 9, 2027 · 6 PM · The Garden Hall', 140, 640, 1150, 56, DM8, {weight: 600, color: '#B5523B', align: 'left'})]],
+  ['Christening invite', 'invite', {type: 'solid', c1: '#EEF4FA'}, [
+    DEP(-240, -200, 760, 760, {fill: '#D6E6F5'}), DEP(1100, 1600, 700, 700, {fill: '#D6E6F5'}),
+    DTX('You are invited to the', 150, 470, 1200, 44, DM8, {weight: 500, upper: true, ls: 220, color: '#5A7BA0'}),
+    DTX('Christening', 150, 560, 1200, 170, 'Great Vibes', {color: '#1F4E79'}),
+    DTX('of', 150, 760, 1200, 50, 'Cormorant Garamond', {weight: 500, color: '#5A7BA0'}),
+    DTX('Baby Liam', 150, 840, 1200, 140, 'Playfair Display', {weight: 700, color: '#0B2545'}),
+    DTX('Sunday, February 7, 2027 · 10:00 AM\nSt. Joseph Parish, Quezon City', 150, 1150, 1200, 48, 'Cormorant Garamond', {weight: 700, color: '#1F4E79', lh: 1.4}),
+    DTX('Reception to follow', 150, 1420, 1200, 40, DM8, {weight: 600, upper: true, ls: 200, color: '#5A7BA0'})]],
+  ['Valentine\'s post', 'post', {type: 'solid', c1: '#FFE4EA'}, [
+    ...[[120, 140, 70], [860, 180, 50], [200, 860, 56], [880, 840, 80]].map(([x, y, z]) => DTX('❤️', x, y, z * 2, z, 'Onest')),
+    DTX('Happy', 90, 330, 900, 140, 'Great Vibes', {color: '#C9184A'}),
+    DTX('Valentine\'s Day', 90, 470, 900, 120, 'Playfair Display', {weight: 700, color: '#590D22'}),
+    DTX('Order your bouquet now', 90, 680, 900, 44, DM8, {weight: 600, color: '#C9184A'})]],
+  ['Holiday schedule', 'a4', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 1240, 380, {fill: '#14281D'}), DTX('🎄', 90, 80, 200, 120, 'Onest', {align: 'left'}),
+    DTX('Holiday store hours', 90, 230, 1060, 90, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    ...[['Dec 24', '8 AM – 3 PM'], ['Dec 25', 'Closed'], ['Dec 26–30', 'Regular hours'], ['Dec 31', '8 AM – 3 PM'], ['Jan 1', 'Closed']].flatMap(([d, t], i) => [DTX(d, 90, 500 + i * 180, 500, 60, DM8, {weight: 800, align: 'left'}), DTX(t, 600, 500 + i * 180, 550, 60, DM8, {weight: 500, align: 'right', color: t === 'Closed' ? '#C8553D' : '#2E7D4F'}), DLN(90, 600 + i * 180, 1060, {color: '#E2DED3', sw: 2})]),
+    DTX('Thank you and happy holidays!', 90, 1500, 1060, 50, 'Caveat', {weight: 700, color: '#2E7D4F'})]],
+  ['Class schedule', 'slide', {type: 'solid', c1: '#FFFBEA'}, [
+    DTX('Class schedule', 100, 70, 1200, 90, 'Poppins', {weight: 800, align: 'left', color: '#2A2A2A'}),
+    ...['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => DRC(100 + i * 345, 230, 330, 90, {r: 16, fill: ['#FFC914', '#EE4266', '#3BCEAC', '#FFC914', '#EE4266'][i]})),
+    ...['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => DTX(d, 100 + i * 345, 252, 330, 44, DM8, {weight: 800, color: '#2A2A2A'})),
+    ...[['Math', 'English', 'Math', 'Science', 'P.E.'], ['Science', 'Filipino', 'History', 'English', 'Arts'], ['Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch'], ['Filipino', 'Math', 'Science', 'Math', 'Music']].flatMap((row, r) => row.map((t, i) => DTX(t, 100 + i * 345, 380 + r * 160, 330, 46, DM8, {weight: t === 'Lunch' ? 500 : 600, color: t === 'Lunch' ? '#8A8A8A' : '#2A2A2A'})))]],
+  ['Section slide', 'slide', {type: 'solid', c1: '#1D1F24'}, [
+    DTX('02', 140, 250, 600, 300, 'Anton', {color: '#C9A867', align: 'left', lh: 1}),
+    DLN(140, 600, 220, {color: '#C9A867', sw: 8}),
+    DTX('Our results this year', 140, 650, 1500, 110, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    DTX('What worked, what we learned, what comes next', 140, 800, 1500, 44, DM8, {weight: 500, color: '#BDB6A6', align: 'left'})]],
+  ['3 key points', 'slide', {type: 'solid', c1: '#FFFFFF'}, [
+    DTX('Three things to remember', 120, 100, 1680, 86, 'DM Serif Display', {align: 'left'}),
+    ...[['01', 'Save energy', 'Clean filters monthly to cut power use by up to 15%.'], ['02', 'Schedule early', 'Book maintenance before summer to avoid the rush.'], ['03', 'Track costs', 'Log every repair so budgets are easy to plan.']].flatMap(([n, t, d], i) => [DRC(120 + i * 570, 300, 530, 620, {r: 28, fill: ['#F4EFE6', '#E9DCC4', '#F4EFE6'][i]}), DTX(n, 170 + i * 570, 350, 430, 90, 'Anton', {color: '#9C7A3C', align: 'left'}), DTX(t, 170 + i * 570, 500, 430, 54, DM8, {weight: 800, align: 'left'}), DTX(d, 170 + i * 570, 600, 430, 36, DM8, {weight: 500, align: 'left', color: '#4C5059', lh: 1.45})])]],
+  ['Vlog thumbnail', 'yt', {type: 'solid', c1: '#111114'}, [
+    DIM(560, 0, 720, 720),
+    DRC(0, 0, 640, 720, {fill: '#111114'}),
+    DTX('I TRIED', 50, 120, 600, 130, 'Anton', {color: '#FFFFFF', align: 'left'}),
+    DTX('EVERY', 50, 250, 600, 130, 'Anton', {color: '#FFC914', align: 'left'}),
+    DTX('UBE DESSERT', 50, 395, 580, 108, 'Anton', {color: '#FFFFFF', align: 'left'}),
+    DRC(50, 560, 280, 80, {r: 14, fill: '#EE4266'}), DTX('in Manila', 50, 578, 280, 42, DM8, {weight: 800, color: '#FFFFFF'})]],
+  ['Recipe pin', 'pin', {type: 'solid', c1: '#FAF3EA'}, [
+    DIM(0, 0, 1000, 820),
+    DRC(60, 740, 880, 640, {r: 30, fill: '#FFFFFF'}),
+    DTX('Easy 30-minute', 60, 800, 880, 44, DM8, {weight: 700, upper: true, ls: 240, color: '#C8553D'}),
+    DTX('Chicken Adobo', 60, 870, 880, 110, 'DM Serif Display', {color: '#3B2418'}),
+    DTX('Soy, vinegar, garlic and bay leaf — the Filipino classic made simple.', 120, 1030, 760, 40, DM8, {weight: 500, color: '#5A4A40', lh: 1.45}),
+    DTX('Get the recipe →', 60, 1250, 880, 44, DM8, {weight: 800, color: '#588B8B'})]],
   ['Presentation title', 'slide', {type: 'grad', c1: '#F5EFE2', c2: '#FFFFFF', angle: 120}, [
     DRC(120, 300, 14, 400, {fill: '#9C7A3C'}),
     DTX('Quarterly Report', 180, 320, 1400, 140, 'Playfair Display', {weight: 700, align: 'left'}),
@@ -3721,6 +3890,19 @@ const DTEMPLATES = [
     DTX('December 2026', 180, 640, 1400, 40, DM8, {weight: 700, upper: true, ls: 200, align: 'left', color: '#9C7A3C'}),
     DEP(1480, 640, 700, 700, {fill: '#C9A867', op: .18})]]
 ];
+const DTCAT = {Social: ['Big sale', 'Quote post', 'Photo collage', 'Quote card', 'New product', '5 quick tips', 'Customer review', 'Giveaway', 'Today\'s special', 'Motivation', 'We are hiring', 'Facebook cover', 'Listing 3 photos'],
+  Stories: ['Birthday invite', 'Announcement', 'Open house', 'Flash sale story', 'This or that', 'Countdown', 'Coffee menu story', 'Happy New Year'],
+  Business: ['Business card', 'Property for sale', 'Price list', 'Invoice', 'Services flyer', 'Product label', 'Gift certificate', 'Letterhead', 'Meeting agenda', 'Café menu', 'Listing 3 photos', 'Today\'s special', 'New product'],
+  Events: ['Save the date', 'Wedding invitation', 'Event poster', 'Event ticket', 'Christening invite', 'Birthday invite', 'Debut 18th', 'Countdown', 'Certificate'],
+  Holidays: ['Merry Christmas', 'Happy New Year', 'Valentine\'s post', 'Holiday schedule', 'Fiesta tarpaulin'],
+  Tarpaulins: ['Fiesta tarpaulin', 'Graduation tarpaulin', 'Debut 18th'],
+  Print: ['Notice', 'Café menu', 'Certificate', 'Resume', 'Invoice', 'Letterhead', 'Meeting agenda', 'Holiday schedule', 'Services flyer', 'Thank you card', 'Event poster', 'Product label'],
+  School: ['Class schedule', 'Certificate', 'Graduation tarpaulin', '3 key points', 'Section slide'],
+  Slides: ['Presentation title', 'Section slide', '3 key points', 'Class schedule', 'YouTube thumbnail', 'Vlog thumbnail', 'Recipe pin']};
+const DTBASE = DTEMPLATES.length;
+DTEMPLATES.slice().forEach((t, i) => { for (let k = 1; k <= 3; k++) { const st = DSTYLES[(i * 5 + k * 4) % DSTYLES.length]; DTEMPLATES.push([t[0], t[1], t[2], t[3], st]); } }); // each design in 3 curated colour + font styles
+const dTCats = t => Object.keys(DTCAT).filter(c => DTCAT[c].includes(t[0]));
+
 const DICON = {
   heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
   star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
@@ -3757,6 +3939,7 @@ const DS = {D: null, sel: null, multi: [], picking: false, hist: [], fut: [], ta
 let duid = 1; const did = () => 'e' + Date.now().toString(36) + (duid++);
 function dNew(sizeKey, tpl) {
   const [label, W, H] = DSIZES[sizeKey], T = tpl ? JSON.parse(JSON.stringify(tpl)) : null;
+  if (T && T[4]) { const D = dNew(sizeKey, T.slice(0, 4)); D.name = T[0]; dRestyle(D, T[4], true); return D; }
   return dLink({id: 'd' + Date.now().toString(36), name: T ? T[0] : label, size: sizeKey, W, H, pages: [{bg: T ? T[2] : {type: 'solid', c1: '#FFFFFF'}, els: (T ? T[3] : []).map(e => Object.assign(e, {id: did()}))}], pi: 0, at: Date.now()});
 }
 function dLink(D) { // D.bg / D.els always point at the page being edited
@@ -3904,6 +4087,10 @@ function dSlider(label, get, set, min, max, step = 1, fmt = v => Math.round(v)) 
 let BRAND = (() => { try { return JSON.parse(localStorage.getItem('ms_brand')) || {}; } catch (e) { return {}; } })(); // Canva Pro-style brand kit, kept on this phone
 const saveBrand = () => { try { localStorage.setItem('ms_brand', JSON.stringify(BRAND)); } catch (e) { toast('Logo too big to keep — try a smaller image'); } };
 const NEUTRAL = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); if (!m) return true; const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16)); return Math.max(r, g, b) - Math.min(r, g, b) < 24; }; // whites, blacks, greys
+function dKeepFit(e, oldFont) { // a new font must take no more room than the old one (no extra wrapped lines bumping into other items)
+  const f = e.font; e.font = oldFont; dTextH(e); const h0 = e.h, s0 = e.size; e.font = f; dFitWords(e);
+  for (let i = 0; i < 30 && e.h > h0 * 1.06 && e.size > s0 * .55; i++) { e.size *= .95; dTextH(e); }
+}
 function dFitWords(e) { // a wider font must still fit: shrink until the longest word fits the box (like Canva's auto-size)
   const x = document.createElement('canvas').getContext('2d'), txt = e.upper ? String(e.text).toUpperCase() : String(e.text), words = txt.split(/\s+/).filter(Boolean);
   for (let i = 0; i < 40; i++) { x.font = `${e.weight || 400} ${e.size}px '${e.font}'`; const ls = (e.ls || 0) / 1000 * e.size, wide = Math.max(...words.map(w => x.measureText(w).width + ls * w.length)); if (wide <= e.w * .98) break; e.size = Math.max(8, e.size * .94); }
@@ -3913,7 +4100,7 @@ function dApplyBrand() { // Canva "Apply brand": headings get the heading font, 
   const B = BRAND, D = DS.D; if (!(B.colors || []).length && !B.head && !B.body) return toast('Set up your brand first: colours, fonts or logo');
   dPush(); const cols = (B.colors || []).filter(c => !NEUTRAL(c)), seen = [], map = new Map(), sw = c => { if (!c || NEUTRAL(c) || !cols.length) return c; const k = c.toUpperCase(); if (!map.has(k)) map.set(k, cols[map.size % cols.length]); return map.get(k); };
   for (const pg of D.pages) { const tx = pg.els.filter(e => e.t === 'text'), sizes = tx.map(e => e.size).sort((a, b) => b - a), cut = sizes[Math.max(0, Math.ceil(sizes.length / 3) - 1)] || 0;
-    for (const e of pg.els) { if (e.t === 'text') { const f0 = e.font; if (e.size >= cut && B.head) e.font = B.head; else if (e.size < cut && B.body) e.font = B.body; e.color = sw(e.color); if (e.font !== f0) dFitWords(e); }
+    for (const e of pg.els) { if (e.t === 'text') { const f0 = e.font; if (e.size >= cut && B.head) e.font = B.head; else if (e.size < cut && B.body) e.font = B.body; e.color = sw(e.color); if (e.font !== f0) dKeepFit(e, f0); }
       if (e.fill) e.fill = sw(e.fill); if (e.stroke) e.stroke = sw(e.stroke); if (e.t === 'line') e.color = sw(e.color); }
     if (pg.bg) { if (pg.bg.c1) pg.bg.c1 = sw(pg.bg.c1); if (pg.bg.c2) pg.bg.c2 = sw(pg.bg.c2); } }
   dDirty(); dRender(); dPanel(); toast('Brand applied — tap Undo to go back');
@@ -4020,9 +4207,11 @@ function dPanel() {
   } else if (DS.tab === 'resize') {
     box.append(h('p', {class: 'dhint'}, 'Switch size: everything is scaled and centred for you.'), h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))));
   } else if (DS.tab === 'templates') {
-    const grid = h('div', {class: 'phstrip'});
-    DTEMPLATES.forEach(t => grid.append(dTplCard(t, async () => { if (DS.D.els.length && !await confirmBox('Use this template?', 'It replaces what is on this page. You can undo.', 'Use template')) return; dPush(); const n = dNew(t[1], t); if (n.size !== DS.D.size) dScalePages(DS.D, n.size); DS.D.pages[DS.D.pi] = n.pages[0]; dLink(DS.D); if (/^(Instagram|Story|Portrait|Facebook|YouTube|Presentation|A4|Invitation|Business)/.test(DS.D.name)) { DS.D.name = n.name; $('#dName').textContent = n.name; } dSelect(null); dRender(); }, 92)));
-    box.append(grid);
+    box.append(h('p', {class: 'dhint'}, 'Styles — restyle this whole design in one tap'), h('div', {class: 'phstrip'}, DSTYLES.map((st, i) => h('button', {class: 'dstyle', onclick: () => { dPush(); dRestyle(DS.D, i); toast(st.n + ' applied — tap again for another, or Undo'); }},
+      h('div', {class: 'dsw4'}, ...[st.light, ...st.a, st.dark].map(c => h('i', {style: `background:${c}`}))), h('b', {style: `font-family:'${st.head}'`}, 'Aa'), h('span', {}, st.n)))), h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Templates'));
+    const grid = h('div', {});
+    const pick = (async t => { if (DS.D.els.length && !await confirmBox('Use this template?', 'It replaces what is on this page. You can undo.', 'Use template')) return; dPush(); const n = dNew(t[1], t); if (n.size !== DS.D.size) dScalePages(DS.D, n.size); DS.D.pages[DS.D.pi] = n.pages[0]; dLink(DS.D); if (/^(Instagram|Story|Portrait|Facebook|YouTube|Presentation|A4|Invitation|Business)/.test(DS.D.name)) { DS.D.name = n.name; $('#dName').textContent = n.name; } dSelect(null); dRender(); });
+    box.append(dTplBrowser(pick, 92, true));
   }
 }
 function dBox(els) { // outer box of several items (rotation included)
@@ -4115,6 +4304,30 @@ async function dAddTable() {
     const tx = DTX(head ? `Heading ${c + 1}` : 'Text', x0 + c * cw + cw * .08, y0 + r * rh + (rh - fs * 1.2) / 2, cw * .84, fs, DM8, {weight: head ? 700 : 400, color: head ? '#FFFFFF' : '#1D1F24', align: 'left'}); tx.id = did(); D.els.push(tx); dTextH(tx); last = tx; }
   dSelect(last); dRender(); dPanel(); toast('Tap any cell text to change it', 2200);
 }
+/* Styles (like Canva's "Styles"): a matched palette + font pair that recolours and re-fonts a whole design in one tap */
+
+const dRGB = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c || ''); return m ? [m[1], m[2], m[3]].map(v => parseInt(v, 16)) : null; };
+const dLum = c => { const v = dRGB(c); if (!v) return 1; const [r, g, b] = v.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const dContrast = (a, b) => { const x = dLum(a), y = dLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const dMix = (a, b, t) => { const A = dRGB(a), B = dRGB(b); if (!A || !B) return a; return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+function dRestyle(D, st, quiet) {
+  if (typeof st === 'number') st = DSTYLES[st]; const W = {}, add = (c, w) => { if (!dRGB(c)) return; const k = c.toUpperCase(); W[k] = (W[k] || 0) + w; };
+  for (const pg of D.pages) { const b = pg.bg || {}; add(b.c1, D.W * D.H); add(b.c2, D.W * D.H * .5);
+    for (const e of pg.els) { const A = Math.max(1, e.w * (e.h || e.size || 1)); if (e.t === 'text') add(e.color, A * .4); else { add(e.fill, A); add(e.stroke, A * .1); add(e.color, A * .1); } add(e.fxc, A * .2); } }
+  const sat = Object.keys(W).filter(c => !NEUTRAL(c)).sort((a, b) => W[b] - W[a]), map = {};
+  sat.forEach((c, i) => map[c] = st.a[i % st.a.length]);
+  for (const c of Object.keys(W)) if (NEUTRAL(c)) { const L = dLum(c); map[c] = L < .12 ? st.dark : L > .7 ? st.light : dMix(st.dark, st.light, Math.min(.85, Math.max(.15, L * 1.4))); }
+  const sw = c => c && map[c.toUpperCase()] || c;
+  for (const pg of D.pages) { const b = pg.bg || {}; if (b.c1) b.c1 = sw(b.c1); if (b.c2) b.c2 = sw(b.c2);
+    const tx = pg.els.filter(e => e.t === 'text'), sizes = tx.map(e => e.size).sort((a, b) => b - a), med = sizes[sizes.length >> 1] || 0, cut = Math.max(sizes[Math.max(0, Math.ceil(sizes.length / 3) - 1)] || 0, med * 1.3);
+    for (const e of pg.els) { if (e.fill) e.fill = sw(e.fill); if (e.stroke) e.stroke = sw(e.stroke); if (e.fxc) e.fxc = sw(e.fxc); if (e.color) e.color = sw(e.color);
+      if (e.t === 'text' && !/Great Vibes|Caveat/.test(e.font)) { const f0 = e.font; e.font = e.size >= cut ? st.head : st.body; if (e.font !== f0) dKeepFit(e, f0); } }
+    // keep every text readable on whatever is behind it
+    for (const e of tx) { const cx = e.x + e.w / 2, cy = e.y + (e.h || e.size) / 2, idx = pg.els.indexOf(e); let back = b.type === 'grad' ? dMix(b.c1, b.c2 || b.c1, .5) : b.c1 || '#FFFFFF';
+      for (let i = idx - 1; i >= 0; i--) { const u = pg.els[i]; if ((u.t === 'rect' || u.t === 'ellipse') && u.fill && (u.op == null || u.op > .5) && cx > u.x && cx < u.x + u.w && cy > u.y && cy < u.y + u.h) { back = u.fill; break; } }
+      if (e.fx !== 'bg' && dContrast(e.color, back) < 3) e.color = dContrast(st.dark, back) > dContrast(st.light, back) ? st.dark : st.light; } }
+  if (!quiet) { dDirty(); dRender(); dPanel(); }
+}
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
@@ -4155,11 +4368,21 @@ function dSelPanel(box, s) {
     dChip('Delete', () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); }, {icon: 'trash', danger: true}));
   box.append(area, h('div', {class: 'phstrip chips'}, chips.filter(Boolean)));
 }
-function dTplCard(t, fn, size = 150) {
+const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { dTplIO.unobserve(e.target); e.target._draw && e.target._draw(); } }), {rootMargin: '300px'}) : null;
+function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
   const [, W, H] = DSIZES[t[1]], c = document.createElement('canvas'), k = size * 2 / Math.max(W, H);
   c.width = Math.round(W * k); c.height = Math.round(H * k);
-  const draw = () => dDraw(c.getContext('2d'), dNew(t[1], t), k); draw(); dFonts().then(draw);
-  return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]));
+  const draw = () => dDraw(c.getContext('2d'), dNew(t[1], t), k); c._draw = () => { draw(); dFonts().then(draw); };
+  if (dTplIO) dTplIO.observe(c); else c._draw();
+  return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]), t[4] ? h('small', {class: 'dtst'}, t[4].n) : null);
+}
+function dTplBrowser(onPick, size, strip) { // categories + search, like Canva's template gallery
+  let cat = 'All', q = ''; const grid = h('div', {class: strip ? 'phstrip' : 'dgrid'}), chips = h('div', {class: 'phstrip dcats'}), cnt = h('small', {class: 'dtcount'});
+  const inp = h('input', {type: 'search', placeholder: `Search ${DTEMPLATES.length} templates`, class: 'dtsearch', oninput: () => { q = inp.value.trim().toLowerCase(); draw(); }});
+  const list = () => DTEMPLATES.filter(t => (cat === 'All' || dTCats(t).includes(cat)) && (!q || (t[0] + ' ' + (t[4] ? t[4].n : '') + ' ' + dTCats(t).join(' ') + ' ' + DSIZES[t[1]][0]).toLowerCase().includes(q)));
+  const draw = () => { const L = list(); grid.replaceChildren(...L.map(t => dTplCard(t, () => onPick(t), size))); cnt.textContent = `${L.length} template${L.length === 1 ? '' : 's'}`; if (!L.length) grid.append(h('p', {class: 'dhint', style: 'padding:20px 4px'}, 'No templates match. Try another word.')); };
+  ['All', ...Object.keys(DTCAT)].forEach(c => chips.append(h('button', {class: 'dcat' + (c === cat ? ' on' : ''), onclick: e => { cat = c; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); }}, c)));
+  draw(); return h('div', {}, inp, chips, cnt, grid);
 }
 function dScalePages(D, k) {
   const [, nW, nH] = DSIZES[k], f = Math.min(nW / D.W, nH / D.H), ox = (nW - D.W * f) / 2, oy = (nH - D.H * f) / 2;
@@ -4247,7 +4470,7 @@ async function designHome() {
     h('span', {}, m.name), h('button', {class: 'dmore', 'aria-label': 'More', html: ic('more'), onclick: () => menu(m.name, [
       {label: 'Duplicate', icon: 'copy', fn: async () => { const j = await DB.get('design:' + m.id); if (!j) return; const D = JSON.parse(j); D.id = 'd' + Date.now().toString(36); D.name += ' copy'; DS.D = D; await dPersist(); DS.D = null; designHome(); }},
       {label: 'Delete', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this design?', 'It is removed from this phone. Files already saved to Drive stay.', 'Delete', true)) return; await DB.set('designs', list.filter(x => x.id !== m.id)); await DB.del('design:' + m.id); designHome(); }}])})))));
-  body.append(h('h3', {class: 'dsh'}, 'Templates'), h('div', {class: 'dgrid'}, DTEMPLATES.map(t => dTplCard(t, () => dOpen(dNew(t[1], t)), 160))));
+  body.append(h('h3', {class: 'dsh'}, 'Templates'), dTplBrowser(t => dOpen(dNew(t[1], t)), 160));
 }
 function initDesign() {
   $('#dsBack').onclick = () => goHome();
