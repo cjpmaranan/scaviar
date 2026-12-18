@@ -1430,6 +1430,7 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
     <button class="tb" data-p="layers"><span data-ic="pages"></span>Layers</button>
     <button class="tb" data-p="pages"><span data-ic="doc"></span>Pages</button>
     <button class="tb" data-p="resize"><span data-ic="tune"></span>Resize</button>
+    <button class="tb" data-p="draw"><span data-ic="pen"></span>Draw</button>
     <button class="tb" data-p="brand"><span data-ic="star"></span>Brand</button>
   </div>
 </section>
@@ -4040,6 +4041,8 @@ function dDraw(c, D, k, opt = {}) {
       if (e.fill) { c.fillStyle = dFillOf(c, e, w, hh); c.fill(); }
       if (e.sw && e.stroke) { c.strokeStyle = e.stroke; c.lineWidth = e.sw; c.stroke(); }
     } else if (e.t === 'line') { c.fillStyle = e.color; rrect(c, x, -e.sw / 2, w, e.sw, e.sw / 2); c.fill(); }
+    else if (e.t === 'path') { const P = e.pts.map(([u, v]) => [x + u * w, y + v * hh]); c.save(); c.strokeStyle = e.color; c.lineWidth = e.sw * (e.k || 1); c.lineCap = c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(P[0][0], P[0][1]); if (P.length < 3) P.forEach(q => c.lineTo(q[0], q[1])); else { for (let i = 1; i < P.length - 1; i++) c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); c.lineTo(P[P.length - 1][0], P[P.length - 1][1]); } c.stroke(); c.restore(); }
     else if (e.t === 'poly') { dPolyPath(c, e.kind, w, hh); if (e.fill) { c.fillStyle = dFillOf(c, e, w, hh); c.fill(); } if (e.sw && e.stroke) { c.strokeStyle = e.stroke; c.lineWidth = e.sw; c.lineJoin = 'round'; c.stroke(); } }
     else if (e.t === 'icon') { c.save(); c.translate(x, y); c.scale(w / 24, hh / 24); c.fillStyle = e.fill || '#1D1F24'; c.fill(new Path2D(iconPath(e.name))); c.restore(); }
     else if (e.t === 'image') {
@@ -4138,6 +4141,7 @@ function dSwatches(get, set, allowNone) {
 }
 function dAdd(e) { dPush(); e.id = did(); DS.D.els.push(e); dTextH(e); dSelect(e); dRender(); }
 function dPanel() {
+  if (DS.tab !== 'draw' || DS.sel || DS.multi.length) dDrawMode(false);
   const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
   $('#dBar').style.display = s ? 'none' : ''; $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
   if (DS.multi.length) { $('#dBar').style.display = 'none'; return dMultiPanel(box); }
@@ -4163,6 +4167,14 @@ function dPanel() {
     box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
       dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
       h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'));
+  } else if (DS.tab === 'draw') {
+    if (!DS.pen) { const b = DS.D.bg || {}, bc = b.type === 'grad' ? dMix(b.c1, b.c2 || b.c1, .5) : b.c1 || '#FFFFFF'; DS.pen = {kind: 'pen', color: dLum(bc) < .35 ? '#FFFFFF' : '#1D1F24', size: 1}; } // ink that shows on this design
+    const P = DS.pen, kinds = [['pen', 'Pen'], ['marker', 'Marker'], ['hl', 'Highlighter']];
+    box.append(h('p', {class: 'dhint'}, 'Draw with your finger on the design. Each stroke can be moved or deleted later.'),
+      h('div', {class: 'phrow'}, ...kinds.map(([k, l]) => dChip(l, () => { P.kind = k; if (k === 'hl' && NEUTRAL(P.color)) P.color = '#FFE066'; dPanel(); }, {on: P.kind === k, icon: k === 'hl' ? 'hl' : 'pen'}))),
+      h('div', {class: 'phrow'}, ...[['S', .6], ['M', 1], ['L', 1.8], ['XL', 3]].map(([l, v]) => dChip(l, () => { P.size = v; dPanel(); }, {on: P.size === v}))),
+      dSwatches(() => P.color, v => { P.color = v || '#1D1F24'; }, false), h('button', {class: 'btn full', style: 'margin-top:12px;background:#E4C377;color:#1D1F24;font-weight:700', onclick: () => { DS.tab = 'elements'; dPanel(); }}, 'Done drawing'));
+    dDrawMode(true); return;
   } else if (DS.tab === 'brand') {
     const B = BRAND; B.colors = B.colors || [];
     const cin = h('input', {type: 'color', value: '#9C7A3C', 'aria-label': 'Pick a brand colour'});
@@ -4351,6 +4363,21 @@ function dRestyle(D, st, quiet) {
       if (e.fx !== 'bg' && dContrast(e.color, back) < 3) e.color = dContrast(st.dark, back) > dContrast(st.light, back) ? st.dark : st.light; } }
   if (!quiet) { dDirty(); dRender(); dPanel(); }
 }
+function dDrawMode(on) { // a layer over the design that catches finger strokes while the Draw tab is open
+  let L = $('#dDrawL'); if (!on) { L && L.remove(); return; }
+  if (L) return; const wrap = $('#dWrap'); L = h('canvas', {id: 'dDrawL', style: 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:5;cursor:crosshair'}); wrap.append(L);
+  let pts = null; const r = () => wrap.getBoundingClientRect(), pt = e => { const b = r(); return [(e.clientX - b.left) / DS.vk, (e.clientY - b.top) / DS.vk]; };
+  const paint = () => { const b = r(), x = L.getContext('2d'); L.width = b.width * devicePixelRatio; L.height = b.height * devicePixelRatio; x.scale(devicePixelRatio * DS.vk, devicePixelRatio * DS.vk); if (!pts || pts.length < 2) return; const P = DS.pen; x.strokeStyle = P.color; x.globalAlpha = P.kind === 'hl' ? .45 : 1; x.lineWidth = dPenW(P); x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); pts.forEach(q => x.lineTo(q[0], q[1])); x.stroke(); };
+  L.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); L.setPointerCapture(e.pointerId); pts = [pt(e)]; });
+  ['pointermove', 'pointerup', 'pointercancel', 'click'].forEach(k => L.addEventListener(k, e => e.stopPropagation()));
+  L.addEventListener('pointermove', e => { if (!pts) return; const q = pt(e), l = pts[pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 2 / DS.vk) { pts.push(q); paint(); } });
+  const end = () => { if (!pts) return; const P = DS.pen, sw = dPenW(P); if (pts.length === 1) pts.push([pts[0][0] + .5, pts[0][1] + .5]);
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs) - sw / 2, y0 = Math.min(...ys) - sw / 2, w = Math.max(...xs) - x0 + sw / 2, hh = Math.max(...ys) - y0 + sw / 2;
+    dPush(); const el = {t: 'path', x: x0, y: y0, w: Math.max(1, w), h: Math.max(1, hh), pts: pts.map(([u, v]) => [(u - x0) / Math.max(1, w), (v - y0) / Math.max(1, hh)]), sw, color: P.color, hl: P.kind === 'hl', rot: 0, op: P.kind === 'hl' ? .45 : 1, id: did()};
+    DS.D.els.push(el); pts = null; paint(); dDirty(); dRender(); };
+  L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
+}
+const dPenW = P => Math.min(DS.D.W, DS.D.H) * ({pen: .006, marker: .016, hl: .04}[P.kind] || .006) * P.size;
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
@@ -4358,7 +4385,7 @@ function dSelPanel(box, s) {
   const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
   const area = h('div', {class: 'dsub'});
   if (sub === 'font') area.append(h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont' + (s.font === f ? ' on' : ''), style: `font-family:"${f}"`, onclick: () => { dPush(); s.font = f; dRender(); dPanel(); }}, h('b', {}, 'Aa'), h('span', {}, f)))));
-  if (sub === 'color') area.append(dSwatches(() => s.t === 'text' || s.t === 'line' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' ? s.color = v || '#1D1F24' : s.fill = v || (s.t === 'icon' ? '#1D1F24' : v), s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly'));
+  if (sub === 'color') area.append(dSwatches(() => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color = v || '#1D1F24' : s.fill = v || (s.t === 'icon' ? '#1D1F24' : v), s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly'));
   if (sub === 'outline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(3, Math.min(s.w, s.h) * .02); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, Math.max(10, Math.round(Math.min(s.w, s.h) / 4))));
   if (sub === 'size') area.append(dSlider('Size', () => s.size, v => { const cx = s.x + s.w / 2, f = v / s.size; s.size = v; s.w = Math.max(s.w, 0) * f; s.x = cx - s.w / 2; }, 8, Math.round(Math.max(D.W, D.H) * .4)));
   if (sub === 'spacing') area.append(dSlider('Letters', () => s.ls || 0, v => s.ls = v, -50, 600, 10), dSlider('Lines', () => s.lh, v => s.lh = v, .7, 2.5, .05, v => (+v).toFixed(2)));
@@ -4377,7 +4404,7 @@ function dSelPanel(box, s) {
   if (s.t === 'text') chips.push(dChip('Edit', () => dEditText(s), {icon: 'edit'}), subChip('font', 'Font', 'text'), subChip('color', 'Colour', 'palette'), subChip('size', 'Size', 'tune'),
     dChip({left: 'Left', center: 'Centre', right: 'Right'}[s.align], () => { dPush(); s.align = {left: 'center', center: 'right', right: 'left'}[s.align]; dRender(); dPanel(); }, {icon: 'align'}),
     dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('upper', 'ABC'), subChip('toutline', 'Outline'), subChip('fx', 'Effects', 'magic'), subChip('curve', 'Curve'), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
-  if (s.t === 'icon') chips.push(subChip('color', 'Colour', 'palette'));
+  if (s.t === 'icon' || s.t === 'path') chips.push(subChip('color', 'Colour', 'palette'));
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
@@ -4505,7 +4532,7 @@ function initDesign() {
   $('#dRedo').onclick = () => { if (!DS.fut.length) return; DS.hist.push(dJSON(DS.D)); dRestore(DS.fut.pop()); };
   $('#dSave').onclick = dSave;
   $('#dName').onclick = async () => { const v = await dialog({title: 'Design name', input: true, value: DS.D.name, ok: 'Rename'}); if (v && v.trim()) { DS.D.name = v.trim(); $('#dName').textContent = DS.D.name; dDirty(); } };
-  $$('#dBar .tb').forEach(b => b.onclick = () => { DS.tab = b.dataset.p; dPanel(); });
+  $$('#dBar .tb').forEach(b => b.onclick = () => { DS.tab = b.dataset.p; if (DS.tab === 'draw' && (DS.sel || DS.multi.length)) { DS.sel = null; DS.multi = []; dRender(); } dPanel(); });
   addEventListener('resize', () => CUR === 'design' && dRender());
   const wrap = $('#dWrap'), P = new Map(); let G = null;
   $('#dStage').addEventListener('pointerdown', e => { if (!e.target.closest('#dWrap') && (DS.sel || DS.multi.length)) { DS.picking = false; dSelect(null); } });
