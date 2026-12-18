@@ -722,6 +722,8 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .phlook .lk{width:68px;height:68px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
 .phlook.on{color:#E4C98E}.phlook.on .lk{box-shadow:0 0 0 2.5px #E4C98E}
 .phstrip.chips{flex-wrap:nowrap;margin-bottom:6px}
+
+.phchip.phauto{background:linear-gradient(135deg,#E4C377,#C99A4B)!important;color:#1d1a12!important;font-weight:700}
 .phchip{flex:0 0 auto;white-space:nowrap;height:34px;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font-size:13px;font-weight:550;display:inline-flex;align-items:center;gap:6px}
 .phchip span{width:18px;height:18px;display:block}.phchip span svg{width:18px;height:18px}
 .phchip.on{background:#E4C98E;color:#1D1F24}
@@ -3166,9 +3168,11 @@ function phPanel(p) {
   const box = $('#phPanel'); box.innerHTML = '';
   if (p === 'looks') {
     const strip = h('div', {class:'phstrip'});
+    { const st = phAuto(), c = phDevelop(PH.tiny, st, document.createElement('canvas')); c.className = 'lk'; // one-tap fix, first in the strip
+      strip.append(h('button', {class: 'phlook' + (PH.autoOn ? ' on' : ''), onclick: () => phDoAuto('looks')}, c, h('span', {}, '✦ Auto'))); }
     Object.entries(LOOKS).forEach(([k, [label]]) => {
       const c = phDevelop(PH.tiny, Object.assign({}, PDEF, {look: k}), document.createElement('canvas')); c.className = 'lk';
-      const b = h('button', {class:'phlook' + (PH.s.look === k ? ' on' : ''), onclick: () => { phPush(); PH.s.look = k; phPanel('looks'); phRender(); }}, c, h('span', {}, label));
+      const b = h('button', {class:'phlook' + (PH.s.look === k && !(k === 'none' && PH.autoOn) ? ' on' : ''), onclick: () => { phPush(); PH.s.look = k; PH.autoOn = false; phPanel('looks'); phRender(); }}, c, h('span', {}, label));
       strip.append(b);
     });
     box.append(strip); const on = strip.querySelector('.on'); if (on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2);
@@ -3178,7 +3182,7 @@ function phPanel(p) {
     sl.onpointerdown = () => phPush(); sl.oninput = () => { PH.s[PH.tool] = +sl.value; val.textContent = sl.value; phRender(true); }; sl.onchange = () => phRender();
     sl.ondblclick = () => { phPush(); PH.s[PH.tool] = 0; phPanel('adjust'); phRender(); };
     box.append(h('div', {class:'phsl'}, h('span', {}, cur[1]), sl, val),
-      h('div', {class:'phstrip chips'}, ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l))));
+      h('div', {class:'phstrip chips'}, [h('button', {class:'phchip phauto', onclick: () => phDoAuto('adjust')}, '✦ Auto')].concat(ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l)))));
   } else if (p === 'color') phColorPanel(box);
   else if (p === 'curves') phCurvesPanel(box);
   else if (p === 'local') phLocalPanel(box);
@@ -3190,6 +3194,40 @@ function phPanel(p) {
       h('div', {class:'phrow'}, h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 270) % 360; phRender(); }}, h('span', {html: ic('rotl')}), 'Left'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 90) % 360; phRender(); }}, h('span', {html: ic('rotr')}), 'Right'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.flip = !PH.s.flip; phRender(); }}, h('span', {html: ic('flip')}), 'Flip'), h('button', {class:'phchip', onclick: () => { phPush(); Object.assign(PH.s, {ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0}); phPanel('crop'); phRender(); }}, 'Reset')));
   }
 }
+function _unusedAutoScore(c) { // how 'well exposed' a developed copy looks: mid-tones near middle grey, full tonal range, little clipping, no colour cast on near-neutral areas
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = d.length / 4, Ls = new Float32Array(n); let ca = 0, cb = 0, cn = 0, cl = 0;
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, L = .2126 * r + .7152 * g + .0722 * b; Ls[j] = L; if (L > .985 || L < .015) cl++;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (L > .15 && L < .9 && mx - mn < .25) { ca += r - g; cb += b - g; cn++; } }
+  Ls.sort(); const q = f => Ls[Math.min(n - 1, Math.floor(n * f))], med = q(.5), rng = q(.99) - q(.01); ca /= Math.max(1, cn); cb /= Math.max(1, cn);
+  return (med - AUTOK.mid) ** 2 * 4 + Math.max(0, AUTOK.rng - rng) ** 2 * 3 + Math.max(0, cl / n - .01) * 5 + (cn > n * .05 ? (ca * ca + cb * cb) * AUTOK.cast : 0);
+}
+var AUTOK = {mid: .46, rng: .86, cast: 6};
+function phDoAuto(panel) { phPush(); PH.s = phAuto(); PH.autoOn = true; phPanel(panel); phRender(); toast('Auto fix applied — tweak any slider in Adjust', 2200); }
+function phAuto() { // one-tap fix, the classic way: measure the photo, correct only what is clearly off (then every slider can still be tweaked)
+  const st = Object.assign({}, PH.s, {look: 'none'}); ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'warmth', 'tint', 'vibrance', 'saturation'].forEach(k => st[k] = 0);
+  const c = PH.lo, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = d.length / 4, Ls = new Float32Array(n);
+  let R = 0, G = 0, B = 0, cn = 0, chroma = 0, ws = 0, ws2 = 0;
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, L = .2126 * r + .7152 * g + .0722 * b; Ls[j] = L; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); chroma += mx - mn;
+  }
+  Ls.sort(); const q = f => Ls[Math.min(n - 1, Math.floor(n * f))], lw = q(.8);
+  for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, L = .2126 * r + .7152 * g + .0722 * b, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (L >= lw && mx < .985 && (mx - mn) < .3 * mx) { R += r; G += g; B += b; cn++; const w = (b - r) / (b + r + 1e-6); ws += w; ws2 += w * w; } } // the brightest near-white areas show the colour of the light (white paper, walls, clouds, shirts)
+  // white balance: only a clear blue (shade, cloudy) or green (fluorescent) cast is corrected, part-way — warm light is kept, it's usually wanted
+  const wsd = cn ? Math.sqrt(Math.max(0, ws2 / cn - (ws / cn) ** 2)) : 1; // do the whites all agree? (a white wall under blue light: yes; warm coffee, wood and fur: no)
+  if (cn > n * .02 && wsd < AUTOK.agree) { R /= cn; G /= cn; B /= cn; const w0 = (B - R) / (B + R), M0 = (R + B) / 2, t0 = (M0 - G) / (G + M0 / 2);
+    if (w0 > AUTOK.cast) st.warmth = Math.round(Math.max(-50, Math.min(50, w0 * AUTOK.wb / .12 * 100)));
+    if (t0 < -AUTOK.cast) st.tint = Math.round(Math.max(-40, Math.min(40, t0 * AUTOK.wb / .08 * 100))); }
+  // exposure: middle tones to mid-grey, only if clearly off
+  const med = q(.5), lo = AUTOK.lo, hi = AUTOK.hi; if (med < lo || med > hi) st.exposure = Math.round(Math.max(-60, Math.min(60, 60 * Math.log2((med < lo ? lo : hi) / Math.max(.02, med)) * .9)));
+  const ex = Math.pow(2, st.exposure / 60), p01 = Math.min(1, q(.01) * ex), p99 = Math.min(1, q(.99) * ex), rng = p99 - p01;
+  if (rng < AUTOK.rng) st.contrast = Math.round(Math.min(45, (AUTOK.rng / Math.max(.1, rng) - 1) * 100 * .55)); // flat photo → more contrast
+  const clipHi = Ls.filter(v => v * ex > .97).length / n, clipLo = Ls.filter(v => v * ex < .04).length / n;
+  if (clipHi > .02) st.highlights = Math.round(Math.min(60, clipHi * 400)); // bright areas burning out → bring them back
+  if ((clipLo > .06 && med < .32) || (med < lo && st.exposure >= 55)) st.shadows = Math.round(Math.min(50, 15 + clipLo * 200)); // crushed shadows → open them
+  if (chroma / n < .07) st.vibrance = 15; // dull colours → a little life
+  return st;
+}
+var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06};
 async function phSave() {
   const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
   if (!choice) return;
