@@ -2618,6 +2618,7 @@ async function _getWarp(p) {
 }
 const rKey = p => JSON.stringify([p.filter, p.rot, p.bright, p.contrast, p.corners, p.redact || null]);
 function renderPage(p) {
+  if (p.fromPdf && p.orig && p.filter === 'original' && !p.rot && !(p.redact && p.redact.length) && !p.bright && !p.contrast && isFull(p)) return (async () => { p.proc = p.orig; p.pw = p.w; p.ph = p.h; await refreshView(p); })(); // untouched PDF page: it already IS the result (no second copy, no photo processing)
   if (p._bg && p._bgKey === rKey(p)) return p._bg; // the full-quality version is already on its way
   return queued(async () => {
     await needCV();
@@ -4768,10 +4769,10 @@ function renderTools() {
       ['Split PDF', 'split', 'One file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
       ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
       ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
-      ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small'})}))],
+      ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small', compress: true})}))],
       ['Crop Pages', 'crop', 'Trim the edges of every page', () => cropPagesTool()],
       ['Page Numbers', 'numbers', 'Number every page', () => convertMenu('pn')],
-      ['Flatten PDF', 'layers', 'Make forms and notes permanent', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF'})})],
+      ['Flatten PDF', 'layers', 'Make forms and notes permanent', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF', flatten: true})})],
       ['Compare PDFs', 'compare', 'See what changed between versions', () => compareTool()]]],
     ['Security', [
       ['Lock PDF', 'lock', 'Protect with a password', () => freshDoc(() => importImages('doc', {then: () => openExport({F: {pdf: true}, lock: true, title: 'Lock with password'})}))],
@@ -5215,18 +5216,18 @@ async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp
   try { const u8 = new Uint8Array(data); SRC.set(srcId, u8); await DB.set('pdfsrc:' + srcId, u8); } catch (e) {}
   for (let i = 1; i <= pdf.numPages; i++) {
     const pg = await pdf.getPage(i), v0 = pg.getViewport({scale: 1});
-    const vp = pg.getViewport({scale: Math.min(5, 3000 / Math.max(v0.width, v0.height))});
+    const vp = pg.getViewport({scale: Math.min(5, (pdf.numPages > 12 ? 2000 : 3000) / Math.max(v0.width, v0.height))}); // big documents: lighter page images (the saved PDF keeps the original pages anyway)
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     await pg.render({canvasContext: x, viewport: vp}).promise;
-    let spots = []; try { // where does this page ask for a signature? (the words "Signature", "Signed by", "Conforme", "Lagda" … on the PDF's own text layer)
-      const tc = await pg.getTextContent(), its = tc.items.filter(t => t.str && t.str.trim());
+    let spots = [], hasText = false; try { // where does this page ask for a signature? (the words "Signature", "Signed by", "Conforme", "Lagda" … on the PDF's own text layer)
+      const tc = await pg.getTextContent(), its = tc.items.filter(t => t.str && t.str.trim()); hasText = its.length > 0;
       for (const [j, t] of its.entries()) if (/^(signature|sign(ed)?( by| here)?|signatory|conforme|lagda|approved by|received by|noted by)\b/i.test(t.str.trim())) {
         const m = window.pdfjsLib.Util.transform(vp.transform, t.transform), fh = Math.hypot(m[2], m[3]) || 12, x0 = m[4], yb = m[5];
         const lbl = t.str.match(/^[^_:]*:?/)[0], lw = (t.width || 0) * vp.scale * (lbl.length / Math.max(1, t.str.length));
         spots.push({x: (x0 + lw + fh * .5) / c.width, y: yb / c.height, h: fh / c.height}); }
     } catch (e) {}
-    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true; p.src = {id: srcId, i: i - 1, rot: pg.rotate || 0, locked: !!(pdf._pw)}; if (spots.length) p.signSpots = spots;
+    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true; p.src = {id: srcId, i: i - 1, rot: pg.rotate || 0, locked: !!(pdf._pw), text: hasText}; if (spots.length) p.signSpots = spots;
     out.push(p); onP && onP(i, pdf.numPages); pg.cleanup();
   }
   pdf.destroy();
@@ -5909,7 +5910,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, lock: !!pre.lock};
+    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -5985,28 +5986,66 @@ async function buildPptx(pages, o, Q) {
 }
 function pdfSafe(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ]/g, ''); }
 function keepable(p) { // can this page be saved as the ORIGINAL PDF page with the marks laid on top?
-  return !!(p.fromPdf && p.src && !p.src.locked && !p.src.rot && !p.covers && !(p.redact && p.redact.length) && p.filter === 'original' && !p.rot && !p.bright && !p.contrast && isFull(p));
+  return !!(p.fromPdf && p.src && !p.src.locked && !p.src.rot && !p.covers && !(p.redact && p.redact.length) && p.filter === 'original' && !p.bright && !p.contrast && isFull(p));
 }
 async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they are (real text, exact size, small file); only the signatures / notes are added on top
-  await loadScript(LIBS.pdflib); const {PDFDocument} = window.PDFLib, out = await PDFDocument.create(), srcDocs = new Map();
+  await loadScript(LIBS.pdflib); const {PDFDocument, degrees} = window.PDFLib, out = await PDFDocument.create(), copied = new Map();
+  // copy each source's pages in ONE go, so pictures/fonts shared by several pages are stored once (not once per page)
+  const bySrc = new Map(); pages.forEach(p => { if (keepable(p)) { const a = bySrc.get(p.src.id) || []; if (!a.includes(p.src.i)) a.push(p.src.i); bySrc.set(p.src.id, a); } });
+  for (const [id, idx] of bySrc) { try { const b = await srcBytes(id); if (!b) continue; const sd = await PDFDocument.load(b); const cp = await out.copyPages(sd, idx); idx.forEach((k, j) => copied.set(id + ':' + k, cp[j])); } catch (e) { console.warn('keep source', e); } }
+  const usedOnce = new Set();
   for (const [i, p] of pages.entries()) {
-    let done = false;
-    if (keepable(p)) { try {
-      let sd = srcDocs.get(p.src.id); if (!sd) { const b = await srcBytes(p.src.id); if (b) { sd = await PDFDocument.load(b, {ignoreEncryption: false}); srcDocs.set(p.src.id, sd); } }
-      if (sd) { const [pg] = await out.copyPages(sd, [p.src.i]); out.addPage(pg);
-        if (p.overlay) { const png = await out.embedPng(new Uint8Array(await p.overlay.arrayBuffer())), cb = pg.getCropBox(); pg.drawImage(png, {x: cb.x, y: cb.y, width: cb.width, height: cb.height}); }
-        done = true; }
-    } catch (e) { console.warn('keep page', e); } }
-    if (!done) { // this page has to be a picture (cleaned scan, black-outs, erased text…)
-      const c = await finalCanvas(p, Q.max, o), pw = 595.28, ph = pw * c.height / c.width, pg = out.addPage([pw, ph]);
-      const jpg = await out.embedJpg(await (await canvasToBlob(c, 'image/jpeg', Q.q)).arrayBuffer()); pg.drawImage(jpg, {x: 0, y: 0, width: pw, height: ph});
+    let pg = keepable(p) ? copied.get(p.src.id + ':' + p.src.i) : null;
+    if (pg && usedOnce.has(pg)) { try { const sd = await PDFDocument.load(await srcBytes(p.src.id)); [pg] = await out.copyPages(sd, [p.src.i]); } catch (e) { pg = null; } } // same page used twice (duplicated page)
+    if (pg) { usedOnce.add(pg); out.addPage(pg);
+      if (p.overlay) { let ov = p.overlay; if (p.rot) { const c = rotateCanvas(await blobToCanvas(ov), (360 - p.rot) % 360); ov = await canvasToBlob(c, 'image/png'); } // marks were drawn on the turned page → turn them back to the page's own orientation
+        const png = await out.embedPng(new Uint8Array(await ov.arrayBuffer())), cb = pg.getCropBox(); pg.drawImage(png, {x: cb.x, y: cb.y, width: cb.width, height: cb.height}); }
+      if (p.rot) pg.setRotation(degrees(((pg.getRotation().angle || 0) + p.rot) % 360)); // turning a page = a flag in the PDF, the page itself stays as it is
+    } else { // this page has to be a picture (cleaned scan, black-outs, erased text…)
+      const c = await finalCanvas(p, Q.max, o), pw = 595.28, ph = pw * c.height / c.width, np = out.addPage([pw, ph]);
+      const jpg = await out.embedJpg(await (await canvasToBlob(c, 'image/jpeg', Q.q)).arrayBuffer()); np.drawImage(jpg, {x: 0, y: 0, width: pw, height: ph});
     }
     onP && onP((i + 1) / pages.length);
   }
+  if (o.compress) await shrinkPdfImages(out, o.compressMax || 1800, o.compressQ || .72);
   return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
 }
+function a85(u) { // ASCII85 → bytes
+  const out = []; let t = 0, n = 0;
+  for (let i = 0; i < u.length; i++) { const c = u[i]; if (c === 126) break; if (c <= 32) continue; if (c === 122 && n === 0) { out.push(0, 0, 0, 0); continue; } // 'z' = four zero bytes
+    t = t * 85 + (c - 33); if (++n === 5) { out.push(t >>> 24 & 255, t >>> 16 & 255, t >>> 8 & 255, t & 255); t = 0; n = 0; } }
+  if (n) { for (let k = n; k < 5; k++) t = t * 85 + 84; const b = [t >>> 24 & 255, t >>> 16 & 255, t >>> 8 & 255, t & 255]; out.push(...b.slice(0, n - 1)); }
+  return new Uint8Array(out);
+}
+async function shrinkPdfImages(doc, maxSide, q) { // Compress PDF: re-save oversized photos inside the PDF at print quality; text, vectors and layout untouched
+  const {PDFName, PDFRawStream, PDFNumber} = window.PDFLib; let n = 0;
+  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFRawStream)) continue; const d = obj.dict;
+    if (d.get(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
+    const f = d.get(PDFName.of('Filter')), fl = f instanceof window.PDFLib.PDFArray ? f.asArray().map(x => x.toString()) : f ? [f.toString()] : [];
+    if (fl[fl.length - 1] !== '/DCTDecode' || fl.slice(0, -1).some(x => x !== '/ASCII85Decode' && x !== '/A85')) continue; // JPEG photos only (also the text-wrapped kind)
+    if (d.get(PDFName.of('SMask')) || d.get(PDFName.of('Mask')) || d.get(PDFName.of('Decode'))) continue; // transparency / special colour → leave as is
+    const cs = d.get(PDFName.of('ColorSpace')); if (cs !== PDFName.of('DeviceRGB') && cs !== PDFName.of('DeviceGray')) continue;
+    const W = d.get(PDFName.of('Width')).asNumber(), H = d.get(PDFName.of('Height')).asNumber(); let bytes = obj.contents; if (fl.length > 1) bytes = a85(bytes);
+    if (Math.max(W, H) <= maxSide && bytes.length < W * H * .25) continue; // already small
+    try {
+      const bm = await createImageBitmap(new Blob([bytes], {type: 'image/jpeg'})), k = Math.min(1, maxSide / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+      const nb = new Uint8Array(await (await canvasToBlob(c, 'image/jpeg', q)).arrayBuffer()); if (nb.length >= bytes.length * .9) continue;
+      const nd = doc.context.obj({Type: 'XObject', Subtype: 'Image', Width: w, Height: h, BitsPerComponent: 8, ColorSpace: 'DeviceRGB', Filter: 'DCTDecode', Length: nb.length});
+      doc.context.assign(ref, PDFRawStream.of(nd, nb)); n++;
+    } catch (e) { console.warn('shrink image', e); }
+  }
+  return n;
+}
 async function buildPDF(pages, o, Q, onP) {
-  if (!o.password && !o.wm && !o.ts && !o.pn && (o.pageSize === 'auto' || !o.pageSize || !SIZES[o.pageSize]) && pages.some(keepable)) { try { return await buildPDFKeep(pages, o, Q, onP); } catch (e) { console.warn('keep-original PDF failed, making a picture PDF', e); } }
+  if (!o._pic && !o.flatten && !o.password && !o.wm && !o.ts && !o.pn && (o.pageSize === 'auto' || !o.pageSize || !SIZES[o.pageSize]) && pages.some(keepable)) { try {
+      const keep = await buildPDFKeep(pages, o, Q, onP);
+      if (!o.compress) return keep;
+      if (pages.some(p => p.src && p.src.text)) return keep; // real text is never thrown away to save space
+      const pic = await buildPDF(pages, Object.assign({}, o, {_pic: true}), Q, onP); // scanned PDF (pictures only): try re-saving the pages too and keep whichever is really smaller
+      return pic.size < keep.size * .9 ? pic : keep;
+    } catch (e) { console.warn('keep-original PDF failed, making a picture PDF', e); } }
   await loadScript(LIBS.pdf);
   const {jsPDF} = window.jspdf; let doc = null;
   for (const [i, p] of pages.entries()) {
