@@ -2267,6 +2267,7 @@ function paperLight(src) { // per-channel lighting measured on the PAPER only (i
 }
 let _CL = null;
 function chromaLUT() { if (!_CL) { _CL = new Uint8Array(65536); for (let a = 0; a < 256; a++) for (let b = 0; b < 256; b++) _CL[(a << 8) | b] = Math.min(255, Math.round(Math.hypot(a - 128, b - 128))); } return _CL; }
+var SCV = {w: .45, b: 1.6, g: 1.0}; // measured: strokes 1.05× the original weight (was 1.16×), OCR 95.5%
 function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (paper peak vs ink, Otsu split)
   const h = new Float64Array(256), d = Lc.data, step = Math.max(1, Math.floor(d.length / 400000));
   let n = 0; for (let i = 0; i < d.length; i += step) { h[d[i]]++; n++; }
@@ -2274,8 +2275,8 @@ function snapCurve(Lc) { // adaptive tone curve from the page's own histogram (p
   let sum = 0; for (let i = 0; i < 256; i++) sum += i * h[i];
   let sB = 0, wB = 0, best = 0, t = 128; for (let i = 0; i < 256; i++) { wB += h[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * h[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; t = i; } }
   if (pk - t < 25) return null; // photo-like page: keep the gentle curve
-  const wp = t + .45 * (pk - t), bp = Math.max(0, t - .9 * (pk - t)), c = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) { const y = Math.min(1, Math.max(0, (i - bp) / (wp - bp))); c[i] = Math.round(Math.pow(y, 1.35) * 255); }
+  const wp = t + SCV.w * (pk - t), bp = Math.max(0, t - SCV.b * (pk - t)), c = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { const y = Math.min(1, Math.max(0, (i - bp) / (wp - bp))); c[i] = Math.round(Math.pow(y, SCV.g) * 255); }
   return c;
 }
 const nearCorner = (x, y, w, h, W, H) => (x < .06 * W || x + w > .94 * W) && (y < .06 * H || y + h > .94 * H) && w < .12 * W && h < .12 * H; // pins/clips sit right at a corner
@@ -2519,7 +2520,9 @@ function textLines(m) { // m: RGB mat → [{xs, ys(fitted), tilt, bow, w}] in a 
     cv.resize(m, g0, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.cvtColor(g0, g, cv.COLOR_RGB2GRAY);
     const k7 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7)); cv.dilate(g, bg, k7); k7.delete(); cv.medianBlur(bg, bg, 31);
     cv.divide(g, bg, fl, 255, -1);
-    cv.threshold(fl, ink, 150, 255, cv.THRESH_BINARY_INV);
+    { const hs = new Float64Array(256), fd = fl.data; for (let i = 0; i < fd.length; i += 3) hs[fd[i]]++; let n = 0, acc = 0; for (let i = 0; i < 256; i++) n += hs[i]; // ink level from the page itself: light pen / pencil is far fainter than print
+      let p2 = 0; for (let i = 0; i < 256; i++) { acc += hs[i]; if (acc >= n * .015) { p2 = i; break; } } // darkest 1.5% = the ink
+      cv.threshold(fl, ink, Math.max(150, Math.min(210, Math.round(p2 + (250 - p2) * .55))), 255, cv.THRESH_BINARY_INV); }
     const k2 = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(2, 2)); cv.morphologyEx(ink, ink, cv.MORPH_OPEN, k2); k2.delete();
     const W = ink.cols, H = ink.rows, kw = Math.max(9, Math.round(W / 40));
     const kd = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(kw, 1)), ke = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(Math.max(3, kw >> 1), 1));
@@ -2542,19 +2545,8 @@ function textLines(m) { // m: RGB mat → [{xs, ys(fitted), tilt, bow, w}] in a 
 const medArr = a => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
 const lineScore = L => L.length ? medArr(L.map(l => Math.abs(l.tilt))) * 3 + medArr(L.map(l => l.bow)) : 0;
 const dwBasis = (u, v) => [1, u, v, u * u, u * v, u * u * v, u * u * u, u * u * u * v];
-function straightenMat(m, info = {}) { // returns a new Mat (or m itself if nothing to do)
-  const cv = window.cv; let L = textLines(m); info.lines = L.length;
-  if (L.length < 4) return m;
-  let cur = m;
-  // 1) deskew from the long (printed) lines
-  let sel = L.filter(l => l.w >= .25 * l.W); if (sel.length < 3) sel = L;
-  const a = medArr(sel.map(l => l.tilt));
-  if (Math.abs(a) >= .15 && Math.abs(a) <= 8) {
-    const M = cv.getRotationMatrix2D(new cv.Point(m.cols / 2, m.rows / 2), a, 1), r = new cv.Mat();
-    cv.warpAffine(m, r, M, new cv.Size(m.cols, m.rows), cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar()); M.delete();
-    cur = r; info.deskew = +a.toFixed(2); L = textLines(cur);
-  }
-  // 2) dewarp curled pages: smooth vertical-shift field that flattens every line; kept only if lines get straighter
+function dewarpOnce(cur, L, info) { // smooth vertical-shift field that flattens every text line; returns a new Mat or null
+  const cv = window.cv; let res = null;
   if (L.length >= 5) {
     const W = L[0].W, H = L[0].H, n = 8, A = Array.from({length: n}, () => new Float64Array(n + 1)); let v0 = 1, v1 = 0;
     for (const l of L) { const ref = l.ys.reduce((s2, v) => s2 + v, 0) / l.ys.length;
@@ -2564,7 +2556,7 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
     const c = solveLin(A, n), Wf = cur.cols, Hf = cur.rows, gs = 16, gw = Math.ceil(Wf / gs) + 1, gh = Math.ceil(Hf / gs) + 1, grid = new cv.Mat(gh, gw, cv.CV_32F), gd = grid.data32F;
     let mx = 0;
     for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const b = dwBasis(Math.min(1, x * gs / Wf), Math.min(v1, Math.max(v0, y * gs / Hf))); let d = 0; for (let i = 0; i < n; i++) d += b[i] * c[i]; gd[y * gw + x] = d * Hf; mx = Math.max(mx, Math.abs(d)); }
-    if (mx > .003 && mx < .06) { // up to 6% bend; still only kept if the text lines measurably straighten
+    if (mx > .003 && mx < DWMAX) { // up to 12% bend; still only kept if the text lines measurably straighten
       const out = new cv.Mat(Hf, Wf, cur.type()), strip = 256, dm = new cv.Mat();
       cv.resize(grid, dm, new cv.Size(gw * gs, gh * gs), 0, 0, cv.INTER_LINEAR); const dd = dm.data32F, dW = dm.cols, off = Math.round(gs / 2 - .5); // pixel-centre alignment of the resized grid
       for (let y0 = 0; y0 < Hf; y0 += strip) {
@@ -2575,12 +2567,34 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
       }
       dm.delete();
       const L2 = textLines(out);
-      if (L2.length >= 4 && lineScore(L2) < lineScore(L) * .85) { if (cur !== m) cur.delete(); cur = out; info.dewarp = +(mx * 100).toFixed(2); }
+      if (L2.length >= 4 && lineScore(L2) < lineScore(L) * .85) { res = out; info.dewarp = +(mx * 100).toFixed(2); info.dwScore = lineScore(L2); }
       else out.delete();
     }
     grid.delete();
   }
-  return cur;
+  return res;
+}
+var DWMAX = .12;
+function straightenMat(m, info = {}) { // returns a new Mat (or m itself if nothing to do); tries "level then un-bend" and "un-bend only" and keeps whichever leaves the straighter text
+  const cv = window.cv; const L = textLines(m); info.lines = L.length;
+  if (L.length < 4) return m;
+  const s0 = lineScore(L); let best = m, bs = s0; const bent = medArr(L.map(l => l.bow)) >= 1.2; // flat pages skip the un-bend tries (speed)
+  // A) un-bend only (a curled page makes word pieces look tilted — levelling first can make it worse)
+  if (bent && L.length >= 5) { const ia = {}; let o = dewarpOnce(m, L, ia); if (o) { let sc = ia.dwScore;
+      for (let k = 0; k < 2; k++) { const L1 = textLines(o), ic = {}; if (L1.length < 5) break; const o2 = dewarpOnce(o, L1, ic); if (!o2 || ic.dwScore >= sc * .9) { if (o2) o2.delete(); break; } o.delete(); o = o2; sc = ic.dwScore; } // strong bends: another pass on the result
+      if (sc < bs) { best = o; bs = sc; info.dewarp = ia.dewarp; } else o.delete(); } }
+  // B) level from the long printed lines, then un-bend
+  let sel = L.filter(l => l.w >= .25 * l.W); if (sel.length < 3) sel = L;
+  const a = medArr(sel.map(l => l.tilt));
+  if (Math.abs(a) >= .15 && Math.abs(a) <= 8) {
+    const M = cv.getRotationMatrix2D(new cv.Point(m.cols / 2, m.rows / 2), a, 1), r = new cv.Mat();
+    cv.warpAffine(m, r, M, new cv.Size(m.cols, m.rows), cv.INTER_CUBIC, cv.BORDER_REPLICATE, new cv.Scalar()); M.delete();
+    const L2 = textLines(r); let cand = r, sc = lineScore(L2), ib = {};
+    if (bent && L2.length >= 5) { const o = dewarpOnce(r, L2, ib); if (o && ib.dwScore < sc) { cand = o; sc = ib.dwScore; r.delete(); } else if (o) o.delete(); }
+    if (L2.length >= 4 && sc < bs * .97) { if (best !== m) best.delete(); best = cand; bs = sc; info.deskew = +a.toFixed(2); info.dewarp = cand !== r ? ib.dewarp : undefined; }
+    else if (cand !== best) cand.delete();
+  }
+  return best;
 }
 async function _getWarp(p) {
   const key = wKey(p);
