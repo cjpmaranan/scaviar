@@ -2075,6 +2075,22 @@ function snapQuad(F, q, fast) { // sub-pixel finish: along each real side, find 
   }
   return out.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
 }
+function textScore(canvas, q) { // how many letter-sized dark marks sit inside the outline — documents have text, a white box / picture frame / table doesn't
+  const cv = window.cv, m = cv.imread(canvas), g = new cv.Mat(), b = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
+  try {
+    cv.cvtColor(m, g, cv.COLOR_RGBA2GRAY); let bs = Math.round(Math.max(11, .025 * Math.max(g.cols, g.rows))); if (!(bs % 2)) bs++;
+    cv.adaptiveThreshold(g, b, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY_INV, bs, 12);
+    const n = cv.connectedComponentsWithStats(b, lab, st, ce, 8), S = st.data32S, Cd = ce.data64F;
+    const qh = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2, qw = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2;
+    const cx0 = q.reduce((s, p) => s + p[0], 0) / 4, cy0 = q.reduce((s, p) => s + p[1], 0) / 4, Q = q.map(p => [cx0 + (p[0] - cx0) * .9, cy0 + (p[1] - cy0) * .9]);
+    const inside = (x, y) => { let sg = 0; for (let i = 0; i < 4; i++) { const a = Q[i], c = Q[(i + 1) % 4], cr = Math.sign((c[0] - a[0]) * (y - a[1]) - (c[1] - a[1]) * (x - a[0])); if (!cr) continue; if (sg && cr !== sg) return false; sg = cr; } return true; };
+    let cnt = 0;
+    for (let i = 1; i < n; i++) { const w = S[i * 5 + 2], h = S[i * 5 + 3], a = S[i * 5 + 4]; if (h < 2 || a < 4 || !inside(Cd[i * 2], Cd[i * 2 + 1])) continue;
+      if (h <= .07 * qh && w <= .12 * qw && w <= 8 * h && h <= 8 * w) cnt++; // a letter / word
+      else if (w > 8 * h && h <= .035 * qh && w <= .8 * qw && a >= .3 * w * h) cnt += 3; } // small far-away text blurs into whole lines — they count too
+    return cnt;
+  } catch (e) { return 99; } finally { [m, g, b, lab, st, ce].forEach(x => x.delete()); }
+}
 function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighter pass) · opt.prev: last outline (canvas px) → prefer staying on it
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
@@ -2091,6 +2107,14 @@ function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighte
     if (near && near !== R[0] && near[0] >= .82 * R[0][0]) { R.splice(R.indexOf(near), 1); R.unshift(near); }
   }
   if (R[0][1] === 'frame') return null; // nothing better than the whole photo → let the user place corners
+  if (opt.doc) { // document modes: only lock onto something that looks like a page — bright, colourless, with text on it (not a white box, a laptop, a picture frame, the desk grain or the whole view)
+    let pick = null;
+    for (const r of R) { if (r[1] === 'frame') break; const q = orderPts(r[2]);
+      if (['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h))) continue;
+      if (paperFrac(F, q) < .8 || textScore(canvas, q) < 40) continue; pick = r; break; }
+    if (!pick) { if (dbg) dbg.push('not a document'); return null; }
+    if (pick !== R[0]) { R.splice(R.indexOf(pick), 1); R.unshift(pick); }
+  }
   const live = opt.live != null ? opt.live : canvas.width <= 400, rq = refineQuad(F, live ? R[0][2] : nestQuad(F, R[0][2], dbg)); return orderPts(snapQuad(F, rq, live)); // live preview: lighter sub-pixel pass, no stacked-sheet check
 }
 function warpMat(src, q) {
@@ -2282,6 +2306,19 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
     L[i] = 255; if (Ad) { Ad[i] = 128; Bd[i] = 128; } }
   [sm, ink, lab, st, ce, mask, big].forEach(x => x.delete()); if (spm) spm.delete();
 }
+function blurOf(L) { // how soft the text edges are, in pixels (≈ Gaussian sigma): edge step height ÷ steepest slope
+  const cv = window.cv, h = new cv.Mat(), gx = new cv.Mat(), gy = new cv.Mat(), mx = new cv.Mat(), mn = new cv.Mat();
+  try {
+    const f = Math.min(1, 1600 / Math.max(L.cols, L.rows)), cw = Math.min(L.cols, Math.round(900 / f)), chh = Math.min(L.rows, Math.round(900 / f)), r0 = L.roi(new cv.Rect((L.cols - cw) >> 1, (L.rows - chh) >> 1, cw, chh)); // the middle of the page is enough (fast)
+    if (f < 1) cv.resize(r0, h, new cv.Size(Math.round(cw * f), Math.round(chh * f)), 0, 0, cv.INTER_AREA); else r0.copyTo(h); r0.delete();
+    cv.Sobel(h, gx, cv.CV_32F, 1, 0, 3); cv.Sobel(h, gy, cv.CV_32F, 0, 1, 3);
+    const k = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(9, 9)); cv.dilate(h, mx, k); cv.erode(h, mn, k); k.delete();
+    const X = gx.data32F, Y = gy.data32F, A = mx.data, B = mn.data, v = [];
+    for (let i = 0; i < X.length; i += 3) { const r = A[i] - B[i]; if (r < 70) continue; const g = Math.hypot(X[i], Y[i]) / 8; if (g < r / 12) continue; v.push(r / (g * 2.5066)); }
+    if (v.length < 300) return 0;
+    v.sort((a, b) => a - b); return v[Math.floor(v.length * .2)] / f; // the sharpest fifth of edge points = the real edge profile (lower slopes are just stroke sides)
+  } catch (e) { return 0; } finally { [h, gx, gy, mx, mn].forEach(x => x.delete()); }
+}
 function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
   const bgs = paperLight(src);
@@ -2294,6 +2331,7 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
   const curve = new Uint8Array(256); const wp = o.white || 232, gm = o.gamma || 1.6, sb = o.sat || 1.15;
   for (let i = 0; i < 256; i++) curve[i] = Math.round(Math.pow(Math.min(1, i / wp), gm) * 255); // gentle curve (colour areas, whiteboard)
+  const bl = blurOf(Lc); if (bl > 2.6 && !o.white) sharpen(Lc, Math.min(3, (bl - 2.4) * 1.8), bl * 1.1); // soft or shaken photo: restore the stroke contrast BEFORE the curve, so faint blurred letters don't wash out to white
   const Lpre = Lc.clone(); // lightness before the document curve (to tell faint creases from real ink)
   const ccurve = new Uint8Array(256); for (let i = 0; i < 256; i++) ccurve[i] = Math.round(Math.pow(Math.min(1, i / wp), 1.1) * 255); // colour keeps its true lightness (pink stays pink)
   const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
@@ -2311,7 +2349,10 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
     const Ad = A.data, Bd = B.data;
     const NA = new Uint8Array(65536), NB = new Uint8Array(65536); // (a,b) → new (a,b): real colour (ink, stripes, logos, stamps) kept & enriched; faint tints → neutral
     for (let a0 = 0; a0 < 256; a0++) for (let b0 = 0; b0 < 256; b0++) { const a = a0 - 128, b = b0 - 128, C = Math.sqrt(a * a + b * b); let w = (C - 8) / 10; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb; const j = (a0 << 8) | b0; NA[j] = Math.max(0, Math.min(255, Math.round(128 + a * w))); NB[j] = Math.max(0, Math.min(255, Math.round(128 + b * w))); }
-    for (let i = 0; i < Ad.length; i++) { const j = (Ad[i] << 8) | Bd[i]; Ad[i] = NA[j]; Bd[i] = NB[j]; }
+    const nearInk = new cv.Mat(); cv.threshold(Lc, nearInk, 110, 255, cv.THRESH_BINARY_INV); { const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.dilate(nearInk, nearInk, k); k.delete(); } const NI = nearInk.data;
+    for (let i = 0; i < Ad.length; i++) { const j = (Ad[i] << 8) | Bd[i]; Ad[i] = NA[j]; Bd[i] = NB[j];
+      if (NI[i]) { const a = Ad[i] - 128, b = Bd[i] - 128; if (a * a + b * b < 676) { Ad[i] = 128; Bd[i] = 128; } } } // black text stays black: no red/green camera fringes on and around letter edges (real coloured ink is far more colourful)
+    nearInk.delete();
     if (ST.cleanEdges !== false && !o.white) { cleanEdges(Lc, A, B, Lpre); foldClean(Lc, Lpre, A, B); }
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
@@ -4745,6 +4786,9 @@ async function openCamera(mode, keepId) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 4032}, height: {ideal: 3024}, aspectRatio: {ideal: 4 / 3}}});
+    try { const tr = s.getVideoTracks()[0], cp = tr.getCapabilities ? tr.getCapabilities() : {}, adv = {}; // keep focus, exposure and white balance tracking the page (Android/Chrome; ignored where not offered)
+      if ((cp.focusMode || []).includes('continuous')) adv.focusMode = 'continuous'; if ((cp.exposureMode || []).includes('continuous')) adv.exposureMode = 'continuous'; if ((cp.whiteBalanceMode || []).includes('continuous')) adv.whiteBalanceMode = 'continuous';
+      if (Object.keys(adv).length) tr.applyConstraints({advanced: [adv]}).catch(() => {}); } catch (e) {}
     if (CUR !== 'cam') { s.getTracks().forEach(t => t.stop()); return; }
     CAM.stream = s; CAM.track = s.getVideoTracks()[0];
     const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
@@ -4820,7 +4864,7 @@ function loopCam() {
       const sw = 480, sh = Math.round(v.videoHeight * sw / v.videoWidth), k = v.videoWidth / sw; // 480 px: tighter live outline
       small.width = sw; small.height = sh; small.getContext('2d', {willReadFrequently: true}).drawImage(v, 0, 0, sw, sh);
       const t0 = performance.now(); let q = null;
-      try { q = detectQuad(small, null, {live: true, prev: CAM.quad ? CAM.quad.map(p => [p[0] / k, p[1] / k]) : null}); } catch (e) {}
+      try { q = detectQuad(small, null, {live: true, doc: /^(doc|ocr|book|tr)$/.test(CAM.mode), prev: CAM.quad ? CAM.quad.map(p => [p[0] / k, p[1] / k]) : null}); } catch (e) {}
       handleQuad(q, sw);
       const took = performance.now() - t0; CAM.nextDet = performance.now() + Math.max(50, took * .5); // next look as soon as the last one is done (with a short breather for smooth drawing)
     } else if (!(window.cv && window.cv.Mat)) $('#camhint').textContent = 'Loading edge detection…';
@@ -4857,13 +4901,13 @@ function frameSharpness(canvas) {
   cv.cvtColor(m, g, cv.COLOR_RGBA2GRAY); cv.Laplacian(g, L, cv.CV_64F); cv.meanStdDev(L, mean, sd);
   const v = sd.data64F[0] * sd.data64F[0]; [m, g, L, mean, sd].forEach(x => x.delete()); return v;
 }
-async function sharpestFrame(v, first) { // grabs 3 frames ~80 ms apart and keeps the least blurry one (the first can be passed in)
+async function sharpestFrame(v, first) { // grabs 4 frames ~55 ms apart and keeps the least blurry one (the first can be passed in)
   let best = null, bestS = -1;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     let c = i === 0 && first; if (!c) { c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); }
     let sc = 0; try { sc = frameSharpness(c); } catch (e) {}
     if (sc > bestS) { bestS = sc; best = c; }
-    if (i < 2) await sleep(80);
+    if (i < 3) await sleep(55);
   }
   return best;
 }
@@ -4907,7 +4951,7 @@ async function capture(st0) {
 }
 function captureQuad(c, live) { // re-detect on the captured photo (720 px, all checks); agree → precise outline, disagree → keep the better one and let the user confirm
   let q2 = null, s = null;
-  try { s = scaleCanvas(c, 720); const r = detectQuad(s); if (r) q2 = orderPts(r.map(p => [p[0] * c.width / s.width, p[1] * c.height / s.height])); } catch (e) {}
+  try { s = scaleCanvas(c, 720); const r = detectQuad(s, null, {doc: /^(doc|ocr|book|tr)$/.test(CAM.mode)}); if (r) q2 = orderPts(r.map(p => [p[0] * c.width / s.width, p[1] * c.height / s.height])); } catch (e) {}
   if (!q2) return {q: live, agree: false};
   if (!live) return {q: q2, agree: false};
   const diag = Math.hypot(c.width, c.height), d = Math.max(...q2.map((p, i) => Math.hypot(p[0] - live[i][0], p[1] - live[i][1]))) / diag;
