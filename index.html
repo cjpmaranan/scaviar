@@ -4005,11 +4005,16 @@ function dDraw(c, D, k, opt = {}) {
   const b = D.bg;
   if (b.type === 'grad') { const a = (b.angle ?? 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), r = (Math.abs(D.W * dx) + Math.abs(D.H * dy)) / 2, g = c.createLinearGradient(D.W / 2 - dx * r, D.H / 2 - dy * r, D.W / 2 + dx * r, D.H / 2 + dy * r); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); c.fillStyle = g; }
   else c.fillStyle = b.c1 || '#FFFFFF';
+  const A = opt.anim; if (A && A.kind === 'zoom') { const z = 1.12 - .12 * Math.min(1, A.t / A.len); c.translate(D.W / 2, D.H / 2); c.scale(z, z); c.translate(-D.W / 2, -D.H / 2); } // slow zoom (Ken Burns)
   if (!opt.noBg) c.fillRect(0, 0, D.W, D.H);
   if (!opt.noBg && b.type === 'image' && b.src) { const im = dImg(b.src, b.look); if (im) dCover(c, im, 0, 0, D.W, D.H); if (b.dim) { c.fillStyle = `rgba(0,0,0,${b.dim / 100})`; c.fillRect(0, 0, D.W, D.H); } }
-  for (const e of D.els) {
+  const vis = A ? D.els.filter(e => !e.hide) : null;
+  for (let e of D.els) {
     if (e.hide) continue; dTextH(e);
-    c.save(); c.globalAlpha = e.op ?? 1; c.translate(e.x + e.w / 2, e.y + e.h / 2); c.rotate((e.rot || 0) * Math.PI / 180);
+    let ap = 1, ae = 1; if (A) { const i = vis.indexOf(e), st = Math.min(.22, 1.6 / Math.max(1, vis.length)); ap = Math.max(0, Math.min(1, (A.t - .15 - i * st) / .7)); ae = 1 - (1 - ap) ** 3; if (ap <= 0 && A.kind !== 'zoom') continue; }
+    c.save(); c.globalAlpha = (e.op ?? 1) * (A && A.kind !== 'zoom' ? (A.kind === 'pop' ? Math.min(1, ae * 1.6) : ae) : 1); c.translate(e.x + e.w / 2, e.y + e.h / 2 + (A && A.kind === 'rise' ? (1 - ae) * D.H * .06 : 0)); c.rotate((e.rot || 0) * Math.PI / 180);
+    if (A && A.kind === 'pop') { const sp = ap < 1 ? .55 + .45 * ae + Math.sin(ap * Math.PI) * .12 : 1; c.scale(sp, sp); }
+    if (A && A.kind === 'type' && e.t === 'text') { const n = Math.round(String(e.text).length * Math.min(1, ap * 1.15)); if (n < String(e.text).length) { e = Object.assign({}, e, {text: String(e.text).slice(0, n) || ' '}); } c.globalAlpha = e.op ?? 1; }
     const w = e.w, hh = e.h, x = -w / 2, y = -hh / 2;
     if (e.t === 'text') {
       const {lines, meas, lsp} = dLines(e, c); c.fillStyle = e.color; c.textBaseline = 'middle';
@@ -4378,6 +4383,24 @@ function dDrawMode(on) { // a layer over the design that catches finger strokes 
   L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
 }
 const dPenW = P => Math.min(DS.D.W, DS.D.H) * ({pen: .006, marker: .016, hl: .04}[P.kind] || .006) * P.size;
+async function dAnimate() { // Canva-style animation: the page plays in, recorded as a short video for stories and reels
+  const kind = await new Promise(res => menu('Animate this page', [['rise', 'Rise — items slide up one by one'], ['fade', 'Fade — soft fade-in'], ['pop', 'Pop — items bounce in'], ['type', 'Typewriter — text types out'], ['zoom', 'Slow zoom — gentle camera push']].map(([k, l]) => ({label: l, icon: 'magic', fn: () => res(k)})), () => res(null)));
+  if (!kind) return; const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream; if (!RT) return toast('This browser can\'t make videos — try Chrome or Safari 15+');
+  await dFonts(); const D = dPageView(DS.D, DS.D.pi), k = Math.min(1, 1080 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
+  const imgs = D.els.filter(e => e.t === 'image' && e.src).map(e => dImgP(e.src, e.look)); if (D.bg.src) imgs.push(dImgP(D.bg.src, D.bg.look)); await Promise.all(imgs).catch(() => {});
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+  const len = kind === 'zoom' ? 6 : 5, ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}), lab = h('p', {style: 'margin-top:14px'}, 'Making your video…');
+  Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '14px', boxShadow: '0 10px 40px rgba(0,0,0,.5)'}); ov.append(h('div', {}, cv, lab)); document.body.append(ov);
+  const rec = new MediaRecorder(cv.captureStream(30), {mimeType: mime, videoBitsPerSecond: 6e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r); rec.start(250); const t0 = performance.now();
+  await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; dDraw(x, D, k, {final: true, anim: {t, kind, len}}); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(len - t))}s`; if (t < len) requestAnimationFrame(tick); else r(); }; tick(); });
+  rec.stop(); await done; ov.remove();
+  const blob = new Blob(chunks, {type: mime.split(';')[0]}), ext = /mp4/.test(mime) ? 'mp4' : 'webm', name = `${DS.D.name} (animated).${ext}`;
+  menu('Your video is ready', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat()); if (!cat) return; busy('Uploading video…'); try { const u = await sendOrQueue('uploadFile', {name, mime: blob.type, category: cat, data: await bytesToB64(new Uint8Array(await blob.arrayBuffer()))}); busy(false); toast(u.queued ? 'Saved offline' : `Saved to Scaviar › ${cat}`); } catch (e) { busy(false); toast(e.message); } }},
+    {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); } }},
+    {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }}]);
+  window._lastAnim = blob; return blob;
+}
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
@@ -4499,8 +4522,9 @@ async function dSave() {
     {label: `Save to Drive as JPG${many || ' (smaller file)'}`, icon: 'cloud', fn: () => res('jpg')},
     {label: `Save to Drive as print-ready PDF (bleed + crop marks)`, icon: 'doc', fn: () => res('print')},
     {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
+    {label: 'Animate → video (for stories and reels)', icon: 'magic', fn: () => res('anim')},
     {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
-  if (!fmt) return;
+  if (!fmt) return; if (fmt === 'anim') return dAnimate();
   busy('Making your design…'); await dPersist();
   try {
     const rs = await dExport(fmt === 'share' ? 'png' : fmt), st = stampText().replace(':', '.'), nm = r => `${DS.D.name}${r.page ? ' - p' + r.page : ''} ${st}.${r.ext}`;
