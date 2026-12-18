@@ -5011,7 +5011,7 @@ function renderTools() {
       ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
       ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small', compress: true})}))],
       ['Crop Pages', 'crop', 'Trim the edges of every page', () => cropPagesTool()],
-      ['Page Numbers', 'numbers', 'Number every page', () => convertMenu('pn')],
+      ['Page Numbers', 'numbers', 'Numbers, headers, footers, Bates', () => convertMenu('pn')],
       ['Flatten PDF', 'layers', 'Make forms and notes permanent', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF', flatten: true})})],
       ['Compare PDFs', 'compare', 'See what changed between versions', () => compareTool()]]],
     ['Security', [
@@ -6312,7 +6312,12 @@ function openExport(pre = {}) {
   const pnTog = h('input', {type:'checkbox', checked: !!pre.pn});
   const PNF = [['n', '1'], ['nt', '1 / 5'], ['pnt', 'Page 1 of 5']], PNP = [['bl', '↙ Left'], ['bc', '↓ Centre'], ['br', '↘ Right'], ['tr', '↗ Top']];
   const pnSeg = (list, key, def) => { const w = h('div', {class: 'seg', style: 'margin-bottom:8px'}); if (!ST[key]) ST[key] = def; list.forEach(([k, l]) => w.append(h('button', {type: 'button', class: ST[key] === k ? 'on' : '', onclick: e => { ST[key] = k; w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); }}, l))); return w; };
-  const pnBox = h('div', {style: pre.pn ? '' : 'display:none'}, pnSeg(PNF, 'pnFmt', 'nt'), pnSeg(PNP, 'pnPos', 'bc'));
+  const hfIn = (ph, v) => h('input', {placeholder: ph, value: v || '', autocapitalize: 'off', style: 'width:100%;height:40px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--bg);margin-bottom:8px'});
+  const hdrIn = hfIn('Header, e.g. CONFIDENTIAL — {file}', ST.hdr), ftrIn = hfIn('Footer, e.g. Prepared {date}', ST.ftr), batesTog = h('input', {type: 'checkbox', checked: !!ST.bates}), batesPre = hfIn('Prefix, e.g. SFS-', ST.batesPre || ''), batesStart = h('input', {type: 'number', min: 1, value: ST.batesStart || 1, inputmode: 'numeric', style: 'width:90px;height:40px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font:inherit;background:var(--bg)'});
+  const batesBox = h('div', {style: ST.bates ? 'display:flex;gap:8px;align-items:center' : 'display:none'}, batesPre, batesStart); batesPre.style.marginBottom = '0'; batesTog.addEventListener('change', () => batesBox.style.display = batesTog.checked ? 'flex' : 'none');
+  const pnBox = h('div', {style: pre.pn ? '' : 'display:none'}, pnSeg(PNF, 'pnFmt', 'nt'), pnSeg(PNP, 'pnPos', 'bc'),
+    h('p', {class: 'lbl', style: 'margin:10px 2px 6px'}, 'Header & footer (optional) — use {date}, {file}, {page}, {total}'), hdrIn, ftrIn,
+    h('div', {class: 'row', style: 'padding:4px 0'}, h('span', {class: 'l'}, 'Bates numbers (legal)'), h('label', {class: 'tog'}, batesTog, h('span'))), batesBox, h('div', {style: 'height:8px'}));
   pnTog.addEventListener('change', () => pnBox.style.display = pnTog.checked ? '' : 'none');
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
@@ -6329,7 +6334,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, splitMode, splitN: Math.max(1, +splitN.value || 1), splitR: splitR.value, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', lock: !!pre.lock};
+    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, splitMode, splitN: Math.max(1, +splitN.value || 1), splitR: splitR.value, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', hf: pnTog.checked && !!(hdrIn.value.trim() || ftrIn.value.trim() || batesTog.checked), hdr: hdrIn.value.trim(), ftr: ftrIn.value.trim(), bates: batesTog.checked, batesPre: batesPre.value, batesStart: Math.max(1, +batesStart.value || 1), fileName: DOC.name, lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -6344,6 +6349,7 @@ function openExport(pre = {}) {
     h('div', {style:'display:flex;gap:10px;margin-top:8px'},
       h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
       h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
+  [hdrIn, ftrIn, batesPre, batesStart].forEach(e => e.addEventListener('change', () => { ST.hdr = hdrIn.value; ST.ftr = ftrIn.value; ST.batesPre = batesPre.value; ST.batesStart = +batesStart.value; saveST(); })); batesTog.addEventListener('change', () => { ST.bates = batesTog.checked; saveST(); });
   { // a single-purpose tool (page numbers, watermark, stamp, password): its own options come first, right under the summary
     const top = [], at = body.querySelector('.sumrow');
     if (pre.split) top.push(splitTog.closest('.row'), splitBox);
@@ -6355,9 +6361,12 @@ function openExport(pre = {}) {
         const draw = () => { if (!base) return; const W = base.width, H = base.height, x = pv.getContext('2d'); pv.width = W; pv.height = H; x.drawImage(base, 0, 0);
           if (wmTog.checked && wmText.value.trim()) { const t = wmText.value.trim(), fs = W / 16; x.save(); x.globalAlpha = wmOp.value / 100; x.fillStyle = '#6B7075'; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; const tw = x.measureText(t).width + fs * 2.5; x.translate(W / 2, H / 2); x.rotate(-30 * Math.PI / 180); let row = 0; for (let yy = -H; yy < H; yy += fs * 4, row++) for (let xx = -W * 1.2; xx < W * 1.2; xx += tw) x.fillText(t, xx + (row % 2 ? tw / 2 : 0) - tw / 2, yy); x.restore(); }
           if (pnTog.checked) { const fs = Math.max(9, Math.min(W, H) / 60) * W / 595, m = fs * 2, pos = ST.pnPos || 'bc', t = pnText({pnFmt: ST.pnFmt}, 0, DOC.pages.length); x.fillStyle = '#666'; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; x.textAlign = pos === 'bl' ? 'left' : pos === 'bc' ? 'center' : 'right'; x.fillText(t, pos === 'bl' ? m : pos === 'bc' ? W / 2 : W - m, pos === 'tr' ? m + fs : H - m * .6); }
+          if (pnTog.checked) { const o = {fileName: DOC.name, batesPre: batesPre.value, batesStart: +batesStart.value || 1}, fs = Math.max(8, Math.min(W, H) / 66) * W / 595, m = fs * 2.2, N = DOC.pages.length; x.font = `${fs}px Helvetica,Arial,sans-serif`; x.fillStyle = '#52555C';
+            if (hdrIn.value.trim()) { x.textAlign = 'center'; x.fillText(hfText(hdrIn.value, o, 0, N), W / 2, m); } if (ftrIn.value.trim()) { x.textAlign = 'left'; x.fillText(hfText(ftrIn.value, o, 0, N), m, H - m * .6); }
+            if (batesTog.checked) { x.font = `700 ${fs * 1.05}px Helvetica,Arial,sans-serif`; x.fillStyle = '#1A1A1F'; x.textAlign = 'right'; x.fillText(batesText(o, 0), W - m, H - (ST.pnPos === 'br' ? m * .6 + fs * 1.6 : m * .6)); } }
           if (tsTog.checked) { const t = stampText(), fs = W / 45; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; const tw = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(W - fs * .9 - tw - fs * .4, H - fs * .9 - fs * 1.1, tw + fs * .8, fs * 1.4); x.fillStyle = '#BF3829'; x.textAlign = 'left'; x.fillText(t, W - fs * .9 - tw, H - fs * .9); } };
         blobToCanvas(DOC.pages[0].proc || DOC.pages[0].orig, 700).then(c => { base = c; draw(); });
-        [wmText, wmOp, wmTog, pnTog, tsTog].forEach(e => { e.addEventListener('input', draw); e.addEventListener('change', draw); }); box.addEventListener('click', () => setTimeout(draw, 0)); } }
+        [wmText, wmOp, wmTog, pnTog, tsTog, hdrIn, ftrIn, batesTog, batesPre, batesStart].forEach(e => { e.addEventListener('input', draw); e.addEventListener('change', draw); }); box.addEventListener('click', () => setTimeout(draw, 0)); } }
   }
   const close = sheet(pre.title || 'Save document', body);
   if (pre.lock) setTimeout(() => pw.focus(), 350);
@@ -6581,23 +6590,29 @@ async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they
     }
     onP && onP((i + 1) / pages.length);
   }
-  if (o.wm || o.pn || o.ts) await stampPdf(out, o);
+  if (o.wm || o.pn || o.ts || o.hf) await stampPdf(out, o);
   if (o.compress) await shrinkPdfImages(out, o.compressMax || 1800, o.compressQ || .72);
   if (o.password) out.encrypt({userPassword: o.password, ownerPassword: o.password, permissions: {printing: 'highResolution', copying: true, modifying: true, annotating: true, fillingForms: true}}); // AES-256
   return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
 }
+function hfText(t, o, i, n) { const d = new Date(); return String(t || '').replace(/\{date\}/gi, d.toLocaleDateString('en-PH', {year: 'numeric', month: 'short', day: 'numeric'})).replace(/\{file\}/gi, o.fileName || '').replace(/\{page\}/gi, i + 1).replace(/\{total\}/gi, n); }
+function batesText(o, i) { return (o.batesPre || '') + String((o.batesStart || 1) + i).padStart(6, '0'); }
 function pnText(o, i, n) { const f = o.pnFmt || 'nt'; return f === 'n' ? `${i + 1}` : f === 'pnt' ? `Page ${i + 1} of ${n}` : `${i + 1} / ${n}`; }
 async function stampPdf(doc, o) { // watermark, page numbers and date stamp as real text on every page (the page underneath stays as it is)
-  const {StandardFonts, rgb, degrees} = window.PDFLib, fB = await doc.embedFont(StandardFonts.HelveticaBold), pages = doc.getPages(), n = pages.length, wmT = o.wm ? pdfSafe(o.wmText || '') : '', tsT = o.ts ? pdfSafe(o.tsText || stampText()) : '';
+  const {StandardFonts, rgb, degrees} = window.PDFLib, fB = await doc.embedFont(StandardFonts.HelveticaBold), fR = await doc.embedFont(StandardFonts.Helvetica), pages = doc.getPages(), n = pages.length, wmT = o.wm ? pdfSafe(o.wmText || '') : '', tsT = o.ts ? pdfSafe(o.tsText || stampText()) : '';
   if (o.wm && wmT) fB.widthOfTextAtSize(wmT, 10); // throws if a letter can't be drawn → caller falls back to the picture PDF
   pages.forEach((pg, i) => {
     const cb = pg.getCropBox(), a = ((pg.getRotation().angle || 0) % 360 + 360) % 360, W = a % 180 ? cb.height : cb.width, H = a % 180 ? cb.width : cb.height;
     const P = (u, v) => a === 90 ? [cb.x + cb.width - v, cb.y + u] : a === 180 ? [cb.x + cb.width - u, cb.y + cb.height - v] : a === 270 ? [cb.x + v, cb.y + cb.height - u] : [cb.x + u, cb.y + v]; // upright (as seen) → page space
-    const text = (t, u, v, size, color, rot = 0, opacity = 1) => { const [x, y] = P(u, v); pg.drawText(t, {x, y, size, font: fB, color, opacity, rotate: degrees(rot + a)}); };
+    const text = (t, u, v, size, color, rot = 0, opacity = 1, font = fB) => { const [x, y] = P(u, v); pg.drawText(t, {x, y, size, font, color, opacity, rotate: degrees(rot + a)}); };
     if (o.wm && wmT) { const fs = W / 16, tw = fB.widthOfTextAtSize(wmT, fs) + fs * 2.5, step = fs * 4, R = Math.hypot(W, H) / 2 + tw, th = 30 * Math.PI / 180, cx = W / 2, cy = H / 2; let row = 0;
       for (let yy = -R; yy < R; yy += step, row++) for (let xx = -R; xx < R; xx += tw) { const lx = xx + (row % 2 ? tw / 2 : 0) - fB.widthOfTextAtSize(wmT, fs) / 2, ly = yy - fs * .35; // same tiled diagonal look as before
         const u = cx + lx * Math.cos(th) - ly * Math.sin(th), v = cy + lx * Math.sin(th) + ly * Math.cos(th); if (u < -tw || u > W + tw || v < -tw || v > H + tw) continue; text(wmT, u, v, fs, rgb(.42, .44, .46), 30, o.wmOp || .15); } }
     if (o.pn) { const t = pnText(o, i, n), fs = Math.max(9, Math.min(W, H) / 60), tw = fB.widthOfTextAtSize(t, fs), m = fs * 2, pos = o.pnPos || 'bc'; text(t, pos === 'bl' ? m : pos === 'bc' ? W / 2 - tw / 2 : W - m - tw, pos === 'tr' ? H - m - fs * .4 : m * .6, fs, rgb(.4, .4, .4)); }
+    if (o.hf) { const fs = Math.max(8, Math.min(W, H) / 66), m = fs * 2.2, col = rgb(.32, .33, .36), fit = t => { t = pdfSafe(t); while (t.length > 3 && fR.widthOfTextAtSize(t, fs) > W * .6) t = t.slice(0, -2); return t; }; // headers, footers and Bates: real text
+      if (o.hdr) { const t = fit(hfText(o.hdr, o, i, n)); text(t, W / 2 - fR.widthOfTextAtSize(t, fs) / 2, H - m, fs, col, 0, 1, fR); }
+      if (o.ftr) { const t = fit(hfText(o.ftr, o, i, n)); text(t, m, m * .6, fs, col, 0, 1, fR); }
+      if (o.bates) { const t = pdfSafe(batesText(o, i)), bfs = fs * 1.05; text(t, W - m - fB.widthOfTextAtSize(t, bfs), (o.pnPos === 'br' ? m * .6 + fs * 1.6 : m * .6), bfs, rgb(.1, .1, .12)); } }
     if (o.ts && tsT) { const fs = Math.max(8, W / 45), tw = fB.widthOfTextAtSize(tsT, fs), pad = fs * .9, bx = W - pad - tw - fs * .4, by = pad - fs * .3;
       const [x0, y0] = P(bx, by); pg.drawRectangle({x: x0, y: y0, width: tw + fs * .8, height: fs * 1.4, color: rgb(1, 1, 1), opacity: .85, rotate: degrees(a)}); text(tsT, W - pad - tw, pad + fs * .1, fs, rgb(.75, .22, .17)); }
   });
@@ -6661,6 +6676,8 @@ async function buildPDF(pages, o, Q, onP) {
     } else doc.addPage([pw, ph], orient);
     if (p.filter === 'bw' && (o.quality === 'best' || o.quality === 'high')) doc.addImage(c.toDataURL('image/png'), 'PNG', dx, dy, dw, dh, undefined, 'FAST'); // lossless: no smudges around letters
     else doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
+    if (o.hf) { const fs = Math.max(8, Math.min(pw, ph) / 66), m = fs * 2.2; doc.setFontSize(fs); doc.setTextColor(82); if (o.hdr) doc.text(hfText(o.hdr, o, i, pages.length), pw / 2, m, {align: 'center'}); if (o.ftr) doc.text(hfText(o.ftr, o, i, pages.length), m, ph - m * .6);
+      if (o.bates) { doc.setFont('helvetica', 'bold'); doc.setTextColor(25); doc.text(batesText(o, i), pw - m, ph - (o.pnPos === 'br' ? m * .6 + fs * 1.6 : m * .6), {align: 'right'}); doc.setFont('helvetica', 'normal'); } doc.setTextColor(0); }
     if (o.pn) { const fs = Math.max(9, Math.min(pw, ph) / 60), m = fs * 2, pos = o.pnPos || 'bc'; doc.setFontSize(fs); doc.setTextColor(102); doc.text(pnText(o, i, pages.length), pos === 'bl' ? m : pos === 'bc' ? pw / 2 : pw - m, pos === 'tr' ? m + fs * .4 : ph - m * .6, {align: pos === 'bl' ? 'left' : pos === 'bc' ? 'center' : 'right'}); doc.setTextColor(0); }
     if (o.searchable && p.ocr && p.ocr.words) {
       const k = dw / p.ocr.w;
