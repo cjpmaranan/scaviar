@@ -4858,6 +4858,7 @@ async function openCamera(mode, keepId) {
   show('cam'); setMode(CAM.mode, true); updateCamThumb(); syncCamButtons();
   $('#camerr').style.display = 'none';
   clearTimeout(CAM.coolT); wakeLock(true); camResShow();
+  if (CAM.stream && !(CAM.track && CAM.track.readyState === 'live')) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; }
   if (CAM.stream) { const v = $('#video'); if (v.paused) v.play().catch(() => {}); v.classList.add('live'); CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam(); return; }
   needCV().catch(e => toast(e.message));
   try {
@@ -4876,11 +4877,11 @@ async function openCamera(mode, keepId) {
     CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam();
   } catch (e) { $('#camerr').style.display = 'flex'; }
 }
-function stopCamera(now) { // leaving the camera keeps it warm for 45 s, so "Retake" / the next scan opens instantly (no black wait, no new permission prompt)
+function stopCamera(now) { // leaving the camera keeps it warm for 5 min, so "Retake" / the next scan opens instantly (no black wait, no new permission prompt)
   CAM.run = false; $('#sticky').style.display = 'none'; clearOverlay(); wakeLock(false);
   clearTimeout(CAM.coolT);
   const kill = () => { if (CAM.stream) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; } const v = $('#video'); v.srcObject = null; v.classList.remove('live'); };
-  if (now || !CAM.stream) kill(); else CAM.coolT = setTimeout(() => { if (CUR !== 'cam') kill(); }, 45000);
+  if (now || !CAM.stream) kill(); else CAM.coolT = setTimeout(() => { if (CUR !== 'cam') kill(); }, 300000); // warm for 5 minutes: the next scan opens instantly and iPhone doesn't ask again
 }
 async function wakeLock(on) { // screen stays awake while scanning
   try { if (on && !CAM.wl && navigator.wakeLock) { CAM.wl = await navigator.wakeLock.request('screen'); CAM.wl.addEventListener('release', () => { CAM.wl = null; }); } else if (!on && CAM.wl) { await CAM.wl.release(); CAM.wl = null; } } catch (e) { CAM.wl = null; }
@@ -6105,7 +6106,10 @@ function wire() {
     }); };
   pull($('#homeScroll'), $('#ptr'), () => loadHome());
   pull($('#ptrF').parentNode, $('#ptrF'), () => loadFiles());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && CAM.stream) { stopCamera(true); } else if (!document.hidden && CUR === 'cam' && !CAM.stream) openCamera(CAM.mode, true); });
+  document.addEventListener('visibilitychange', () => { // switching apps: keep the camera stream (asking for the camera again is what makes iPhone show its "Allow camera" popup); only re-ask if iOS really ended it
+    if (document.hidden) { if (CUR === 'cam') { CAM.run = false; wakeLock(false); } return; }
+    if (CAM.stream && !(CAM.track && CAM.track.readyState === 'live')) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; }
+    if (CUR === 'cam') openCamera(CAM.mode, true); });
 }
 
 async function init() {
