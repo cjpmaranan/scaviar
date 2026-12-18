@@ -1980,7 +1980,7 @@ function sideInFrac(F, a, b, cx, cy) { // is the strip just INSIDE this side pap
   for (let i = 1; i < 24; i++) { const t = i / 24, x = Math.round(a[0] + dx * t + nx * off), y = Math.round(a[1] + dy * t + ny * off); if (x < 0 || y < 0 || x >= F.w || y >= F.h) continue; const k = (y * F.w + x) * 3; n++; if (Math.hypot(d[k + 1] - W.a, d[k + 2] - W.b) < 13 && d[k] > W.L * .3) ok++; }
   return n ? ok / n : 1;
 }
-function sideScore(F, q, i) { const sd = 'TRBL'[i], a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) return 8; const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4, [m, c] = edgeStep(F, a, b, .06, .94); return m * c * Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); }
+function sideScore(F, q, i) { const sd = 'TRBL'[i], a = q[i], b = q[(i + 1) % 4], cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4; if (hugs(sd, a, b, F.w, F.h)) return sideInFrac(F, a, b, cx, cy) >= .5 ? 8 : 0; const [m, c] = edgeStep(F, a, b, .06, .94); return m * c * Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); }
 function mixQuad(F, C) {
   const onBorder = p => p[0] < .012 * F.w || p[1] < .012 * F.h || p[0] > .988 * F.w || p[1] > .988 * F.h; // start from the best finder's outline; swap in a side from another finder only where that side is clearly better (one finder fooled by a shadow, another by clutter)
   if (C.length < 2) return null;
@@ -2009,8 +2009,9 @@ function cornerFit(F, q) { // a real page corner has edge running right up to it
 }
 function quadScore(F, q) {
   const pf = paperFrac(F, q), pk = Math.min(1, Math.max(.1, (pf - .3) / .35)), cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
-  let t = 0; ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) t += 8; else { const [m, c] = edgeStep(F, a, b, .06, .94), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
-  const all = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h)); if (!all) t *= pk * cornerFit(F, q); // the whole-photo fallback keeps its fixed score
+  let t = 0, fake = 1; const allH = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h));
+  ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) { if (allH || sideInFrac(F, a, b, cx, cy) >= .5) t += 8; else fake *= .3; } else { const [m, c] = edgeStep(F, a, b, .06, .94), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
+  if (!allH) t *= pk * cornerFit(F, q) * fake; // a side on the photo border only counts if the paper really runs off the photo there (desk along the border = a made-up side) // the whole-photo fallback keeps its fixed score
   return quadArea(q) < .08 * F.w * F.h ? t / 2 : t;
 }
 function refineQuad(F, q) { // nudge each real (non-border) side to the strongest colour step nearby
@@ -2117,6 +2118,43 @@ function textScore(canvas, q) { // how many letter-sized dark marks sit inside t
     return cnt;
   } catch (e) { return 99; } finally { [m, g, b, lab, st, ce].forEach(x => x.delete()); }
 }
+function houghLines(canvas) { // long straight edges in the photo (paper edges are the longest straight lines on a desk)
+  const cv = window.cv, m = cv.imread(canvas), g = new cv.Mat(), e = new cv.Mat(), L = new cv.Mat(), D = Math.min(canvas.width, canvas.height);
+  try {
+    cv.cvtColor(m, g, cv.COLOR_RGBA2GRAY); cv.GaussianBlur(g, g, new cv.Size(5, 5), 0); cv.Canny(g, e, 30, 90);
+    cv.HoughLinesP(e, L, 1, Math.PI / 180, Math.round(D * .08), D * .16, D * .025);
+    const out = []; for (let i = 0; i < L.rows; i++) { const d = L.data32S; out.push([[d[i * 4], d[i * 4 + 1]], [d[i * 4 + 2], d[i * 4 + 3]]]); }
+    out.sort((a, b) => Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]) - Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1])); return out.slice(0, 40);
+  } catch (x) { return []; } finally { [m, g, e, L].forEach(x => x.delete()); }
+}
+var SNAPK = .5, SNO = {d: 14};
+function stripDE(F, a, b, cx, cy) { // colour difference between the strips just inside and just outside a line (medians, so text doesn't count): a page edge has paper on one side and something else on the other
+  const d = F.d, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny; }
+  const off = Math.max(4, .015 * Math.max(F.w, F.h)), med = A => [0, 1, 2].map(c => A.map(v => v[c]).sort((p, q) => p - q)[A.length >> 1]); let worst = 99;
+  for (const [t0, t1] of [[.04, .5], [.5, .96]]) { // each half of the line on its own: a line that is a real edge for only part of its length (text margin, fold) fails
+    const S = [[], []]; for (let i = 0; i < 16; i++) { const t = t0 + (t1 - t0) * i / 15; for (const [k, sg] of [[0, 1], [1, -1]]) { const x = Math.round(a[0] + dx * t + nx * off * sg), y = Math.round(a[1] + dy * t + ny * off * sg); if (x < 0 || y < 0 || x >= F.w || y >= F.h) continue; const j = (y * F.w + x) * 3; S[k].push([d[j], d[j + 1], d[j + 2]]); } }
+    if (S[0].length < 4 || S[1].length < 4) continue; const m0 = med(S[0]), m1 = med(S[1]); worst = Math.min(worst, Math.hypot(m0[0] - m1[0], m0[1] - m1[1], m0[2] - m1[2])); }
+  return worst;
+}
+function snapSides(F, q, Ls) { // move each side of an outline onto a real straight edge nearby (a colour-based outline that leaked into glare or the desk gets its true side back)
+  if (!Ls.length) return null; q = orderPts(q); let cur = quadScore(F, q), moved = false; const D = Math.max(F.w, F.h), ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const convex = Q => { let sg = 0; for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4], c = Q[(i + 2) % 4], cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (!cr) return false; if (sg && Math.sign(cr) !== sg) return false; sg = Math.sign(cr); } return true; };
+  for (let pass = 0; pass < 2; pass++) { const ss = [0, 1, 2, 3].map(j => sideScore(F, q, j)), top = Math.max(...ss); for (let i = 0; i < 4; i++) {
+    if (ss[i] >= SNAPK * top && !hugs('TRBL'[i], q[i], q[(i + 1) % 4], F.w, F.h)) continue; // only fix sides that are weak (no clear edge under them) or sit on the photo border
+    const a = q[i], b = q[(i + 1) % 4], th = ang(a, b), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let best = null;
+    for (const l of Ls) {
+      let d = Math.abs(((ang(l[0], l[1]) - th) % Math.PI + Math.PI) % Math.PI); d = Math.min(d, Math.PI - d); if (d > .25) continue;
+      const lx = l[1][0] - l[0][0], ly = l[1][1] - l[0][1], ll = Math.hypot(lx, ly), dist = Math.abs((mx - l[0][0]) * ly - (my - l[0][1]) * lx) / ll; if (dist > .3 * D || dist < .004 * D) continue;
+      const ca = lineX([q[(i + 3) % 4], q[i]], l), cb = lineX(l, [q[(i + 1) % 4], q[(i + 2) % 4]]); if (!ca || !cb) continue;
+      const Q = q.map(p => p.slice()); Q[i] = ca; Q[(i + 1) % 4] = cb;
+      if (Q.some(p => p[0] < -.03 * F.w || p[1] < -.03 * F.h || p[0] > 1.03 * F.w || p[1] > 1.03 * F.h) || !convex(Q) || quadArea(Q) < .06 * F.w * F.h) continue;
+      { const qx = Q.reduce((t, p) => t + p[0], 0) / 4, qy = Q.reduce((t, p) => t + p[1], 0) / 4, nx = (ca[0] + cb[0]) / 2, ny = (ca[1] + cb[1]) / 2; if (stripDE(F, ca, cb, qx, qy) < SNO.d) continue; } // paper on BOTH sides of the new line = a line of text or a fold, not the page edge
+      const sc = quadScore(F, Q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))])); if (sc > (best ? best[0] : cur * 1.08)) best = [sc, Q];
+    }
+    if (best) { cur = best[0]; q = best[1].map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]); moved = true; }
+  } }
+  return moved ? q : null;
+}
 function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighter pass) · opt.prev: last outline (canvas px) → prefer staying on it
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
@@ -2125,9 +2163,11 @@ function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighte
   const F = labField(canvas);
   try { const lq = linesQuad(F); if (lq) C.push(['lines', lq]); } catch (e) {}
   try { const mq = mixQuad(F, C); if (mq) C.push(['mix', mq]); } catch (e) {}
+  try { const Ls = houghLines(canvas), top = C.map(([n, q]) => [quadScore(F, q), q]).sort((x, y) => y[0] - x[0]).slice(0, opt.live || canvas.width <= 400 ? 2 : 3);
+    for (const [, q] of top) { const sq = snapSides(F, q, Ls); if (sq) C.push(['snap', sq]); } } catch (e) {}
   C.push(['frame', [[0, 0], [F.w - 1, 0], [F.w - 1, F.h - 1], [0, F.h - 1]]]);
   const R = C.map(([n, q]) => [quadScore(F, q), n, q]).sort((p, q) => q[0] - p[0]);
-  if (dbg) dbg.push(R.map(r => r[1] + ':' + r[0].toFixed(1)).join(' '));
+  if (dbg) { dbg.push(R.map(r => r[1] + ':' + r[0].toFixed(1)).join(' ')); dbg.R = R.map(r => [r[1], r[0], r[2]]); }
   if (opt.prev && R[0][1] !== 'frame') { // steadier live outline: if a candidate close to the last outline is nearly as good, keep it (no flipping between the page and a nearby object)
     const dg = Math.hypot(F.w, F.h), near = R.find(r => r[1] !== 'frame' && Math.max(...orderPts(r[2]).map((p, i) => Math.hypot(p[0] - opt.prev[i][0], p[1] - opt.prev[i][1]))) < .04 * dg);
     if (near && near !== R[0] && near[0] >= .82 * R[0][0]) { R.splice(R.indexOf(near), 1); R.unshift(near); }
@@ -2693,7 +2733,7 @@ let CUR = '';
 function setSysColor(c) { $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c)); }
 function show(id) {
   if (CUR === 'cam' && id !== 'cam') stopCamera();
-  setSysColor(id === 'cam' || id === 'crop' ? '#000000' : '#F4F4F1'); // system bars go black with the camera, like a real camera app
+  { const dk = id === 'cam' || id === 'crop'; setSysColor(dk ? '#000000' : '#F4F4F1'); document.documentElement.style.background = document.body.style.background = dk ? '#000' : ''; } // system bars go black with the camera and crop screens, like a real camera app (iPhone takes the status-bar colour from the page background)
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   CUR = id;
 }
