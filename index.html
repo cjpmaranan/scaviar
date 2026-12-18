@@ -1910,18 +1910,25 @@ function searchSide(F, side) { // straight page edge near one side of the photo;
   if (!R.length) return null;
   const mx = Math.max(...R.map(r => r[0])), good = R.filter(r => r[0] >= .6 * mx).sort((p, q) => p[1] - q[1]);
   const cl = good.filter(r => r[1] <= good[0][1] + .025 * D);
-  const r = cl.reduce((p, q) => q[0] > p[0] ? q : p); return [r[2], r[3]];
+  const r = cl.reduce((p, q) => q[0] > p[0] ? q : p), out = [[r[2], r[3]]], used = [r[1]];
+  // also keep up to 2 other strong lines further in (an object next to the page, e.g. a white hair dryer, can give the outermost edge)
+  for (const x of R.filter(x => x[0] >= .5 * mx).sort((p, q) => q[0] - p[0])) { if (out.length >= 3) break; if (used.every(u => Math.abs(u - x[1]) > .04 * D)) { out.push([x[2], x[3]]); used.push(x[1]); } }
+  searchSide.alt = out; return out[0];
 }
 function lineX(l1, l2) {
   const r = [l1[1][0] - l1[0][0], l1[1][1] - l1[0][1]], s = [l2[1][0] - l2[0][0], l2[1][1] - l2[0][1]], det = r[0] * -s[1] - r[1] * -s[0];
   if (Math.abs(det) < 1e-9) return null;
   const cx = l2[0][0] - l1[0][0], cy = l2[0][1] - l1[0][1], t = (cx * -s[1] - cy * -s[0]) / det; return [l1[0][0] + r[0] * t, l1[0][1] + r[1] * t];
 }
-function linesQuad(F) {
-  const L = {}; for (const sd of 'TRBL') L[sd] = searchSide(F, sd) || sideLine(sd, 0, 0, F.w, F.h);
-  const q = [lineX(L.T, L.L), lineX(L.T, L.R), lineX(L.B, L.R), lineX(L.B, L.L)];
-  if (q.some(p => !p)) return null;
-  return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
+function linesQuad(F) { // best straight line(s) per side; try the combinations and keep the outline with the most convincing sides AND corners
+  const A = {}; for (const sd of 'TRBL') { const l = searchSide(F, sd); A[sd] = l ? searchSide.alt.slice() : [sideLine(sd, 0, 0, F.w, F.h)]; }
+  let best = null, bs = -1;
+  for (const T of A.T) for (const R of A.R) for (const B of A.B) for (const L of A.L) {
+    const q = [lineX(T, L), lineX(T, R), lineX(B, R), lineX(B, L)]; if (q.some(p => !p)) continue;
+    const c = q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]); if (quadArea(c) < .06 * F.w * F.h) continue;
+    const v = quadScore(F, c); if (v > bs) { bs = v; best = c; }
+  }
+  return best;
 }
 function hugs(side, a, b, w, h) { const D = side === 'L' || side === 'R' ? w : h, da = distOut(side, a, w, h), db = distOut(side, b, w, h); return (da + db) / 2 < .012 * D && Math.max(da, db) < .02 * D; }
 function paperWhite(F) { // the scene's paper white (brightest 10%) → lets us judge 'colourless' under warm or cool light
@@ -1966,10 +1973,18 @@ function mixQuad(F, C) {
   if (quadArea(q) <= .08 * F.w * F.h) return null;
   return paperFrac(F, q) >= paperFrac(F, base) - .03 ? q : null; // what a borrowed side adds must itself be paper (shadowed paper yes, cloth or table no)
 }
+function cornerFit(F, q) { // a real page corner has edge running right up to it on both sides; a corner floating over the table (sides extended past the page) does not
+  const H = ['T', 'R', 'B', 'L'].map((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h)), end = [];
+  for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; end.push(H[i] ? [1, 1] : [edgeStep(F, a, b, .02, .16)[1], edgeStep(F, a, b, .84, .98)[1]]); }
+  let f = 0; for (let i = 0; i < 4; i++) {
+    const v = Math.min(end[(i + 3) % 4][1], end[i][0]); f += Math.min(1, Math.max(.5, v / .45)); // gentle: faint pages (white table, glare) keep most of their score
+  }
+  return f / 4;
+}
 function quadScore(F, q) {
   const pf = paperFrac(F, q), pk = Math.min(1, Math.max(.1, (pf - .3) / .35)), cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
   let t = 0; ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) t += 8; else { const [m, c] = edgeStep(F, a, b, .06, .94), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
-  const all = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h)); if (!all) t *= pk; // the whole-photo fallback keeps its fixed score
+  const all = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h)); if (!all) t *= pk * cornerFit(F, q); // the whole-photo fallback keeps its fixed score
   return quadArea(q) < .08 * F.w * F.h ? t / 2 : t;
 }
 function refineQuad(F, q) { // nudge each real (non-border) side to the strongest colour step nearby
@@ -2209,7 +2224,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
     const pd = Math.round(.35 * Math.max(w, hh)) + 2; // skip the object's own shadow ring
     for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { if (xx >= x - pd && xx < x + w + pd && yy >= y - pd && yy < y + hh + pd) continue; n++; if (inkD[yy * W + xx]) c++; }
     return n > 0 && c > .012 * n; };
-  const pinLike = (x, y, w, hh) => atEdge(x, y, w, hh, W, H) || !inkNear(x, y, w, hh);
+  const pinLike = (x, y, w, hh) => (x < .012 * W || y < .012 * H || x + w > .988 * W || y + hh > .988 * H) && !inkNear(x, y, w, hh); // only things reaching the paper's very edge (clips, fingers); a printed logo near the edge (Meralco) stays
   const zone = new Uint8Array(n), soft = new Uint8Array(n), kill = new Uint8Array(n), ld0 = lab.data32S, inL = new Uint32Array(n), inR = new Uint32Array(n), inT = new Uint32Array(n), inB = new Uint32Array(n);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ld0[y * W + x]; if (!c) continue; if (x < .15 * W) inL[c]++; if (x > .85 * W) inR[c]++; if (y < .15 * H) inT[c]++; if (y > .85 * H) inB[c]++; }
   for (let i = 1; i < n; i++) {
@@ -4821,7 +4836,9 @@ function captureQuad(c, live) { // re-detect on the captured photo (720 px, all 
   if (!q2) return {q: live, agree: false};
   if (!live) return {q: q2, agree: false};
   const diag = Math.hypot(c.width, c.height), d = Math.max(...q2.map((p, i) => Math.hypot(p[0] - live[i][0], p[1] - live[i][1]))) / diag;
-  if (d < .035) return {q: q2, agree: true};
+  if (d < .035) { // they agree — but two looks can be fooled the same way, so also demand a confident outline (strong sides and corners)
+    try { const F = labField(s), Q = q2.map(p => [p[0] * s.width / c.width, p[1] * s.width / c.width]), sc = quadScore(F, Q), ms = Math.min(...[0, 1, 2, 3].map(i => sideScore(F, Q, i)));
+      return {q: q2, agree: sc >= 135 && ms >= 20}; } catch (e) { return {q: q2, agree: false}; } }
   try { const F = labField(s), k = s.width / c.width, sc = q => quadScore(F, q.map(p => [p[0] * k, p[1] * k])); return {q: sc(q2) >= sc(live) ? q2 : live, agree: false}; } catch (e) { return {q: q2, agree: false}; }
 }
 function quadSure(q, w, hh, stable) { // only skip the crop screen when the edges were found clearly
