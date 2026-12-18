@@ -6070,12 +6070,25 @@ function loadSigFonts() { // signature fonts ship with the app (work offline, no
 function trimCanvas(c, pad = 6) { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
   for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return null; const o = document.createElement('canvas'); o.width = x1 - x0 + pad * 2; o.height = y1 - y0 + pad * 2; o.getContext('2d').drawImage(c, x0 - pad, y0 - pad, o.width, o.height, 0, 0, o.width, o.height); return o; }
+function sigFromPhoto(src) { // signature written on paper → just the ink (paper and shadows removed), trimmed; returns an alpha mask canvas
+  const W = src.width, H = src.height, x = src.getContext('2d', {willReadFrequently: true}), d = x.getImageData(0, 0, W, H).data;
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H; const bx = bg.getContext('2d'); bx.filter = `blur(${Math.max(8, W / 40)}px)`; bx.drawImage(src, 0, 0); const b = bx.getImageData(0, 0, W, H).data; // local paper brightness (handles shadows)
+  const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d'), out = mx.createImageData(W, H), o = out.data; let n = 0;
+  for (let i = 0; i < d.length; i += 4) { const L = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, P = b[i] * .3 + b[i + 1] * .59 + b[i + 2] * .11, dk = (P - L) / Math.max(30, P); // how much darker than the paper around it
+    const a = Math.max(0, Math.min(1, (dk - .14) / .22)); o[i + 3] = a * 255; if (a > .5) n++; }
+  if (n < 30) return null; mx.putImageData(out, 0, 0);
+  return trimCanvas(m, 12);
+}
+function sigInk(mask, color) { const c = document.createElement('canvas'); c.width = mask.width; c.height = mask.height; const x = c.getContext('2d'); x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; }
 function signaturePad() {
   return new Promise(res => {
     loadSigFonts();
-    const c = h('canvas', {class:'sigpad'}); let color = '#1a1a1a', strokes = [], cur = null, saved = false, mode = 'draw', font = SIG_FONTS[0][0];
+    const c = h('canvas', {class:'sigpad'}); let color = '#1a1a1a', strokes = [], cur = null, saved = false, mode = 'draw', font = SIG_FONTS[0][0], phSig = null;
+    const photoPick = () => { const inp = h('input', {type: 'file', accept: 'image/*'}); inp.onchange = async () => { const f = inp.files[0]; if (!f) return; busy('Cleaning up the signature…'); try { phSig = sigFromPhoto(await blobToCanvas(f, 1600)); } catch (e) { toast('Couldn\'t read that photo'); } busy(false); if (!phSig) toast('No signature found — use dark ink on white paper'); redraw(); }; inp.click(); };
     const base = () => Math.max(3, c.width / 150);
     const redraw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+      if (mode === 'photo') { if (!phSig) { x.fillStyle = '#bbb'; x.font = `${c.height * .13}px -apple-system,Helvetica,Arial`; x.textAlign = 'center'; x.fillText('Sign on white paper, then take a photo', c.width / 2, c.height / 2); return; }
+        const k = Math.min(c.width * .92 / phSig.width, c.height * .85 / phSig.height); x.drawImage(sigInk(phSig, color), (c.width - phSig.width * k) / 2, (c.height - phSig.height * k) / 2, phSig.width * k, phSig.height * k); return; }
       if (mode === 'type') { const t = tin.value.trim(); if (!t) { x.fillStyle = '#bbb'; x.font = `${c.height * .16}px -apple-system,Helvetica,Arial`; x.textAlign = 'center'; x.fillText('Type your name below', c.width / 2, c.height / 2); return; }
         let fs = c.height * .5; x.font = `${fs}px "${font}", cursive`; while (x.measureText(t).width > c.width * .9 && fs > 10) { fs -= 2; x.font = `${fs}px "${font}", cursive`; }
         x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, c.width / 2, c.height / 2); return; }
@@ -6088,13 +6101,14 @@ function signaturePad() {
     const colorBtns = ['#1a1a1a', '#1F3FA6'].map(col => h('button', {class:'sw' + (col === color ? ' on' : ''), 'aria-label': col === '#1a1a1a' ? 'Black ink' : 'Blue ink', style:`background:${col};border-color:#ccc`, onclick: e => { color = col; strokes.forEach(st => st.c = col); colorBtns.forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); redraw(); }}));
     const tin = h('input', {placeholder: 'Your full name', autocapitalize: 'words', autocomplete: 'name', oninput: redraw}), tinWrap = h('label', {class: 'field', style: 'display:none;margin:12px 0 0'}, tin);
     const fontRow = h('div', {style: 'display:none;gap:6px;margin-top:8px;overflow-x:auto'}, SIG_FONTS.map(([f, lab]) => h('button', {class: 'chip' + (f === font ? ' on' : ''), style: `font-family:"${f}",cursive;font-size:18px`, onclick: e => { font = f; fontRow.querySelectorAll('.chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); redraw(); }}, lab)));
-    const tabs = h('div', {class: 'seg', style: 'margin-bottom:10px'}, [['draw', 'Draw'], ['type', 'Type']].map(([m, lab]) => h('button', {class: m === mode ? 'on' : '', onclick: e => { mode = m; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); tinWrap.style.display = m === 'type' ? 'block' : 'none'; fontRow.style.display = m === 'type' ? 'flex' : 'none'; clr.textContent = m === 'type' ? 'Clear' : 'Clear'; if (m === 'type') { setTimeout(() => tin.focus(), 50); loadSigFonts().then(redraw); } redraw(); }}, lab)));
-    const clr = h('button', {class:'btn o sm', onclick: () => { if (mode === 'type') tin.value = ''; else strokes = []; redraw(); }}, 'Clear');
+    const tabs = h('div', {class: 'seg', style: 'margin-bottom:10px'}, [['draw', 'Draw'], ['type', 'Type'], ['photo', 'Photo']].map(([m, lab]) => h('button', {class: m === mode ? 'on' : '', onclick: e => { if (m === 'photo') { photoPick(); } mode = m; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); tinWrap.style.display = m === 'type' ? 'block' : 'none'; fontRow.style.display = m === 'type' ? 'flex' : 'none'; clr.textContent = m === 'type' ? 'Clear' : 'Clear'; if (m === 'type') { setTimeout(() => tin.focus(), 50); loadSigFonts().then(redraw); } redraw(); }}, lab)));
+    const clr = h('button', {class:'btn o sm', onclick: () => { if (mode === 'type') tin.value = ''; else if (mode === 'photo') { phSig = null; photoPick(); } else strokes = []; redraw(); }}, 'Clear');
     const body = h('div', {}, tabs, c, tinWrap, fontRow,
       h('div', {style:'display:flex;align-items:center;gap:10px;margin-top:14px'}, colorBtns, h('span', {style:'flex:1'}), clr,
         h('button', {class:'btn p sm', onclick: () => {
           if (mode === 'draw' && !strokes.length) { toast('Draw your signature first'); return; }
           if (mode === 'type' && !tin.value.trim()) { toast('Type your name first'); return; }
+          if (mode === 'photo') { if (!phSig) { photoPick(); return; } const url = sigInk(phSig, color).toDataURL('image/png'), sg = getSigs(); sg.unshift(url); setSigs(sg.slice(0, 6)); saved = true; close(); res(url); return; }
           const k = 2, o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d'); x.scale(k, k); // saved at 2× for a crisp signature in print
           if (mode === 'type') { const t = tin.value.trim(); let fs = c.height * .5; x.font = `${fs}px "${font}", cursive`; while (x.measureText(t).width > c.width * .9 && fs > 10) { fs -= 2; x.font = `${fs}px "${font}", cursive`; } x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, c.width / 2, c.height / 2); }
           else for (const st of strokes) inkStroke(x, st.p, base(), st.c);
