@@ -1892,11 +1892,16 @@ function labField(canvas) {
   cv.GaussianBlur(f, f, new cv.Size(0, 0), 2);
   const o = {w: f.cols, h: f.rows, d: Float32Array.from(f.data32F)}; [src, rgb, lab, f].forEach(m => m.delete()); return o;
 }
-function edgeStep(F, a, b, lo = .02, hi = .98, N = 80) { // → [strength, coverage]
+function edgeStep(F, a, b, lo = .02, hi = .98, N = 80, tol = 0) { // → [strength, coverage]; tol > 0: the edge may wander ±tol·k off the straight line (bent / curled paper)
+  if (tol) { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, k = Math.max(3, .008 * Math.max(F.w, F.h)), v = new Float32Array(N); let cov = 0;
+    for (let i = 0; i < N; i++) { const t = lo + (hi - lo) * i / (N - 1); let best = 0;
+      for (let o = -tol; o <= tol; o++) { const px = a[0] + dx * t + nx * k * o, py = a[1] + dy * t + ny * k * o, r = edgeStep(F, [px - dx * .001, py - dy * .001], [px + dx * .001, py + dy * .001], .5, .5, 1); if (r[0] > best) best = r[0]; }
+      v[i] = best; if (best > 8) cov++; }
+    v.sort(); let m = 0; const top = Math.floor(N * .6); for (let i = N - top; i < N; i++) m += v[i]; return [m / top, cov / N]; }
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, k = Math.max(3, .008 * Math.max(F.w, F.h)), v = new Float32Array(N);
   let cov = 0;
   for (let i = 0; i < N; i++) {
-    const t = lo + (hi - lo) * i / (N - 1), px = a[0] + dx * t, py = a[1] + dy * t;
+    const t = N === 1 ? lo : lo + (hi - lo) * i / (N - 1), px = a[0] + dx * t, py = a[1] + dy * t;
     const x1 = Math.round(px + nx * k), y1 = Math.round(py + ny * k), x2 = Math.round(px - nx * k), y2 = Math.round(py - ny * k);
     if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || x1 >= F.w || x2 >= F.w || y1 >= F.h || y2 >= F.h) continue;
     const i1 = (y1 * F.w + x1) * 3, i2 = (y2 * F.w + x2) * 3, e0 = F.d[i1] - F.d[i2], e1 = F.d[i1 + 1] - F.d[i2 + 1], e2 = F.d[i1 + 2] - F.d[i2 + 2];
@@ -1915,6 +1920,7 @@ function edgeStep(F, a, b, lo = .02, hi = .98, N = 80) { // → [strength, cover
     }
     v[i] = Math.min(40, sv); if (v[i] > 8) cov++;
   }
+  if (N === 1) return [v[0], cov];
   v.sort(); let m = 0; const top = Math.floor(N * .6); for (let i = N - top; i < N; i++) m += v[i];
   return [m / top, cov / N];
 }
@@ -2007,10 +2013,11 @@ function cornerFit(F, q) { // a real page corner has edge running right up to it
   }
   return f / 4;
 }
+var ETOL = 0;
 function quadScore(F, q) {
   const pf = paperFrac(F, q), pk = Math.min(1, Math.max(.1, (pf - .3) / .35)), cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
   let t = 0, fake = 1; const allH = ['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h));
-  ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) { if (allH || sideInFrac(F, a, b, cx, cy) >= .5) t += 8; else fake *= .3; } else { const [m, c] = edgeStep(F, a, b, .06, .94), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
+  ['T', 'R', 'B', 'L'].forEach((sd, i) => { const a = q[i], b = q[(i + 1) % 4]; if (hugs(sd, a, b, F.w, F.h)) { if (allH || sideInFrac(F, a, b, cx, cy) >= .5) t += 8; else fake *= .3; } else { const [m, c] = edgeStep(F, a, b, .06, .94, 40, ETOL), si = Math.min(1, Math.max(.15, (sideInFrac(F, a, b, cx, cy) - .25) / .4)); t += m * c * si; } });
   if (!allH) t *= pk * cornerFit(F, q) * fake; // a side on the photo border only counts if the paper really runs off the photo there (desk along the border = a made-up side) // the whole-photo fallback keeps its fixed score
   return quadArea(q) < .08 * F.w * F.h ? t / 2 : t;
 }
@@ -2127,14 +2134,14 @@ function houghLines(canvas) { // long straight edges in the photo (paper edges a
     out.sort((a, b) => Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]) - Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1])); return out.slice(0, 40);
   } catch (x) { return []; } finally { [m, g, e, L].forEach(x => x.delete()); }
 }
-var SNAPK = .5, SNO = {d: 14};
+var SNAPK = .5, SNO = {d: 14, lo: 14};
 function stripDE(F, a, b, cx, cy) { // colour difference between the strips just inside and just outside a line (medians, so text doesn't count): a page edge has paper on one side and something else on the other
   const d = F.d, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny; }
-  const off = Math.max(4, .015 * Math.max(F.w, F.h)), med = A => [0, 1, 2].map(c => A.map(v => v[c]).sort((p, q) => p - q)[A.length >> 1]); let worst = 99;
+  const off = Math.max(4, .015 * Math.max(F.w, F.h)), med = A => [0, 1, 2].map(c => A.map(v => v[c]).sort((p, q) => p - q)[A.length >> 1]); let worst = 99, bestH = 0;
   for (const [t0, t1] of [[.04, .5], [.5, .96]]) { // each half of the line on its own: a line that is a real edge for only part of its length (text margin, fold) fails
     const S = [[], []]; for (let i = 0; i < 16; i++) { const t = t0 + (t1 - t0) * i / 15; for (const [k, sg] of [[0, 1], [1, -1]]) { const x = Math.round(a[0] + dx * t + nx * off * sg), y = Math.round(a[1] + dy * t + ny * off * sg); if (x < 0 || y < 0 || x >= F.w || y >= F.h) continue; const j = (y * F.w + x) * 3; S[k].push([d[j], d[j + 1], d[j + 2]]); } }
-    if (S[0].length < 4 || S[1].length < 4) continue; const m0 = med(S[0]), m1 = med(S[1]); worst = Math.min(worst, Math.hypot(m0[0] - m1[0], m0[1] - m1[1], m0[2] - m1[2])); }
-  return worst;
+    if (S[0].length < 4 || S[1].length < 4) continue; const m0 = med(S[0]), m1 = med(S[1]); const de = Math.hypot(m0[0] - m1[0], m0[1] - m1[1], m0[2] - m1[2]); worst = Math.min(worst, de); bestH = Math.max(bestH, de); }
+  return [worst, bestH]; // [weaker half, stronger half]
 }
 function snapSides(F, q, Ls) { // move each side of an outline onto a real straight edge nearby (a colour-based outline that leaked into glare or the desk gets its true side back)
   if (!Ls.length) return null; q = orderPts(q); let cur = quadScore(F, q), moved = false; const D = Math.max(F.w, F.h), ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -2148,7 +2155,7 @@ function snapSides(F, q, Ls) { // move each side of an outline onto a real strai
       const ca = lineX([q[(i + 3) % 4], q[i]], l), cb = lineX(l, [q[(i + 1) % 4], q[(i + 2) % 4]]); if (!ca || !cb) continue;
       const Q = q.map(p => p.slice()); Q[i] = ca; Q[(i + 1) % 4] = cb;
       if (Q.some(p => p[0] < -.03 * F.w || p[1] < -.03 * F.h || p[0] > 1.03 * F.w || p[1] > 1.03 * F.h) || !convex(Q) || quadArea(Q) < .06 * F.w * F.h) continue;
-      { const qx = Q.reduce((t, p) => t + p[0], 0) / 4, qy = Q.reduce((t, p) => t + p[1], 0) / 4, nx = (ca[0] + cb[0]) / 2, ny = (ca[1] + cb[1]) / 2; if (stripDE(F, ca, cb, qx, qy) < SNO.d) continue; } // paper on BOTH sides of the new line = a line of text or a fold, not the page edge
+      { const qx = Q.reduce((t, p) => t + p[0], 0) / 4, qy = Q.reduce((t, p) => t + p[1], 0) / 4, nx = (ca[0] + cb[0]) / 2, ny = (ca[1] + cb[1]) / 2; { const de = stripDE(F, ca, cb, qx, qy); if (de[0] < SNO.lo || de[1] < SNO.d) continue; } } // paper on BOTH sides of the new line = a line of text or a fold, not the page edge
       const sc = quadScore(F, Q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))])); if (sc > (best ? best[0] : cur * 1.08)) best = [sc, Q];
     }
     if (best) { cur = best[0]; q = best[1].map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]); moved = true; }
@@ -2172,13 +2179,14 @@ function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighte
     const dg = Math.hypot(F.w, F.h), near = R.find(r => r[1] !== 'frame' && Math.max(...orderPts(r[2]).map((p, i) => Math.hypot(p[0] - opt.prev[i][0], p[1] - opt.prev[i][1]))) < .04 * dg);
     if (near && near !== R[0] && near[0] >= .82 * R[0][0]) { R.splice(R.indexOf(near), 1); R.unshift(near); }
   }
-  if (R[0][1] === 'frame') return null; // nothing better than the whole photo → let the user place corners
+  const bent = () => { if (opt._bent) return null; const t = ETOL; ETOL = 2; try { return detectQuad(canvas, dbg, Object.assign({}, opt, {_bent: true})); } finally { ETOL = t; } }; // second try that lets the edges bend a little (curled / wavy paper)
+  if (R[0][1] === 'frame') return bent(); // nothing better than the whole photo → let the user place corners
   if (opt.doc) { // document modes: only lock onto something that looks like a page — bright, colourless, with text on it (not a white box, a laptop, a picture frame, the desk grain or the whole view)
     let pick = null;
     for (const r of R) { if (r[1] === 'frame') break; const q = orderPts(r[2]);
       if (['T', 'R', 'B', 'L'].every((sd, i) => hugs(sd, q[i], q[(i + 1) % 4], F.w, F.h))) continue;
       if (paperFrac(F, q) < .8 || textScore(canvas, q) < 40) continue; pick = r; break; }
-    if (!pick) { if (dbg) dbg.push('not a document'); return null; }
+    if (!pick) { if (dbg) dbg.push('not a document'); return bent(); }
     if (pick !== R[0]) { R.splice(R.indexOf(pick), 1); R.unshift(pick); }
   }
   const live = opt.live != null ? opt.live : canvas.width <= 400, rq = refineQuad(F, live ? R[0][2] : nestQuad(F, R[0][2], dbg)); return orderPts(snapQuad(F, rq, live)); // live preview: lighter sub-pixel pass, no stacked-sheet check
