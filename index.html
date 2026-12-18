@@ -1181,6 +1181,31 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
   .mkopts,.phpanel,#espTools,#espSigners,.eshint{max-width:760px;margin-inline:auto;width:100%}
   .vform{max-width:640px;margin-inline:auto}
 }
+
+/* ===== camera: native-app feel ===== */
+#cam{background:#000!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
+#cam *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cam.screen.on{animation:camIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes camIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#cam .camtop{position:absolute;left:0;right:0;top:0;z-index:5;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0))!important;padding:calc(var(--st) + 6px) 10px 18px}
+#cam .vp{margin:0!important;border-radius:0!important;flex:1;background:#000;touch-action:none}
+#video{pointer-events:none;opacity:0;transition:opacity .22s ease}
+#video.live{opacity:1}
+#video::-webkit-media-controls,#video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+#cam .cambot{position:relative;z-index:5;padding:6px 0 calc(var(--sb) + 14px)!important}
+#cam .modes{position:relative;gap:2px!important;padding:4px 0 14px!important;scroll-snap-type:x mandatory}
+#cam .modes:before,#cam .modes:after{content:"";flex:0 0 calc(50% - 40px)}
+#cam .modes button{background:none!important;font-size:13px!important;font-weight:600!important;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)!important;padding:8px 11px!important;scroll-snap-align:center;transition:color .2s}
+#cam .modes button.on{color:#E4C377!important}
+#cam .sticky{top:calc(var(--st) + 64px)!important}
+#cam .resl{transition:opacity .5s;top:calc(var(--st) + 64px)!important;left:50%!important;transform:translateX(-50%)}
+#cam .resl.gone{opacity:0}
+#cam .shutter{transition:transform .12s}
+#cam .shutter:active{transform:scale(.94)}
+#cam .vp.blink:after{content:"";position:absolute;inset:0;background:#000;animation:blink .18s ease}
+@keyframes blink{from{opacity:.85}to{opacity:0}}
+.zoomtag{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);min-width:44px;height:30px;border-radius:15px;background:rgba(14,13,16,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#E4C377;font:700 12.5px/30px var(--sans,system-ui);text-align:center;padding:0 10px;display:none;pointer-events:none}
+.zoomtag.on{display:block}
 </style>
 </head>
 <body>
@@ -1258,6 +1283,7 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
     <div class="sticky" id="sticky"></div>
     <div class="camhint" id="camhint"></div>
     <div class="resl" id="camRes"></div>
+    <div class="zoomtag" id="camZoom"></div>
     <div class="flashfx" id="flashfx"></div>
     <div class="camerr" id="camerr"><div>Camera isn't available here. You can still take a photo with the iPhone camera.</div><button class="btn p" id="camPhoto">Take photo</button></div>
   </div>
@@ -1544,7 +1570,7 @@ function h(tag, attrs, ...kids) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;
-function buzz(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+function buzz(ms = 12) { haptic(ms >= 16 ? 'heavy' : ''); } // vibration on Android, the system haptic tick on iPhone
 function undoToast(msg, onUndo, onCommit, ms = 5000) { // act now, undo for a few seconds, then make it final
   const t = $('#toast'); let done = false;
   const commit = () => { if (done) return; done = true; t.classList.remove('on', 'act'); document.removeEventListener('visibilitychange', vis); onCommit && onCommit(); };
@@ -2664,8 +2690,10 @@ async function clearDoc() {
 
 /* ================= navigation ================= */
 let CUR = '';
+function setSysColor(c) { $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c)); }
 function show(id) {
   if (CUR === 'cam' && id !== 'cam') stopCamera();
+  setSysColor(id === 'cam' || id === 'crop' ? '#000000' : '#F4F4F1'); // system bars go black with the camera, like a real camera app
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   CUR = id;
 }
@@ -4781,7 +4809,8 @@ async function openCamera(mode, keepId) {
   if (!keepId) CAM.idSides = [];
   show('cam'); setMode(CAM.mode, true); updateCamThumb(); syncCamButtons();
   $('#camerr').style.display = 'none';
-  if (CAM.stream) { CAM.run = true; loopCam(); return; }
+  clearTimeout(CAM.coolT); wakeLock(true); camResShow();
+  if (CAM.stream) { const v = $('#video'); if (v.paused) v.play().catch(() => {}); v.classList.add('live'); CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam(); return; }
   needCV().catch(e => toast(e.message));
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
@@ -4791,23 +4820,50 @@ async function openCamera(mode, keepId) {
       if (Object.keys(adv).length) tr.applyConstraints({advanced: [adv]}).catch(() => {}); } catch (e) {}
     if (CUR !== 'cam') { s.getTracks().forEach(t => t.stop()); return; }
     CAM.stream = s; CAM.track = s.getVideoTracks()[0];
-    const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
+    const v = $('#video'); v.srcObject = s; v.disablePictureInPicture = true; await v.play().catch(() => {}); const live = () => v.classList.add('live'); if (v.readyState >= 2) live(); else v.addEventListener('loadeddata', live, {once: true});
+    camZoomSetup();
     const caps = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
-    try { const st = CAM.track.getSettings(); if (st.width) $('#camRes').textContent = `${(st.width * st.height / 1e6).toFixed(1)} MP · ${Math.max(st.width, st.height)}×${Math.min(st.width, st.height)}`; } catch (e) {}
+    try { const st = CAM.track.getSettings(); if (st.width) $('#camRes').textContent = `${(st.width * st.height / 1e6).toFixed(1)} MP · ${Math.max(st.width, st.height)}×${Math.min(st.width, st.height)}`; } catch (e) {} camResShow();
     $('#btnFlash').style.visibility = caps.torch ? 'visible' : 'hidden'; CAM.torch = false; $('#btnFlash').innerHTML = ic('flashoff');
     CAM.quad = null; CAM.stable = 0; CAM.armed = true; CAM.miss = 0; CAM.run = true; loopCam();
   } catch (e) { $('#camerr').style.display = 'flex'; }
 }
-function stopCamera() {
-  CAM.run = false;
-  if (CAM.stream) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; }
-  $('#video').srcObject = null; $('#sticky').style.display = 'none'; clearOverlay();
+function stopCamera(now) { // leaving the camera keeps it warm for 45 s, so "Retake" / the next scan opens instantly (no black wait, no new permission prompt)
+  CAM.run = false; $('#sticky').style.display = 'none'; clearOverlay(); wakeLock(false);
+  clearTimeout(CAM.coolT);
+  const kill = () => { if (CAM.stream) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; } const v = $('#video'); v.srcObject = null; v.classList.remove('live'); };
+  if (now || !CAM.stream) kill(); else CAM.coolT = setTimeout(() => { if (CUR !== 'cam') kill(); }, 45000);
+}
+async function wakeLock(on) { // screen stays awake while scanning
+  try { if (on && !CAM.wl && navigator.wakeLock) { CAM.wl = await navigator.wakeLock.request('screen'); CAM.wl.addEventListener('release', () => { CAM.wl = null; }); } else if (!on && CAM.wl) { await CAM.wl.release(); CAM.wl = null; } } catch (e) { CAM.wl = null; }
+}
+let _hapEl = null;
+function haptic(kind) { // a real tap feel: vibration on Android, the system haptic on iPhone (iOS 18+ switch trick); silently nothing elsewhere
+  try { if (navigator.vibrate) { navigator.vibrate(kind === 'heavy' ? 18 : 8); return; }
+    if (!_hapEl) { const lb = document.createElement('label'), ip = document.createElement('input'); ip.type = 'checkbox'; ip.setAttribute('switch', ''); lb.append(ip); lb.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; document.body.append(lb); _hapEl = lb; }
+    _hapEl.click(); } catch (e) {}
+}
+function camResShow() { const r = $('#camRes'); r.classList.remove('gone'); clearTimeout(CAM.resT); CAM.resT = setTimeout(() => r.classList.add('gone'), 2200); }
+function camZoomSetup() { // pinch to zoom where the camera offers it (shows 1.0× … like the Camera app)
+  CAM.zr = null; try { const c = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {}; if (c.zoom && c.zoom.max > c.zoom.min) CAM.zr = {min: c.zoom.min, max: Math.min(c.zoom.max, 5), z: (CAM.track.getSettings().zoom || c.zoom.min)}; } catch (e) {}
+}
+function camZoomTo(z) { const r = CAM.zr; if (!r) return; z = Math.max(r.min, Math.min(r.max, z)); if (Math.abs(z - r.z) < .02) return; r.z = z; CAM.track.applyConstraints({advanced: [{zoom: z}]}).catch(() => {});
+  const t = $('#camZoom'); t.textContent = z.toFixed(1) + '×'; t.classList.add('on'); clearTimeout(CAM.zt); CAM.zt = setTimeout(() => t.classList.remove('on'), 1200); }
+function camGestures() { // on the viewfinder: swipe left/right = change mode, pinch = zoom
+  const vp = $('#vp'), order = () => $$('#modes button').map(b => b.dataset.m); let t0 = null, pinch = null;
+  vp.addEventListener('touchstart', e => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: CAM.zr ? CAM.zr.z : 1}; t0 = null; } else if (e.touches.length === 1) t0 = {x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now()}; }, {passive: true});
+  vp.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2 && CAM.zr) { const [a, b] = e.touches; camZoomTo(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d); } e.preventDefault(); }, {passive: false});
+  vp.addEventListener('touchend', e => { if (pinch) { if (!e.touches.length) pinch = null; return; } if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; const dt = performance.now() - t0.t; t0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy) && dt < 600) { const o = order(), i = o.indexOf(CAM.mode), j = Math.max(0, Math.min(o.length - 1, i + (dx < 0 ? 1 : -1))); if (j !== i) { haptic(); setMode(o[j]); } } }, {passive: true});
+  $('#cam').addEventListener('gesturestart', e => e.preventDefault()); // no page zoom on iPhone
+  $('#cam').addEventListener('dblclick', e => e.preventDefault());
 }
 function setMode(m, silent) {
   if (m !== 'id' && CAM.mode === 'id') CAM.idSides = [];
   CAM.mode = m; CAM.quad = null; CAM.stable = 0; CAM.armed = true;
   $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  const on = $(`#modes button[data-m="${m}"]`); on && on.scrollIntoView({inline:'center', block:'nearest', behavior: silent ? 'auto' : 'smooth'});
+  const centre = (sm) => { const on = $(`#modes button[data-m="${m}"]`), md = $('#modes'); if (on && md.clientWidth) md.scrollTo({left: on.offsetLeft + on.offsetWidth / 2 - md.clientWidth / 2, behavior: sm ? 'smooth' : 'auto'}); };
+  centre(!silent); requestAnimationFrame(() => centre(false));
   $('#shutter').style.visibility = m === 'qr' ? 'hidden' : 'visible';
   $('#btnBatch').style.display = m === 'doc' ? '' : 'none';
   $('#btnAuto').style.display = m === 'qr' ? 'none' : '';
@@ -5921,13 +5977,13 @@ function wire() {
   $('#fNew').onclick = () => newCategory();
   // camera
   $('#camClose').onclick = () => { CONVERT_AFTER = null; stopCamera(); if (DOC.pages.length) { show('doc'); renderDoc(); } else goHome(); };
-  $('#shutter').onclick = () => { if (ST.hq && CAM.mode !== 'qr') nativeShot(); else capture(); };
+  $('#shutter').onclick = () => { haptic('heavy'); if (ST.hq && CAM.mode !== 'qr') nativeShot(); else capture(); }; camGestures();
   $('#btnHQ').onclick = () => { ST.hq = !ST.hq; saveST(); syncCamButtons(); toast(ST.hq ? 'HQ on: shutter uses the iPhone camera for full-quality photos' : 'HQ off: fast scanning with auto-capture', 2200); };
   $('#btnAuto').onclick = () => { ST.auto = !ST.auto; saveST(); syncCamButtons(); toast(ST.auto ? 'Auto-capture on' : 'Auto-capture off', 1000); };
   $('#btnBatch').onclick = () => { ST.batch = !ST.batch; saveST(); syncCamButtons(); toast(ST.batch ? 'Batch: keep scanning pages' : 'Single: edit after each page', 1300); };
   $('#btnGrid').onclick = () => { ST.grid = !ST.grid; saveST(); syncCamButtons(); };
   $('#btnFlash').onclick = async () => { if (!CAM.track) return; CAM.torch = !CAM.torch; try { await CAM.track.applyConstraints({advanced: [{torch: CAM.torch}]}); } catch (e) { CAM.torch = false; } $('#btnFlash').innerHTML = ic(CAM.torch ? 'flash' : 'flashoff'); };
-  $$('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+  $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.m !== CAM.mode) haptic(); setMode(b.dataset.m); });
   $('#camImport').onclick = () => importImages(CAM.mode === 'qr' ? 'qr' : CAM.mode === 'ocr' ? 'ocr' : 'doc');
   $('#camDone').onclick = async () => {
     if (CAM.mode === 'id' && CAM.idSides && CAM.idSides.length === 1) { await finishID(); return; }
@@ -6001,7 +6057,7 @@ function wire() {
     }); };
   pull($('#homeScroll'), $('#ptr'), () => loadHome());
   pull($('#ptrF').parentNode, $('#ptrF'), () => loadFiles());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && CUR === 'cam') stopCamera(); else if (!document.hidden && CUR === 'cam' && !CAM.stream) openCamera(CAM.mode, true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && CAM.stream) { stopCamera(true); } else if (!document.hidden && CUR === 'cam' && !CAM.stream) openCamera(CAM.mode, true); });
 }
 
 async function init() {
