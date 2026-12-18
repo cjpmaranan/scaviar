@@ -5402,11 +5402,18 @@ async function finishID() {
   const W = 1654, H = 2339, long = Math.round(85.6 / 210 * W); // real card size on A4
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  let y = Math.round(H * .1);
+  let y = Math.round(H * .1); const boxes = [];
   sides.forEach(s => {
     const k = long / Math.max(s.width, s.height), w = Math.round(s.width * k), hh = Math.round(s.height * k);
-    x.drawImage(s, Math.round((W - w) / 2), y, w, hh); y += hh + Math.round(H * .07);
+    x.drawImage(s, Math.round((W - w) / 2), y, w, hh); boxes.push([Math.round((W - w) / 2), y, w, hh]); y += hh + Math.round(H * .07);
   });
+  busy(false);
+  const use = await ask('Protect this ID copy?', {text: 'Add a line across the card so the copy can only be used for one purpose (like CamScanner\'s ID watermark).', placeholder: 'e.g. BDO account opening', ok: 'Add', cancel: 'Skip'});
+  if (use && use.trim()) { const t = `For ${use.trim()} use only`.toUpperCase(); // diagonal see-through lines over each side
+    for (const [bx, by, bw, bh] of boxes) { x.save(); x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); x.translate(bx + bw / 2, by + bh / 2); x.rotate(-Math.atan2(bh, bw) * .8);
+      let fs = 100; x.font = `800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; fs = Math.min(bw / 14, 100 * Math.hypot(bw, bh) * .8 / x.measureText(t).width); x.font = `800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(205,40,40,.42)';
+      for (let k = -1; k <= 1; k++) x.fillText(t, 0, k * bh * .3); x.restore(); } }
+  busy('Building ID page…');
   const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), W, H);
   CAM.idSides = []; addPage(p); stopCamera();
   await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
