@@ -3430,7 +3430,7 @@ function initPhoto() {
 }
 /* ===== Design studio (Canva-style): templates, text, photos, shapes, backgrounds — all free, all on the phone ===== */
 const DFONTS = ['Onest', 'Montserrat', 'Poppins', 'Bebas Neue', 'Anton', 'Playfair Display', 'DM Serif Display', 'Cormorant Garamond', 'Great Vibes', 'Caveat'];
-const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600]};
+const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600], cert: ['Certificate', 1754, 1240], letter: ['Letter / resume', 1275, 1650], cover: ['Facebook cover', 1640, 624]};
 const DCOLORS = ['#FFFFFF', '#F4F4F1', '#FAF6EE', '#1D1F24', '#000000', '#4C5059', '#9C7A3C', '#C9A867', '#E2472F', '#B5172F', '#FF8FAB', '#D94F78', '#FFC75F', '#FFD23F', '#FF7B54', '#8ED1FC', '#2F558A', '#2D6E63', '#1F2A24', '#B8E986', '#5A4A9A', '#7A4B5C'];
 const DGRADS = [['#E2472F', '#B5172F', 135], ['#2A2731', '#0F0F13', 160], ['#FFF1E6', '#FFD6E0', 180], ['#FFD23F', '#FF7B54', 135], ['#8ED1FC', '#2F558A', 160], ['#B8E986', '#2D6E63', 150], ['#F5EFE2', '#C9A867', 180], ['#EEECF7', '#5A4A9A', 160], ['#FAF6EE', '#E9DCC3', 180], ['#1F2A24', '#0E1411', 180]];
 let fontsP = null;
@@ -3527,6 +3527,108 @@ const DTEMPLATES = [
     DLN(440, 1150, 200, {color: '#C9A867', sw: 4}),
     DTX('Grand opening on January 15', 90, 1210, 900, 50, DM8, {weight: 600, color: '#F4F4F1'}),
     DTX('See you there!', 90, 1300, 900, 90, 'Caveat', {weight: 700, color: '#C9A867'})]],
+  ['Merry Christmas', 'post', {type: 'grad', c1: '#0F3D2E', c2: '#072018', angle: 160}, [
+    ...[[120, 140, 14], [880, 210, 10], [300, 820, 8], [940, 760, 16], [160, 560, 9], [760, 120, 7], [540, 940, 11]].map(([x, y, r]) => DEP(x, y, r * 2, r * 2, {fill: '#F6E7B6', op: .8})),
+    DEP(390, 150, 300, 300, {fill: '#C9332B', stroke: '#F6E7B6', sw: 8}), DRC(510, 120, 60, 40, {r: 8, fill: '#E6C766'}),
+    DTX('Merry', 90, 500, 900, 150, 'Great Vibes', {color: '#F6E7B6', lh: 1}),
+    DTX('CHRISTMAS', 60, 650, 960, 170, 'Bebas Neue', {color: '#FFFFFF', ls: 60, lh: .95}),
+    DTX('& a happy new year', 90, 850, 900, 44, DM8, {weight: 600, upper: true, ls: 260, color: '#E6C766'})]],
+  ['Happy New Year', 'story', {type: 'grad', c1: '#1B1033', c2: '#050311', angle: 180}, [
+    ...[[200, 300, 260, '#E6C766'], [830, 420, 200, '#FF6FA0'], [520, 1500, 300, '#6FD3FF']].flatMap(([x, y, r, c]) => Array.from({length: 12}, (_, i) => DLN(x, y, r * .5, {color: c, sw: 6, rot: i * 30, op: .85}))),
+    DTX('Happy', 90, 700, 900, 120, 'Great Vibes', {color: '#E6C766', lh: 1}),
+    DTX('New Year', 60, 820, 960, 230, 'Bebas Neue', {color: '#FFFFFF', lh: .95}),
+    DTX('2027', 90, 1060, 900, 160, 'Playfair Display', {weight: 700, color: '#E6C766'}),
+    DTX('Cheers to new beginnings', 90, 1290, 900, 44, DM8, {weight: 600, upper: true, ls: 200, color: '#FFFFFF', op: .85})]],
+  ['Certificate', 'cert', {type: 'solid', c1: '#FFFDF7'}, [
+    DRC(40, 40, 1674, 1160, {fill: '', stroke: '#9C7A3C', sw: 10}), DRC(70, 70, 1614, 1100, {fill: '', stroke: '#C9A867', sw: 3}),
+    DTX('Certificate', 100, 170, 1554, 150, 'Great Vibes', {color: '#9C7A3C', lh: 1}),
+    DTX('of appreciation', 100, 340, 1554, 46, DM8, {weight: 700, upper: true, ls: 420, color: '#1D1F24'}),
+    DTX('This is proudly presented to', 100, 470, 1554, 38, DM8, {weight: 500, color: '#4C5059'}),
+    DTX('Juan Dela Cruz', 100, 540, 1554, 130, 'Playfair Display', {weight: 700, color: '#1D1F24'}),
+    DLN(477, 700, 800, {color: '#C9A867', sw: 3}),
+    DTX('for outstanding dedication and excellent service in 2026.', 200, 740, 1354, 40, DM8, {weight: 500, color: '#4C5059', lh: 1.5}),
+    DLN(250, 1010, 420, {color: '#1D1F24', sw: 2}), DTX('Maria Santos\nGeneral Manager', 250, 1030, 420, 32, DM8, {weight: 600, lh: 1.4}),
+    DLN(1084, 1010, 420, {color: '#1D1F24', sw: 2}), DTX('December 18, 2026\nDate', 1084, 1030, 420, 32, DM8, {weight: 600, lh: 1.4}),
+    DEP(797, 900, 160, 160, {fill: '#C9A867'}), DEP(817, 920, 120, 120, {fill: '', stroke: '#FFFDF7', sw: 4})]],
+  ['Resume', 'letter', {type: 'solid', c1: '#FFFFFF'}, [
+    DRC(0, 0, 420, 1650, {fill: '#1F2A37'}), DIM(90, 90, 240, 240, {r: 120}),
+    DTX('Contact', 60, 400, 300, 30, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
+    DTX('0917 123 4567\nname@email.com\nQuezon City', 60, 450, 320, 28, DM8, {weight: 500, color: '#FFFFFF', align: 'left', lh: 1.7}),
+    DTX('Skills', 60, 650, 300, 30, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'}),
+    DTX('Project management\nCustomer service\nMS Office & Google Workspace\nTeam leadership', 60, 700, 330, 28, DM8, {weight: 500, color: '#FFFFFF', align: 'left', lh: 1.7}),
+    DTX('Juan Dela Cruz', 490, 100, 720, 86, 'Playfair Display', {weight: 700, align: 'left'}),
+    DTX('Operations Supervisor', 490, 210, 720, 36, DM8, {weight: 600, upper: true, ls: 160, color: '#9C7A3C', align: 'left'}),
+    DTX('Experience', 490, 340, 720, 34, DM8, {weight: 800, upper: true, ls: 160, align: 'left'}), DLN(490, 390, 720, {color: '#E2DED3', sw: 3}),
+    DTX('Operations Supervisor — ABC Corp\n2022 – present\nLed a team of 12; cut response times by 30%.', 490, 420, 720, 30, DM8, {weight: 500, align: 'left', lh: 1.6, color: '#2A2D33'}),
+    DTX('Admin Officer — XYZ Inc.\n2019 – 2022\nHandled contracts, schedules and suppliers.', 490, 640, 720, 30, DM8, {weight: 500, align: 'left', lh: 1.6, color: '#2A2D33'}),
+    DTX('Education', 490, 900, 720, 34, DM8, {weight: 800, upper: true, ls: 160, align: 'left'}), DLN(490, 950, 720, {color: '#E2DED3', sw: 3}),
+    DTX('BS Business Administration\nUniversity of the Philippines, 2019', 490, 980, 720, 30, DM8, {weight: 500, align: 'left', lh: 1.6, color: '#2A2D33'})]],
+  ['We are hiring', 'post', {type: 'solid', c1: '#FFD23F'}, [
+    DRC(60, 60, 960, 960, {r: 40, fill: '#1D1F24'}),
+    DTX('We\'re', 120, 150, 840, 90, DM8, {weight: 800, color: '#FFD23F', align: 'left'}),
+    DTX('HIRING', 110, 230, 860, 260, 'Bebas Neue', {color: '#FFFFFF', align: 'left', lh: .95}),
+    DTX('• Sales Associate\n• Cashier\n• Delivery Rider', 120, 520, 840, 52, DM8, {weight: 700, color: '#FFFFFF', align: 'left', lh: 1.5}),
+    DRC(120, 820, 500, 100, {r: 50, fill: '#FFD23F'}), DTX('Apply now', 120, 845, 500, 46, DM8, {weight: 800}),
+    DTX('Send your CV to\njobs@company.com', 640, 822, 320, 30, DM8, {weight: 600, color: '#FFFFFF', align: 'left', lh: 1.4})]],
+  ['Wedding invitation', 'invite', {type: 'solid', c1: '#FBF8F2'}, [
+    DEP(-200, -220, 700, 700, {fill: '#E9DCC4', op: .6}), DEP(1100, 1700, 700, 700, {fill: '#E9DCC4', op: .6}),
+    DTX('Together with their families', 150, 380, 1200, 40, DM8, {weight: 500, upper: true, ls: 260, color: '#7A6A55'}),
+    DTX('Froilan', 150, 520, 1200, 200, 'Great Vibes', {color: '#3C3226', lh: 1.1}),
+    DTX('&', 150, 730, 1200, 110, 'Cormorant Garamond', {weight: 500, color: '#9C7A3C', lh: 1}),
+    DTX('Jessica', 150, 860, 1200, 200, 'Great Vibes', {color: '#3C3226', lh: 1.1}),
+    DTX('request the honor of your presence\nat the celebration of their marriage', 150, 1160, 1200, 46, 'Cormorant Garamond', {weight: 500, color: '#5A4D3E', lh: 1.4}),
+    DLN(600, 1340, 300, {color: '#9C7A3C', sw: 3}),
+    DTX('Saturday, February 14, 2027\n3:00 in the afternoon', 150, 1400, 1200, 50, 'Cormorant Garamond', {weight: 700, color: '#3C3226', lh: 1.4}),
+    DTX('Tagaytay City', 150, 1580, 1200, 44, DM8, {weight: 600, upper: true, ls: 300, color: '#7A6A55'})]],
+  ['Event poster', 'a4', {type: 'grad', c1: '#FF5F6D', c2: '#2B1B5A', angle: 160}, [
+    DEP(700, -200, 800, 800, {fill: '#FFC371', op: .35}),
+    DTX('LIVE', 100, 160, 1040, 90, DM8, {weight: 800, upper: true, ls: 600, color: '#FFC371'}),
+    DTX('Music\nNight', 60, 290, 1120, 330, 'Anton', {color: '#FFFFFF', lh: .95}),
+    DTX('Acoustic sets • Food trucks • Raffle', 100, 1050, 1040, 46, DM8, {weight: 700, color: '#FFFFFF'}),
+    DRC(220, 1200, 800, 230, {r: 30, fill: '#FFFFFF', op: .12}),
+    DTX('Saturday, Jan 24\n6:00 PM – 11:00 PM', 220, 1235, 800, 60, DM8, {weight: 800, color: '#FFFFFF', lh: 1.3}),
+    DTX('Free entrance', 100, 1540, 1040, 54, 'Caveat', {weight: 700, color: '#FFC371'})]],
+  ['Price list', 'portrait', {type: 'solid', c1: '#F7F3EC'}, [
+    DTX('Price list', 80, 90, 920, 120, 'DM Serif Display', {align: 'left'}),
+    DTX('Laundry & dry cleaning', 80, 230, 920, 34, DM8, {weight: 600, upper: true, ls: 200, color: '#9C7A3C', align: 'left'}),
+    ...[['Wash, dry & fold (per kg)', '₱45'], ['Comforter', '₱250'], ['Curtains (per pc)', '₱120'], ['Barong / gown dry clean', '₱350'], ['Shoes cleaning', '₱300'], ['Express (same day)', '+₱100']].flatMap(([n, p], i) => [DTX(n, 80, 360 + i * 130, 700, 44, DM8, {weight: 600, align: 'left'}), DTX(p, 780, 360 + i * 130, 220, 48, DM8, {weight: 800, align: 'right', color: '#9C7A3C'}), DLN(80, 440 + i * 130, 920, {color: '#E2DCCF', sw: 2})]),
+    DTX('Free pickup within 3 km • Open 8 AM – 8 PM', 80, 1210, 920, 32, DM8, {weight: 600, color: '#4C5059'})]],
+  ['Open house', 'story', {type: 'solid', c1: '#F4F4F1'}, [
+    DIM(0, 0, 1080, 1100),
+    DRC(0, 1000, 1080, 920, {fill: '#1D1F24'}),
+    DTX('Open house', 80, 1080, 920, 130, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    DTX('Sunday, Dec 28  •  10 AM – 4 PM', 80, 1240, 920, 46, DM8, {weight: 700, color: '#C9A867', align: 'left'}),
+    DTX('2-bedroom condo, 68 sqm\nfully furnished, near MRT', 80, 1340, 920, 44, DM8, {weight: 500, color: '#FFFFFF', align: 'left', lh: 1.5}),
+    DRC(80, 1600, 520, 110, {r: 55, fill: '#C9A867'}), DTX('Book a viewing', 80, 1628, 520, 44, DM8, {weight: 800})]],
+  ['Thank you card', 'card', {type: 'solid', c1: '#FFF7F2'}, [
+    DEP(-120, -140, 420, 420, {fill: '#FFD6C9', op: .8}), DEP(820, 400, 360, 360, {fill: '#FFD6C9', op: .8}),
+    DTX('Thank you', 60, 150, 930, 170, 'Great Vibes', {color: '#B5523B', lh: 1}),
+    DTX('for your order', 60, 350, 930, 40, DM8, {weight: 600, upper: true, ls: 300, color: '#5A3A30'}),
+    DTX('@yourshop', 60, 450, 930, 32, DM8, {weight: 700, color: '#B5523B'})]],
+  ['Quote card', 'portrait', {type: 'solid', c1: '#1D1F24'}, [
+    DTX('“', 80, 80, 300, 360, 'Playfair Display', {weight: 700, color: '#C9A867', align: 'left', lh: 1}),
+    DTX('Small steps every day add up to big results.', 80, 440, 920, 92, 'Playfair Display', {color: '#FFFFFF', align: 'left', lh: 1.25}),
+    DLN(80, 940, 160, {color: '#C9A867', sw: 5}),
+    DTX('Your name', 80, 980, 920, 40, DM8, {weight: 700, upper: true, ls: 200, color: '#C9A867', align: 'left'})]],
+  ['Facebook cover', 'cover', {type: 'grad', c1: '#0F3B57', c2: '#1F7A8C', angle: 110}, [
+    DEP(1200, -300, 800, 800, {fill: '#FFFFFF', op: .07}), DEP(-200, 300, 600, 600, {fill: '#FFFFFF', op: .05}),
+    DTX('Your Business Name', 460, 200, 1100, 110, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}),
+    DTX('Quality service since 2015  •  Quezon City', 460, 340, 1100, 40, DM8, {weight: 600, color: '#BFE3EA', align: 'left'})]],
+  ['Flash sale story', 'story', {type: 'solid', c1: '#111114'}, [
+    DRC(-100, 380, 1280, 260, {fill: '#FFD23F', rot: -8}),
+    DTX('FLASH SALE', 0, 430, 1080, 190, 'Anton', {color: '#111114', rot: -8}),
+    DTX('Today only', 90, 820, 900, 60, DM8, {weight: 800, upper: true, ls: 300, color: '#FFFFFF'}),
+    DTX('70%', 90, 920, 900, 420, 'Bebas Neue', {color: '#FFD23F', lh: .95}),
+    DTX('OFF on selected items', 90, 1340, 900, 60, DM8, {weight: 800, upper: true, color: '#FFFFFF'}),
+    DTX('Swipe up to shop', 90, 1700, 900, 44, DM8, {weight: 600, color: '#FFD23F'})]],
+  ['Invoice', 'letter', {type: 'solid', c1: '#FFFFFF'}, [
+    DTX('INVOICE', 80, 90, 600, 90, 'Bebas Neue', {align: 'left', ls: 40}),
+    DTX('Invoice no. 0001\nDate: Dec 18, 2026\nDue: Jan 17, 2027', 700, 90, 495, 28, DM8, {weight: 600, align: 'right', lh: 1.6, color: '#4C5059'}),
+    DTX('Bill to\nClient Name\nCompany, City', 80, 280, 600, 30, DM8, {weight: 600, align: 'left', lh: 1.6}),
+    DRC(80, 500, 1115, 70, {fill: '#1D1F24'}), DTX('Description', 110, 520, 600, 28, DM8, {weight: 700, color: '#FFFFFF', align: 'left'}), DTX('Amount', 900, 520, 265, 28, DM8, {weight: 700, color: '#FFFFFF', align: 'right'}),
+    ...[['Aircon cleaning (3 units)', '₱4,500.00'], ['Freon recharge', '₱2,800.00'], ['Parts and materials', '₱1,250.00']].flatMap(([n, p], i) => [DTX(n, 110, 600 + i * 80, 700, 30, DM8, {weight: 500, align: 'left'}), DTX(p, 900, 600 + i * 80, 265, 30, DM8, {weight: 600, align: 'right'}), DLN(80, 655 + i * 80, 1115, {color: '#E2DED3', sw: 2})]),
+    DTX('Total', 600, 880, 300, 40, DM8, {weight: 800, align: 'right'}), DTX('₱8,550.00', 900, 880, 265, 40, DM8, {weight: 800, align: 'right', color: '#9C7A3C'}),
+    DTX('Thank you for your business!', 80, 1450, 1115, 32, DM8, {weight: 600, color: '#4C5059'})]],
   ['Presentation title', 'slide', {type: 'grad', c1: '#F5EFE2', c2: '#FFFFFF', angle: 120}, [
     DRC(120, 300, 14, 400, {fill: '#9C7A3C'}),
     DTX('Quarterly Report', 180, 320, 1400, 140, 'Playfair Display', {weight: 700, align: 'left'}),
