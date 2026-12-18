@@ -774,6 +774,7 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .swt.on{box-shadow:0 0 0 2.5px #18181D,0 0 0 4.5px #E4C98E}
 .swt.grad{border-radius:12px;width:46px}
 .swt.none{background:linear-gradient(135deg,transparent 46%,#F08A76 46% 54%,transparent 54%),#2A2A31}
+.swt.brand{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #C9A24B}
 .swt.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fd4,#4f6,#4df,#64f,#f4d,#f44)}
 .swt.cust input{position:absolute;inset:-8px;opacity:0;width:60px;height:60px}
 .dfont{flex:0 0 auto;min-width:84px;height:62px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.07);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -1410,6 +1411,7 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
     <button class="tb" data-p="layers"><span data-ic="pages"></span>Layers</button>
     <button class="tb" data-p="pages"><span data-ic="doc"></span>Pages</button>
     <button class="tb" data-p="resize"><span data-ic="tune"></span>Resize</button>
+    <button class="tb" data-p="brand"><span data-ic="star"></span>Brand</button>
   </div>
 </section>
 
@@ -3747,8 +3749,8 @@ function dDraw(c, D, k, opt = {}) {
   const b = D.bg;
   if (b.type === 'grad') { const a = (b.angle ?? 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), r = (Math.abs(D.W * dx) + Math.abs(D.H * dy)) / 2, g = c.createLinearGradient(D.W / 2 - dx * r, D.H / 2 - dy * r, D.W / 2 + dx * r, D.H / 2 + dy * r); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2); c.fillStyle = g; }
   else c.fillStyle = b.c1 || '#FFFFFF';
-  c.fillRect(0, 0, D.W, D.H);
-  if (b.type === 'image' && b.src) { const im = dImg(b.src, b.look); if (im) dCover(c, im, 0, 0, D.W, D.H); if (b.dim) { c.fillStyle = `rgba(0,0,0,${b.dim / 100})`; c.fillRect(0, 0, D.W, D.H); } }
+  if (!opt.noBg) c.fillRect(0, 0, D.W, D.H);
+  if (!opt.noBg && b.type === 'image' && b.src) { const im = dImg(b.src, b.look); if (im) dCover(c, im, 0, 0, D.W, D.H); if (b.dim) { c.fillStyle = `rgba(0,0,0,${b.dim / 100})`; c.fillRect(0, 0, D.W, D.H); } }
   for (const e of D.els) {
     if (e.hide) continue; dTextH(e);
     c.save(); c.globalAlpha = e.op ?? 1; c.translate(e.x + e.w / 2, e.y + e.h / 2); c.rotate((e.rot || 0) * Math.PI / 180);
@@ -3838,6 +3840,23 @@ function dSlider(label, get, set, min, max, step = 1, fmt = v => Math.round(v)) 
   r.onpointerdown = () => dPush(); r.oninput = () => { set(+r.value); v.textContent = fmt(+r.value); dRender(); }; r.onchange = () => dDirty();
   return h('div', {class: 'phsl'}, h('span', {}, label), r, v);
 }
+let BRAND = (() => { try { return JSON.parse(localStorage.getItem('ms_brand')) || {}; } catch (e) { return {}; } })(); // Canva Pro-style brand kit, kept on this phone
+const saveBrand = () => { try { localStorage.setItem('ms_brand', JSON.stringify(BRAND)); } catch (e) { toast('Logo too big to keep — try a smaller image'); } };
+const NEUTRAL = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); if (!m) return true; const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16)); return Math.max(r, g, b) - Math.min(r, g, b) < 24; }; // whites, blacks, greys
+function dFitWords(e) { // a wider font must still fit: shrink until the longest word fits the box (like Canva's auto-size)
+  const x = document.createElement('canvas').getContext('2d'), txt = e.upper ? String(e.text).toUpperCase() : String(e.text), words = txt.split(/\s+/).filter(Boolean);
+  for (let i = 0; i < 40; i++) { x.font = `${e.weight || 400} ${e.size}px '${e.font}'`; const ls = (e.ls || 0) / 1000 * e.size, wide = Math.max(...words.map(w => x.measureText(w).width + ls * w.length)); if (wide <= e.w * .98) break; e.size = Math.max(8, e.size * .94); }
+  dTextH(e);
+}
+function dApplyBrand() { // Canva "Apply brand": headings get the heading font, other text the body font; colours are swapped for brand colours (neutrals kept)
+  const B = BRAND, D = DS.D; if (!(B.colors || []).length && !B.head && !B.body) return toast('Set up your brand first: colours, fonts or logo');
+  dPush(); const cols = (B.colors || []).filter(c => !NEUTRAL(c)), seen = [], map = new Map(), sw = c => { if (!c || NEUTRAL(c) || !cols.length) return c; const k = c.toUpperCase(); if (!map.has(k)) map.set(k, cols[map.size % cols.length]); return map.get(k); };
+  for (const pg of D.pages) { const tx = pg.els.filter(e => e.t === 'text'), sizes = tx.map(e => e.size).sort((a, b) => b - a), cut = sizes[Math.max(0, Math.ceil(sizes.length / 3) - 1)] || 0;
+    for (const e of pg.els) { if (e.t === 'text') { const f0 = e.font; if (e.size >= cut && B.head) e.font = B.head; else if (e.size < cut && B.body) e.font = B.body; e.color = sw(e.color); if (e.font !== f0) dFitWords(e); }
+      if (e.fill) e.fill = sw(e.fill); if (e.stroke) e.stroke = sw(e.stroke); if (e.t === 'line') e.color = sw(e.color); }
+    if (pg.bg) { if (pg.bg.c1) pg.bg.c1 = sw(pg.bg.c1); if (pg.bg.c2) pg.bg.c2 = sw(pg.bg.c2); } }
+  dDirty(); dRender(); dPanel(); toast('Brand applied — tap Undo to go back');
+}
 function dSwatches(get, set, allowNone) {
   const row = h('div', {class: 'phstrip dsw'});
   const pick = col => { dPush(); set(col); dRender(); dPanel(); };
@@ -3845,6 +3864,7 @@ function dSwatches(get, set, allowNone) {
   const cust = h('input', {type: 'color', value: /^#[0-9a-f]{6}$/i.test(get() || '') ? get() : '#9C7A3C', 'aria-label': 'Custom colour'});
   cust.onpointerdown = () => dPush(); cust.oninput = () => { set(cust.value); dRender(); }; cust.onchange = () => { dDirty(); dPanel(); };
   row.append(h('label', {class: 'swt cust'}, cust));
+  (BRAND.colors || []).forEach(col => row.append(h('button', {class: 'swt brand' + ((get() || '').toUpperCase() === col.toUpperCase() ? ' on' : ''), style: `background:${col}`, 'aria-label': 'Brand ' + col, title: 'Brand colour', onclick: () => pick(col)})));
   DCOLORS.forEach(col => row.append(h('button', {class: 'swt' + ((get() || '').toUpperCase() === col ? ' on' : ''), style: `background:${col}`, 'aria-label': col, onclick: () => pick(col)})));
   return row;
 }
@@ -3866,6 +3886,21 @@ function dPanel() {
     box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
       dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
       h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'));
+  } else if (DS.tab === 'brand') {
+    const B = BRAND; B.colors = B.colors || [];
+    const cin = h('input', {type: 'color', value: '#9C7A3C', 'aria-label': 'Pick a brand colour'});
+    const cols = h('div', {class: 'phstrip dsw'}, ...B.colors.map((c, i) => h('button', {class: 'swt brand', style: `background:${c}`, 'aria-label': 'Remove ' + c, title: 'Tap to remove', onclick: () => { B.colors.splice(i, 1); saveBrand(); dPanel(); }})),
+      h('label', {class: 'swt cust', title: 'Add colour'}, cin));
+    cin.onchange = () => { if (!B.colors.includes(cin.value.toUpperCase())) B.colors.push(cin.value.toUpperCase()); B.colors = B.colors.slice(-8); saveBrand(); dPanel(); };
+    const fsel = (k, lab) => { const sl = h('select', {style: 'flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);padding:0 10px;font:inherit;font-size:13px;background:rgba(255,255,255,.08);color:#fff', onchange: e => { B[k] = e.target.value; saveBrand(); }}, h('option', {value: ''}, `${lab}: not set`), ...DFONTS.map(f => h('option', {value: f, selected: B[k] === f, style: `font-family:'${f}'`}, `${lab}: ${f}`))); return sl; };
+    const logo = B.logo ? h('img', {src: B.logo, alt: 'Logo', style: 'height:54px;max-width:120px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0/12px 12px;padding:4px'}) : null;
+    box.append(h('p', {class: 'dhint'}, 'Your brand kit: saved colours, fonts and logo, ready in every design.'),
+      h('p', {class: 'lbl', style: 'margin:6px 2px'}, 'Brand colours (tap one to remove)'), cols,
+      h('p', {class: 'lbl', style: 'margin:10px 2px 6px'}, 'Brand fonts'), h('div', {style: 'display:flex;gap:8px;margin-bottom:8px'}, fsel('head', 'Headings'), fsel('body', 'Body')),
+      h('p', {class: 'lbl', style: 'margin:10px 2px 6px'}, 'Logo'), h('div', {style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'}, logo,
+        dChip(B.logo ? 'Change logo' : 'Upload logo', () => dPickImage(src => { const im = new Image(); im.onload = () => { const k = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); B.logo = c.toDataURL('image/png'); B.logoW = c.width; B.logoH = c.height; saveBrand(); dPanel(); }; im.src = src; }), {icon: 'photo'}),
+        B.logo ? dChip('Add logo to page', () => { const k = Math.min(W * .25 / B.logoW, H * .15 / B.logoH); dAdd(DIM(W - B.logoW * k - W * .05, W * .05, B.logoW * k, B.logoH * k, {src: B.logo})); }, {icon: 'plus'}) : null),
+      h('button', {class: 'btn full', style: 'margin-top:14px;background:#E4C377;color:#1D1F24;font-weight:700', onclick: dApplyBrand}, 'Apply brand to this design'));
   } else if (DS.tab === 'elements') {
     const m = Math.min(W, H) * .4, cx = (W - m) / 2, cy = (H - m) / 2;
     const sh = (label, svg, fn) => h('button', {class: 'dshp', 'aria-label': label, onclick: fn, html: `<svg viewBox="0 0 40 40">${svg}</svg><span>${label}</span>`});
@@ -4010,7 +4045,7 @@ function dPickImage(cb, cam) {
 async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one image per page.
   const D = DS.D; await dFonts();
   const imgs = []; for (const pg of D.pages) { for (const e of pg.els) if (e.t === 'image' && e.src) imgs.push(dImgP(e.src, e.look)); if (pg.bg.type === 'image' && pg.bg.src) imgs.push(dImgP(pg.bg.src, pg.bg.look)); } await Promise.all(imgs);
-  const k = fmt === 'pdf' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true}); return c; });
+  const k = fmt === 'pdf' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
   if (fmt === 'pdf') {
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4';
     const fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, o = fw > fh ? 'l' : 'p';
@@ -4018,8 +4053,8 @@ async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one ima
     cs.forEach((c, i) => { if (i) doc.addPage([fw, fh], o); doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST'); });
     return [{blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: cs[0].width, H: cs[0].height}];
   }
-  const mime = fmt === 'png' ? 'image/png' : 'image/jpeg', out = [];
-  for (const [i, c] of cs.entries()) out.push({blob: await canvasToBlob(c, mime, .95), mime, ext: fmt, W: c.width, H: c.height, page: cs.length > 1 ? i + 1 : 0});
+  const mime = fmt === 'png' || fmt === 'pngt' ? 'image/png' : 'image/jpeg', out = [];
+  for (const [i, c] of cs.entries()) out.push({blob: await canvasToBlob(c, mime, .95), mime, ext: fmt === 'pngt' ? 'png' : fmt, W: c.width, H: c.height, page: cs.length > 1 ? i + 1 : 0});
   return out;
 }
 async function dSave() {
@@ -4029,6 +4064,7 @@ async function dSave() {
     {label: `Save to Drive as PNG${many || ' (best for posts)'}`, icon: 'cloud', fn: () => res('png')},
     {label: `Save to Drive as PDF${n > 1 ? ` (${n} pages)` : ' (best for printing)'}`, icon: "doc", fn: () => res("pdf")},
     {label: `Save to Drive as JPG${many || ' (smaller file)'}`, icon: 'cloud', fn: () => res('jpg')},
+    {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
     {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
   if (!fmt) return;
   busy('Making your design…'); await dPersist();
