@@ -784,6 +784,7 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 #fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
 #fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
+.gfxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:300px;overflow-y:auto;padding:2px}.gfxi{aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;padding:8px}.gfxi img{width:100%;height:100%;object-fit:contain}
 .dtsearch{width:100%;height:42px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.25));padding:0 14px;font:inherit;background:var(--card,rgba(255,255,255,.06));color:inherit;margin:4px 0 8px}
 .dcats{gap:6px;margin-bottom:4px}.dcat{flex:0 0 auto;height:34px;padding:0 14px;border-radius:17px;background:rgba(127,127,127,.13);color:inherit;font:600 13px/1 inherit;white-space:nowrap}.dcat.on{background:#1D1F24;color:#E4C377}#design .dcat.on{background:#E4C377;color:#1D1F24}
 #dsBody .dtsearch{width:calc(100% - 32px);margin:4px 16px 8px}#dsBody .dcats{padding:0 16px}#dsBody .dtcount{margin:4px 18px 8px}
@@ -4053,8 +4054,8 @@ function dDraw(c, D, k, opt = {}) {
     else if (e.t === 'image') {
       if (e.mask) dPolyPath(c, e.mask, w, hh); else rrect(c, x, y, w, hh, e.r); c.save(); c.clip(); if (e.flipX || e.flipY) c.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1);
       const im = dImg(e.src, e.look);
-      if (im) dCover(c, im, x, y, w, hh);
-      else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
+      if (im) { if (e.fit === 'contain') c.drawImage(im, x, y, w, hh); else dCover(c, im, x, y, w, hh); }
+      else if (e.svg) {} else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
       c.restore();
     }
     c.restore();
@@ -4207,6 +4208,7 @@ function dPanel() {
       sh('Frame', '<rect x="7" y="7" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       sh('Ring', '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       ...DPOLYS.map(([k, l]) => { const c2 = document.createElement('canvas'); c2.width = c2.height = 80; const x2 = c2.getContext('2d'); x2.translate(40, 40); dPolyPath(x2, k, 56, k === 'arrowR' || k === 'ribbon' ? 34 : 56); x2.fillStyle = '#E4C98E'; x2.fill(); const b = h('button', {class: 'dshp', 'aria-label': l, onclick: () => dAdd({t: 'poly', kind: k, x: cx, y: k === 'arrowR' || k === 'ribbon' ? (H - m * .6) / 2 : cy, w: m, h: k === 'arrowR' || k === 'ribbon' ? m * .6 : m, fill: '#9C7A3C', stroke: '', sw: 0, rot: 0, op: 1})}, c2, h('span', {}, l)); return b; })),
+      h('p', {class: 'dhint'}, 'Graphics'), gfxBrowser(dAddGfx, true),
       h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Photo grids'),
       h('div', {class: 'phstrip'}, DGRIDS.map(([name, cells]) => h('button', {class: 'dshp', 'aria-label': name, onclick: () => dAddGrid(cells), html: `<svg viewBox="0 0 40 40">${cells.map(([cx, cy, cw, ch]) => `<rect x="${4 + cx * 32 + 1}" y="${4 + cy * 32 + 1}" width="${cw * 32 - 2}" height="${ch * 32 - 2}" rx="2" fill="currentColor"/>`).join('')}</svg><span>${name}</span>`}))),
       h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Frames — drop a photo into a shape'),
@@ -4401,6 +4403,36 @@ async function dAnimate() { // Canva-style animation: the page plays in, recorde
     {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }}]);
   window._lastAnim = blob; return blob;
 }
+/* Graphics library: 1,591 colourful illustrations (Fluent Emoji, MIT), 7,041 line icons (Tabler, MIT), 329 colour icons (Flat Color Icons, MIT) — loaded in parts, only when opened */
+const GFX = {}, GFXSET = {fl: 'Illustrations', tb: 'Line icons', fc: 'Business icons'};
+const gfxLoad = f => GFX[f] || (GFX[f] = fetch('gfx/' + f + '.json').then(r => { if (!r.ok) throw new Error('offline'); return r.json(); }).catch(e => { delete GFX[f]; throw e; }));
+const GFXCATS = ['Popular', 'Faces', 'People', 'Nature', 'Food', 'Objects', 'Places', 'Activities', 'Symbols', 'Business icons', 'Line icons'];
+const GFXPOP = ['party-popper', 'confetti-ball', 'balloon', 'wrapped-gift', 'birthday-cake', 'christmas-tree', 'sparkles', 'glowing-star', 'fire', 'red-heart', 'heart-with-ribbon', 'rocket', 'trophy', 'crown', 'gem-stone', 'money-bag', 'shopping-cart', 'shopping-bags', 'house', 'house-with-garden', 'hot-beverage', 'shortcake', 'pizza', 'hamburger', 'cocktail-glass', 'bouquet', 'cherry-blossom', 'sunflower', 'rainbow', 'sun', 'graduation-cap', 'books', 'megaphone', 'bell', 'calendar', 'alarm-clock', 'camera', 'mobile-phone', 'laptop', 'light-bulb', 'check-mark-button', 'hundred-points', 'thumbs-up', 'clapping-hands', 'smiling-face-with-hearts', 'star-struck', 'partying-face', 'ring', 'love-letter', 'airplane', 'beach-with-umbrella', 'automobile', 'delivery-truck', 'artist-palette', 'musical-notes', 'microphone', 'soccer-ball', 'basketball', 'four-leaf-clover', 'snowflake'];
+function gfxSrc(set, body, W, H, color) { const b = set === 'tb' ? body.replace(/currentColor/g, color || '#1D1F24').replace(/stroke-width="2"/g, 'stroke-width="1.5"') : body; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${set === 'tb' ? 480 : 512}" height="${set === 'tb' ? 480 : 512}">${b}</svg>`); }
+async function gfxItems(cat, q) { // → [{set, name, src}] for a category or a search
+  const idx = await gfxLoad('index'), FLC = ['Faces', 'People', 'Nature', 'Food', 'Objects', 'Places', 'Activities', 'Symbols', 'Flags'], out = [];
+  const take = async (set, names, file) => { if (!names.length) return; const j = await gfxLoad(file); names.forEach(n => j.i[n] && out.push({set, name: n, body: j.i[n], W: j.w, H: j.h})); };
+  if (q) { const ws = q.toLowerCase().split(/\s+/).filter(Boolean), hit = n => ws.every(w => n.includes(w));
+    const fl = idx.fl.filter(([n, , k]) => hit(n.replace(/-/g, ' ') + ' ' + (k || ''))).slice(0, 80), byC = {}; fl.forEach(([n, c]) => (byC[c] = byC[c] || []).push(n));
+    for (const c of Object.keys(byC)) await take('fl', byC[c], 'fl-' + c.toLowerCase());
+    await take('fc', idx.fc.filter(hit).slice(0, 30), 'fc'); await take('tb', idx.tb.filter(hit).slice(0, 60), 'tabler'); return out; }
+  if (cat === 'Popular') { const byC = {}; idx.fl.filter(([n]) => GFXPOP.includes(n)).forEach(([n, c]) => (byC[c] = byC[c] || []).push(n)); for (const c of Object.keys(byC)) await take('fl', byC[c], 'fl-' + c.toLowerCase()); out.sort((a, b) => GFXPOP.indexOf(a.name) - GFXPOP.indexOf(b.name)); return out; }
+  if (cat === 'Business icons') { await take('fc', idx.fc, 'fc'); return out; }
+  if (cat === 'Line icons') { await take('tb', idx.tb.filter(n => !/-filled$|^brand-/.test(n)).slice(0, 600), 'tabler'); return out; }
+  if (FLC.includes(cat)) await take('fl', idx.fl.filter(([, c]) => c === cat).map(([n]) => n), 'fl-' + cat.toLowerCase());
+  return out;
+}
+function gfxBrowser(onPick, dark) {
+  let cat = 'Popular', q = '', tok = 0, shown = 60, items = []; const grid = h('div', {class: 'gfxgrid'}), chips = h('div', {class: 'phstrip dcats'}), more = h('button', {class: 'dcat', style: 'margin:8px auto;display:block', onclick: () => { shown += 90; paint(); }}, 'Show more');
+  const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: 'Search 8,900+ graphics and icons (e.g. coffee, heart, house)', oninput: () => { clearTimeout(inp._t); inp._t = setTimeout(() => { q = inp.value.trim(); load(); }, 250); }});
+  const paint = () => { grid.replaceChildren(...items.slice(0, shown).map(it => { const im = h('img', {alt: it.name.replace(/-/g, ' '), loading: 'lazy', src: gfxSrc(it.set, it.body, it.W, it.H, dark ? '#FFFFFF' : '#1D1F24')}); return h('button', {class: 'gfxi' + (it.set === 'tb' ? ' line' : ''), title: it.name.replace(/-/g, ' '), onclick: () => onPick(it)}, im); }));
+    more.style.display = items.length > shown ? '' : 'none'; if (!items.length) grid.append(h('p', {class: 'dhint', style: 'grid-column:1/-1;padding:16px 4px'}, q ? 'Nothing found — try a simpler word (in English).' : 'Loading…')); };
+  const load = async () => { const my = ++tok; shown = 60; items = []; paint(); try { const r = await gfxItems(cat, q); if (my !== tok) return; items = r; paint(); } catch (e) { grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:16px 4px'}, 'Graphics need the internet the first time. Connect and try again.')); } };
+  GFXCATS.forEach(c => chips.append(h('button', {class: 'dcat' + (c === cat ? ' on' : ''), onclick: e => { cat = c; q = ''; inp.value = ''; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); load(); }}, c)));
+  load(); return h('div', {}, inp, chips, grid, more);
+}
+function dAddGfx(it) { const D = DS.D, z = Math.min(D.W, D.H) * (it.set === 'tb' ? .22 : .3), c = it.set === 'tb' ? (dLum((D.bg && D.bg.c1) || '#FFFFFF') < .35 ? '#FFFFFF' : '#1D1F24') : null;
+  dAdd(DIM((D.W - z) / 2, (D.H - z) / 2, z, z * it.H / it.W, {src: gfxSrc(it.set, it.body, it.W, it.H, c), fit: 'contain', svg: {set: it.set, name: it.name, body: it.body, W: it.W, H: it.H, color: c}})); }
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
@@ -4415,6 +4447,7 @@ function dSelPanel(box, s) {
   if (sub === 'opacity') area.append(dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
   if (sub === 'corner') area.append(dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
   if (sub === 'toutline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.osw) s.osw = 6; }, true), dSlider('Thickness', () => s.osw || 0, v => s.osw = v, 0, 25));
+  if (sub === 'svgc') area.append(dSwatches(() => s.svg.color, v => { s.svg.color = v || '#1D1F24'; s.src = gfxSrc('tb', s.svg.body, s.svg.W, s.svg.H, s.svg.color); }, false));
   if (sub === 'grad') { area.append(h('p', {class: 'dhint'}, 'Second colour (tap the first to turn gradient off)'), dSwatches(() => s.fill2 || '', v => { s.fill2 = v || ''; }, true),
       h('div', {class: 'phstrip'}, [[90, '↓'], [0, '→'], [135, '↘'], [45, '↗']].map(([g, l]) => dChip(l, () => { dPush(); s.gang = g; if (!s.fill2) s.fill2 = dMix(s.fill || '#1D1F24', '#FFFFFF', .55); dRender(); dPanel(); }, {on: s.fill2 && (s.gang == null ? 135 : s.gang) === g})))); }
   if (sub === 'frame') area.append(h('div', {class: 'phstrip'}, [['', 'Rounded'], ['circle', 'Circle'], ['heart', 'Heart'], ['star5', 'Star'], ['arch', 'Arch'], ['blob', 'Blob'], ['hexagon', 'Hexagon'], ['diamond', 'Diamond']].map(([k, l]) => dChip(l, () => { dPush(); s.mask = k; if (k && k !== 'arch' && k !== 'blob' && Math.abs(s.w - s.h) > 2) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); }, {on: (s.mask || '') === k}))));
@@ -4430,7 +4463,8 @@ function dSelPanel(box, s) {
   if (s.t === 'icon' || s.t === 'path') chips.push(subChip('color', 'Colour', 'palette'));
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
-  if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
+  if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' ? subChip('svgc', 'Colour', 'palette') : null, dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
+  else if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src ? dChip('Remove background', async () => { busy('Removing the background…'); try { const r = await dCutout(s.src); busy(false); if (!r) return toast('Works best on a plain wall or sheet behind the subject', 3200); dPush(); s.src = r; s.look = 'none'; dRender(); dPanel(); toast('Background removed — tap Undo to bring it back'); } catch (e) { busy(false); toast(e.message); } }, {icon: 'magic'}) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
