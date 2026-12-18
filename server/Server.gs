@@ -58,6 +58,7 @@ function doPost(e) {
       case 'envGet':   return json_(envGet_(req));
       case 'envSign':  return json_(envSign_(req));
       case 'envFinal': return json_(envFinal_(req, false));
+      case 'envDecline': return json_(envDecline_(req));
     }
     if (!checkToken_(req.token)) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
 
@@ -482,7 +483,7 @@ function envCreate_(req) {
 
 function envPublic_(env) { // what anyone with a link may see (no tokens)
   return { id: env.id, name: env.name, sender: env.sender, message: env.message, order: env.order, status: env.status, created: env.created, hashOrig: env.hashOrig, hashFinal: env.hashFinal || '',
-    signers: env.signers.map(function (s) { return { i: s.i, name: s.name, email: s.email ? s.email.replace(/^(.).*(@.*)$/, '$1***$2') : '', status: s.status, viewedAt: s.viewedAt || 0, signedAt: s.signedAt || 0, agent: s.agent || '', tz: s.tz || '' }; }),
+    signers: env.signers.map(function (s) { return { i: s.i, name: s.name, email: s.email ? s.email.replace(/^(.).*(@.*)$/, '$1***$2') : '', status: s.status, viewedAt: s.viewedAt || 0, signedAt: s.signedAt || 0, agent: s.agent || '', tz: s.tz || '', reason: s.reason || '' }; }),
     fields: env.fields, values: env.values, events: env.events };
 }
 
@@ -495,6 +496,7 @@ function envGet_(req) {
   const env = envLoad_(req.e), s = envSigner_(env, req.t);
   if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
   if (env.status === 'cancelled') return { ok: false, error: env.sender + ' cancelled this signing request.' };
+  if (env.status === 'declined') return { ok: false, error: (env.declinedBy || 'Someone') + ' declined to sign, so this request is closed.' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (!s.viewedAt) { s.viewedAt = Date.now(); if (s.status !== 'signed') s.status = 'viewed'; env.events.push({ t: Date.now(), what: 'Opened the document', who: s.name }); envSave_(env); }
@@ -509,6 +511,7 @@ function envSign_(req) {
     const env = envLoad_(req.e), s = envSigner_(env, req.t);
     if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
     if (env.status === 'cancelled') return { ok: false, error: 'This signing request was cancelled.' };
+    if (env.status === 'declined') return { ok: false, error: 'This signing request was declined and is closed.' };
     if (s.status === 'signed') return { ok: false, error: 'You already signed this document.' };
     if (!envTurn_(env, s.i)) return { ok: false, error: 'It isn\'t your turn yet. You\'ll get the link again when the people before you have signed.' };
     if (!req.agree) return { ok: false, error: 'Please agree to sign electronically.' };
@@ -556,6 +559,21 @@ function envFinal_(req, owner) { // stores the finished, signed PDF (built in th
   } finally { lock.releaseLock(); }
 }
 
+function envDecline_(req) { // a signer says no (with a reason): the request closes and the sender is told why
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const env = envLoad_(req.e), s = envSigner_(env, req.t);
+    if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
+    if (env.status === 'cancelled' || env.status === 'declined' || env.status === 'completed') return { ok: false, error: 'This signing request is already closed.' };
+    if (s.status === 'signed') return { ok: false, error: 'You already signed this document.' };
+    const why = String(req.reason || '').trim().slice(0, 500); if (!why) return { ok: false, error: 'Please say why you\'re declining.' };
+    s.status = 'declined'; s.declinedAt = Date.now(); s.reason = why; env.status = 'declined'; env.declinedBy = s.name;
+    env.events.push({ t: Date.now(), what: 'Declined to sign: ' + why, who: s.name }); envSave_(env);
+    if (env.senderEmail) mail_(env.senderEmail, s.name + ' declined to sign "' + env.name + '"', mailBox_('Declined', [esc_(s.name) + ' declined to sign "' + esc_(env.name) + '".', 'Reason: ' + esc_(why)], '', ''));
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
 function envList_() {
   const all = PropertiesService.getScriptProperties().getProperties(), out = [];
   Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers }); } catch (e) {} });
@@ -574,6 +592,7 @@ function envOwner_(req) { // full details for the sender, incl. each person's li
 function envCancel_(req) {
   const env = envLoad_(req.id);
   if (env.status === 'completed') return { ok: false, error: 'It is already signed by everyone.' };
+  if (env.status === 'declined') return { ok: false, error: 'It was already declined.' };
   env.status = 'cancelled'; env.events.push({ t: Date.now(), what: 'Cancelled by the sender', who: '' }); envSave_(env);
   return { ok: true };
 }

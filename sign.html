@@ -132,7 +132,7 @@ function footer() {
   const fin = h('button', {class: 'btn p', onclick: finish}, 'Finish'); fin.disabled = !!l.length || !chk.checked; chk.onchange = () => fin.disabled = !!left().length || !chk.checked;
   f.append(h('div', {class: 'prog'}, l.length ? `${l.length} box${l.length > 1 ? 'es' : ''} left to fill` : 'All boxes filled ✓'),
     h('label', {class: 'agree'}, chk, h('span', {}, 'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.')),
-    h('div', {class: 'row'}, l.length ? h('button', {class: 'btn g', onclick: () => { const t = document.querySelector(`[data-f="${l[0].id}"]`); t.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => fill(l[0]), 350); }}, 'Next box') : null, fin));
+    h('div', {class: 'row'}, h('button', {class: 'btn o', style: 'flex:none;padding:0 16px', onclick: decline}, 'Decline'), l.length ? h('button', {class: 'btn g', onclick: () => { const t = document.querySelector(`[data-f="${l[0].id}"]`); t.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => fill(l[0]), 350); }}, 'Next box') : null, fin));
 }
 function fill(f) {
   if (f.type === 'sig' || f.type === 'init') return pad(f);
@@ -173,6 +173,13 @@ function pad(f) {
   upd();
 }
 function download(u8, name) { const a = h('a', {href: URL.createObjectURL(new Blob([u8], {type: 'application/pdf'})), download: name}); document.body.append(a); a.click(); a.remove(); }
+async function decline() { // DocuSign-style "Decline to sign", with a reason the sender sees
+  const why = (prompt('Why are you declining to sign? ' + S.env.sender + ' will see this.') || '').trim(); if (!why) return;
+  busy('Declining…');
+  try { await api('envDecline', {e: E, t: T, reason: why}); busy(false); $('.foot') && $('.foot').remove();
+    $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('h2', {}, 'You declined to sign'), h('p', {style: 'color:var(--ink2);max-width:340px'}, `${S.env.sender} was told, with your reason. Nothing was signed.`)));
+  } catch (e) { busy(false); alert(e.message); }
+}
 async function finish() {
   busy('Signing…');
   try {
