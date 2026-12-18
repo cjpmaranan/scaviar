@@ -5716,6 +5716,7 @@ function layoutMark() {
   MK.dk = k * dpr; drawMk();
 }
 function itemBox(it, x) {
+  if (it.note && it._nb) return [it.x, it.y, it._nb[0], it._nb[1]];
   if (it.k === 'img') return [it.x, it.y, it.w, it.h];
   if (it.k === 'patch') return [it.x, it.y, it.w, it.h];
   if (it.k === 'text') { x.save(); x.font = `600 ${it.size}px -apple-system,Helvetica,Arial,sans-serif`; const lines = it.text.split('\n'); const w = Math.max(...lines.map(l => x.measureText(l).width)); x.restore(); return [it.x, it.y, w, it.size * 1.25 * lines.length]; }
@@ -5731,6 +5732,12 @@ function drawItems(x, k, items, sel) {
       x.stroke();
     } else if (it.k === 'heal') { const [bx, by, bw, bh] = it.box; x.drawImage(it.img, bx, by, bw, bh, bx * k, by * k, bw * k, bh * k);
     } else if (it.k === 'patch') { x.fillStyle = it.color; x.fillRect(it.x * k, it.y * k, it.w * k, it.h * k);
+    } else if (it.k === 'text' && it.note) { // sticky note: yellow card, text wrapped to fit
+      const fs = it.size * k, pd = it.size * .6 * k, maxW = it.size * 14 * k; x.font = `600 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; const ls = [];
+      for (const para of it.text.split('\n')) { let cur = ''; for (const w of para.split(' ')) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { ls.push(cur); cur = w; } else cur = t; } ls.push(cur); }
+      const tw = Math.max(...ls.map(l => x.measureText(l).width)), bw = tw + pd * 2, bh = ls.length * fs * 1.3 + pd * 2, X = it.x * k, Y = it.y * k;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.22)'; x.shadowBlur = 8 * k; x.shadowOffsetY = 3 * k; x.fillStyle = '#FFE680'; x.beginPath(); x.roundRect ? x.roundRect(X, Y, bw, bh, 6 * k) : x.rect(X, Y, bw, bh); x.fill(); x.restore();
+      x.fillStyle = '#E8C640'; x.fillRect(X, Y, bw, Math.max(3, 5 * k)); x.fillStyle = it.color; x.textBaseline = 'top'; ls.forEach((l, i) => x.fillText(l, X + pd, Y + pd + i * fs * 1.3)); it._nb = [bw / k, bh / k];
     } else if (it.k === 'text') {
       if (it.box) { x.save(); x.font = `${it.bold ? 800 : 600} ${it.size * k}px -apple-system,Helvetica,Arial,sans-serif`; const ls = it.text.split('\n'), tw = Math.max(...ls.map(l => x.measureText(l).width)), pd = it.size * .35;
         x.strokeStyle = it.color; x.lineWidth = Math.max(2, it.size * .09) * k; x.beginPath(); x.roundRect ? x.roundRect(it.x * k - pd * k, it.y * k - pd * k, tw + pd * 2 * k, (it.size * 1.25 * ls.length + pd) * k, it.size * .25 * k) : x.rect(it.x * k - pd * k, it.y * k - pd * k, tw + pd * 2 * k, (it.size * 1.25 * ls.length + pd) * k); x.stroke(); x.restore(); }
@@ -5910,7 +5917,9 @@ function stampMenu() {
     {label: 'APPROVED stamp', icon: 'sign', fn: () => add('APPROVED', {color: '#1F7A3E', box: true, big: true})},
     {label: 'RECEIVED stamp', icon: 'sign', fn: () => add('RECEIVED\n' + today, {color: '#2F558A', box: true})},
     {label: 'PAID stamp', icon: 'sign', fn: () => add('PAID', {color: '#B9432F', box: true, big: true})},
-    {label: 'Custom stamp…', icon: 'edit', fn: async () => { const t = await ask('Stamp text', {placeholder: 'e.g. FOR REVIEW', ok: 'Add'}); if (t) add(t.toUpperCase(), {color: '#B9432F', box: true, big: true}); }}
+    {label: 'Custom stamp…', icon: 'edit', fn: async () => { const t = await ask('Stamp text', {placeholder: 'e.g. FOR REVIEW', ok: 'Add'}); if (t) add(t.toUpperCase(), {color: '#B9432F', box: true, big: true}); }},
+    {label: 'Sticky note…', icon: 'pen', fn: async () => { const t = await ask('Note', {placeholder: 'e.g. Please check this amount', ok: 'Add'}); if (t) { const it = {k: 'text', text: t, color: '#3B3000', note: true, size: sizeFor('text', 9), x: MK.W * .3, y: MK.H * .4}; MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk(); } }},
+    {label: 'Picture or logo…', icon: 'gallery', fn: () => { const inp = h('input', {type: 'file', accept: 'image/*'}); inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const img = await blobToCanvas(f, 1600), w = MK.W * .3, hh = w * img.height / img.width; const it = {k: 'img', img, x: (MK.W - w) / 2, y: (MK.H - hh) / 2, w, h: hh}; MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk(); }; inp.click(); }}
   ]);
 }
 async function addTextItem() {
