@@ -3067,9 +3067,9 @@ async function saveReceipts(withMonth) {
 }
 /* ===== Photo editor (Lightroom-style): looks, light & colour, crop — all on the phone ===== */
 const PH = {};
-const PDEF = {exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, sharpen: 0, clarity: 0, vignette: 0, fade: 0, grain: 0, look: 'none', ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0};
+const PDEF = {dehaze: 0, denoise: 0, exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, sharpen: 0, clarity: 0, vignette: 0, fade: 0, grain: 0, look: 'none', ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0};
 const ADJ = [['exposure', 'Exposure', -100, 100], ['contrast', 'Contrast', -100, 100], ['highlights', 'Highlights', -100, 100], ['shadows', 'Shadows', -100, 100], ['whites', 'Whites', -100, 100], ['blacks', 'Blacks', -100, 100],
-  ['saturation', 'Saturation', -100, 100], ['vibrance', 'Vibrance', -100, 100], ['warmth', 'Warmth', -100, 100], ['tint', 'Tint', -100, 100], ['clarity', 'Clarity', 0, 100], ['sharpen', 'Sharpen', 0, 100], ['vignette', 'Vignette', -100, 100], ['fade', 'Fade', 0, 100], ['grain', 'Grain', 0, 100]];
+  ['saturation', 'Saturation', -100, 100], ['vibrance', 'Vibrance', -100, 100], ['warmth', 'Warmth', -100, 100], ['tint', 'Tint', -100, 100], ['clarity', 'Clarity', 0, 100], ['dehaze', 'Dehaze', -100, 100], ['sharpen', 'Sharpen', 0, 100], ['denoise', 'Noise reduction', 0, 100], ['vignette', 'Vignette', -100, 100], ['fade', 'Fade', 0, 100], ['grain', 'Grain', 0, 100]];
 // looks: a starting point of settings + a colour grade (shadow tint, highlight tint)
 const LOOKS = {none: ['Original', {}], pearl: ['Pearl', {exposure: 8, contrast: -6, shadows: 18, fade: 14, saturation: -10, warmth: 6, grade: [[214, 196, 230], [255, 244, 226], .10]}],
   vivid: ['Vivid', {contrast: 18, vibrance: 35, saturation: 8, clarity: 20}], warm: ['Golden', {warmth: 35, exposure: 6, contrast: 8, vibrance: 12, grade: [[90, 60, 30], [255, 220, 170], .08]}],
@@ -3126,6 +3126,8 @@ function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT 
     d[j] = r * 255; d[j + 1] = gg * 255; d[j + 2] = b * 255;
   }
   x.putImageData(im, 0, 0);
+  if (P.denoise) { phDenoise(x, W, H, P.denoise / 100); if (P.denoise > 50) phDenoise(x, W, H, (P.denoise - 50) / 100); }
+  if (P.dehaze) phDehaze(x, W, H, P.dehaze / 100);
   const sh = P.sharpen / 100, cl = P.clarity / 100;
   if (sh || cl) { // unsharp masks: fine detail (sharpen) and local contrast (clarity)
     const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tx = tmp.getContext('2d');
@@ -3140,6 +3142,26 @@ function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT 
   if (s.local && s.local.length) phLocalApply(x, W, H, s.local);
   if (curvesOn(s)) { const c = s.curves, L0 = curveLUT(c.rgb), Lr = curveLUT(c.r), Lg = curveLUT(c.g), Lb = curveLUT(c.b), im2 = x.getImageData(0, 0, W, H), d2 = im2.data; for (let i = 0; i < d2.length; i += 4) { d2[i] = Lr[L0[d2[i]]]; d2[i + 1] = Lg[L0[d2[i + 1]]]; d2[i + 2] = Lb[L0[d2[i + 2]]]; } x.putImageData(im2, 0, 0); }
   return out;
+}
+function phDenoise(x, W, H, amt) { // edge-aware smoothing: flat areas (where the grain is) are smoothed, real edges stay sharp
+  const t = document.createElement('canvas'); t.width = W; t.height = H; const tx = t.getContext('2d'); tx.filter = `blur(${Math.max(1, W / 900) * (1 + 2.5 * amt)}px)`; tx.drawImage(x.canvas, 0, 0);
+  const im = x.getImageData(0, 0, W, H), d = im.data, b = tx.getImageData(0, 0, W, H).data, thr = 12 + 40 * amt;
+  for (let i = 0; i < d.length; i += 4) { const df = (Math.abs(d[i] - b[i]) + Math.abs(d[i + 1] - b[i + 1]) + Math.abs(d[i + 2] - b[i + 2])) / 3, w = amt * Math.exp(-(df / thr) * (df / thr));
+    d[i] += (b[i] - d[i]) * w; d[i + 1] += (b[i + 1] - d[i + 1]) * w; d[i + 2] += (b[i + 2] - d[i + 2]) * w; }
+  x.putImageData(im, 0, 0);
+}
+function phDehaze(x, W, H, amt) { // dark-channel haze removal (positive) or a soft haze (negative)
+  const s = Math.max(1, Math.round(Math.max(W, H) / 320)), w = Math.ceil(W / s), h = Math.ceil(H / s), sm = document.createElement('canvas'); sm.width = w; sm.height = h; sm.getContext('2d').drawImage(x.canvas, 0, 0, w, h);
+  const sd = sm.getContext('2d').getImageData(0, 0, w, h).data, dark = new Float32Array(w * h); let A = [0, 0, 0], best = -1;
+  for (let i = 0, j = 0; i < w * h; i++, j += 4) dark[i] = Math.min(sd[j], sd[j + 1], sd[j + 2]);
+  const r = 4, dk = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { let m = 255; for (let yy = Math.max(0, y - r); yy <= Math.min(h - 1, y + r); yy += 2) for (let x2 = Math.max(0, xx - r); x2 <= Math.min(w - 1, xx + r); x2 += 2) m = Math.min(m, dark[yy * w + x2]); dk[y * w + xx] = m; if (m > best) { best = m; const j = (y * w + xx) * 4; A = [sd[j], sd[j + 1], sd[j + 2]]; } }
+  const tm = document.createElement('canvas'); tm.width = w; tm.height = h; const ti = tm.getContext('2d').createImageData(w, h), Am = Math.max(1, (A[0] + A[1] + A[2]) / 3);
+  for (let i = 0; i < w * h; i++) { const tr = 1 - .9 * Math.abs(amt) * dk[i] / Am; ti.data[i * 4] = Math.max(0, Math.min(255, tr * 255)); ti.data[i * 4 + 3] = 255; }
+  tm.getContext('2d').putImageData(ti, 0, 0); const tb = document.createElement('canvas'); tb.width = W; tb.height = H; const tbx = tb.getContext('2d'); tbx.filter = `blur(${Math.max(2, W / 200)}px)`; tbx.drawImage(tm, 0, 0, W, H);
+  const T = tbx.getImageData(0, 0, W, H).data, im = x.getImageData(0, 0, W, H), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const t = Math.max(.25, T[i] / 255);
+    for (let c = 0; c < 3; c++) d[i + c] = amt > 0 ? (d[i + c] - A[c]) / t + A[c] : d[i + c] + (A[c] * .92 - d[i + c]) * (1 - t) * .8; }
+  x.putImageData(im, 0, 0);
 }
 function phGeometry(src, s) { // rotate / flip / straighten, then crop to the chosen shape
   const rot = ((s.rot % 360) + 360) % 360, sw = rot % 180 ? src.height : src.width, sh = rot % 180 ? src.width : src.height;
