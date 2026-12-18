@@ -784,6 +784,7 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 #fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
 #fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
+.dfx{flex:0 0 auto;min-width:70px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:600 11.5px/1 inherit;text-align:center}.dfx.on{box-shadow:inset 0 0 0 2px #E4C377}
 .swt.brand{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #C9A24B}
 .swt.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fd4,#4f6,#4df,#64f,#f4d,#f44)}
 .swt.cust input{position:absolute;inset:-8px;opacity:0;width:60px;height:60px}
@@ -3810,19 +3811,27 @@ function dDraw(c, D, k, opt = {}) {
       const {lines, meas, lsp} = dLines(e, c); c.fillStyle = e.color; c.textBaseline = 'middle';
       if (e.shadow) { c.shadowColor = 'rgba(0,0,0,.38)'; c.shadowBlur = e.size * .16 * k; c.shadowOffsetY = e.size * .05 * k; }
       const ow = e.stroke && e.osw ? e.osw * e.size / 100 : 0; if (ow) { c.strokeStyle = e.stroke; c.lineWidth = ow * 2; c.lineJoin = 'round'; c.miterLimit = 2; }
-      const put = (ch, xx, yy) => { if (ow) c.strokeText(ch, xx, yy); c.fillText(ch, xx, yy); };
-      if (dCurved(e)) { // text along an arc
+      let put = (ch, xx, yy) => { if (ow) c.strokeText(ch, xx, yy); c.fillText(ch, xx, yy); };
+      const paint = (dx = 0, dy = 0) => { if (dCurved(e)) { // text along an arc
         const g = dCurve(e, c), up = e.curve > 0; let cum = 0; c.textAlign = 'center';
         for (const [i, ch] of g.chars.entries()) { const cw = g.ws[i], th = -g.ang / 2 + (cum + cw / 2) / g.R; cum += cw + g.lsp;
-          c.save(); if (up) { c.translate(g.R * Math.sin(th), -hh / 2 + e.size * .6 + g.R - g.R * Math.cos(th)); c.rotate(th); } else { c.translate(g.R * Math.sin(th), hh / 2 - e.size * .6 - g.R + g.R * Math.cos(th)); c.rotate(-th); }
+          c.save(); if (up) { c.translate(g.R * Math.sin(th) + dx, -hh / 2 + e.size * .6 + g.R - g.R * Math.cos(th) + dy); c.rotate(th); } else { c.translate(g.R * Math.sin(th) + dx, hh / 2 - e.size * .6 - g.R + g.R * Math.cos(th) + dy); c.rotate(-th); }
           put(ch, 0, 0); c.restore(); }
         c.textAlign = 'start';
       } else lines.forEach((ln, i) => {
-        const lw = meas(ln), yy = y + (i + .5) * e.size * e.lh + e.size * .04;
-        let xx = e.align === 'left' ? x : e.align === 'right' ? x + w - lw : x + (w - lw) / 2;
+        const lw = meas(ln), yy = y + (i + .5) * e.size * e.lh + e.size * .04 + dy;
+        let xx = (e.align === 'left' ? x : e.align === 'right' ? x + w - lw : x + (w - lw) / 2) + dx;
         if (!lsp) { put(ln, xx, yy); return; }
         for (const ch of ln) { put(ch, xx, yy); xx += c.measureText(ch).width + lsp; }
-      });
+      }); };
+      const fx = e.fx || '', fc = e.fxc || '#E4C377', S = e.size, mixW = (col, t) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(col || ''); if (!m) return col; return '#' + [m[1], m[2], m[3]].map(v => Math.round(parseInt(v, 16) + (255 - parseInt(v, 16)) * t).toString(16).padStart(2, '0')).join(''); };
+      if (fx === 'bg' && !dCurved(e)) { c.save(); c.shadowColor = 'transparent'; c.fillStyle = fc; lines.forEach((ln, i) => { const lw = meas(ln) + (lsp ? lsp * ln.length : 0), px = S * .28, cy = y + (i + .5) * S * e.lh, xx = e.align === 'left' ? x : e.align === 'right' ? x + w - lw : x + (w - lw) / 2; rrect(c, xx - px, cy - S * .58, lw + px * 2, S * 1.16, S * .18); c.fill(); }); c.restore(); }
+      if (fx === 'lift') { c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = S * .35 * k; c.shadowOffsetY = S * .09 * k; }
+      if (fx === 'neon') { c.save(); c.shadowColor = e.color; c.shadowBlur = S * .45 * k; c.fillStyle = mixW(e.color, .55); paint(); c.shadowBlur = S * .2 * k; paint(); c.restore(); c.fillStyle = mixW(e.color, .75); }
+      if (fx === 'echo') { const base = c.globalAlpha; [[.12, .25], [.06, .5]].forEach(([o, a2]) => { c.globalAlpha = base * a2; paint(S * o, S * o); }); c.globalAlpha = base; }
+      if (fx === 'splice') { c.save(); c.fillStyle = fc; paint(S * .06, S * .06); c.restore(); }
+      if (fx === 'hollow' || fx === 'splice') { c.strokeStyle = e.color; c.lineWidth = Math.max(1, S * .035); c.lineJoin = 'round'; put = (ch, xx, yy) => c.strokeText(ch, xx, yy); }
+      paint();
     } else if (e.t === 'rect' || e.t === 'ellipse') {
       if (e.t === 'rect') rrect(c, x, y, w, hh, e.r); else { c.beginPath(); c.ellipse(0, 0, w / 2, hh / 2, 0, 0, Math.PI * 2); }
       if (e.fill) { c.fillStyle = e.fill; c.fill(); }
@@ -3831,7 +3840,7 @@ function dDraw(c, D, k, opt = {}) {
     else if (e.t === 'poly') { dPolyPath(c, e.kind, w, hh); if (e.fill) { c.fillStyle = e.fill; c.fill(); } if (e.sw && e.stroke) { c.strokeStyle = e.stroke; c.lineWidth = e.sw; c.lineJoin = 'round'; c.stroke(); } }
     else if (e.t === 'icon') { c.save(); c.translate(x, y); c.scale(w / 24, hh / 24); c.fillStyle = e.fill || '#1D1F24'; c.fill(new Path2D(iconPath(e.name))); c.restore(); }
     else if (e.t === 'image') {
-      rrect(c, x, y, w, hh, e.r); c.save(); c.clip();
+      rrect(c, x, y, w, hh, e.r); c.save(); c.clip(); if (e.flipX || e.flipY) c.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1);
       const im = dImg(e.src, e.look);
       if (im) dCover(c, im, x, y, w, hh);
       else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
@@ -4025,6 +4034,38 @@ function dMultiPanel(box) {
       dChip('Duplicate', () => { dPush(); const g = M[0].gid ? 'g' + Date.now().toString(36) : null, copies = M.map(e => Object.assign(JSON.parse(JSON.stringify(e)), {id: did(), x: e.x + 30, y: e.y + 30}, g ? {gid: g} : {})); D.els.push(...copies); DS.multi = copies; dRender(); dPanel(); }, {icon: 'copy'}),
       dChip('Delete', () => { dPush(); D.els.splice(0, D.els.length, ...D.els.filter(e => !M.includes(e))); DS.multi = []; DS.picking = false; dPanel(); dOverlay(); dRender(); }, {icon: 'trash', danger: true})));
 }
+async function dCutout(src) { // "Remove background" without AI: the plain backdrop is flood-filled from the edges and made see-through, with soft edges
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const k = Math.min(1, 1600 / Math.max(im.width, im.height)), W = Math.round(im.width * k), H = Math.round(im.height * k), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, W, H); const id = x.getImageData(0, 0, W, H), d = id.data, N = W * H;
+  const lum = new Float32Array(N); for (let i = 0; i < N; i++) lum[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+  // how busy the border is: a plain backdrop has low colour spread
+  const bd = []; for (let i = 0; i < W; i += 2) bd.push(i, (H - 1) * W + i); for (let j = 0; j < H; j += 2) bd.push(j * W, j * W + W - 1);
+  const med = ch => { const v = bd.map(q => d[q * 4 + ch]).sort((a, b) => a - b); return v[v.length >> 1]; }, mean = [med(0), med(1), med(2)]; // the backdrop = the most common border colour (the subject may touch the edges)
+  const dist = q => Math.abs(d[q * 4] - mean[0]) + Math.abs(d[q * 4 + 1] - mean[1]) + Math.abs(d[q * 4 + 2] - mean[2]), dv = bd.map(dist).sort((a, b) => a - b), sd = dv[Math.floor(dv.length * .5)] / 1.5 + 2;
+  if (dv[Math.floor(dv.length * .55)] > 75) return null; // less than about half the border is one plain colour: not a plain backdrop
+  const T = Math.max(18, Math.min(44, sd * 2.2 + 16)), bg = new Uint8Array(N), st = new Int32Array(N); let sp = 0;
+  const near = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) < T * .9; // grow across gentle shading
+  const mL = mean[0] * .3 + mean[1] * .59 + mean[2] * .11 || 1, mc = mean.map(v => v / (mean[0] + mean[1] + mean[2] + 1));
+  const farMean = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], sum = r + g + b + 1, ch = (Math.abs(r / sum - mc[0]) + Math.abs(g / sum - mc[1]) + Math.abs(b / sum - mc[2])) * 255 * 3, L = lum[i];
+    return ch * 3 + Math.abs(L - mL) * .35 * 3 > T * 3.2 || L < mL * .45; }; // same hue as the backdrop, only darker (a soft shadow) or lighter, still counts as backdrop
+  for (const q of bd) if (!bg[q] && !farMean(q)) { bg[q] = 1; st[sp++] = q; }
+  while (sp) { const i = st[--sp], xx = i % W, yy = (i / W) | 0; for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, yy > 0 ? i - W : -1, yy < H - 1 ? i + W : -1]) if (j >= 0 && !bg[j] && near(i, j) && !farMean(j)) { bg[j] = 1; st[sp++] = j; } }
+  { // backdrop showing through holes (a mug handle, between arms): enclosed patches of the backdrop colour are cleared too
+    const seen = new Uint8Array(N), comp = new Int32Array(N); for (let i0 = 0; i0 < N; i0++) { if (bg[i0] || seen[i0] || farMean(i0)) continue; let n = 0, sp2 = 0; comp[sp2++] = i0; seen[i0] = 1; const list = [];
+      while (sp2) { const i = comp[--sp2]; list.push(i); n++; const xx = i % W, yy = (i / W) | 0; for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, yy > 0 ? i - W : -1, yy < H - 1 ? i + W : -1]) if (j >= 0 && !bg[j] && !seen[j] && !farMean(j) && near(i, j)) { seen[j] = 1; comp[sp2++] = j; } }
+      if (n > N * .002) for (const i of list) bg[i] = 1; } }
+  let kept = 0; for (let i = 0; i < N; i++) if (!bg[i]) kept++; if (kept < N * .03 || kept > N * .97) return null; // nothing found / everything found
+  // soft edge: blur the mask a little, then alpha = 1 - mask
+  const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d'), md = mx.createImageData(W, H); for (let i = 0; i < N; i++) { md.data[i * 4 + 3] = bg[i] ? 0 : 255; } mx.putImageData(md, 0, 0);
+  const sm = document.createElement('canvas'); sm.width = W; sm.height = H; const sx = sm.getContext('2d'); sx.filter = `blur(${Math.max(.8, W / 900)}px)`; sx.drawImage(m, 0, 0); const a = sx.getImageData(0, 0, W, H).data;
+  for (let i = 0; i < N; i++) d[i * 4 + 3] = a[i * 4 + 3];
+  x.putImageData(id, 0, 0);
+  // trim empty edges so the cut-out sits snugly in its frame
+  let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+  const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, -x0, -y0); return t.toDataURL('image/png');
+}
+function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
   const tog = (k, label, icon) => dChip(label, () => { dPush(); s[k] = !s[k]; dRender(); dPanel(); }, {on: !!s[k], icon});
@@ -4038,17 +4079,21 @@ function dSelPanel(box, s) {
   if (sub === 'opacity') area.append(dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
   if (sub === 'corner') area.append(dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
   if (sub === 'toutline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.osw) s.osw = 6; }, true), dSlider('Thickness', () => s.osw || 0, v => s.osw = v, 0, 25));
+  if (sub === 'fx') { const strip = h('div', {class: 'phstrip'}); [['', 'None'], ['lift', 'Lift'], ['neon', 'Neon'], ['hollow', 'Hollow'], ['echo', 'Echo'], ['splice', 'Splice'], ['bg', 'Background']].forEach(([k, l]) => strip.append(h('button', {class: 'dfx' + ((s.fx || '') === k ? ' on' : ''), onclick: () => { dPush(); s.fx = k; if (k) s.shadow = false; dRender(); dPanel(); }}, h('span', {style: dFxPreview(k)}, 'Ag'), l)));
+    area.append(strip); if (s.fx === 'splice' || s.fx === 'bg') area.append(dSwatches(() => s.fxc || '#E4C377', v => s.fxc = v || '#E4C377')); }
   if (sub === 'curve') area.append(dSlider('Curve', () => s.curve || 0, v => s.curve = v, -100, 100), h('p', {class: 'dhint'}, 'Slide right to arch the text up, left to curve it down. Curved text is one line.'));
   if (sub === 'align') area.append(h('div', {class: 'phstrip chips'}, [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => dChip(l, () => { dPush(); dAlign([s], k, true); dRender(); dOverlay(); }))));
   if (sub === 'look') { const strip = h('div', {class: 'phstrip'}); Object.entries(LOOKS).forEach(([k, [label]]) => strip.append(h('button', {class: 'dfont' + ((s.look || 'none') === k ? ' on' : ''), onclick: () => { dPush(); s.look = k; dRender(); dPanel(); }}, h('span', {}, label)))); area.append(strip); }
   const chips = [];
   if (s.t === 'text') chips.push(dChip('Edit', () => dEditText(s), {icon: 'edit'}), subChip('font', 'Font', 'text'), subChip('color', 'Colour', 'palette'), subChip('size', 'Size', 'tune'),
     dChip({left: 'Left', center: 'Centre', right: 'Right'}[s.align], () => { dPush(); s.align = {left: 'center', center: 'right', right: 'left'}[s.align]; dRender(); dPanel(); }, {icon: 'align'}),
-    dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('upper', 'ABC'), subChip('toutline', 'Outline'), subChip('curve', 'Curve'), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
+    dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('upper', 'ABC'), subChip('toutline', 'Outline'), subChip('fx', 'Effects', 'magic'), subChip('curve', 'Curve'), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
   if (s.t === 'icon') chips.push(subChip('color', 'Colour', 'palette'));
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('corner', 'Corners'),
+    s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
+    s.src ? dChip('Remove background', async () => { busy('Removing the background…'); try { const r = await dCutout(s.src); busy(false); if (!r) return toast('Works best on a plain wall or sheet behind the subject', 3200); dPush(); s.src = r; s.look = 'none'; dRender(); dPanel(); toast('Background removed — tap Undo to bring it back'); } catch (e) { busy(false); toast(e.message); } }, {icon: 'magic'}) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
   chips.push(subChip('opacity', 'Opacity'),
     dChip('Forward', () => { if (idx < D.els.length - 1) { dPush(); D.els.splice(idx, 1); D.els.splice(idx + 1, 0, s); dRender(); dPanel(); } }, {icon: 'up'}),
