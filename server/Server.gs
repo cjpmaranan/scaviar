@@ -74,6 +74,8 @@ function doPost(e) {
       case 'move':        return json_(moveFile_(req));
       case 'trash':       return json_(trashFile_(req));
       case 'fileData':    return json_(fileData_(req));
+      case 'stockSearch': return json_(stockSearch_(req));
+      case 'stockImg':    return json_(stockImg_(req));
       case 'translate':   return json_(translate_(req));
       case 'setTags':     return json_(setTags_(req));
       case 'officePdf':   return json_(officePdf_(req));
@@ -274,6 +276,25 @@ function moveFile_(req) {
   const folder = getCategory_(req.category);
   o.file.moveTo(folder);
   return { ok: true, file: fileInfo_(o.file, folder.getName()) };
+}
+
+function stockSearch_(req) { // free photos with no attribution needed (CC0 / public domain) from Openverse — used when the phone can't reach it directly
+  const q = String(req.q || '').trim().slice(0, 80); if (!q) return { ok: false, error: 'Type what photo you want.' };
+  try { const page = Math.max(1, Math.min(5, +req.page || 1)), w = UrlFetchApp.fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap haswbstatement:P275=Q6938433|P275=Q19652') + '&gsrlimit=30&gsroffset=' + (page - 1) * 30 + '&prop=imageinfo&iiprop=url|size&iiurlwidth=1600&format=json', { muteHttpExceptions: true });
+    if (w.getResponseCode() === 200) { const pg = (JSON.parse(w.getContentText()).query || {}).pages || {}, L = Object.keys(pg).map(function (k) { return pg[k]; }).sort(function (a, b) { return a.index - b.index; }).filter(function (p) { return p.imageinfo && p.imageinfo[0]; }).map(function (p) { const i = p.imageinfo[0]; return { thumb: i.thumburl, url: i.thumburl, w: i.width, h: i.height, title: p.title }; });
+      if (L.length) return { ok: true, results: L }; } } catch (e) {}
+  const r = UrlFetchApp.fetch('https://api.openverse.org/v1/images/?license=cc0,pdm&mature=false&page_size=30&q=' + encodeURIComponent(q) + '&page=' + Math.max(1, Math.min(5, +req.page || 1)), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'Photo search is busy. Please try again in a minute.' };
+  const j = JSON.parse(r.getContentText());
+  return { ok: true, results: (j.results || []).map(function (x) { return { id: x.id, thumb: x.thumbnail, url: x.url, w: x.width, h: x.height, title: x.title, by: x.creator, license: x.license, src: x.source }; }) };
+}
+
+function stockImg_(req) { // download a picked stock photo for the design (the phone's browser often can't read other sites' images)
+  const u = String(req.url || ''); if (!/^https:\/\/[^\s]+$/.test(u)) return { ok: false, error: 'Bad photo link.' };
+  const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true }), b = r.getBlob(), ct = String(b.getContentType() || '');
+  if (r.getResponseCode() !== 200 || !/^image\/(jpeg|png|webp|gif)/.test(ct)) return { ok: false, error: 'That photo could not be downloaded.' };
+  const bytes = b.getBytes(); if (bytes.length > 12 * 1024 * 1024) return { ok: false, error: 'That photo is too large.' };
+  return { ok: true, mime: ct, data: Utilities.base64Encode(bytes) };
 }
 
 function fileData_(req) { // the bytes of one of your own Scaviar files (for merging several files on the phone)

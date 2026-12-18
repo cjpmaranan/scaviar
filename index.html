@@ -784,6 +784,7 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 #fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
 #fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
+.stockgrid{columns:3 96px;column-gap:6px;max-height:340px;overflow-y:auto}.stocki{display:block;width:100%;margin:0 0 6px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06);break-inside:avoid}.stocki img{width:100%;height:100%;object-fit:cover;display:block}
 .gfxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:300px;overflow-y:auto;padding:2px}.gfxi{aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;padding:8px}.gfxi img{width:100%;height:100%;object-fit:contain}
 .dtsearch{width:100%;height:42px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.25));padding:0 14px;font:inherit;background:var(--card,rgba(255,255,255,.06));color:inherit;margin:4px 0 8px}
 .dcats{gap:6px;margin-bottom:4px}.dcat{flex:0 0 auto;height:34px;padding:0 14px;border-radius:17px;background:rgba(127,127,127,.13);color:inherit;font:600 13px/1 inherit;white-space:nowrap}.dcat.on{background:#1D1F24;color:#E4C377}#design .dcat.on{background:#E4C377;color:#1D1F24}
@@ -4172,7 +4173,8 @@ function dPanel() {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
     box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
       dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
-      h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'));
+      h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'),
+      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Free stock photos — free for any use, no credit needed'), stockBrowser(it => stockAdd(it)));
   } else if (DS.tab === 'draw') {
     if (!DS.pen) { const b = DS.D.bg || {}, bc = b.type === 'grad' ? dMix(b.c1, b.c2 || b.c1, .5) : b.c1 || '#FFFFFF'; DS.pen = {kind: 'pen', color: dLum(bc) < .35 ? '#FFFFFF' : '#1D1F24', size: 1}; } // ink that shows on this design
     const P = DS.pen, kinds = [['pen', 'Pen'], ['marker', 'Marker'], ['hl', 'Highlighter']];
@@ -4431,6 +4433,37 @@ function gfxBrowser(onPick, dark) {
   GFXCATS.forEach(c => chips.append(h('button', {class: 'dcat' + (c === cat ? ' on' : ''), onclick: e => { cat = c; q = ''; inp.value = ''; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); load(); }}, c)));
   load(); return h('div', {}, inp, chips, grid, more);
 }
+/* Free stock photos (Openverse: CC0 and public-domain only, so no credit is needed) */
+const STOCKQ = ['Coffee', 'Food', 'Flowers', 'Beach', 'Nature', 'City', 'Office', 'Business', 'Christmas', 'Wedding', 'Texture', 'Abstract', 'Sky', 'Mountains', 'Interior', 'Fruit'];
+const WMQ = (q, page, w) => `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap haswbstatement:P275=Q6938433|P275=Q19652')}&gsrlimit=30&gsroffset=${(page - 1) * 30}&prop=imageinfo&iiprop=url|size&iiurlwidth=${w}&format=json&origin=*`;
+const wmMap = j => Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index).filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl).map(p => { const i = p.imageinfo[0]; return {wm: p.title, thumb: i.thumburl, url: '', w: i.width, h: i.height, title: p.title.replace(/^File:|\.[a-z]+$/gi, '')}; });
+async function stockSearch(q, page = 1) { // 1) Wikimedia Commons (CC0 / public domain only)  2) Openverse  3) the Scaviar server
+  try { const r = await fetch(WMQ(q, page, 400)); if (r.ok) { const L = wmMap(await r.json()); if (L.length) return L; } } catch (e) {}
+  try { const r = await fetch(`https://api.openverse.org/v1/images/?license=cc0,pdm&mature=false&page_size=30&page=${page}&q=${encodeURIComponent(q)}`); if (!r.ok) throw 0; const j = await r.json(); return (j.results || []).map(x => ({id: x.id, thumb: x.thumbnail, url: x.url, w: x.width, h: x.height, title: x.title})); }
+  catch (e) { const r = await api('stockSearch', {q, page}); return r.results; } // phone blocked or busy: ask the Scaviar server
+}
+function stockBrowser(onPick) {
+  let q = 'Coffee', page = 1, tok = 0, items = []; const grid = h('div', {class: 'stockgrid'}), chips = h('div', {class: 'phstrip dcats'}), more = h('button', {class: 'dcat', style: 'margin:8px auto;display:none', onclick: async () => { page++; await load(true); }}, 'More photos');
+  const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: 'Search free photos (e.g. coffee, beach, office)', onkeydown: e => { if (e.key === 'Enter') { q = inp.value.trim() || q; page = 1; load(); } }, onchange: () => { if (inp.value.trim()) { q = inp.value.trim(); page = 1; load(); } }});
+  const paint = () => { grid.replaceChildren(...items.map(it => h('button', {class: 'stocki', style: `aspect-ratio:${Math.max(.6, Math.min(1.8, (it.w || 4) / (it.h || 3)))}`, title: it.title || '', onclick: () => onPick(it)}, h('img', {src: it.thumb, alt: it.title || 'Photo', loading: 'lazy', referrerpolicy: 'no-referrer'})))); };
+  const load = async (append) => { const my = ++tok; if (!append) { items = []; grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'Searching…')); }
+    try { const r = await stockSearch(q, page); if (my !== tok) return; items = append ? items.concat(r) : r; paint(); more.style.display = r.length >= 30 && page < 5 ? 'block' : 'none'; if (!items.length) grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'No free photos found — try another word.')); }
+    catch (e) { if (my === tok) grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'Photo search needs the internet. Connect and try again.')); } };
+  STOCKQ.forEach(c => chips.append(h('button', {class: 'dcat' + (c === q ? ' on' : ''), onclick: e => { q = c; page = 1; inp.value = ''; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); load(); }}, c)));
+  load(); return h('div', {}, inp, chips, grid, more);
+}
+async function stockAdd(it) {
+  busy('Adding photo…');
+  const toSrc = async bl => { const c = await blobToCanvas(bl, 2000); return [c.toDataURL('image/jpeg', .9), c.width, c.height]; };
+  let got = null;
+  if (it.wm && !it.url) { try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(it.wm)}&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&origin=*`), j = await r.json(), p = Object.values(j.query.pages)[0]; it.url = p.imageinfo[0].thumburl || p.imageinfo[0].url; } catch (e) {} } // a big, print-quality copy
+  for (const u of [it.url, it.thumb]) { if (got || !u) continue; try { const r = await fetch(u, {mode: 'cors', referrerPolicy: 'no-referrer'}); if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) got = await toSrc(await r.blob()); } catch (e) {}
+    if (!got) try { const r = await api('stockImg', {url: u}); got = await toSrc(new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], {type: r.mime})); } catch (e) {} }
+  busy(false); if (!got) return toast('That photo could not be added. Try another one.');
+  const [src, w0, h0] = got, D = DS.D, t = DS.photoTarget && D.els.includes(DS.photoTarget) ? DS.photoTarget : null;
+  if (t) { dPush(); t.src = src; t.look = 'none'; DS.photoTarget = null; dSelect(t); dRender(); dPanel(); toast('Photo placed in the frame'); return; }
+  const k = Math.min(D.W * .8 / w0, D.H * .8 / h0); dAdd(DIM((D.W - w0 * k) / 2, (D.H - h0 * k) / 2, w0 * k, h0 * k, {src}));
+}
 function dAddGfx(it) { const D = DS.D, z = Math.min(D.W, D.H) * (it.set === 'tb' ? .22 : .3), c = it.set === 'tb' ? (dLum((D.bg && D.bg.c1) || '#FFFFFF') < .35 ? '#FFFFFF' : '#1D1F24') : null;
   dAdd(DIM((D.W - z) / 2, (D.H - z) / 2, z, z * it.H / it.W, {src: gfxSrc(it.set, it.body, it.W, it.H, c), fit: 'contain', svg: {set: it.set, name: it.name, body: it.body, W: it.W, H: it.H, color: c}})); }
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
@@ -4464,7 +4497,7 @@ function dSelPanel(box, s) {
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null);
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' ? subChip('svgc', 'Colour', 'palette') : null, dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
-  else if (s.t === 'image') chips.push(dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
+  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('look', 'Looks', 'palette') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src ? dChip('Remove background', async () => { busy('Removing the background…'); try { const r = await dCutout(s.src); busy(false); if (!r) return toast('Works best on a plain wall or sheet behind the subject', 3200); dPush(); s.src = r; s.look = 'none'; dRender(); dPanel(); toast('Background removed — tap Undo to bring it back'); } catch (e) { busy(false); toast(e.message); } }, {icon: 'magic'}) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
