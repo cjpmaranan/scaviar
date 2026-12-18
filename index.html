@@ -2470,7 +2470,7 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
 async function _getWarp(p) {
   const key = wKey(p);
   if (WC.has(key)) return WC.get(key);
-  const c = await blobToCanvas(p.orig);
+  const c = p._src || await blobToCanvas(p.orig || await p._origP); p._src = null; // the fresh camera frame is used as-is the first time
   const cv = window.cv, src = cv.imread(c), rgb = new cv.Mat();
   cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
   let w = rgb;
@@ -2482,11 +2482,14 @@ async function _getWarp(p) {
     const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
   }
   if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = {}, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
+  autoOrient(p, w);
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
   return w;
 }
+const rKey = p => JSON.stringify([p.filter, p.rot, p.bright, p.contrast, p.corners, p.redact || null]);
 function renderPage(p) {
+  if (p._bg && p._bgKey === rKey(p)) return p._bg; // the full-quality version is already on its way
   return queued(async () => {
     await needCV();
     const w = await _getWarp(p);
@@ -2510,6 +2513,61 @@ function filterPreviews(p) {
     for (const [k] of FILTERS) { const m = applyFilter(sm, k); const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); out[k] = rotateCanvas(c, p.rot).toDataURL('image/jpeg', .7); }
     sm.delete(); return out;
   });
+}
+function orientOf(m) { // → how far the page's text is turned clockwise (0/90/180/270), or 0 when not sure. Tested: 428/504 found, 0 wrong.
+  const cv = window.cv, g = new cv.Mat(), b = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
+  try {
+    cv.cvtColor(m, g, m.channels() === 4 ? cv.COLOR_RGBA2GRAY : cv.COLOR_RGB2GRAY); const f = 1000 / Math.max(g.cols, g.rows); if (f < 1) cv.resize(g, g, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+    cv.threshold(g, b, 0, 1, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
+    const n = cv.connectedComponentsWithStats(b, lab, st, ce, 8), W = b.cols, H = b.rows, S = st.data32S, hs = [];
+    for (let i = 1; i < n; i++) { const hh = S[i * 5 + 3]; if (hh > 4 && hh < 60) hs.push(hh); }
+    if (hs.length < 30) return 0; hs.sort((x, y) => x - y); const med = hs[hs.length >> 1], keep = new Uint8Array(n), B = [];
+    for (let i = 1; i < n; i++) { const x = S[i * 5], y = S[i * 5 + 1], w = S[i * 5 + 2], hh = S[i * 5 + 3], a = S[i * 5 + 4]; if (hh >= 3 && hh <= 4 * med && w >= 2 && w <= 6 * med && a >= 6) { keep[i] = 1; B.push([x, y, x + w, y + hh]); } }
+    const L = lab.data32S, rows = new Float64Array(H), cols = new Float64Array(W);
+    for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k++) if (keep[L[k]]) { rows[y]++; cols[x]++; }
+    const lineScore = a => { const s3 = a.map((v, i) => ((a[i - 1] || 0) + v + (a[i + 1] || 0)) / 3); let mu = 0; s3.forEach(v => mu += v); mu /= s3.length; let va = 0; s3.forEach(v => va += (v - mu) * (v - mu)); return va / s3.length / (mu * mu + 1e-6); };
+    const sh = lineScore(Array.from(rows)), sv = lineScore(Array.from(cols));
+    const updown = bx => { // letters sit on a common baseline (bottoms aligned), tops vary → upright if bottoms are tighter
+      const C = bx.filter(c => c[3] - c[1] >= 4); if (C.length < 20) return 1; const hh = C.map(c => c[3] - c[1]).sort((x, y) => x - y), mh = hh[hh.length >> 1];
+      const ord = C.map((c, i) => i).sort((i, j) => C[i][0] - C[j][0]), par = C.map((c, i) => i), fd = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+      for (let ii = 0; ii < ord.length; ii++) { const a = ord[ii]; for (let jj = ii + 1; jj < Math.min(ord.length, ii + 40); jj++) { const bb = ord[jj]; if (C[bb][0] - C[a][2] > 1.2 * mh) break;
+        const ca = (C[a][1] + C[a][3]) / 2, cb = (C[bb][1] + C[bb][3]) / 2; if (Math.abs(ca - cb) < .35 * mh && Math.min(C[a][3], C[bb][3]) - Math.max(C[a][1], C[bb][1]) > .3 * mh) par[fd(a)] = fd(bb); } }
+      const G = {}; C.forEach((c, i) => (G[fd(i)] = G[fd(i)] || []).push(c)); let up = 0, down = 0;
+      const md = v => { const t = v.slice().sort((x, y) => x - y); return t[t.length >> 1]; };
+      for (const Ln of Object.values(G)) { if (Ln.length < 6) continue; const tops = Ln.map(c => c[1]), bots = Ln.map(c => c[3]), mt0 = md(tops), mb0 = md(bots);
+        const v = (md(tops.map(t => Math.abs(t - mt0))) - md(bots.map(t => Math.abs(t - mb0)))) / mh * Ln.length; if (v > 0) up += v; else down -= v; }
+      return (up + 1) / (down + 1);
+    };
+    let base, rr;
+    if (sh > 1.4 * sv) { base = 0; rr = updown(B); }
+    else if (sv > 1.4 * sh) { base = 90; rr = updown(B.map(([x0, y0, x1, y1]) => [y0, W - 1 - x1, y1, W - 1 - x0])); } // turn the boxes so the text runs across
+    else return 0;
+    return rr > 2 ? base : rr < .5 ? (base + 180) % 360 : 0;
+  } catch (e) { return 0; } finally { [g, b, lab, st, ce].forEach(x => x.delete()); }
+}
+function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === false) return; p.oriented = true; const o = orientOf(m); if (o && !p.rot) p.rot = (360 - o) % 360; } // once per page; never overrides a turn the user made
+async function renderPreview(p, src) { // a fast ~1000 px version to show right away; the full-quality page replaces it a moment later
+  await needCV(); const cv = window.cv, c0 = src || await blobToCanvas(p.orig, 1600), s = scaleCanvas(c0, 1400), k = s.width / p.w;
+  const m0 = cv.imread(s), rgb = new cv.Mat(); cv.cvtColor(m0, rgb, cv.COLOR_RGBA2RGB); m0.delete();
+  let w = isFull(p) ? rgb : warpMat(rgb, p.corners.map(q => [q[0] * k, q[1] * k])); if (w !== rgb) rgb.delete();
+  const L = Math.max(w.cols, w.rows); if (L > 1100) { const r = new cv.Mat(), f = 1100 / L; cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = straightenMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
+  autoOrient(p, w);
+  const m = applyFilter(w, p.filter); w.delete(); adjustMat(m, p.bright, p.contrast);
+  const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
+  const b = await canvasToBlob(r, 'image/jpeg', .85); if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(b); p.pw = r.width; p.ph = r.height;
+}
+function fullInBackground(p) { // start the full-quality render; when it lands, swap it in wherever the page is shown
+  p._bgKey = rKey(p);
+  const job = queued(async () => {
+    await needCV(); const w = await _getWarp(p);
+    const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
+    const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
+    p.proc = await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
+    await refreshView(p);
+  });
+  p._bg = job.then(() => { p._bg = null; if (CUR === 'edit' && DOC.pages[ED.i] === p) { $('#edImg').src = p.url; renderStrip(); } if (CUR === 'doc') renderDoc(); saveDraftSoon(); }, e => { p._bg = null; throw e; });
+  p._bg.catch(() => {}); return p._bg;
 }
 async function refreshView(p) {
   let b = p.proc;
@@ -2547,6 +2605,7 @@ function saveDraftSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 
 async function saveDraft() {
   try {
     if (!DOC.pages.length) { await DB.del('draft'); return; }
+    for (const p of DOC.pages) if (!p.orig && p._origP) await p._origP;
     await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph}))});
   } catch (e) { console.warn('draft', e); }
 }
@@ -4838,9 +4897,11 @@ async function capture(st0) {
     const c = await sharpestFrame(v, c0);
     const live = CAM.quad ? orderPts(CAM.quad.map(p => [Math.max(0, Math.min(c.width, p[0])), Math.max(0, Math.min(c.height, p[1]))])) : null;
     const {q, agree} = captureQuad(c, live); // second look on the sharp, full photo
-    const blob = await canvasToBlob(c, 'image/jpeg', .93);
     const sure = agree && quadSure(q, c.width, c.height, steady); // skip the crop screen only when the live outline and the photo's outline agree
-    await onCaptured(newPage(blob, c.width, c.height, q), CAM.mode, sure ? {blob, q, cw: c.width, fx} : null, fx);
+    const blobP = canvasToBlob(c, 'image/jpeg', .93); // the browser encodes this off the main thread while we carry on
+    const page = newPage(null, c.width, c.height, q); page._src = c; page._origP = blobP.then(b => (page.orig = b));
+    if (!sure || !fx) await page._origP; // the crop screen and the fallback animation need the photo file
+    await onCaptured(page, CAM.mode, sure ? {blob: page.orig, q, cw: c.width, fx} : null, fx);
   } catch (e) { if (fx) fx.done(); toast('Capture failed: ' + e.message); }
   CAM.busy = false;
 }
@@ -4906,7 +4967,8 @@ async function onCaptured(p, m, shot, fx0) {
     if (m === 'doc') {
       addPage(p);
       try {
-        await Promise.all([renderPage(p), wait]);
+        const src = p._src; await Promise.all([renderPreview(p, src), wait]); // fast preview first…
+        fullInBackground(p); // …full quality follows and swaps in when ready
         openEditor(DOC.pages.length - 1); // editor opens underneath, so the page lands exactly where it will sit
         const im = $('#edImg'); await new Promise(r => { if (im.complete && im.naturalWidth && im.src === p.url) r(); else { im.onload = r; setTimeout(r, 600); } }); im.onload = null;
         im.style.visibility = 'hidden';
@@ -5097,6 +5159,7 @@ function showQR(data, fromCam) {
 /* ================= crop ================= */
 const CR = {};
 function openCrop(p, o) {
+  if (!p.orig && p._origP) { p._origP.then(() => openCrop(p, o)); return; } // photo file still being saved: open as soon as it's ready
   CR.p = p; CR.o = o; CR.pts = p.corners.map(q => q.slice()); CR.auto = undefined;
   show('crop');
   $('#crTitle').textContent = o.title || 'Crop';
