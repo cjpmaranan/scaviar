@@ -1460,7 +1460,8 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
   esign: 'esign.js',
-  pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+  pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+  jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
 };
 const FILTERS = [['original','Original'],['magic','Magic Color'],['noshadow','No Shadow'],['lighten','Lighten'],['gray','Grayscale'],['bw','B&W'],['whiteboard','Whiteboard'],['nomarks','Erase Marks']];
 const QUAL = {best:{max:4000,q:.95,label:'Best'},high:{max:3000,q:.9,label:'High'},medium:{max:2000,q:.8,label:'Medium'},small:{max:1400,q:.62,label:'Small file'}};
@@ -4662,7 +4663,7 @@ function convertMenu(kind) { // run a tool on the current scan, or get pages fir
     if (kind === 'ts') { openExport({F: {pdf: true}, ts: true, title: 'Add date & time'}); return; }
     if (kind === 'receipts') { runReceipts(); return; }
     if (kind === 'pn') { openExport({F: {pdf: true}, pn: true, title: 'Add page numbers'}); return; }
-    openExport({F: {[kind]: true}, title: kind === 'xlsx' ? 'Save as Excel' : kind === 'pptx' ? 'Save as PowerPoint' : 'Save as Word / Google Doc'});
+    openExport({F: {[kind]: true}, title: kind === 'xlsx' ? 'Save as Excel' : kind === 'pptx' ? 'Save as PowerPoint' : kind === 'docx' ? 'Save as Word' : 'Save as Google Doc'});
   };
   if (DOC.pages.length) return menu('Use which pages?', [{label: `Current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'doc', fn: go}, {label: 'Scan new pages', icon: 'scan', fn: () => freshDoc(() => { CONVERT_AFTER = go; startScan('doc'); })}, {label: 'Photos or PDF', icon: 'gallery', fn: () => freshDoc(() => importImages('doc', {then: go}))}]);
   menu('Get the pages', [{label: 'Scan with camera', icon: 'scan', fn: () => { CONVERT_AFTER = go; startScan('doc'); }}, {label: 'Photos or PDF', icon: 'gallery', fn: () => importImages('doc', {then: go})}]);
@@ -4787,7 +4788,7 @@ function renderTools() {
       ['Shared Links', 'link', 'Links with password and expiry', () => sharedLinks()]]],
     ['Convert', [
       ['PDF to Images', 'download', 'Each page as a JPG', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {jpg: true}})}))],
-      ['To Word', 'doc', 'An editable document', () => convertMenu('gdoc')],
+      ['To Word', 'doc', 'An editable document', () => convertMenu('docx')],
       ['To Excel', 'table', 'Tables from a scan or PDF', () => convertMenu('xlsx')],
       ['To PowerPoint', 'slides', 'Each page as a slide', () => convertMenu('pptx')],
       ['Receipts to Excel', 'receipt', 'Store, date and total in a sheet', () => convertMenu('receipts')],
@@ -5922,12 +5923,12 @@ async function saveTextAs(kind) {
 
 /* ================= export / save ================= */
 function openExport(pre = {}) {
-  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
+  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
   let cat = defaultCat(), wmOn = pre.wm ? true : !!ST.wmText && !!ST.wmOnLast;
   const nameIn = h('input', {value: DOC.name || autoName()});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
   catBtn.innerHTML = ic('folder') + esc(cat);
-  const fmts = [['pdf', 'PDF', 'doc'], ['jpg', 'JPG images', 'gallery'], ['long', 'Long image', 'download'], ['txt', 'Text (.txt)', 'text'], ['gdoc', 'Word / Google Doc', 'edit'], ['xlsx', 'Excel (.xlsx)', 'table'], ['pptx', 'PowerPoint (.pptx)', 'slides']];
+  const fmts = [['pdf', 'PDF', 'doc'], ['jpg', 'JPG images', 'gallery'], ['long', 'Long image', 'download'], ['txt', 'Text (.txt)', 'text'], ['docx', 'Word (.docx)', 'edit'], ['gdoc', 'Google Doc', 'edit'], ['xlsx', 'Excel (.xlsx)', 'table'], ['pptx', 'PowerPoint (.pptx)', 'slides']];
   const chips = h('div', {class:'chips'}, fmts.map(([k, l, icn]) => h('button', {class:'ck' + (F[k] ? ' on' : ''), type:'button', onclick: e => { F[k] = !F[k]; e.currentTarget.classList.toggle('on', F[k]); pdfBox.style.display = F.pdf ? '' : 'none'; }}, h('span', {html: ic(icn)}), l)));
   const seg = (list, val) => { let cur = val; const w = h('div', {class:'seg', role:'group'}); list.forEach(([k, t]) => w.append(h('button', {class: k === cur ? 'on' : '', type:'button', onclick: e => { cur = k; w.querySelectorAll('button').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); }}, t))); w.val = () => cur; return w; };
   const sizeSel = seg([['auto','Auto'],['a4','A4'],['letter','Letter'],['legal','Legal']], ST.pageSize);
@@ -5973,7 +5974,7 @@ function openExport(pre = {}) {
 async function buildOutputs(o) {
   const pages = DOC.pages, n = pages.length, Q = QUAL[o.quality] || QUAL.high, outs = [];
   for (const p of pages) if (!p.proc) await renderPage(p);
-  const needText = o.F.txt || o.F.gdoc || o.F.xlsx || (o.F.pdf && o.searchable);
+  const needText = o.F.txt || o.F.gdoc || o.F.docx || o.F.xlsx || (o.F.pdf && o.searchable);
   if (needText) {
     try { await ocrPages(pages, 'Reading text'); saveDraftSoon(); }
     catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
@@ -5984,6 +5985,8 @@ async function buildOutputs(o) {
   if (o.F.jpg) for (const [i, p] of pages.entries()) { busy(`Making images ${i + 1}/${n}…`, (i + 1) / n); const c = await finalCanvas(p, Q.max, o); outs.push({blob: await canvasToBlob(c, 'image/jpeg', Q.q), name: o.name + (n > 1 ? ` - p${i + 1}` : '') + '.jpg', mime: 'image/jpeg'}); }
   if (o.F.long) { busy('Making long image…'); outs.push({blob: await longImage(pages, o, Q), name: o.name + ' - long.jpg', mime: 'image/jpeg'}); }
   if (o.F.txt) outs.push({blob: new Blob([text], {type: 'text/plain'}), name: o.name + '.txt', mime: 'text/plain'});
+  if (o.F.docx || o.F.xlsx) { busy('Checking tables…'); for (const p of pages) { try { await fillTableGaps(p); } catch (e) { console.warn('table gaps', e); } } }
+  if (o.F.docx) { busy('Making Word file…'); outs.push({blob: await buildDocx(pages), name: o.name + '.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
   if (o.F.xlsx) { busy('Making Excel…'); outs.push({blob: await buildXlsx(pages), name: o.name + '.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
   if (o.F.pptx) { busy('Making PowerPoint…'); outs.push({blob: await buildPptx(pages, o, Q), name: o.name + '.pptx', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'}); }
   return {outs, text};
@@ -6007,11 +6010,105 @@ function wordsToTable(ocr) {
 async function buildXlsx(pages) {
   await loadScript(LIBS.xlsx);
   const wb = XLSX.utils.book_new();
-  pages.forEach((p, i) => { const rows = wordsToTable(p.ocr); const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [['(no text found on this page)']]);
+  pages.forEach((p, i) => { const B = pageLayout(p.ocr), num = v => { const n = String(v).replace(/^(PHP|Php|P|₱|\$)\s*/, '').replace(/[₱$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) && n.length < 16 ? +n : v; };
+    let rows = []; B.forEach(b => { if (b.k === 'table') b.rows.forEach(r => rows.push(r.map(num))); else rows.push([b.text]); });
+    if (!B.some(b => b.k === 'table')) rows = wordsToTable(p.ocr); // no table found: fall back to the whole-page column guess
+    const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [['(no text found on this page)']]);
     ws['!cols'] = (rows[0] || ['']).map((_, c) => ({wch: Math.min(60, Math.max(8, ...rows.map(r => String(r[c] == null ? '' : r[c]).length + 2)))}));
     XLSX.utils.book_append_sheet(wb, ws, 'Page ' + (i + 1)); });
   const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
   return new Blob([out], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* ===== To Word: a real .docx rebuilt from where the words sit — headings, paragraphs, alignment and tables ===== */
+function pageLayout(ocr) { // words → lines → blocks (heading / paragraph / table rows)
+  const W = (ocr && ocr.words || []).filter(w => w.t && w.t.trim() && !/^[©®™@&§¤°|~^`¨´]{1,2}$/.test(w.t.trim())); if (!W.length) return [];
+  const hts = W.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b), mh = hts[hts.length >> 1] || 10;
+  const byY = W.slice().sort((a, b) => (a.b[1] + a.b[3]) - (b.b[1] + b.b[3])), lines = [];
+  for (const w of byY) { const cy = (w.b[1] + w.b[3]) / 2, l = lines[lines.length - 1]; if (l && Math.abs(cy - l.cy) < Math.min(mh, w.b[3] - w.b[1]) * .6) { l.w.push(w); l.cy = (l.cy * (l.w.length - 1) + cy) / l.w.length; } else lines.push({cy, w: [w]}); }
+  for (const l of lines) { l.w.sort((a, b) => a.b[0] - b.b[0]); l.x0 = l.w[0].b[0]; l.x1 = Math.max(...l.w.map(w => w.b[2])); l.y0 = Math.min(...l.w.map(w => w.b[1])); l.y1 = Math.max(...l.w.map(w => w.b[3]));
+    const hh = l.w.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b); l.h = hh[hh.length >> 1];
+    l.text = l.w.map(w => w.t).join(' '); }
+  const L = lines.filter(l => l.text.trim()); if (!L.length) return [];
+  const lh = L.map(l => l.h).sort((a, b) => a - b), body = lh[lh.length >> 1];
+  for (const l of L) { l.cells = []; let cur = [l.w[0]]; for (let i = 1; i < l.w.length; i++) { const gap = l.w[i].b[0] - l.w[i - 1].b[2]; if (gap > Math.min(l.h, body) * 1.5) { l.cells.push(cur); cur = []; } cur.push(l.w[i]); } l.cells.push(cur); } // wide gaps (vs the page's normal text size) split a line into cells
+  const bx0 = Math.min(...L.map(l => l.x0)), bx1 = Math.max(...L.map(l => l.x1)), bw = Math.max(1, bx1 - bx0);
+  const blocks = []; let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    // table: 2+ consecutive lines that each split into 2+ cells
+    if (l.cells.length >= 2 && i + 1 < L.length && L[i + 1].cells.length >= 2) {
+      let j = i; while (j < L.length && L[j].cells.length >= 2 && (j === i || L[j].y0 - L[j - 1].y1 < body * 3.5)) j++; // tables are often spaced out more than text lines
+      const rows = L.slice(i, j); // columns = empty vertical lanes running down the table rows (a lane may be crossed by one stray row, e.g. a wide header)
+      const xs0 = Math.min(...rows.map(r => r.x0)), xs1 = Math.max(...rows.map(r => r.x1)), span = Math.max(1, Math.ceil(xs1 - xs0)), cov = new Uint16Array(span + 1), lim = Math.max(1, Math.floor(rows.length * .25));
+      rows.forEach(r => { const seen = new Uint8Array(span + 1); r.w.forEach(w => { for (let x = Math.max(0, Math.floor(w.b[0] - xs0)); x <= Math.min(span, Math.ceil(w.b[2] - xs0)); x++) seen[x] = 1; }); for (let x = 0; x <= span; x++) cov[x] += seen[x]; });
+      const seps = []; let st = -1;
+      for (let x = 0; x <= span; x++) { const empty = cov[x] <= lim; if (empty && st < 0) st = x; if ((!empty || x === span) && st >= 0) { if (x - st > body * .8 && st > 0 && x < span) seps.push(xs0 + (st + x) / 2); st = -1; } }
+      const good = x => { let stray = 0; for (const r of rows) { let Lx = null, Rx = null, cross = false; for (const w of r.w) { if (w.b[2] <= x) Lx = Lx == null ? w.b[2] : Math.max(Lx, w.b[2]); else if (w.b[0] >= x) Rx = Rx == null ? w.b[0] : Math.min(Rx, w.b[0]); else cross = true; }
+          if (cross) { stray++; continue; } if (Lx != null && Rx != null && Rx - Lx < body * 1.2) return false; } return stray <= lim; }; // a real column border: in every row the gap there is wider than a normal space
+      const sp2 = seps.filter(good); seps.length = 0; seps.push(...sp2);
+      const colOf = cx => { let k = 0; while (k < seps.length && cx > seps[k]) k++; return k; };
+      const crosses = w => seps.some(x => w.b[0] < x && w.b[2] > x), ext = seps.map(() => null).concat([null]); // what each column really holds (from words that don't straddle a border)
+      rows.forEach((r, ri) => { if (ri === 0 && rows.length >= 3) return; r.w.forEach(w => { if (crosses(w)) return; const k = colOf((w.b[0] + w.b[2]) / 2); ext[k] = ext[k] ? [Math.min(ext[k][0], w.b[0]), Math.max(ext[k][1], w.b[2])] : [w.b[0], w.b[2]]; }); }); // column contents, header row left out
+      const place = (w, head) => { if (!crosses(w) && !head) return colOf((w.b[0] + w.b[2]) / 2); const cx = (w.b[0] + w.b[2]) / 2; let best = colOf(cx), dd = 1e9; ext.forEach((e, k) => { if (!e) return; const d = Math.abs(cx - (e[0] + e[1]) / 2); if (d < dd) { dd = d; best = k; } }); return best; }; // a wide header over a narrow number column goes with that column
+      blocks.push({k: 'table', geo: {xs: [xs0].concat(seps, [xs1]), ys: rows.map(r => [r.y0, r.y1]), head: rows.length >= 3}, rows: rows.map((r, ri) => { if (ri === 0 && rows.length >= 3 && r.cells.length === seps.length + 1) return r.cells.map(c => c.map(w => w.t).join(' ')); // header with one piece per column: in order (headers often don't sit exactly over their numbers)
+        const cells = Array(seps.length + 1).fill(''); r.w.forEach(w => { const k = place(w, ri === 0 && rows.length >= 3); cells[k] = cells[k] ? cells[k] + ' ' + w.t : w.t; }); return cells; })});
+      i = j; continue;
+    }
+    // heading: clearly bigger text
+    const big = l.h > body * 1.3;
+    // paragraph: following lines that are close, same size, start at the same left edge
+    let j = i + 1, text = l.text;
+    if (!big) while (j < L.length && L[j].cells.length < 2 && L[j].y0 - L[j - 1].y1 < body * .9 && Math.abs(L[j].h - body) < body * .3 && Math.abs(L[j].x0 - L[i].x0) < body * 1.2 && !/[:.]$/.test(L[j - 1].text) && (L[j - 1].x1 > bx0 + bw * .7)) { text += ' ' + L[j].text; j++; }
+    const cx = (l.x0 + l.x1) / 2, centred = j === i + 1 && Math.abs(cx - (bx0 + bx1) / 2) < bw * .06 && l.x1 - l.x0 < bw * .75 && l.x0 > bx0 + bw * .08, right = j === i + 1 && !centred && l.x0 > bx0 + bw * .45 && Math.abs(l.x1 - bx1) < bw * .05;
+    blocks.push({k: big ? (l.h > body * 1.8 ? 'h1' : 'h2') : 'p', text, al: centred ? 'center' : right ? 'right' : null, gapBefore: i > 0 && l.y0 - L[i - 1].y1 > body * 1.4});
+    i = j;
+  }
+  return blocks;
+}
+async function fillTableGaps(p) { // empty table cells: re-read just that spot (lone digits like a "5" are often skipped by the full-page read)
+  if (!p.ocr || p.ocr.fromPdf || !p.proc) return 0; const B = pageLayout(p.ocr).filter(b => b.k === 'table'); if (!B.length) return 0;
+  const img = await blobToCanvas(p.proc, 4000), k = img.width / p.ocr.w; let added = 0; const W = await ocrWorker();
+  try {
+    for (const b of B) { const {xs, ys, head} = b.geo;
+      for (const [ri, r] of b.rows.entries()) { if (ri === 0 && head) continue;
+        for (let c = 0; c < r.length; c++) { if (r[c] || c >= xs.length - 1) continue;
+          const filled = b.rows.filter(rr => rr[c]).length; if (filled < 2) continue; // only columns that hold something in other rows
+          const pad = (ys[ri][1] - ys[ri][0]) * .35, x0 = xs[c] + 4, x1 = xs[c + 1] - 4, y0 = ys[ri][0] - pad, y1 = ys[ri][1] + pad; if (x1 - x0 < 8) continue;
+          const up = Math.max(1, 60 / ((ys[ri][1] - ys[ri][0]) * k)), cc = document.createElement('canvas'); cc.width = Math.round((x1 - x0) * k * up) + 60; cc.height = Math.round((y1 - y0) * k * up) + 60; const cx = cc.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cc.width, cc.height); // letters ~60 px tall, white margin
+          cx.drawImage(img, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, 30, 30, cc.width - 60, cc.height - 60);
+          let best = null; for (const m of ['8', '10']) { await W.setParameters({tessedit_pageseg_mode: m}); const {data} = await W.recognize(cc), t = (data.text || '').trim(); if (t && (!best || data.confidence > best[1])) best = [t, data.confidence || 0]; } // one word, then one character
+          const isNum = v => /^\s*(PHP|P|₱|\$)?\s*-?[\d,]+(\.\d+)?%?\s*$/.test(v), numCol = b.rows.filter((rr, i2) => rr[c] && !(i2 === 0 && head)).every(rr => isNum(rr[c])); // a numbers column only takes a number
+          if (best && best[0].length < 40 && (numCol ? isNum(best[0]) && best[1] > 30 : best[1] > 60 && /[\p{L}\p{N}]/u.test(best[0]))) { p.ocr.words.push({t: best[0], b: [x0 + (x1 - x0) * .2, ys[ri][0], x0 + (x1 - x0) * .8, ys[ri][1]]}); added++; }
+        } } }
+  } finally { await W.setParameters({tessedit_pageseg_mode: '3'}).catch(() => {}); ocrRelease(W); }
+  return added;
+}
+async function buildDocx(pages) {
+  await loadScript(LIBS.jszip);
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const para = (t, st, al, before) => `<w:p><w:pPr>${st ? `<w:pStyle w:val="${st}"/>` : ''}${before ? '<w:spacing w:before="160"/>' : ''}${al ? `<w:jc w:val="${al}"/>` : ''}</w:pPr><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+  let body = '';
+  pages.forEach((p, n) => {
+    if (n) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    const B = pageLayout(p.ocr); if (!B.length) { body += para('(no text found on this page)'); return; }
+    for (const b of B) {
+      if (b.k === 'table') { const nc = Math.max(...b.rows.map(r => r.length)), cw = Math.floor(9000 / nc);
+        body += `<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr><w:tblGrid>${Array(nc).fill(`<w:gridCol w:w="${cw}"/>`).join('')}</w:tblGrid>` +
+          b.rows.map(r => `<w:tr>${Array.from({length: nc}, (_, c) => `<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr><w:p>${/^\s*(PHP|Php|P|₱|\$)?\s*-?[\d,]+(\.\d+)?%?\s*$/.test(r[c] || '') ? '<w:pPr><w:jc w:val="right"/></w:pPr>' : ''}${b.rows.indexOf(r) === 0 && b.rows.length >= 3 ? '<w:r><w:rPr><w:b/></w:rPr>' : '<w:r>'}<w:t xml:space="preserve">${esc(r[c] || '')}</w:t></w:r></w:p></w:tc>`).join('')}</w:tr>`).join('') + '</w:tbl>' + para('');
+      } else body += para(b.text, b.k === 'h1' ? 'Heading1' : b.k === 'h2' ? 'Heading2' : null, b.al, b.gapBefore);
+    }
+  });
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style>' +
+    '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:color="BFBFBF"/><w:left w:val="single" w:sz="4" w:color="BFBFBF"/><w:bottom w:val="single" w:sz="4" w:color="BFBFBF"/><w:right w:val="single" w:sz="4" w:color="BFBFBF"/><w:insideH w:val="single" w:sz="4" w:color="BFBFBF"/><w:insideV w:val="single" w:sz="4" w:color="BFBFBF"/></w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>');
+  z.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return await z.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 /* ===== To PowerPoint: one page per slide, full quality ===== */
 async function buildPptx(pages, o, Q) {
@@ -6137,7 +6234,7 @@ async function runExport(o, target) {
     const {outs, text} = await buildOutputs(o);
     if (target === 'local') {
       busy(false);
-      if (o.F.gdoc && !outs.length) { toast('Word / Google Doc saves to Drive — use Save to Drive'); return; }
+      if (o.F.gdoc && !outs.length) { toast('Google Doc saves to Drive — use Save to Drive, or pick Word (.docx) to share'); return; }
       const files = outs.map(f => new File([f.blob], f.name, {type: f.mime}));
       const body = h('div', {}, h('p', {style:'margin-bottom:14px;color:var(--ink2)'}, `${files.length} file${files.length > 1 ? 's' : ''} ready.`),
         h('div', {style:'display:flex;gap:10px'},
