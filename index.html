@@ -3564,6 +3564,30 @@ const DDECO = [
   ['dotsline', 'Dotted line', '0 0 300 20', '<g fill="currentColor">' + Array.from({length: 20}, (_, i) => `<circle cx="${8 + i * 15}" cy="10" r="4"/>`).join('') + '</g>'],
   ['star4', 'Twinkle', '0 0 100 100', '<path fill="currentColor" d="M50 0c6 34 16 44 50 50-34 6-44 16-50 50-6-34-16-44-50-50 34-6 44-16 50-50z"/>'],
   ['halfcircle', 'Half circle', '0 0 200 100', '<path fill="currentColor" d="M0 100a100 100 0 0 1 200 0z"/>'],
+  ['heart', 'Heart', '0 0 120 110', '<path fill="currentColor" d="M60 104C20 76 4 54 4 32 4 14 18 4 34 4c12 0 21 6 26 15 5-9 14-15 26-15 16 0 30 10 30 28 0 22-16 44-56 72z"/>'],
+  ['sun', 'Sun', '0 0 200 200', '<circle cx="100" cy="100" r="48" fill="currentColor"/><g stroke="currentColor" stroke-width="10" stroke-linecap="round">' + Array.from({length: 12}, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${(100 + Math.cos(a) * 66).toFixed(1)}" y1="${(100 + Math.sin(a) * 66).toFixed(1)}" x2="${(100 + Math.cos(a) * 92).toFixed(1)}" y2="${(100 + Math.sin(a) * 92).toFixed(1)}"/>`; }).join('') + '</g>'],
+  ['cloud', 'Cloud', '0 0 220 130', '<path fill="currentColor" d="M52 124c-26 0-46-18-46-42 0-22 18-40 40-41C54 18 76 4 102 4c32 0 58 22 62 52 28 0 50 16 50 34 0 20-20 34-46 34z"/>'],
+  ['flower', 'Flower', '0 0 200 200', '<g fill="currentColor">' + Array.from({length: 5}, (_, i) => `<ellipse cx="100" cy="52" rx="30" ry="48" transform="rotate(${i * 72} 100 100)"/>`).join('') + '</g><circle cx="100" cy="100" r="24" fill="#fff" opacity=".85"/>'],
+  ['daisy', 'Daisy', '0 0 200 200', '<g fill="currentColor">' + Array.from({length: 12}, (_, i) => `<ellipse cx="100" cy="46" rx="13" ry="40" transform="rotate(${i * 30} 100 100)"/>`).join('') + '</g><circle cx="100" cy="100" r="28" fill="#F4C542"/>'],
+  ['burst', 'Burst badge', '0 0 200 200', '<path fill="currentColor" d="' + Array.from({length: 32}, (_, i) => { const a = i / 32 * Math.PI * 2, r = i % 2 ? 78 : 100; return (i ? 'L' : 'M') + (100 + Math.cos(a) * r).toFixed(1) + ' ' + (100 + Math.sin(a) * r).toFixed(1); }).join('') + 'z"/>'],
+  ['tag', 'Price tag', '0 0 220 120', '<path fill="currentColor" d="M8 22a14 14 0 0 1 14-14h128l62 52-62 52H22a14 14 0 0 1-14-14z"/><circle cx="168" cy="60" r="9" fill="#fff"/>'],
+  ['bubble', 'Speech bubble', '0 0 220 170', '<path fill="currentColor" d="M22 8h176a14 14 0 0 1 14 14v96a14 14 0 0 1-14 14H92l-42 32 8-32H22a14 14 0 0 1-14-14V22A14 14 0 0 1 22 8z"/>'],
+  ['crown', 'Crown', '0 0 200 140', '<path fill="currentColor" d="M10 36l46 38 44-66 44 66 46-38-20 96H30z"/><circle cx="10" cy="34" r="9" fill="currentColor"/><circle cx="100" cy="10" r="9" fill="currentColor"/><circle cx="190" cy="34" r="9" fill="currentColor"/>'],
+  ['bolt', 'Lightning', '0 0 120 200', '<path fill="currentColor" d="M74 0L8 116h46L38 200l76-128H66z"/>'],
+  ['check', 'Check badge', '0 0 200 200', '<circle cx="100" cy="100" r="94" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M58 104l28 28 56-62"/>'],
+  ['ring', 'Double ring', '0 0 200 200', '<circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="2"/>'],
+  ['dashring', 'Dashed circle', '0 0 200 200', '<circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round"/>'],
+  ['laurel', 'Laurel wreath', '0 0 200 200', '<g fill="currentColor">' + Array.from({length: 18}, (_, i) => { const side = i < 9 ? -1 : 1, k = i % 9, a = Math.PI / 2 + side * (0.35 + k * 0.27), x = 100 + Math.cos(a) * 82, y = 100 + Math.sin(a) * 82; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="17" transform="rotate(${(a * 180 / Math.PI + (side < 0 ? 60 : -60)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('') + '</g>'],
+  ['tape', 'Washi tape', '0 0 220 64', '<path fill="currentColor" opacity=".85" d="M6 6l6 7-6 6 6 7-6 6 6 7-6 6 6 7-6 6h208l-6-6 6-7-6-6 6-7-6-6 6-7-6-6 6-7-6-6z"/>'],
+  ['bunting', 'Bunting', '0 0 300 110', '<path fill="none" stroke="currentColor" stroke-width="3" d="M2 8Q150 46 298 8"/><g fill="currentColor">' + [20, 75, 130, 185, 240].map((x, i) => { const y = 8 + 38 * (1 - Math.pow((x + 22 - 150) / 150, 2)); return `<path opacity="${i % 2 ? .7 : 1}" d="M${x} ${(y - 4).toFixed(1)}h44l-22 52z"/>`; }).join('') + '</g>'],
+  ['emphasis', 'Emphasis lines', '0 0 120 120', '<g stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M20 70L6 96M50 52l-6-44M84 66l30-24"/></g>'],
+  ['star5', 'Star', '0 0 200 190', '<path fill="currentColor" d="' + Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 42 : 96; return (i ? 'L' : 'M') + (100 + Math.cos(a) * r).toFixed(1) + ' ' + (102 + Math.sin(a) * r).toFixed(1); }).join('') + 'z" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>'],
+  ['rainbow', 'Rainbow', '0 0 220 120', '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="16"><path d="M18 112a92 92 0 0 1 184 0"/><path opacity=".7" d="M44 112a66 66 0 0 1 132 0"/><path opacity=".45" d="M70 112a40 40 0 0 1 80 0"/></g>'],
+  ['bookmark', 'Ribbon tab', '0 0 100 180', '<path fill="currentColor" d="M0 0h100v180l-50-40-50 40z"/>'],
+  ['dotgrid', 'Dot grid', '0 0 140 140', '<g fill="currentColor">' + Array.from({length: 25}, (_, i) => `<circle cx="${14 + (i % 5) * 28}" cy="${14 + Math.floor(i / 5) * 28}" r="5"/>`).join('') + '</g>'],
+  ['zigzag', 'Zigzag', '0 0 240 40', '<path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M4 30L24 10l20 20 20-20 20 20 20-20 20 20 20-20 20 20 20-20 20 20 20-20"/>'],
+  ['loop', 'Loop arrow', '0 0 220 120', '<path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M8 96C40 96 60 70 70 46 82 14 120 14 118 44c-2 26-40 30-38 4 2-24 50-30 120 30M182 54l20 22-28 8"/>'],
+  ['diag', 'Slash lines', '-6 -6 132 132', '<g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M10 110L60 10M40 110L90 10M70 110L120 10"/></g>'],
   ['quote', 'Quote mark', '0 0 120 100', '<path fill="currentColor" d="M8 96V58C8 26 24 8 52 4v18C36 28 30 40 30 54h22v42zm60 0V58c0-32 16-50 44-54v18c-16 6-22 18-22 32h22v42z"/>']];
 const DSTYLES = [
   {n: 'Gold & ink', dark: '#1D1F24', light: '#FBF8F2', a: ['#C9A867', '#9C7A3C', '#E9DCC4'], head: 'Playfair Display', body: 'Montserrat'},
@@ -3967,6 +3991,62 @@ const DPOLISH = {
   'Recipe pin': [{kind: 'paper', op: 40}],
   'New product': [{kind: 'paper', op: 35}],
   'Presentation title': [{kind: 'paper', op: 30}]};
+/* Photo-led premium templates (free CC0 photos) */
+const DFADE = (x, y, w, hh, c, up) => DRC(x, y, w, hh, {fill: up ? c + '00' : c + 'F0', fill2: up ? c + 'F0' : c + '00', gang: 90}); // soft dark fade over a photo
+DTEMPLATES.push(
+  ['Bakery promo', 'post', {type: 'solid', c1: '#15171C'}, [DIM(0, 0, 1080, 1080, {ph: 'cake'}), DFADE(0, 0, 1080, 560, '#0E0F13'),
+    DTX('Sweet', 0, 60, 1080, 150, 'Great Vibes', {color: '#F6C177'}), DTX('SATURDAYS', 0, 225, 1080, 96, 'Bebas Neue', {color: '#FFFFFF', ls: 300}),
+    DTX('Freshly baked cakes  •  Order by Friday', 0, 345, 1080, 34, DM8, {weight: 500, color: '#E9E4DA'}),
+    DDC('seal', 810, 790, 220, '#F6C177'), DTX('20%\nOFF', 810, 852, 220, 48, 'Bebas Neue', {color: '#15171C', lh: 1})]],
+  ['Pizza night', 'post', {type: 'solid', c1: '#1A1412'}, [DIM(0, 0, 1080, 720, {ph: 'pizza'}), DDC('torn', 0, 600, 1080, '#1A1412'), DRC(0, 760, 1080, 320, {fill: '#1A1412'}),
+    DTX('PIZZA NIGHT', 0, 770, 1080, 130, 'Anton', {color: '#FFFFFF'}), DTX('Buy 1 Take 1 every Friday  •  6 PM onwards', 0, 935, 1080, 36, DM8, {weight: 600, color: '#F4B942'}),
+    DDC('star4', 950, 50, 80, '#FFFFFF')]],
+  ['Fashion sale', 'story', {type: 'solid', c1: '#0B0B0F'}, [DIM(0, 0, 1080, 1920, {ph: 'urban'}), DFADE(0, 1050, 1080, 870, '#0B0B0F', true),
+    DTX('NEW', 80, 1320, 920, 72, 'Bebas Neue', {color: '#FFD23F', align: 'left', ls: 250}), DTX('COLLECTION', 80, 1395, 920, 170, 'Anton', {color: '#FFFFFF', align: 'left'}),
+    DTX('Up to 40% off  •  In stores & online', 80, 1605, 920, 40, DM8, {weight: 600, color: '#FFFFFF', align: 'left'}),
+    DRC(80, 1700, 360, 96, {r: 48, fill: '#FFD23F'}), DTX('Shop now', 80, 1726, 360, 40, DM8, {weight: 800})]],
+  ['Sneaker drop', 'post', {type: 'solid', c1: '#F2EFEA'}, [DIM(0, 0, 1080, 1080, {ph: 'shoes'}), DRC(60, 620, 640, 400, {fill: '#FFFFFF', r: 24, op: .95}),
+    DTX('JUST DROPPED', 100, 665, 560, 32, DM8, {weight: 800, ls: 250, color: '#E4572E', align: 'left'}), DTX('Street Classics', 100, 715, 560, 76, 'DM Serif Display', {align: 'left'}),
+    DTX('Sizes 6–11  •  ₱3,499', 100, 815, 560, 34, DM8, {weight: 500, color: '#4C5059', align: 'left'}), DDC('arrow', 100, 885, 150, '#E4572E')]],
+  ['Gym promo', 'portrait', {type: 'solid', c1: '#1E1E22'}, [DIM(0, 0, 1080, 1350, {ph: 'gym'}), DFADE(0, 700, 1080, 650, '#0B0B0F', true),
+    DTX('TRAIN HARDER', 0, 920, 1080, 150, 'Anton', {color: '#FFFFFF'}), DTX('First session free  •  Open 5 AM – 11 PM', 0, 1090, 1080, 38, DM8, {weight: 600, color: '#C6FF3D'}),
+    DDC('brush', 330, 1160, 420, '#C6FF3D'), DTX('Join today', 330, 1196, 420, 40, DM8, {weight: 800, color: '#111114'})]],
+  ['Travel promo', 'story', {type: 'solid', c1: '#0D1B2A'}, [DIM(0, 0, 1080, 1920, {ph: 'balloon'}), DFADE(0, 0, 1080, 760, '#0D1B2A'),
+    DTX('Explore', 0, 140, 1080, 190, 'Great Vibes', {color: '#FFFFFF'}), DTX('THE WORLD WITH US', 0, 360, 1080, 60, 'Bebas Neue', {color: '#FFFFFF', ls: 300}),
+    DRC(170, 1620, 740, 150, {r: 75, fill: '#FFFFFF'}), DTX('3D2N packages from ₱9,999', 170, 1673, 740, 40, DM8, {weight: 700, color: '#0D1B2A'})]],
+  ['Wedding photo', 'portrait', {type: 'solid', c1: '#FBF8F2'}, [DIM(250, 80, 580, 760, {mask: 'arch', ph: 'rings'}),
+    DTX('Ana & Marco', 0, 885, 1080, 120, 'Great Vibes', {color: '#9C7A3C'}), DTX('ARE GETTING MARRIED', 0, 1050, 1080, 32, DM8, {weight: 600, ls: 400, color: '#4C5059'}),
+    DTX('06 . 14 . 2027   |   Tagaytay', 0, 1130, 1080, 42, 'Cormorant Garamond', {color: '#1D1F24'})]],
+  ['Welcome sign', 'a4', {type: 'solid', c1: '#FFFFFF'}, [DIM(0, 0, 1240, 1754, {ph: 'aisle'}), DRC(170, 400, 900, 960, {fill: '#FFFFFF', op: .93, r: 12}),
+    DDC('corners', 200, 460, 840, '#C9A867', {op: .8}), DTX('Welcome to the wedding of', 170, 540, 900, 42, 'Cormorant Garamond', {color: '#4C5059'}),
+    DTX('Ana\n&\nMarco', 170, 630, 900, 140, 'Great Vibes', {color: '#9C7A3C', lh: 1}), DTX('JUNE 14, 2027', 170, 1120, 900, 38, DM8, {weight: 600, ls: 300})]],
+  ['Join our team', 'post', {type: 'solid', c1: '#0F172A'}, [DIM(0, 0, 1080, 640, {ph: 'office'}), DDC('wave', 0, 480, 1080, '#0F172A'), DRC(0, 690, 1080, 390, {fill: '#0F172A'}),
+    DTX('We\'re hiring', 80, 680, 920, 96, 'DM Serif Display', {color: '#FFFFFF', align: 'left'}), DTX('Graphic Designer  •  Sales Associate  •  Admin Staff', 80, 800, 920, 32, DM8, {weight: 500, color: '#CBD5E1', align: 'left'}),
+    DRC(80, 880, 330, 90, {r: 45, fill: '#38BDF8'}), DTX('Apply now', 80, 905, 330, 38, DM8, {weight: 800, color: '#0F172A'}), DTX('careers@company.com', 450, 907, 560, 32, DM8, {weight: 600, color: '#FFFFFF', align: 'left'})]],
+  ['Webinar', 'slide', {type: 'solid', c1: '#F8F6F2'}, [DIM(1000, 0, 920, 1080, {ph: 'work'}), DDC('dotgrid', 860, 820, 200, '#E4572E', {op: .5}),
+    DTX('FREE WEBINAR', 120, 210, 800, 36, DM8, {weight: 800, ls: 300, color: '#E4572E', align: 'left'}), DTX('Grow your\nsmall business\nonline', 120, 280, 820, 100, 'DM Serif Display', {align: 'left', lh: 1.05}),
+    DTX('Saturday, Jan 17  •  2:00 PM  •  Zoom', 120, 650, 820, 38, DM8, {weight: 500, color: '#4C5059', align: 'left'}), DRC(120, 740, 380, 96, {r: 48, fill: '#1D1F24'}), DTX('Save your seat', 120, 768, 380, 36, DM8, {weight: 700, color: '#FFFFFF'})]],
+  ['City quote', 'portrait', {type: 'solid', c1: '#0A0A12'}, [DIM(0, 0, 1080, 1350, {ph: 'taipei'}), DRC(0, 0, 1080, 1350, {fill: '#0A0A12', op: .5}),
+    DDC('quote', 450, 270, 180, '#FFFFFF', {op: .9}), DTX('Dream big.\nWork hard.\nStay humble.', 0, 520, 1080, 90, 'DM Serif Display', {color: '#FFFFFF', lh: 1.15}), DTX('—  @yourpage', 0, 940, 1080, 34, DM8, {weight: 600, ls: 150, color: '#FFFFFF'})]],
+  ['Spring sale', 'post', {type: 'solid', c1: '#FFFFFF'}, [DIM(0, 0, 1080, 1080, {ph: 'pinkfl'}), DEP(240, 240, 600, 600, {fill: '#FFFFFF', op: .94}),
+    DTX('Spring', 240, 365, 600, 130, 'Great Vibes', {color: '#D6537A'}), DTX('SALE', 240, 530, 600, 130, 'Anton'), DTX('Up to 30% off this week', 240, 700, 600, 32, DM8, {weight: 600, color: '#4C5059'})]],
+  ['Coffee & cake', 'story', {type: 'solid', c1: '#2B1D14'}, [DIM(0, 0, 1080, 1260, {ph: 'cappu'}), DDC('wave', 0, 1060, 1080, '#2B1D14'), DRC(0, 1250, 1080, 670, {fill: '#2B1D14'}),
+    DTX('Coffee & Cake', 0, 1300, 1080, 120, 'Great Vibes', {color: '#F3D9B1'}), DTX('ANY DRINK + SLICE', 0, 1470, 1080, 50, 'Bebas Neue', {color: '#FFFFFF', ls: 250}),
+    DTX('₱199', 0, 1550, 1080, 140, 'Anton', {color: '#F3D9B1'}), DTX('Weekdays 2–5 PM', 0, 1740, 1080, 36, DM8, {weight: 600, color: '#FFFFFF'})]],
+  ['Adventure thumbnail', 'yt', {type: 'solid', c1: '#0B132B'}, [DIM(0, 0, 1280, 720, {ph: 'icy'}), DRC(0, 0, 820, 720, {fill: '#0B132BF2', fill2: '#0B132B00', gang: 0}),
+    DTX('I CLIMBED\nTHIS', 60, 150, 720, 160, 'Anton', {color: '#FFFFFF', align: 'left', lh: 1}), DRC(60, 520, 330, 80, {r: 12, fill: '#FFD23F'}), DTX('EPISODE 12', 60, 538, 330, 46, 'Bebas Neue', {color: '#0B132B', ls: 100}),
+    DDC('loop', 760, 440, 260, '#FFD23F')]],
+  ['Luxury listing', 'post', {type: 'solid', c1: '#FFFFFF'}, [DIM(0, 0, 1080, 640, {ph: 'house'}), DIM(0, 650, 520, 430, {ph: 'sofa'}), DRC(530, 650, 550, 430, {fill: '#1D1F24'}),
+    DTX('FOR SALE', 570, 700, 480, 30, DM8, {weight: 800, ls: 300, color: '#C9A867', align: 'left'}), DTX('Modern\nFamily Home', 570, 750, 480, 60, 'DM Serif Display', {color: '#FFFFFF', align: 'left', lh: 1.1}),
+    DTX('4 BR  •  3 T&B  •  220 sqm', 570, 900, 480, 30, DM8, {weight: 500, color: '#CBD5E1', align: 'left'}), DTX('₱18,900,000', 570, 960, 480, 52, DM8, {weight: 800, color: '#C9A867', align: 'left'})]],
+  ['Restaurant menu', 'portrait', {type: 'solid', c1: '#FAF6EF'}, [DIM(0, 0, 1080, 560, {ph: 'pasta'}), DTX('Today\'s Menu', 0, 605, 1080, 84, 'DM Serif Display'), DDC('squiggle', 440, 712, 200, '#C0392B'),
+    ...[['Spaghetti Carbonara', '₱320'], ['Chicken Pesto', '₱290'], ['Beef Lasagna', '₱350'], ['Garlic Bread', '₱120'], ['Iced Tea', '₱80']].flatMap(([n, pr], i) => [DTX(n, 140, 800 + i * 80, 600, 36, DM8, {weight: 600, align: 'left'}), DTX(pr, 740, 800 + i * 80, 200, 36, DM8, {weight: 700, align: 'right', color: '#C0392B'})]),
+    DTX('Open daily  •  11 AM – 10 PM', 0, 1250, 1080, 30, DM8, {weight: 500, color: '#4C5059'})]]);
+Object.assign(DPOLISH, {'Wedding photo': [{kind: 'paper', op: 40}, ['leaf', 60, 1150, 140, '#B9A06A', {op: .4, rot: -30}], ['leaf', 880, 60, 140, '#B9A06A', {op: .4, rot: 150}]], 'Restaurant menu': [{kind: 'paper', op: 40}], 'Webinar': [{kind: 'paper', op: 25}]});
+const DTNEW = {Social: ['Bakery promo', 'Pizza night', 'Sneaker drop', 'Spring sale', 'City quote', 'Join our team', 'Luxury listing'], Stories: ['Fashion sale', 'Travel promo', 'Coffee & cake'],
+  Business: ['Luxury listing', 'Restaurant menu', 'Bakery promo', 'Gym promo', 'Join our team'], Events: ['Wedding photo', 'Welcome sign'], Print: ['Welcome sign', 'Restaurant menu'], Slides: ['Webinar', 'Adventure thumbnail']};
+for (const k in DTNEW) DTCAT[k].push(...DTNEW[k].filter(n => !DTCAT[k].includes(n)));
+DTCAT['With photos'] = DTEMPLATES.filter(t => t[3].some(e => e.ph)).map(t => t[0]);
 for (const T of DTEMPLATES) { const P = DPOLISH[T[0]]; if (!P) continue; const [tex, ...deco] = P; if (tex) T[2] = Object.assign({}, T[2], {tex}); for (const [n, x, y, w, c, o] of deco) T[3].push(DDC(n, x, y, w, c, o)); }
 const DTBASE = DTEMPLATES.length;
 DTEMPLATES.slice().forEach((t, i) => { for (let k = 1; k <= 3; k++) { const st = DSTYLES[(i * 5 + k * 4) % DSTYLES.length]; DTEMPLATES.push([t[0], t[1], t[2], t[3], st]); } }); // each design in 3 curated colour + font styles
@@ -4024,7 +4104,7 @@ function dPolyPath(c, kind, w, hh) { // shapes drawn inside a w×hh box centred 
 }
 const DS = {D: null, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null, vk: 1, lastTap: 0};
 let duid = 1; const did = () => 'e' + Date.now().toString(36) + (duid++);
-const WMPH = {house: '0/0f/White_house_%28Unsplash%29.jpg', house2: 'b/b4/White-house-spring_%28Unsplash%29.jpg', living: 'b/b3/Furnished_living_room._%28Unsplash%29.jpg', sofa: '0/02/Cozy_interior_with_a_sofa_%28Unsplash%29.jpg', minimal: '1/1f/White_minimal_interior_%28Unsplash%29.jpg', beach: 'b/bd/Sunset_over_beach_%28Unsplash%29.jpg', coffee: '7/71/Coffee_%28Unsplash%29.jpg', blackcoffee: '1/1b/Black_coffee_cup_%28Unsplash%29.jpg', morningcoffee: '6/6c/Morning_coffee_%28Unsplash%29.jpg', tea: 'c/c7/Tea_cup_%28Unsplash%29.jpg', meal: '9/9c/Adam_Jaime_2016-08-04_%28Unsplash%29.jpg', salad: '3/3a/Brooke_Lark_2017-03-27_%28Unsplash%29.jpg', pasta: 'e/e8/Food_cutlery_and_beer_%28Unsplash%29.jpg', friends: '4/40/Coffee_and_Friends_%28Unsplash%29.jpg', road: 'b/b6/Roadtrip_%28Unsplash%29.jpg', laptop: '7/73/Woman_with_a_MacBook_on_a_sofa_%28Unsplash%29.jpg', man: '9/91/Portrait_of_a_man_%28Unsplash%29.jpg', woman: '1/16/Brunette_woman_portrait_%28Unsplash%29.jpg', roses: 'c/c4/Roses_Portrait_%28Unsplash%29.jpg', flowers: '2/2e/Flowers_%28Unsplash%29.jpg'};
+const WMPH = {cake: 'c/c3/Colorful_Cake_%28Unsplash%29.jpg', pizza: '3/3a/Margherita_PIzza_%28Unsplash%29.jpg', urban: 'c/c3/Urban_Fashion_Shot_%28Unsplash%29.jpg', shoes: '6/6e/Footwear_fashion_shot_%28Unsplash%29.jpg', gym: '6/66/Gym_Life_%28Unsplash%29.jpg', balloon: '5/5c/Hot_air_balloon_in_mountains_%28Unsplash%29.jpg', icy: '3/37/Icy_Mountains_%28Unsplash_k7XWLQN-f9g%29.jpg', rings: 'd/db/Wedding_rings_%28Unsplash%29.jpg', aisle: '0/0c/Aisle_for_a_Wedding_%28Unsplash%29.jpg', office: '6/60/Clean_minimalist_office_%28Unsplash%29.jpg', work: '0/00/Working_at_office_%28Unsplash%29.jpg', taipei: 'a/ac/Sunset_over_Taipei_City_%28Unsplash%29.jpg', pinkfl: 'b/bb/Pink_flowers_on_branches_%28Unsplash%29.jpg', cappu: '1/18/Cappuccinos_and_cake_%28Unsplash%29.jpg', house: '0/0f/White_house_%28Unsplash%29.jpg', house2: 'b/b4/White-house-spring_%28Unsplash%29.jpg', living: 'b/b3/Furnished_living_room._%28Unsplash%29.jpg', sofa: '0/02/Cozy_interior_with_a_sofa_%28Unsplash%29.jpg', minimal: '1/1f/White_minimal_interior_%28Unsplash%29.jpg', beach: 'b/bd/Sunset_over_beach_%28Unsplash%29.jpg', coffee: '7/71/Coffee_%28Unsplash%29.jpg', blackcoffee: '1/1b/Black_coffee_cup_%28Unsplash%29.jpg', morningcoffee: '6/6c/Morning_coffee_%28Unsplash%29.jpg', tea: 'c/c7/Tea_cup_%28Unsplash%29.jpg', meal: '9/9c/Adam_Jaime_2016-08-04_%28Unsplash%29.jpg', salad: '3/3a/Brooke_Lark_2017-03-27_%28Unsplash%29.jpg', pasta: 'e/e8/Food_cutlery_and_beer_%28Unsplash%29.jpg', friends: '4/40/Coffee_and_Friends_%28Unsplash%29.jpg', road: 'b/b6/Roadtrip_%28Unsplash%29.jpg', laptop: '7/73/Woman_with_a_MacBook_on_a_sofa_%28Unsplash%29.jpg', man: '9/91/Portrait_of_a_man_%28Unsplash%29.jpg', woman: '1/16/Brunette_woman_portrait_%28Unsplash%29.jpg', roses: 'c/c4/Roses_Portrait_%28Unsplash%29.jpg', flowers: '2/2e/Flowers_%28Unsplash%29.jpg'};
 const wmPh = (k, w) => WMPH[k] ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${WMPH[k]}/${w}px-${WMPH[k].split('/')[2]}` : ''; // free CC0 photos (Wikimedia Commons, from Unsplash)
 function dPhFill(D, w) { for (const pg of D.pages) for (const e of pg.els) if (e.t === 'image' && e.ph && (!e.src || e.src.startsWith('https://upload.wikimedia.org/'))) e.src = wmPh(e.ph, w); return D; }
 function dNew(sizeKey, tpl) {
@@ -4509,11 +4589,12 @@ function gfxBrowser(onPick, dark) {
   load(); return h('div', {}, inp, chips, grid, more);
 }
 /* Free stock photos (Openverse: CC0 and public-domain only, so no credit is needed) */
-const STOCKQ = ['Coffee', 'Food', 'Flowers', 'Beach', 'Nature', 'City', 'Office', 'Business', 'Christmas', 'Wedding', 'Texture', 'Abstract', 'Sky', 'Mountains', 'Interior', 'Fruit'];
+const STOCKQ = ['Coffee', 'Food', 'Flowers', 'Beach', 'Nature', 'City', 'Office', 'Business', 'Christmas', 'Wedding', 'Fashion', 'Fitness', 'Travel', 'Cake', 'Texture', 'Abstract', 'Sky', 'Mountains', 'Interior', 'Fruit', 'Plants', 'Laptop'];
 const WMQ = (q, page, w) => `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap haswbstatement:P275=Q6938433|P275=Q19652')}&gsrlimit=30&gsroffset=${(page - 1) * 30}&prop=imageinfo&iiprop=url|size&iiurlwidth=${w}&format=json&origin=*`;
 const wmMap = j => Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index).filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl).map(p => { const i = p.imageinfo[0]; return {wm: p.title, thumb: i.thumburl, url: '', w: i.width, h: i.height, title: p.title.replace(/^File:|\.[a-z]+$/gi, '')}; });
 async function stockSearch(q, page = 1) { // 1) Wikimedia Commons (CC0 / public domain only)  2) Openverse  3) the Scaviar server
-  try { const r = await fetch(WMQ(q, page, 400)); if (r.ok) { const L = wmMap(await r.json()); if (L.length) return L; } } catch (e) {}
+  try { const [pro, all] = await Promise.all([fetch(WMQ(q + ' intitle:Unsplash', page, 400)).then(r => r.ok ? r.json() : {}).then(wmMap).catch(() => []), fetch(WMQ(q, page, 400)).then(r => r.ok ? r.json() : {}).then(wmMap).catch(() => [])]); // studio-quality photos first, then the rest
+    const seen = new Set(), L = pro.concat(all).filter(x => !seen.has(x.wm) && seen.add(x.wm)); if (L.length) return L.slice(0, 36); } catch (e) {}
   try { const r = await fetch(`https://api.openverse.org/v1/images/?license=cc0,pdm&mature=false&page_size=30&page=${page}&q=${encodeURIComponent(q)}`); if (!r.ok) throw 0; const j = await r.json(); return (j.results || []).map(x => ({id: x.id, thumb: x.thumbnail, url: x.url, w: x.width, h: x.height, title: x.title})); }
   catch (e) { const r = await api('stockSearch', {q, page}); return r.results; } // phone blocked or busy: ask the Scaviar server
 }
@@ -4522,7 +4603,7 @@ function stockBrowser(onPick) {
   const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: 'Search free photos (e.g. coffee, beach, office)', onkeydown: e => { if (e.key === 'Enter') { q = inp.value.trim() || q; page = 1; load(); } }, onchange: () => { if (inp.value.trim()) { q = inp.value.trim(); page = 1; load(); } }});
   const paint = () => { grid.replaceChildren(...items.map(it => h('button', {class: 'stocki', style: `aspect-ratio:${Math.max(.6, Math.min(1.8, (it.w || 4) / (it.h || 3)))}`, title: it.title || '', onclick: () => onPick(it)}, h('img', {src: it.thumb, alt: it.title || 'Photo', loading: 'lazy', referrerpolicy: 'no-referrer'})))); };
   const load = async (append) => { const my = ++tok; if (!append) { items = []; grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'Searching…')); }
-    try { const r = await stockSearch(q, page); if (my !== tok) return; items = append ? items.concat(r) : r; paint(); more.style.display = r.length >= 30 && page < 5 ? 'block' : 'none'; if (!items.length) grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'No free photos found — try another word.')); }
+    try { const r = await stockSearch(q, page); if (my !== tok) return; items = append ? items.concat(r) : r; paint(); more.style.display = r.length >= 24 && page < 5 ? 'block' : 'none'; if (!items.length) grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'No free photos found — try another word.')); }
     catch (e) { if (my === tok) grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:14px 4px'}, 'Photo search needs the internet. Connect and try again.')); } };
   STOCKQ.forEach(c => chips.append(h('button', {class: 'dcat' + (c === q ? ' on' : ''), onclick: e => { q = c; page = 1; inp.value = ''; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); load(); }}, c)));
   load(); return h('div', {}, inp, chips, grid, more);
