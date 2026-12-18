@@ -3001,7 +3001,7 @@ async function runReceipts() {
     const n = DOC.pages.length;
     for (const [i, p] of DOC.pages.entries()) {
       if (!p.proc) await renderPage(p);
-      if (!p.ocr) { busy(`Reading receipt ${i + 1}/${n}…`, i / n); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading receipt ${i + 1}/${n}…`, (i + pr) / n)); }
+      if (!p.ocr) { busy(`Reading receipt ${i + 1}/${n}…`, i / n); p.ocr = await pageOcr(p, pr => busy(`Reading receipt ${i + 1}/${n}…`, (i + pr) / n)); }
       if (!p.rc) p.rc = parseReceipt(p.ocr.text);
     }
     busy(false); saveDraftSoon(); receiptSheet();
@@ -4229,7 +4229,7 @@ async function redactRun(terms, o) {
     for (const [i, p] of DOC.pages.entries()) {
       if (!p.proc) await renderPage(p);
       busy(`Reading page ${i + 1}/${DOC.pages.length}…`, i / DOC.pages.length);
-      const ocr = p.ocr || await ocrBlob(p.proc, pr => busy(`Reading page ${i + 1}/${DOC.pages.length}…`, (i + pr) / DOC.pages.length));
+      const ocr = p.ocr || await pageOcr(p, pr => busy(`Reading page ${i + 1}/${DOC.pages.length}…`, (i + pr) / DOC.pages.length));
       const idx = redactMatch(ocr.words || [], terms, o); if (!idx.length) { p.ocr = ocr; continue; }
       const pad = 3, boxes = idx.map(k => { const b = ocr.words[k].b; return [(b[0] - pad) / ocr.w, (b[1] - pad) / ocr.h, (b[2] - b[0] + pad * 2) / ocr.w, (b[3] - b[1] + pad * 2) / ocr.h]; });
       boxes.sort((a, b) => a[1] - b[1] || a[0] - b[0]); const merged = []; // one bar per phrase, no gaps between words
@@ -5167,7 +5167,7 @@ async function afterCrop(p, m) {
       if (CAM.idSides.length === 1) { openCamera('id', true); } else await finishID();
     } else if (m === 'ocr') {
       busy('Enhancing…'); await renderPage(p); busy('Reading text…', 0);
-      const r = await ocrBlob(p.proc, pr => busy('Reading text…', pr));
+      const r = await pageOcr(p, pr => busy('Reading text…', pr));
       busy(false); openText(r.text, {back: goHome});
     } else if (m === 'qr') {
       const c = await blobToCanvas(p.orig, 1600); await loadScript(LIBS.qr);
@@ -5463,7 +5463,7 @@ async function edAction(a) {
   if (a === 'mark') { openMark(p, 'pen'); return; }
   if (a === 'sign') { openMark(p, 'sign'); return; }
   if (a === 'text') {
-    try { busy('Reading text…', 0); if (!p.ocr) p.ocr = await ocrBlob(p.proc, pr => busy('Reading text…', pr)); busy(false); saveDraftSoon(); openText(p.ocr.text, {back: () => openEditor(ED.i)}); }
+    try { busy('Reading text…', 0); if (!p.ocr) p.ocr = await pageOcr(p, pr => busy('Reading text…', pr)); busy(false); saveDraftSoon(); openText(p.ocr.text, {back: () => openEditor(ED.i)}); }
     catch (e) { busy(false); toast(e.message); }
     return;
   }
@@ -5635,7 +5635,7 @@ function initMark() {
 async function editTextAt(pt) {
   const p = MK.p;
   try {
-    if (!p.ocr) { busy('Reading the page…'); p.ocr = await ocrBlob(p.proc, pr => busy('Reading the page…', pr)); busy(false); saveDraftSoon(); }
+    if (!p.ocr) { busy('Reading the page…'); p.ocr = await pageOcr(p, pr => busy('Reading the page…', pr)); busy(false); saveDraftSoon(); }
   } catch (e) { busy(false); toast('Couldn\'t read this page: ' + e.message); return; }
   const k = MK.W / (p.ocr.w || MK.W), W = (p.ocr.words || []).map(w => ({t: w.t, b: w.b.map(v => v * k)}));
   const hit = W.find(w => pt[0] >= w.b[0] - 6 && pt[0] <= w.b[2] + 6 && pt[1] >= w.b[1] - 6 && pt[1] <= w.b[3] + 6);
@@ -5832,7 +5832,7 @@ function pageMenu(i) {
 }
 async function docToText() {
   try {
-    for (const [i, p] of DOC.pages.entries()) if (!p.ocr) { busy(`Reading text — page ${i + 1}/${DOC.pages.length}…`, i / DOC.pages.length); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading text — page ${i + 1}/${DOC.pages.length}…`, (i + pr) / DOC.pages.length)); }
+    await ocrPages(DOC.pages, 'Reading text');
     busy(false); saveDraftSoon();
     openText(joinText(), {back: () => { show('doc'); renderDoc(); }, name: DOC.name});
   } catch (e) { busy(false); toast(e.message); }
@@ -5840,19 +5840,61 @@ async function docToText() {
 const joinText = () => DOC.pages.map((p, i) => (DOC.pages.length > 1 ? `— Page ${i + 1} —\n` : '') + ((p.ocr && p.ocr.text) || '').trim()).join('\n\n');
 
 /* ================= OCR ================= */
-let TW = null, TWlang = null, ocrProg = null;
+var OCRV = {};
+async function pdfTextOf(p) { // a PDF page that already has real text: read it directly (exact, instant) instead of OCR-ing a picture of it
+  if (!(p.fromPdf && p.src && p.src.text && !p.covers && !(p.redact && p.redact.length) && !p.rot)) return null;
+  const bytes = await srcBytes(p.src.id); if (!bytes) return null;
+  const lib = await needPdfJs(), pdf = await lib.getDocument({data: bytes.slice(0)}).promise;
+  try {
+    const pg = await pdf.getPage(p.src.i + 1), v0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: p.w / v0.width}), tc = await pg.getTextContent();
+    const words = [], lines = [];
+    for (const t of tc.items) { if (!t.str || !t.str.trim()) { if (t.hasEOL && lines.length) lines[lines.length - 1].eol = true; continue; }
+      const m = lib.Util.transform(vp.transform, t.transform), fh = Math.hypot(m[2], m[3]) || 10, x0 = m[4], yb = m[5], tw = (t.width || 0) * vp.scale;
+      lines.push({x: x0, y: yb, h: fh, s: t.str, eol: t.hasEOL});
+      const parts = t.str.split(/(\s+)/); let cx = x0; const per = tw / Math.max(1, t.str.length);
+      for (const w of parts) { const ww = w.length * per; if (w.trim()) words.push({t: w, b: [Math.round(cx), Math.round(yb - fh * .8), Math.round(cx + ww), Math.round(yb + fh * .2)]}); cx += ww; } }
+    // rebuild reading order: rows by baseline, left to right
+    lines.sort((a, b) => Math.abs(a.y - b.y) < a.h * .5 ? a.x - b.x : a.y - b.y);
+    let text = '', lastY = null, lastH = 0, lastEnd = 0;
+    for (const l of lines) { if (lastY != null) { if (Math.abs(l.y - lastY) < Math.max(l.h, lastH) * .5) text += (l.x - lastEnd > l.h * .3 ? ' ' : ''); else text += l.y - lastY > Math.max(l.h, lastH) * 1.9 ? '\n\n' : '\n'; }
+      text += l.s; lastY = l.y; lastH = l.h; lastEnd = l.x + l.s.length * l.h * .5; }
+    return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
+  } finally { pdf.destroy(); }
+}
+async function pageOcr(p, onP) { try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } return ocrBlob(p.proc, onP); }
 async function ocrBlob(blob, onP) {
+  const W = await ocrWorker(); try { return await ocrWith(W, blob, onP); } finally { ocrRelease(W); }
+}
+const OP = {ws: [], free: [], wait: [], lang: null};
+async function ocrWorker() { // a small pool of readers: 2 pages at once on phones with enough cores
   await loadScript(LIBS.tess);
-  if (!TW || TWlang !== ST.ocrLang) {
-    if (TW) await TW.terminate().catch(() => {});
-    TW = await Tesseract.createWorker(ST.ocrLang, 1, {logger: m => { if (ocrProg && m.status === 'recognizing text') ocrProg(m.progress); }});
-    TWlang = ST.ocrLang;
+  if (OP.lang !== ST.ocrLang) { const old = OP.ws; OP.ws = []; OP.free = []; OP.lang = ST.ocrLang; old.forEach(w => w.terminate().catch(() => {})); }
+  if (OP.free.length) return OP.free.pop();
+  const max = (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1;
+  if (OP.ws.length < max) { const box = {}; OP.ws.push(box); try { box.w = await Tesseract.createWorker(ST.ocrLang, 1, {logger: m => { const w = box.w; if (w && w._onP && m.status === 'recognizing text') w._onP(m.progress); }}); } catch (e) { OP.ws.splice(OP.ws.indexOf(box), 1); throw e; } OP.ws[OP.ws.indexOf(box)] = box.w; return box.w; }
+  return new Promise(r => OP.wait.push(r));
+}
+function ocrRelease(w) { w._onP = null; if (!OP.ws.includes(w)) return; const nx = OP.wait.shift(); if (nx) nx(w); else OP.free.push(w); }
+async function ocrPages(pages, label) { // read several pages, two at a time when possible; keeps page order
+  let done = 0; const n = pages.length, prog = {};
+  const upd = () => busy(`${label} — ${Math.min(n, done + 1)}/${n}…`, (done + Object.values(prog).reduce((a, b) => a + b, 0)) / n);
+  await Promise.all(pages.map(async (p, i) => { if (p.ocr) { done++; return; } p.ocr = await pageOcr(p, pr => { prog[i] = pr; upd(); }); delete prog[i]; done++; upd(); }));
+}
+async function ocrWith(TW, blob, onP) {
+  const setP = f => { TW._onP = f; }; let ocrProg = null; setP(onP);
+  let c = await blobToCanvas(blob, OCRV.max || 3000);
+  if (OCRV.prep) c = OCRV.prep(c);
+  let {data} = await TW.recognize(c), turn = 0;
+  if ((data.confidence || 0) < 60) { // low confidence: maybe the page is upside down or sideways (too blurry for auto-turn) → test the other 3 ways on a small copy, keep the clear winner
+    setP(null); const sm = document.createElement('canvas'), k = Math.min(1, 1400 / Math.max(c.width, c.height)); sm.width = Math.round(c.width * k); sm.height = Math.round(c.height * k); sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
+    let best = (await TW.recognize(sm)).data.confidence || 0, bt = 0;
+    for (const d of [180, 90, 270]) { const r = (await TW.recognize(rotateCanvas(sm, d))).data.confidence || 0; if (r > best + 12) { best = r; bt = d; } }
+    if (bt) { turn = bt; setP(onP); ({data} = await TW.recognize(rotateCanvas(c, bt))); }
   }
-  ocrProg = onP;
-  const c = await blobToCanvas(blob, 3000);
-  const {data} = await TW.recognize(c);
-  ocrProg = null;
-  return {text: (data.text || '').trim(), w: c.width, h: c.height, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: [w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1]}))};
+  setP(null);
+  const RW = turn % 180 ? c.height : c.width, RH = turn % 180 ? c.width : c.height; // map word boxes back onto the page as it is shown
+  const back = ([x0, y0, x1, y1]) => turn === 180 ? [RW - x1, RH - y1, RW - x0, RH - y0] : turn === 90 ? [y0, RW - x1, y1, RW - x0] : turn === 270 ? [RH - y1, x0, RH - y0, x1] : [x0, y0, x1, y1];
+  return {text: (data.text || '').trim(), w: c.width, h: c.height, turned: turn, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: back([w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])}))};
 }
 const TX = {};
 function openText(text, o = {}) {
@@ -5933,7 +5975,7 @@ async function buildOutputs(o) {
   for (const p of pages) if (!p.proc) await renderPage(p);
   const needText = o.F.txt || o.F.gdoc || o.F.xlsx || (o.F.pdf && o.searchable);
   if (needText) {
-    try { for (const [i, p] of pages.entries()) if (!p.ocr) { busy(`Reading text — page ${i + 1}/${n}…`, i / n); p.ocr = await ocrBlob(p.proc, pr => busy(`Reading text — page ${i + 1}/${n}…`, (i + pr) / n)); } saveDraftSoon(); }
+    try { await ocrPages(pages, 'Reading text'); saveDraftSoon(); }
     catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
   }
   const text = joinText();
