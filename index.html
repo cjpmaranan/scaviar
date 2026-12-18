@@ -6392,6 +6392,9 @@ function openExport(pre = {}) {
   const splitBox = h('div', {style: pre.split ? '' : 'display:none'}, splitSeg, splitExtra); splitTog.addEventListener('change', () => splitBox.style.display = splitTog.checked ? '' : 'none');
   const srch = h('input', {type:'checkbox', checked: ST.searchable});
   const pw = h('input', {type:'password', placeholder: pre.lock ? 'Set a password to lock the PDF' : 'Optional — locks the PDF', autocomplete:'new-password'});
+  const permT = (lab) => { const i = h('input', {type: 'checkbox', checked: true}); return [i, h('label', {class: 'vtog', style: 'margin:6px 0'}, i, h('span', {}, lab))]; };
+  const [pPrint, pPrintL] = permT('Allow printing'), [pCopy, pCopyL] = permT('Allow copying text'), [pEdit, pEditL] = permT('Allow editing and comments');
+  const permBox = h('div', {style: 'margin:4px 0 8px'}, h('p', {class: 'lbl', style: 'margin:6px 2px'}, 'What people can do after opening it'), pPrintL, pCopyL, pEditL);
   const tsTog = h('input', {type:'checkbox', checked: !!pre.ts});
   const pnTog = h('input', {type:'checkbox', checked: !!pre.pn});
   const PNF = [['n', '1'], ['nt', '1 / 5'], ['pnt', 'Page 1 of 5']], PNP = [['bl', '↙ Left'], ['bc', '↓ Centre'], ['br', '↘ Right'], ['tr', '↗ Top']];
@@ -6418,7 +6421,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, splitMode, splitN: Math.max(1, +splitN.value || 1), splitR: splitR.value, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', hf: pnTog.checked && !!(hdrIn.value.trim() || ftrIn.value.trim() || batesTog.checked), hdr: hdrIn.value.trim(), ftr: ftrIn.value.trim(), bates: batesTog.checked, batesPre: batesPre.value, batesStart: Math.max(1, +batesStart.value || 1), fileName: DOC.name, lock: !!pre.lock};
+    return {perm: {print: pPrint.checked, copy: pCopy.checked, edit: pEdit.checked}, compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, splitMode, splitN: Math.max(1, +splitN.value || 1), splitR: splitR.value, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', hf: pnTog.checked && !!(hdrIn.value.trim() || ftrIn.value.trim() || batesTog.checked), hdr: hdrIn.value.trim(), ftr: ftrIn.value.trim(), bates: batesTog.checked, batesPre: batesPre.value, batesStart: Math.max(1, +batesStart.value || 1), fileName: DOC.name, lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -6438,7 +6441,7 @@ function openExport(pre = {}) {
     const top = [], at = body.querySelector('.sumrow');
     if (pre.split) top.push(splitTog.closest('.row'), splitBox);
     if (pre.pn) top.push(pnTog.closest('.row'), pnBox); if (pre.wm) top.push(wmTog.closest('.row'), wmBox); if (pre.ts) top.push(tsTog.closest('.row'));
-    if (pre.lock && pw.closest('label')) top.push(pw.closest('label'));
+    if (pre.lock && pw.closest('label')) top.push(pw.closest('label'), permBox);
     if (top.length && at) { const box = h('div', {style: 'background:var(--card2,#F6F4EE);border-radius:16px;padding:10px 12px 4px;margin:0 0 14px'}); top.forEach(e => e && box.append(e)); at.after(box);
       if ((pre.pn || pre.wm || pre.ts) && DOC.pages[0]) { // live preview of page 1 with the stamp on it
         const pv = h('canvas', {style: 'display:block;margin:6px auto 10px;height:210px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff'}); box.append(pv); let base = null;
@@ -6676,7 +6679,8 @@ async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they
   }
   if (o.wm || o.pn || o.ts || o.hf) await stampPdf(out, o);
   if (o.compress) await shrinkPdfImages(out, o.compressMax || 1800, o.compressQ || .72);
-  if (o.password) out.encrypt({userPassword: o.password, ownerPassword: o.password, permissions: {printing: 'highResolution', copying: true, modifying: true, annotating: true, fillingForms: true}}); // AES-256
+  if (o.password) { const P = o.perm || {print: true, copy: true, edit: true}, all = P.print && P.copy && P.edit; // AES-256; with limits, a separate secret owner password stops anyone lifting them (Acrobat Pro "Protect")
+    out.encrypt({userPassword: o.password, ownerPassword: all ? o.password : o.password + '-' + [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(36)).join(''), permissions: {printing: P.print ? 'highResolution' : false, copying: P.copy, contentAccessibility: true, modifying: P.edit, annotating: P.edit, fillingForms: P.edit, documentAssembly: P.edit}}); }
   return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
 }
 function hfText(t, o, i, n) { const d = new Date(); return String(t || '').replace(/\{date\}/gi, d.toLocaleDateString('en-PH', {year: 'numeric', month: 'short', day: 'numeric'})).replace(/\{file\}/gi, o.fileName || '').replace(/\{page\}/gi, i + 1).replace(/\{total\}/gi, n); }
@@ -6755,7 +6759,7 @@ async function buildPDF(pages, o, Q, onP) {
     const orient = pw > ph ? 'l' : 'p';
     if (!doc) {
       const opt = {unit: 'pt', format: [pw, ph], orientation: orient, compress: true};
-      if (o.password) opt.encryption = {userPassword: o.password, ownerPassword: o.password, userPermissions: ['print', 'copy', 'modify', 'annot-forms']};
+      if (o.password) { const P = o.perm || {print: true, copy: true, edit: true}, all = P.print && P.copy && P.edit; opt.encryption = {userPassword: o.password, ownerPassword: all ? o.password : o.password + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2), userPermissions: [P.print && 'print', P.copy && 'copy', P.edit && 'modify', P.edit && 'annot-forms'].filter(Boolean)}; }
       doc = new jsPDF(opt);
     } else doc.addPage([pw, ph], orient);
     if (p.filter === 'bw' && (o.quality === 'best' || o.quality === 'high')) doc.addImage(c.toDataURL('image/png'), 'PNG', dx, dy, dw, dh, undefined, 'FAST'); // lossless: no smudges around letters
