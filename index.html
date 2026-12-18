@@ -2735,7 +2735,7 @@ async function saveDraft() {
   try {
     if (!DOC.pages.length) { await DB.del('draft'); return; }
     for (const p of DOC.pages) if (!p.orig && p._origP) await p._origP;
-    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph}))});
+    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph, fromPdf:p.fromPdf, src:p.src, covers:p.covers, redact:p.redact, signSpots:p.signSpots}))});
   } catch (e) { console.warn('draft', e); }
 }
 async function restoreDraft(d) {
@@ -2745,6 +2745,7 @@ async function restoreDraft(d) {
 }
 async function clearDoc() {
   DOC.pages.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  { const ids = new Set(DOC.pages.filter(p => p.src).map(p => p.src.id)); ids.forEach(id => { SRC.delete(id); DB.del('pdfsrc:' + id).catch(() => {}); }); }
   DOC.pages = []; DOC.name = ''; DOC.category = '';
   WC.forEach(v => v.delete()); WC.clear();
   clearTimeout(draftT); await DB.del('draft').catch(() => {});
@@ -4777,7 +4778,7 @@ function renderTools() {
       ['Remove Password', 'unlock', 'Save a copy without the password', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))],
       ['Redact', 'redact', 'Black out names and numbers', () => redactTool()]]],
     ['Sign & Send', [
-      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'sign'), 300); }}))],
+      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { const k = Math.max(0, DOC.pages.findIndex(p => p.signSpots && p.signSpots.length)); openEditor(k); setTimeout(() => openMark(DOC.pages[k], 'sign'), 300); }}))],
       ['Send for Signature', 'share', 'Others sign on their phone', () => esignStart()],
       ['Signing Requests', 'event', 'Who signed, reminders, copies', () => esRequests()],
       ['Fill PDF Form', 'check', 'Type into the form boxes', () => fillForm()],
@@ -5197,6 +5198,8 @@ async function needPdfJs() {
   pdfjsLib.__ready = 1; return pdfjsLib;
 }
 const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+const SRC = new Map(); // original PDF bytes by id
+async function srcBytes(id) { if (SRC.has(id)) return SRC.get(id); const b = await DB.get('pdfsrc:' + id).catch(() => null); if (b) SRC.set(id, b); return b; }
 async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp image page (about 3000 px)
   const lib = await needPdfJs(), data = await file.arrayBuffer();
   let pdf;
@@ -5205,17 +5208,25 @@ async function pdfToPages(file, onP) { // renders every page of a PDF as a sharp
     if (e && e.name === 'PasswordException') {
       const pw = await ask('This PDF is locked', {placeholder: 'PDF password', type: 'password', ok: 'Open'});
       if (!pw) throw new Error('Locked PDF skipped');
-      pdf = await lib.getDocument({data: data.slice(0), password: pw}).promise;
+      pdf = await lib.getDocument({data: data.slice(0), password: pw}).promise; pdf._pw = true;
     } else throw e;
   }
-  const out = [];
+  const out = [], srcId = 'src' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // keep the original PDF so signatures and notes go ON it (text stays real text, file stays small)
+  try { const u8 = new Uint8Array(data); SRC.set(srcId, u8); await DB.set('pdfsrc:' + srcId, u8); } catch (e) {}
   for (let i = 1; i <= pdf.numPages; i++) {
     const pg = await pdf.getPage(i), v0 = pg.getViewport({scale: 1});
     const vp = pg.getViewport({scale: Math.min(5, 3000 / Math.max(v0.width, v0.height))});
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     await pg.render({canvasContext: x, viewport: vp}).promise;
-    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true;
+    let spots = []; try { // where does this page ask for a signature? (the words "Signature", "Signed by", "Conforme", "Lagda" … on the PDF's own text layer)
+      const tc = await pg.getTextContent(), its = tc.items.filter(t => t.str && t.str.trim());
+      for (const [j, t] of its.entries()) if (/^(signature|sign(ed)?( by| here)?|signatory|conforme|lagda|approved by|received by|noted by)\b/i.test(t.str.trim())) {
+        const m = window.pdfjsLib.Util.transform(vp.transform, t.transform), fh = Math.hypot(m[2], m[3]) || 12, x0 = m[4], yb = m[5];
+        const lbl = t.str.match(/^[^_:]*:?/)[0], lw = (t.width || 0) * vp.scale * (lbl.length / Math.max(1, t.str.length));
+        spots.push({x: (x0 + lw + fh * .5) / c.width, y: yb / c.height, h: fh / c.height}); }
+    } catch (e) {}
+    const p = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); p.filter = 'original'; p.fromPdf = true; p.src = {id: srcId, i: i - 1, rot: pg.rotate || 0, locked: !!(pdf._pw)}; if (spots.length) p.signSpots = spots;
     out.push(p); onP && onP(i, pdf.numPages); pg.cleanup();
   }
   pdf.destroy();
@@ -5612,6 +5623,7 @@ function initMark() {
       const x = c2.getContext('2d');
       if (p.overlay) x.drawImage(await blobToCanvas(p.overlay), 0, 0, MK.W, MK.H);
       drawItems(x, 1, MK.items, null);
+      if (MK.items.some(it => it.erase || it.k === 'patch')) p.covers = true; // erased / replaced text must really be gone → this page is saved flattened
       p.overlay = await canvasToBlob(c2, 'image/png');
       await refreshView(p); saveDraftSoon(); busy(false);
     }
@@ -5675,7 +5687,13 @@ async function addTextItem() {
 }
 function addImgItem(src) {
   const img = new Image();
-  img.onload = () => { const w = MK.W * .35, hh = w * img.height / img.width; const it = {k: 'img', img, x: (MK.W - w) / 2, y: MK.H * .7 - hh / 2, w, h: hh}; MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk(); };
+  img.onload = () => { let w = MK.W * .35, hh = w * img.height / img.width, x = (MK.W - w) / 2, y = MK.H * .7 - hh / 2;
+    const used = MK.items.filter(i => i.k === 'img' && i.spot != null).map(i => i.spot), sp = (MK.p.signSpots || []).map((q, i) => [q, i]).find(([, i]) => !used.includes(i));
+    let spot = null;
+    if (sp) { const [q, i] = sp, lh = q.h * MK.H; hh = Math.max(lh * 2.6, MK.H * .035); w = hh * img.width / img.height; if (w > MK.W * .4) { w = MK.W * .4; hh = w * img.height / img.width; }
+      x = Math.min(MK.W - w - 4, q.x * MK.W); y = q.y * MK.H - hh * .82; spot = i; } // sits ON the signature line, right after the label
+    const it = {k: 'img', img, x, y, w, h: hh, spot}; MK.items.push(it); setMkTool('move'); MK.sel = it; renderMkOpts(); drawMk();
+    if (sp) toast('Placed on the signature line — drag to move, pinch the corner to resize', 2600); };
   img.src = src;
 }
 const getSigs = () => JSON.parse(localStorage.getItem('ms_sigs') || '[]');
@@ -5685,30 +5703,58 @@ async function pickSignature() {
   if (!sigs.length) { const s = await signaturePad(); if (s) addImgItem(s); return; }
   menu('Choose signature', [...sigs.map(s => ({img: s, label: '', fn: () => addImgItem(s)})), {label: 'New signature', icon: 'plus', fn: async () => { const s = await signaturePad(); if (s) addImgItem(s); }}]);
 }
+function inkStroke(x, pts, base, col) { // smooth, pen-like stroke: curves through the points, thinner when moving fast, tapered ends
+  if (!pts.length) return; x.fillStyle = x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round';
+  if (pts.length < 3) { x.beginPath(); x.arc(pts[0][0], pts[0][1], base * .55, 0, 7); x.fill(); return; }
+  let w = base;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1], v = Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.max(1, (b[2] || 0) - (a[2] || 0) || 16);
+    const tw = base * Math.max(.45, Math.min(1.25, 1.25 - v * .35)) * (i < 3 ? .7 + i * .1 : 1) * (pts.length - i < 3 ? .75 : 1); w += (tw - w) * .35; // ink: fast = thin, slow = full; smoothed
+    const m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m1 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+    x.lineWidth = w; x.beginPath(); x.moveTo(m0[0], m0[1]); x.quadraticCurveTo(b[0], b[1], m1[0], m1[1]); x.stroke();
+  }
+}
+const SIG_FONTS = [['Great Vibes', 'Elegant'], ['Dancing Script', 'Casual'], ['Allura', 'Classic'], ['Caveat', 'Handwritten']];
+function loadSigFonts() { // signature fonts ship with the app (work offline, no outside server)
+  if (loadSigFonts.p) return loadSigFonts.p; const files = {'Great Vibes': 'great-vibes-latin-400-normal', 'Dancing Script': 'dancing-script-latin-600-normal', 'Allura': 'allura-latin-400-normal', 'Caveat': 'caveat-latin-600-normal'};
+  loadSigFonts.p = Promise.all(Object.entries(files).map(([f, n]) => { const ff = new FontFace(f, `url(fonts/${n}.woff2) format('woff2')`); return ff.load().then(x => document.fonts.add(x)).catch(() => {}); })); return loadSigFonts.p; }
+function trimCanvas(c, pad = 6) { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null; const o = document.createElement('canvas'); o.width = x1 - x0 + pad * 2; o.height = y1 - y0 + pad * 2; o.getContext('2d').drawImage(c, x0 - pad, y0 - pad, o.width, o.height, 0, 0, o.width, o.height); return o; }
 function signaturePad() {
   return new Promise(res => {
-    const c = h('canvas', {class:'sigpad'}); let color = '#1a1a1a', strokes = [], cur = null, saved = false;
-    const redraw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineCap = 'round'; x.lineJoin = 'round'; for (const s of strokes) { x.strokeStyle = s.c; x.lineWidth = 5; x.beginPath(); s.p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke(); } };
-    const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
-    c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = {c: color, p: [pt(e)]}; strokes.push(cur); redraw(); });
-    c.addEventListener('pointermove', e => { if (cur) { cur.p.push(pt(e)); redraw(); } });
-    c.addEventListener('pointerup', () => cur = null);
-    const colorBtns = ['#1a1a1a', '#1F5FD6'].map(col => h('button', {class:'sw' + (col === color ? ' on' : ''), style:`background:${col};border-color:#ccc`, onclick: e => { color = col; colorBtns.forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); }}));
-    const body = h('div', {}, h('p', {class:'lbl'}, 'Sign inside the box'), c,
-      h('div', {style:'display:flex;align-items:center;gap:10px;margin-top:14px'}, colorBtns, h('span', {style:'flex:1'}),
-        h('button', {class:'btn o sm', onclick: () => { strokes = []; redraw(); }}, 'Clear'),
+    loadSigFonts();
+    const c = h('canvas', {class:'sigpad'}); let color = '#1a1a1a', strokes = [], cur = null, saved = false, mode = 'draw', font = SIG_FONTS[0][0];
+    const base = () => Math.max(3, c.width / 150);
+    const redraw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+      if (mode === 'type') { const t = tin.value.trim(); if (!t) { x.fillStyle = '#bbb'; x.font = `${c.height * .16}px -apple-system,Helvetica,Arial`; x.textAlign = 'center'; x.fillText('Type your name below', c.width / 2, c.height / 2); return; }
+        let fs = c.height * .5; x.font = `${fs}px "${font}", cursive`; while (x.measureText(t).width > c.width * .9 && fs > 10) { fs -= 2; x.font = `${fs}px "${font}", cursive`; }
+        x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, c.width / 2, c.height / 2); return; }
+      for (const st of strokes) inkStroke(x, st.p, base(), st.c);
+      x.save(); x.strokeStyle = '#E8DDC6'; x.lineWidth = 2; x.setLineDash([8, 8]); x.beginPath(); x.moveTo(c.width * .06, c.height * .78); x.lineTo(c.width * .94, c.height * .78); x.stroke(); x.restore(); }; // the line you sign on (not saved)
+    const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height, e.timeStamp]; };
+    c.addEventListener('pointerdown', e => { if (mode !== 'draw') return; e.preventDefault(); c.setPointerCapture(e.pointerId); cur = {c: color, p: [pt(e)]}; strokes.push(cur); redraw(); });
+    c.addEventListener('pointermove', e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const ev of (evs.length ? evs : [e])) cur.p.push(pt(ev)); redraw(); }); // every touch sample, not just one per frame → smooth curves
+    const up = () => cur = null; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    const colorBtns = ['#1a1a1a', '#1F3FA6'].map(col => h('button', {class:'sw' + (col === color ? ' on' : ''), 'aria-label': col === '#1a1a1a' ? 'Black ink' : 'Blue ink', style:`background:${col};border-color:#ccc`, onclick: e => { color = col; strokes.forEach(st => st.c = col); colorBtns.forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); redraw(); }}));
+    const tin = h('input', {placeholder: 'Your full name', autocapitalize: 'words', autocomplete: 'name', oninput: redraw}), tinWrap = h('label', {class: 'field', style: 'display:none;margin:12px 0 0'}, tin);
+    const fontRow = h('div', {style: 'display:none;gap:6px;margin-top:8px;overflow-x:auto'}, SIG_FONTS.map(([f, lab]) => h('button', {class: 'chip' + (f === font ? ' on' : ''), style: `font-family:"${f}",cursive;font-size:18px`, onclick: e => { font = f; fontRow.querySelectorAll('.chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); redraw(); }}, lab)));
+    const tabs = h('div', {class: 'seg', style: 'margin-bottom:10px'}, [['draw', 'Draw'], ['type', 'Type']].map(([m, lab]) => h('button', {class: m === mode ? 'on' : '', onclick: e => { mode = m; tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); tinWrap.style.display = m === 'type' ? 'block' : 'none'; fontRow.style.display = m === 'type' ? 'flex' : 'none'; clr.textContent = m === 'type' ? 'Clear' : 'Clear'; if (m === 'type') { setTimeout(() => tin.focus(), 50); loadSigFonts().then(redraw); } redraw(); }}, lab)));
+    const clr = h('button', {class:'btn o sm', onclick: () => { if (mode === 'type') tin.value = ''; else strokes = []; redraw(); }}, 'Clear');
+    const body = h('div', {}, tabs, c, tinWrap, fontRow,
+      h('div', {style:'display:flex;align-items:center;gap:10px;margin-top:14px'}, colorBtns, h('span', {style:'flex:1'}), clr,
         h('button', {class:'btn p sm', onclick: () => {
-          if (!strokes.length) { toast('Draw your signature first'); return; }
-          const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data;
-          let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
-          for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-          const o = document.createElement('canvas'); o.width = x1 - x0 + 12; o.height = y1 - y0 + 12;
-          o.getContext('2d').drawImage(c, x0 - 6, y0 - 6, o.width, o.height, 0, 0, o.width, o.height);
-          const url = o.toDataURL('image/png'); const s = getSigs(); s.unshift(url); setSigs(s.slice(0, 6));
+          if (mode === 'draw' && !strokes.length) { toast('Draw your signature first'); return; }
+          if (mode === 'type' && !tin.value.trim()) { toast('Type your name first'); return; }
+          const k = 2, o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d'); x.scale(k, k); // saved at 2× for a crisp signature in print
+          if (mode === 'type') { const t = tin.value.trim(); let fs = c.height * .5; x.font = `${fs}px "${font}", cursive`; while (x.measureText(t).width > c.width * .9 && fs > 10) { fs -= 2; x.font = `${fs}px "${font}", cursive`; } x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, c.width / 2, c.height / 2); }
+          else for (const st of strokes) inkStroke(x, st.p, base(), st.c);
+          const t = trimCanvas(o, 10); if (!t) { toast('Nothing to save yet'); return; }
+          const url = t.toDataURL('image/png'); const sg = getSigs(); sg.unshift(url); setSigs(sg.slice(0, 6));
           saved = true; close(); res(url);
         }}, 'Save')));
     const close = sheet('New signature', body, () => { if (!saved) res(null); });
-    requestAnimationFrame(() => { const r = c.getBoundingClientRect(); c.width = Math.round(r.width * 2); c.height = Math.round(r.height * 2); });
+    requestAnimationFrame(() => { const r = c.getBoundingClientRect(); c.width = Math.round(r.width * 2); c.height = Math.round(r.height * 2); redraw(); });
   });
 }
 function openSigs() {
@@ -5938,7 +5984,29 @@ async function buildPptx(pages, o, Q) {
   return await pp.write({outputType: 'blob'});
 }
 function pdfSafe(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[^\x20-\x7E -ÿ]/g, ''); }
+function keepable(p) { // can this page be saved as the ORIGINAL PDF page with the marks laid on top?
+  return !!(p.fromPdf && p.src && !p.src.locked && !p.src.rot && !p.covers && !(p.redact && p.redact.length) && p.filter === 'original' && !p.rot && !p.bright && !p.contrast && isFull(p));
+}
+async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they are (real text, exact size, small file); only the signatures / notes are added on top
+  await loadScript(LIBS.pdflib); const {PDFDocument} = window.PDFLib, out = await PDFDocument.create(), srcDocs = new Map();
+  for (const [i, p] of pages.entries()) {
+    let done = false;
+    if (keepable(p)) { try {
+      let sd = srcDocs.get(p.src.id); if (!sd) { const b = await srcBytes(p.src.id); if (b) { sd = await PDFDocument.load(b, {ignoreEncryption: false}); srcDocs.set(p.src.id, sd); } }
+      if (sd) { const [pg] = await out.copyPages(sd, [p.src.i]); out.addPage(pg);
+        if (p.overlay) { const png = await out.embedPng(new Uint8Array(await p.overlay.arrayBuffer())), cb = pg.getCropBox(); pg.drawImage(png, {x: cb.x, y: cb.y, width: cb.width, height: cb.height}); }
+        done = true; }
+    } catch (e) { console.warn('keep page', e); } }
+    if (!done) { // this page has to be a picture (cleaned scan, black-outs, erased text…)
+      const c = await finalCanvas(p, Q.max, o), pw = 595.28, ph = pw * c.height / c.width, pg = out.addPage([pw, ph]);
+      const jpg = await out.embedJpg(await (await canvasToBlob(c, 'image/jpeg', Q.q)).arrayBuffer()); pg.drawImage(jpg, {x: 0, y: 0, width: pw, height: ph});
+    }
+    onP && onP((i + 1) / pages.length);
+  }
+  return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
+}
 async function buildPDF(pages, o, Q, onP) {
+  if (!o.password && !o.wm && !o.ts && !o.pn && (o.pageSize === 'auto' || !o.pageSize || !SIZES[o.pageSize]) && pages.some(keepable)) { try { return await buildPDFKeep(pages, o, Q, onP); } catch (e) { console.warn('keep-original PDF failed, making a picture PDF', e); } }
   await loadScript(LIBS.pdf);
   const {jsPDF} = window.jspdf; let doc = null;
   for (const [i, p] of pages.entries()) {
