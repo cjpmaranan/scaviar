@@ -73,6 +73,7 @@ function doPost(e) {
       case 'rename':      return json_(renameFile_(req));
       case 'move':        return json_(moveFile_(req));
       case 'trash':       return json_(trashFile_(req));
+      case 'fileData':    return json_(fileData_(req));
       case 'translate':   return json_(translate_(req));
       case 'setTags':     return json_(setTags_(req));
       case 'officePdf':   return json_(officePdf_(req));
@@ -273,6 +274,12 @@ function moveFile_(req) {
   const folder = getCategory_(req.category);
   o.file.moveTo(folder);
   return { ok: true, file: fileInfo_(o.file, folder.getName()) };
+}
+
+function fileData_(req) { // the bytes of one of your own Scaviar files (for merging several files on the phone)
+  const o = ownFile_(req.id), b = o.file.getBlob();
+  if (b.getBytes().length > 25 * 1024 * 1024) return { ok: false, error: o.file.getName() + ' is over 25 MB.' };
+  return { ok: true, name: o.file.getName(), mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
 }
 
 function trashFile_(req) {

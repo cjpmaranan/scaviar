@@ -774,6 +774,16 @@ button:active,.frow:active,.fcard:active,.tool:active{transform:scale(.98)}
 .swt.on{box-shadow:0 0 0 2.5px #18181D,0 0 0 4.5px #E4C98E}
 .swt.grad{border-radius:12px;width:46px}
 .swt.none{background:linear-gradient(135deg,transparent 46%,#F08A76 46% 54%,transparent 54%),#2A2A31}
+.fsel{position:relative}
+.gcard.fsel .gpage,.frow.fsel{outline:3px solid #C9A24B;outline-offset:2px;border-radius:14px}
+.gcard.fsel .gpage:after,.frow.fsel:after{content:'';position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:12px;background:#1D1F24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23E4C377' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;z-index:2}
+body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:none}
+#fselBar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:60;background:#1D1F24;color:#fff;border-radius:22px;padding:10px 12px 12px;box-shadow:0 12px 36px rgba(0,0,0,.35);animation:fselIn .22s ease-out}
+@keyframes fselIn{from{transform:translateY(30px);opacity:0}}
+#fselBar .fsh{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px}#fselBar .fsh .ib{color:#fff}
+#fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
+#fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
 .swt.brand{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #C9A24B}
 .swt.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fd4,#4f6,#4df,#64f,#f4d,#f44)}
 .swt.cust input{position:absolute;inset:-8px;opacity:0;width:60px;height:60px}
@@ -2849,18 +2859,20 @@ function kindOf(m) { return /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /d
 function fileRow(f) {
   const k = kindOf(f.mime);
   const th = THUMBS[f.id];
-  return h('div', {class:'frow', 'data-tid': f.id}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
+  const row = h('div', {class:'frow', 'data-tid': f.id}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
     h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '), (f.tags || []).map(t => h('span', {class:'ftag'}, '#' + t)))),
     h('button', {class:'ib', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)}));
+  fselWire(row, f); if (FSEL.has(f.id)) row.classList.add('fsel'); return row;
 }
 function setViewIcon() { const b = $('#hmView'); if (b) b.innerHTML = ic(ST.view === 'list' ? 'apps' : 'doc'); }
 function fileCard(f) { // gallery card: the page itself is the hero
   const k = kindOf(f.mime), th = THUMBS[f.id];
   const pg = h('div', {class:'gpage'}, th ? h('img', {src: th, alt: '', loading: 'lazy'}) : h('div', {class:'gph t' + k}, h('b', {}, k)), h('span', {class:'gtag t' + k}, k));
   pg.dataset.tid = f.id;
-  return h('div', {class:'gcard'}, h('button', {class:'gopen', onclick: () => window.open(f.url, '_blank'), 'aria-label': 'Open ' + f.name}, pg),
+  const card = h('div', {class:'gcard'}, h('button', {class:'gopen', onclick: () => window.open(f.url, '_blank'), 'aria-label': 'Open ' + f.name}, pg),
     h('div', {class:'gmeta'}, h('div', {class:'gtxt'}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date)].filter(Boolean).join(', '), (f.tags || []).slice(0, 2).map(t => h('span', {class:'ftag'}, '#' + t)))),
       h('button', {class:'ib sm', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)})));
+  fselWire(card, f); if (FSEL.has(f.id)) card.classList.add('fsel'); return card;
 }
 function fmtShort(t) { const d = new Date(t), now = new Date(), td = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); if (t >= td) return 'Today ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'}); if (t >= td - 86400000) return 'Yesterday'; return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric'}); }
 let THQ = false;
@@ -2903,6 +2915,45 @@ function softDelete(f) { // hide it now, send it to Drive trash only if Undo isn
   undoToast('Moved to Drive trash', () => els.forEach(e => e.classList.remove('gone')),
     async () => { try { await api('trash', {id: f.id}); delete THUMBS[f.id]; } catch (e) { els.forEach(x => x.classList.remove('gone')); toast(e.message); } reloadLists(); });
 }
+/* multi-select (long-press a file): merge into one PDF, move, share, delete — like CamScanner / Acrobat */
+const FSEL = new Map();
+function fselBar() {
+  let bar = $('#fselBar'); if (!FSEL.size) { bar && bar.remove(); document.body.classList.remove('fselmode'); $$('.fsel').forEach(e => e.classList.remove('fsel')); return; }
+  document.body.classList.add('fselmode');
+  if (!bar) { bar = h('div', {id: 'fselBar'}); document.body.append(bar); }
+  const n = FSEL.size, B = (t, icn, fn, cls = '') => h('button', {class: cls, onclick: fn}, h('span', {html: ic(icn)}), t);
+  bar.replaceChildren(h('div', {class: 'fsh'}, h('b', {}, `${n} selected`), h('button', {class: 'ib', 'aria-label': 'Cancel', html: ic('close'), onclick: () => { FSEL.clear(); fselBar(); }})),
+    h('div', {class: 'fsa'}, B('Merge PDF', 'merge', fselMerge), B('Move', 'folder', fselMove), B('Share', 'share', fselShare), B('Delete', 'trash', fselDelete, 'danger')));
+  $$('[data-tid]').forEach(el => { const c = el.closest('.gcard,.frow') || el; c.classList.toggle('fsel', FSEL.has(el.dataset.tid)); });
+}
+function fselToggle(f) { if (FSEL.has(f.id)) FSEL.delete(f.id); else FSEL.set(f.id, f); buzz(8); fselBar(); }
+function fselWire(el, f) { // long-press starts selecting; while selecting, a tap adds/removes
+  let t = null, sx = 0, sy = 0, fired = false;
+  el.addEventListener('pointerdown', e => { fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(t); t = setTimeout(() => { fired = true; fselToggle(f); }, 480); });
+  el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(t); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => el.addEventListener(k, () => clearTimeout(t)));
+  el.addEventListener('click', e => { if (fired || FSEL.size) { e.preventDefault(); e.stopPropagation(); if (!fired) fselToggle(f); fired = false; } }, true);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+async function fselMerge() {
+  const fs = [...FSEL.values()], ok = fs.filter(f => /pdf|image\/(jpeg|png)/.test(f.mime || ''));
+  if (ok.length < 2) return toast('Pick at least 2 PDFs or photos to merge');
+  const name = await ask('Name of the merged PDF', {value: 'Merged ' + stampText().replace(':', '.'), ok: 'Merge'}); if (!name) return;
+  busy('Merging…', 0);
+  try { await loadScript(LIBS.pdflib); const {PDFDocument} = PDFLib, out = await PDFDocument.create();
+    for (const [i, f] of ok.entries()) { busy(`Merging ${i + 1} of ${ok.length}…`, i / ok.length); const r = await api('fileData', {id: f.id}), u8 = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+      if (/pdf/.test(r.mime)) { const d = await PDFDocument.load(u8, {ignoreEncryption: false}); (await out.copyPages(d, d.getPageIndices())).forEach(p => out.addPage(p)); }
+      else { const img = /png/.test(r.mime) ? await out.embedPng(u8) : await out.embedJpg(u8), k = Math.min(595.28 / img.width, 841.89 / img.height, 1), pg = out.addPage([595.28, 841.89]); pg.drawImage(img, {x: (595.28 - img.width * k) / 2, y: (841.89 - img.height * k) / 2, width: img.width * k, height: img.height * k}); } }
+    const bytes = await out.save({useObjectStreams: true}); busy(false);
+    const cat = await pickCategory(ok[0].category || defaultCat()); if (!cat) return; busy('Saving…');
+    const u = await sendOrQueue('uploadFile', {name: name.replace(/\.pdf$/i, '') + '.pdf', mime: 'application/pdf', category: cat, data: await bytesToB64(bytes)}); busy(false);
+    FSEL.clear(); fselBar(); toast(u.queued ? 'Saved offline' : `Merged ${ok.length} files into one PDF in ${cat}`); reloadLists();
+    if (ok.length < fs.length) toast(`Skipped ${fs.length - ok.length} file(s) that aren't PDFs or photos`, 3000);
+  } catch (e) { busy(false); toast(/encrypt|password/i.test(e.message) ? 'One of them is locked. Remove its password first.' : 'Couldn\'t merge: ' + e.message, 3500); }
+}
+async function fselMove() { const fs = [...FSEL.values()], c = await pickCategory(fs[0].category); if (!c) return; busy('Moving…'); let n = 0; for (const f of fs) { try { if (f.category !== c) { await api('move', {id: f.id, category: c}); } n++; } catch (e) {} } busy(false); FSEL.clear(); fselBar(); toast(`Moved ${n} file${n > 1 ? 's' : ''} to ${c}`); reloadLists(); }
+function fselShare() { const fs = [...FSEL.values()], t = fs.map(f => `${f.name}\n${f.url}`).join('\n\n'); if (navigator.share) navigator.share({title: `${fs.length} files`, text: t}).catch(() => {}); else copyText(t); }
+async function fselDelete() { const fs = [...FSEL.values()]; if (!await confirmBox(`Delete ${fs.length} file${fs.length > 1 ? 's' : ''}?`, 'They go to your Drive trash (you can restore them there for 30 days).', 'Delete', true)) return; busy('Deleting…'); for (const f of fs) { try { await api('trash', {id: f.id}); delete THUMBS[f.id]; } catch (e) {} } busy(false); FSEL.clear(); fselBar(); toast('Moved to Drive trash'); reloadLists(); }
 function fileMenu(f) {
   menu('', [
     {label:'Open', icon:'open', fn: () => window.open(f.url, '_blank')},
