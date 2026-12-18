@@ -784,6 +784,7 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 #fselBar .fsa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #fselBar .fsa button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:600 12px/1 inherit}
 #fselBar .fsa button span{width:22px;height:22px;color:#E4C377}#fselBar .fsa button.danger span{color:#FF8A7A}
+.dcombo{min-width:150px;text-align:left;padding:12px}
 .dfx{flex:0 0 auto;min-width:70px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:600 11.5px/1 inherit;text-align:center}.dfx.on{box-shadow:inset 0 0 0 2px #E4C377}
 .swt.brand{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #C9A24B}
 .swt.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fd4,#4f6,#4df,#64f,#f4d,#f44)}
@@ -3941,6 +3942,15 @@ function dPanel() {
       add('Add a heading', 96, DM8, {weight: 800}), add('Add a subheading', 56, DM8, {weight: 600}), add('Add body text', 40, 'Onest', {text: 'Add your text here'}),
       add('SALE', 260, 'Bebas Neue', {lh: .95}), add('Elegant', 150, 'Great Vibes'), add('Quote', 72, 'Playfair Display', {italic: true, text: 'Your quote here'}),
       add('Handwritten', 96, 'Caveat', {weight: 700}), add('Spaced', 48, DM8, {weight: 600, ls: 300, upper: true}), add('Classic', 110, 'DM Serif Display')));
+    const combo = (name, parts) => h('button', {class: 'dtx dcombo', onclick: () => { dPush(); let y = H * .38, last; for (const [txt, size, font, o] of parts) { const w = W * .8, e = DTX(txt, (W - w) / 2, y, w, size * sc, font, o || {}); e.id = did(); DS.D.els.push(e); dTextH(e); y += e.h + size * sc * .25; last = e; } dSelect(last); dRender(); dPanel(); }},
+      ...parts.map(([txt, size, font, o]) => h('span', {style: `display:block;font:${(o && o.italic) ? 'italic ' : ''}${(o && o.weight) || 400} ${Math.min(22, size * .2)}px "${font}";${o && o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o && o.upper ? 'text-transform:uppercase;' : ''}line-height:1.15`}, txt)), h('small', {style: 'display:block;opacity:.6;margin-top:4px;font-size:10px'}, name));
+    box.append(h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Font pairings'), h('div', {class: 'phstrip dtxs'},
+      combo('Modern', [['Big News', 110, DM8, {weight: 800}], ['Something exciting is coming', 40, 'Onest']]),
+      combo('Elegant', [['Save the Date', 120, 'Great Vibes'], ['February 14, 2027', 40, 'Cormorant Garamond', {weight: 700, upper: true, ls: 200}]]),
+      combo('Bold sale', [['MEGA SALE', 150, 'Anton'], ['Up to 50% off this weekend', 44, DM8, {weight: 600}]]),
+      combo('Editorial', [['The Weekly Edit', 96, 'Playfair Display', {weight: 700}], ['Stories, ideas and inspiration', 38, 'Montserrat', {upper: true, ls: 150}]]),
+      combo('Friendly', [['Hello there!', 110, 'Caveat', {weight: 700}], ['Thanks for stopping by', 42, 'Poppins']]),
+      combo('Poster', [['LIVE MUSIC', 140, 'Bebas Neue', {ls: 40}], ['Friday 8 PM · Free entry', 42, DM8, {weight: 700}]])));
   } else if (DS.tab === 'photos') {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
     box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
@@ -3973,6 +3983,12 @@ function dPanel() {
       sh('Frame', '<rect x="7" y="7" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       sh('Ring', '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       ...DPOLYS.map(([k, l]) => { const c2 = document.createElement('canvas'); c2.width = c2.height = 80; const x2 = c2.getContext('2d'); x2.translate(40, 40); dPolyPath(x2, k, 56, k === 'arrowR' || k === 'ribbon' ? 34 : 56); x2.fillStyle = '#E4C98E'; x2.fill(); const b = h('button', {class: 'dshp', 'aria-label': l, onclick: () => dAdd({t: 'poly', kind: k, x: cx, y: k === 'arrowR' || k === 'ribbon' ? (H - m * .6) / 2 : cy, w: m, h: k === 'arrowR' || k === 'ribbon' ? m * .6 : m, fill: '#9C7A3C', stroke: '', sw: 0, rot: 0, op: 1})}, c2, h('span', {}, l)); return b; })),
+      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Photo grids'),
+      h('div', {class: 'phstrip'}, DGRIDS.map(([name, cells]) => h('button', {class: 'dshp', 'aria-label': name, onclick: () => dAddGrid(cells), html: `<svg viewBox="0 0 40 40">${cells.map(([cx, cy, cw, ch]) => `<rect x="${4 + cx * 32 + 1}" y="${4 + cy * 32 + 1}" width="${cw * 32 - 2}" height="${ch * 32 - 2}" rx="2" fill="currentColor"/>`).join('')}</svg><span>${name}</span>`}))),
+      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Data & codes'),
+      h('div', {class: 'phrow'}, dChip('Chart', dAddChart, {icon: 'numbers'}), dChip('Table', dAddTable, {icon: 'table'}), dChip('QR code', dAddQR, {icon: 'qr'})),
+      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Stickers'),
+      h('div', {class: 'dicons'}, DSTICKERS.map(em => h('button', {class: 'dico', 'aria-label': 'Sticker ' + em, style: 'font-size:26px;line-height:1', onclick: () => { const z = Math.min(W, H) * .2; dAdd(DTX(em, (W - z * 1.4) / 2, (H - z) / 2, z * 1.4, z, 'Onest')); }}, em))),
       h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Icons'),
       h('div', {class: 'dicons'}, [...Object.keys(DICON), ...DICON_FROM_APP].map(n => h('button', {class: 'dico', 'aria-label': n, html: `<svg viewBox="0 0 24 24"><path d="${iconPath(n)}"/></svg>`, onclick: () => { const z = Math.min(W, H) * .22; dAdd({t: 'icon', name: n, x: (W - z) / 2, y: (H - z) / 2, w: z, h: z, fill: '#1D1F24', rot: 0, op: 1}); }}))));
   } else if (DS.tab === 'bg') {
@@ -4064,6 +4080,40 @@ async function dCutout(src) { // "Remove background" without AI: the plain backd
   // trim empty edges so the cut-out sits snugly in its frame
   let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
   const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, -x0, -y0); return t.toDataURL('image/png');
+}
+const DGRIDS = [['2 side', [[0, 0, .5, 1], [.5, 0, .5, 1]]], ['2 stack', [[0, 0, 1, .5], [0, .5, 1, .5]]], ['3 row', [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]]], ['1 + 2', [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]]], ['2 × 2', [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]], ['3 × 3', [0, 1, 2].flatMap(r => [0, 1, 2].map(c => [c / 3, r / 3, 1 / 3, 1 / 3]))]];
+const DSTICKERS = ['⭐', '❤️', '🔥', '✨', '🎉', '🎄', '🎁', '🎂', '✅', '📌', '📍', '📞', '💡', '💯', '👍', '👉', '😊', '😍', '🥳', '☕', '🍔', '🏠', '🚚', '💰', '🛒', '📣', '⏰', '🌸', '🌟', '🏆'];
+function dAddGrid(cells) { // Canva-style photo grid: empty frames, tap each to add a photo
+  const D = DS.D, m = Math.min(D.W, D.H) * .06, gap = Math.min(D.W, D.H) * .015, W = D.W - m * 2, H = D.H - m * 2; dPush(); let last;
+  for (const [cx, cy, cw, ch] of cells) { const e = DIM(m + cx * W + gap / 2, m + cy * H + gap / 2, cw * W - gap, ch * H - gap, {r: Math.min(D.W, D.H) * .012}); e.id = did(); D.els.push(e); last = e; }
+  dSelect(last); dRender(); dPanel(); toast('Tap a frame, then Add photo', 2200);
+}
+async function dAddQR() {
+  const t = await ask('QR code', {placeholder: 'Link or text, e.g. https://…', ok: 'Add'}); if (!t || !t.trim()) return;
+  try { await loadScript(LIBS.qrgen); } catch (e) { return toast('Couldn\'t load the QR maker — check your connection'); }
+  const q = qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(t.trim()))); q.make(); const n = q.getModuleCount(), px = 12, c = document.createElement('canvas'); c.width = c.height = (n + 4) * px; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#111';
+  for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) x.fillRect((cc + 2) * px, (r + 2) * px, px, px);
+  const D = DS.D, z = Math.min(D.W, D.H) * .3; dAdd(DIM((D.W - z) / 2, (D.H - z) / 2, z, z, {src: c.toDataURL('image/png'), r: z * .04}));
+}
+async function dAddChart() { // bar chart made of real shapes + text, so every bar and label stays editable
+  const t = await ask('Chart data', {placeholder: 'Label value, e.g. Jan 20, Feb 35, Mar 28', ok: 'Make chart'}); if (!t) return;
+  const rows = t.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)[\s:=]+(-?[\d.]+)\s*%?$/); return m ? [m[1].trim() || '', +m[2]] : null; }).filter(Boolean).slice(0, 12);
+  if (!rows.length) return toast('Type a label and a number for each bar, e.g. Jan 20, Feb 35');
+  const D = DS.D, bw = D.W * .8, bh = D.H * .42, x0 = (D.W - bw) / 2, y0 = (D.H - bh) / 2, max = Math.max(...rows.map(r => r[1]), 1), n = rows.length, slot = bw / n, w = slot * .62, fs = Math.max(14, Math.min(slot * .28, bh * .08));
+  const cols = (BRAND.colors || []).filter(c => !NEUTRAL(c)); const fill = i => cols.length ? cols[i % cols.length] : ['#9C7A3C', '#C9A867', '#1D1F24', '#6B7075'][i % 4]; dPush(); let last;
+  const add = e => { e.id = did(); D.els.push(e); dTextH(e); last = e; };
+  add(DLN(x0, y0 + bh, bw, {sw: Math.max(2, bh * .006), color: '#9A958B'}));
+  rows.forEach(([lab, v], i) => { const hh = Math.max(2, bh * v / max), x = x0 + i * slot + (slot - w) / 2; add(DRC(x, y0 + bh - hh, w, hh, {fill: fill(i), r: Math.min(w * .12, 10)}));
+    add(DTX(String(v), x - slot * .2, y0 + bh - hh - fs * 1.5, w + slot * .4, fs, DM8, {weight: 700})); add(DTX(lab, x - slot * .2, y0 + bh + fs * .5, w + slot * .4, fs * .9, DM8, {weight: 500, color: '#4C5059'})); });
+  dSelect(last); dRender(); dPanel();
+}
+async function dAddTable() {
+  const t = await ask('Table size', {placeholder: 'Rows × columns, e.g. 4x3', value: '4x3', ok: 'Add table'}); if (!t) return;
+  const m = t.match(/(\d+)\s*[x×*,\s]\s*(\d+)/i); if (!m) return toast('Type rows and columns, e.g. 4x3'); const R = Math.min(20, +m[1]), C = Math.min(8, +m[2]);
+  const D = DS.D, tw = D.W * .84, rh = Math.min(D.H * .07, D.H * .7 / R), x0 = (D.W - tw) / 2, y0 = (D.H - rh * R) / 2, cw = tw / C, fs = rh * .38; dPush(); let last;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const head = r === 0, e = DRC(x0 + c * cw, y0 + r * rh, cw, rh, {fill: head ? '#1D1F24' : r % 2 ? '#F4F1EA' : '#FFFFFF', stroke: '#D9D4C8', sw: 1.5}); e.id = did(); D.els.push(e);
+    const tx = DTX(head ? `Heading ${c + 1}` : 'Text', x0 + c * cw + cw * .08, y0 + r * rh + (rh - fs * 1.2) / 2, cw * .84, fs, DM8, {weight: head ? 700 : 400, color: head ? '#FFFFFF' : '#1D1F24', align: 'left'}); tx.id = did(); D.els.push(tx); dTextH(tx); last = tx; }
+  dSelect(last); dRender(); dPanel(); toast('Tap any cell text to change it', 2200);
 }
 function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
 function dSelPanel(box, s) {
