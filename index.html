@@ -1459,6 +1459,7 @@ const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   pdf:  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
   qr:   'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
+  qrgen: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
   tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
   pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
@@ -3010,6 +3011,9 @@ async function runReceipts() {
       if (!p.ocr) { busy(`Reading receipt ${i + 1}/${n}…`, i / n); p.ocr = await pageOcr(p, pr => busy(`Reading receipt ${i + 1}/${n}…`, (i + pr) / n)); }
       if (!p.rc) p.rc = parseReceipt(p.ocr.text);
     }
+    const key = r => `${String(r.store || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10)}|${r.date}|${(+r.total || 0).toFixed(2)}`; // same store + date + amount = probably the same receipt twice
+    const ledger = (await DB.get('ledger').catch(() => null)) || [], seen = new Map(ledger.map(r => [key(r), 'saved']));
+    DOC.pages.forEach((p, i) => { const k = key(p.rc); p.rc.dup = p.rc.total && seen.has(k) ? (seen.get(k) === 'saved' ? 'Looks like a receipt you already saved' : `Same as receipt ${seen.get(k)} above`) : ''; if (!seen.has(k)) seen.set(k, i + 1); });
     busy(false); saveDraftSoon(); receiptSheet();
   } catch (e) { busy(false); toast('Couldn\'t read the receipts: ' + e.message); }
 }
@@ -3018,15 +3022,16 @@ function receiptSheet() {
   const sum = h('b', {}), upd = () => { sum.textContent = '₱ ' + fmt(DOC.pages.reduce((a, p) => a + (+p.rc.total || 0), 0)); };
   const cards = DOC.pages.map((p, i) => {
     const r = p.rc, inp = (k, attrs) => h('input', Object.assign({value: r[k], oninput: e => { r[k] = attrs.type === 'number' ? +e.target.value : e.target.value; upd(); saveDraftSoon(); }}, attrs));
-    return h('div', {class:'rcard'}, h('img', {src: p.url || '', alt: ''}),
-      h('div', {class:'rfields'},
+    return h('div', {class:'rcard'}, h('img', {src: p.url || '', alt: '', onclick: () => p.url && window.open(p.url, '_blank')}),
+      h('div', {class:'rfields'}, r.dup ? h('div', {style: 'background:#FFF4D6;color:#7A5A00;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;margin-bottom:6px'}, '⚠ ' + r.dup + ' — remove it if so', h('button', {class: 'btn sm o', style: 'margin-left:8px;height:28px', onclick: () => { DOC.pages.splice(DOC.pages.indexOf(p), 1); saveDraftSoon(); closeRc(); if (DOC.pages.length) receiptSheet(); else goHome(); }}, 'Remove')) : null,
         h('label', {}, h('span', {}, 'Store'), inp('store', {})),
         h('div', {class:'rrow'}, h('label', {}, h('span', {}, 'Date'), inp('date', {type:'date'})), h('label', {}, h('span', {}, 'Total ₱'), inp('total', {type:'number', step:'0.01', inputmode:'decimal'}))),
         h('label', {}, h('span', {}, 'Category'), h('select', {onchange: e => { r.cat = e.target.value; saveDraftSoon(); }}, RCATS.map(c => h('option', {value: c, selected: c === r.cat}, c))))));
   });
   upd();
   const month = h('input', {type:'checkbox', checked: true});
-  const close = sheet(`${DOC.pages.length} receipt${DOC.pages.length > 1 ? 's' : ''}`, h('div', {},
+  let closeRc = () => {};
+  const close = closeRc = sheet(`${DOC.pages.length} receipt${DOC.pages.length > 1 ? 's' : ''}`, h('div', {},
     h('div', {class:'rsum'}, h('span', {}, 'Total of this batch'), sum),
     h('p', {style:'color:var(--s);font-size:13px;margin:4px 2px 12px'}, 'Check each one — fix anything the scan read wrong.'), ...cards,
     h('div', {class:'row', style:'padding:6px 2px;border:0'}, h('span', {class:'l'}, 'Also add this month\'s earlier receipts to the sheet'), h('label', {class:'tog'}, month, h('span'))),
@@ -4954,7 +4959,7 @@ function renderTools() {
       ['Import Images', 'gallery', 'Turn photos into a PDF', () => importImages('doc')],
       ['Scan to Text', 'text', 'Copy the words from paper', () => startScan('ocr')],
       ['Photo to Text', 'translate', 'Read text from a saved photo', () => importImages('ocr')],
-      ['QR Code', 'qr', 'Scan a code with the camera', () => startScan('qr')],
+      ['QR Code', 'qr', 'Scan or make a QR code', () => menu('QR Code', [{label: 'Scan a QR code', icon: 'scan', fn: () => startScan('qr')}, {label: 'Make a QR code', icon: 'plus', fn: qrMake}])],
       ['QR from Photo', 'qrimg', 'Read a code from a screenshot', () => importImages('qr')]]],
     ['PDF', [
       ['Open PDF', 'open', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
@@ -5533,6 +5538,36 @@ function scanQRVideo(v) {
   const d = x.getImageData(0, 0, w, hh), r = jsQR(d.data, w, hh, {inversionAttempts: 'attemptBoth'});
   if (r && r.data) { CAM.run = false; if (navigator.vibrate) navigator.vibrate(60); showQR(r.data, true); }
 }
+function qrActions(data) { // one-tap actions for the common QR kinds (contact, call, email, text, map, event)
+  const B = (t, fn, p) => h('button', {class: 'btn sm ' + (p ? 'p' : 'o'), onclick: fn}, t), row = (...b) => h('div', {style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px'}, ...b.filter(Boolean)), m = (re) => data.match(re);
+  const dl = (txt, name, type) => { const a = h('a', {href: URL.createObjectURL(new Blob([txt], {type})), download: name}); document.body.append(a); a.click(); a.remove(); };
+  if (/^BEGIN:VCARD/i.test(data) || /^MECARD:/i.test(data)) { const g = k => { const r = data.match(new RegExp('(?:^|\\n|;)' + k + '[^:]*:([^\\n;]*)', 'i')); return r ? r[1].trim() : ''; }; const nm = g('FN') || g('N').replace(/,/g, ' '), tel = g('TEL'), em = g('EMAIL');
+    const vcf = /^MECARD:/i.test(data) ? `BEGIN:VCARD\nVERSION:3.0\nFN:${nm}\nTEL:${tel}\nEMAIL:${em}\nEND:VCARD` : data;
+    return h('div', {}, h('p', {class: 'lbl'}, 'Contact'), h('p', {style: 'font-size:17px;font-weight:600;margin-bottom:10px'}, nm || 'Contact card'), row(B('Save contact', () => dl(vcf, (nm || 'contact') + '.vcf', 'text/vcard'), 1), tel && B('Call', () => location.href = 'tel:' + tel), em && B('Email', () => location.href = 'mailto:' + em))); }
+  let r;
+  if ((r = m(/^tel:(.+)/i))) return row(B('Call ' + r[1], () => location.href = 'tel:' + r[1], 1));
+  if ((r = m(/^(?:mailto:|MATMSG:TO:)([^?;]+)/i))) return row(B('Email ' + r[1], () => location.href = /^mailto:/i.test(data) ? data : 'mailto:' + r[1], 1));
+  if ((r = m(/^(?:SMSTO|sms):([^:?]+)[:?]?(?:body=)?(.*)/i))) return row(B('Text ' + r[1], () => location.href = `sms:${r[1]}${r[2] ? '&body=' + encodeURIComponent(r[2]) : ''}`, 1));
+  if ((r = m(/^geo:([-\d.]+),([-\d.]+)/i))) return row(B('Open in Maps', () => window.open(`https://maps.google.com/?q=${r[1]},${r[2]}`, '_blank'), 1));
+  if (/^BEGIN:VEVENT|^BEGIN:VCALENDAR/i.test(data)) return row(B('Add to calendar', () => dl(/VCALENDAR/i.test(data) ? data : `BEGIN:VCALENDAR\nVERSION:2.0\n${data}\nEND:VCALENDAR`, 'event.ics', 'text/calendar'), 1));
+  return null;
+}
+async function qrMake() { // make your own QR: link/text, Wi-Fi or contact → PNG to save or share
+  let kind = 'link'; const f = {}, body = h('div', {}), seg = h('div', {class: 'seg', style: 'margin-bottom:12px'}), prev = h('canvas', {style: 'width:220px;height:220px;display:block;margin:12px auto;border-radius:12px;background:#fff'});
+  const field = (k, label, ph, type = 'text') => h('label', {class: 'field'}, h('span', {}, label), h('input', {type, placeholder: ph, value: f[k] || '', oninput: e => { f[k] = e.target.value; draw(); }}));
+  const esc = v => String(v || '').replace(/([\\;,:"])/g, '\\$1');
+  const text = () => kind === 'wifi' ? (f.ssid ? `WIFI:T:${f.pass ? 'WPA' : 'nopass'};S:${esc(f.ssid)};P:${esc(f.pass)};;` : '') : kind === 'contact' ? (f.name ? `BEGIN:VCARD\nVERSION:3.0\nFN:${f.name}\nTEL:${f.tel || ''}\nEMAIL:${f.email || ''}\nORG:${f.org || ''}\nEND:VCARD` : '') : (f.link || '').trim();
+  const make = (px) => { const t = text(); if (!t) return null; const q = qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(t))); q.make(); const n = q.getModuleCount(), m = 4, c = document.createElement('canvas'), k = Math.floor(px / (n + m * 2)); c.width = c.height = k * (n + m * 2); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#111'; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) x.fillRect((cc + m) * k, (r + m) * k, k, k); return c; };
+  const draw = () => { const c = make(440), x = prev.getContext('2d'); prev.width = prev.height = 440; x.fillStyle = '#fff'; x.fillRect(0, 0, 440, 440); if (c) x.drawImage(c, 0, 0, 440, 440); else { x.fillStyle = '#999'; x.font = '22px sans-serif'; x.textAlign = 'center'; x.fillText('Fill in the details', 220, 225); } };
+  const form = () => { body.innerHTML = ''; body.append(...(kind === 'wifi' ? [field('ssid', 'Network name', 'e.g. Home WiFi'), field('pass', 'Password', 'Leave empty if none')] : kind === 'contact' ? [field('name', 'Name', 'Juan Dela Cruz'), field('tel', 'Mobile', '0917 123 4567', 'tel'), field('email', 'Email', 'name@email.com', 'email'), field('org', 'Company', 'Optional')] : [field('link', 'Link or text', 'https://…')])); draw(); };
+  [['link', 'Link / text'], ['wifi', 'Wi-Fi'], ['contact', 'Contact']].forEach(([k, l]) => seg.append(h('button', {type: 'button', class: k === kind ? 'on' : '', onclick: e => { kind = k; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); form(); }}, l)));
+  busy('Opening…'); try { await loadScript(LIBS.qrgen); } catch (e) { busy(false); return toast('Couldn\'t load the QR maker — check your connection'); } busy(false);
+  const save = async share => { const c = make(1200); if (!c) return toast('Fill in the details first'); const b = await canvasToBlob(c, 'image/png'), file = new File([b], 'QR code.png', {type: 'image/png'});
+    if (share && navigator.canShare && navigator.canShare({files: [file]})) return navigator.share({files: [file]}).catch(() => {});
+    const a = h('a', {href: URL.createObjectURL(b), download: 'QR code.png'}); document.body.append(a); a.click(); a.remove(); toast('QR code saved'); };
+  sheet('Make a QR code', h('div', {}, seg, body, prev, h('div', {style: 'display:flex;gap:10px'}, h('button', {class: 'btn o', style: 'flex:1', onclick: () => save(false)}, 'Save image'), h('button', {class: 'btn p', style: 'flex:1', onclick: () => save(true)}, 'Share'))));
+  form();
+}
 function showQR(data, fromCam) {
   const isUrl = /^https?:\/\//i.test(data);
   const wifi = /^WIFI:/i.test(data) ? Object.fromEntries((data.slice(5).match(/([STPH]):((?:\\.|[^;])*)/g) || []).map(s => [s[0], s.slice(2).replace(/\\(.)/g, '$1')])) : null;
@@ -5543,6 +5578,7 @@ function showQR(data, fromCam) {
       isUrl && h('button', {class:'btn p sm', onclick: () => window.open(data, '_blank')}, 'Open link'),
       h('button', {class:'btn o sm', onclick: () => copyText(wifi ? (wifi.P || '') : data)}, wifi ? 'Copy password' : 'Copy'),
       navigator.share && h('button', {class:'btn o sm', onclick: () => navigator.share({text: data}).catch(() => {})}, 'Share')));
+  const act = qrActions(data); if (act) { if (/^(BEGIN:VCARD|MECARD:|BEGIN:VEVENT|BEGIN:VCALENDAR)/i.test(data)) body.firstChild.remove(); body.prepend(act); }
   sheet('QR code found', body, () => { if (fromCam && CUR === 'cam') { CAM.run = true; setTimeout(loopCam, 600); } });
 }
 
