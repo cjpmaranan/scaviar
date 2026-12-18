@@ -4357,16 +4357,47 @@ async function formOrder(doc, fields, bytes, pw) { // questions in reading order
   info.sort((a, b) => a.pi - b.pi || (Math.abs((b.rc.y + b.rc.height) - (a.rc.y + a.rc.height)) > 6 ? (b.rc.y + b.rc.height) - (a.rc.y + a.rc.height) : a.rc.x - b.rc.x));
   return info.map(i => i.fd);
 }
+async function autoFields(doc, bytes, pw) { // Acrobat-style "Prepare Form": find the blanks (____, drawn lines, [ ] boxes) and make real fill-in fields
+  await loadScript(LIBS.pdfjs); const {PDFName, PDFString} = PDFLib, form = doc.getForm(), used = new Set(), MXc = document.createElement('canvas').getContext('2d'); MXc.font = '100px Helvetica,Arial,sans-serif';
+  const pj = await pdfjsLib.getDocument({data: bytes.slice(), password: pw || undefined}).promise; let made = 0;
+  const nameOf = l => { let b = (l || 'Field').replace(/[:_.\[\]\s]+$/g, '').replace(/^[\s:_]+/, '').trim().slice(0, 40) || 'Field', n = b, k = 2; while (used.has(n)) n = `${b} ${k++}`; used.add(n); return n; };
+  const tip = (f, l) => { try { f.acroField.dict.set(PDFName.of('TU'), PDFString.of(l)); } catch (e) {} };
+  for (let pi = 0; pi < pj.numPages; pi++) {
+    const pp = await pj.getPage(pi + 1), pg = doc.getPage(pi), tc = await pp.getTextContent(), vp = pp.getViewport({scale: 1}), [vx0, vy0] = [pp.view[0], pp.view[1]], T = [], cand = [];
+    for (const it of tc.items) { if (!it.str) continue; const fs = Math.hypot(it.transform[2], it.transform[3]) || 10, x = it.transform[4], y = it.transform[5], w = it.width || MXc.measureText(it.str).width / 100 * fs; T.push({s: it.str, x, y, w, fs});
+      const full = MXc.measureText(it.str).width || 1, at = i => x + MXc.measureText(it.str.slice(0, i)).width / full * w;
+      for (const m of it.str.matchAll(/_{3,}/g)) { const x0 = at(m.index), x1 = at(m.index + m[0].length), before = it.str.slice(0, m.index).split(/_{3,}/).pop().trim(); cand.push({k: 'text', x: x0, y: y - fs * .25, w: x1 - x0, h: fs * 1.35, label: before, fs}); }
+      for (const m of it.str.matchAll(/\[\s?\]|☐|□/g)) { const x0 = at(m.index), after = it.str.slice(m.index + m[0].length).trim().split(/\s{2,}|\[|☐|□/)[0]; cand.push({k: 'check', x: x0, y: y - fs * .15, w: fs, h: fs, label: after, fs}); } }
+    // drawn lines: render the page and look for long thin dark horizontal strokes with empty space above them
+    const sc = 2, c = document.createElement('canvas'), v2 = pp.getViewport({scale: sc}); c.width = v2.width; c.height = v2.height; await pp.render({canvasContext: c.getContext('2d'), viewport: v2}).promise;
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height, dark = (x, y) => { const i = (y * W + x) * 4; return d[i] + d[i + 1] + d[i + 2] < 300 && d[i + 3] > 100; };
+    for (let y = 2; y < H - 2; y++) { let run = 0; for (let x = 0; x <= W; x++) { if (x < W && dark(x, y)) { run++; continue; } if (run > 50 * sc && !dark(x - run / 2 | 0, y - 3) && !dark(x - run / 2 | 0, y + 3)) {
+          const px0 = (x - run) / sc, px1 = x / sc, py = (H - y) / sc + vy0, x0 = px0 + vx0, x1 = px1 + vx0; // PDF space
+          const over = T.some(t => t.y > py - 1 && t.y < py + 14 && t.x < x1 - 4 && t.x + t.w > x0 + 4 && !/^_+$/.test(t.s.trim())); // text sitting on the line = an underline, not a blank
+          const isUnd = T.some(t => /_{3,}/.test(t.s) && Math.abs(t.y - py) < 6 && t.x < x1 && t.x + t.w > x0);
+          if (!over && !isUnd && !cand.some(q => Math.abs(q.y - (py + 1)) < 6 && q.x < x1 && q.x + q.w > x0)) cand.push({k: 'text', x: x0, y: py + 1, w: x1 - x0, h: 14, label: '', fs: 11, line: true}); } run = 0; } }
+    for (const q of cand) { if (!q.label || !/[a-z]/i.test(q.label)) { const L = T.filter(t => Math.abs(t.y - (q.line ? q.y + 1 : q.y + q.fs * .25)) < (q.fs * .6) && t.x + t.w <= q.x + 2 && /[a-z]/i.test(t.s)).sort((a, b) => b.x + b.w - (a.x + a.w))[0];
+        if (L) q.label = L.s.split(/_{3,}/).filter(x => /[a-z]/i.test(x)).pop() || L.s; }
+      const label = (q.label || (q.k === 'check' ? 'Option' : 'Field')).replace(/[:_\s]+$/, '').trim();
+      try { if (q.k === 'check') { const f = form.createCheckBox(nameOf(label)); f.addToPage(pg, {x: q.x, y: q.y, width: q.w, height: q.h, borderWidth: 1, borderColor: PDFLib.rgb(.15, .15, .15), backgroundColor: PDFLib.rgb(1, 1, 1)}); tip(f, label); }
+        else { const f = form.createTextField(nameOf(label)); f.addToPage(pg, {x: q.x + 1, y: q.y, width: Math.max(20, q.w - 2), height: q.h, borderWidth: 0}); f.setFontSize(0); tip(f, label); for (const w of f.acroField.getWidgets()) { const mk = w.getOrCreateAppearanceCharacteristics(); mk.dict.delete(PDFName.of('BG')); } } // see-through: the printed blank line stays visible under the answer
+        made++; } catch (e) { console.warn('field', e); } }
+  }
+  return made;
+}
 function fillForm() {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'application/pdf,.pdf';
-  inp.onchange = async () => {
-    const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Reading the form…');
+  inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) fillFormFile(f); };
+  inp.click();
+}
+async function fillFormFile(f, made = 0) {
+    busy('Reading the form…');
     try {
       await loadScript(LIBS.pdflib); const {PDFDocument} = PDFLib;
       const bytes = new Uint8Array(await f.arrayBuffer()); let doc, pw = null;
       try { doc = await PDFDocument.load(bytes); } catch (e) { if (!/encrypt|password/i.test(e.message)) throw e; busy(false); pw = await ask('This form is locked', {placeholder: 'PDF password', type: 'password', ok: 'Open'}); if (!pw) return; busy('Reading the form…'); doc = await PDFDocument.load(bytes, {password: pw}); } // locked forms: ask once
       const form = doc.getForm(), fields = await formOrder(doc, form.getFields(), bytes, pw); busy(false);
-      if (!fields.length) return menu('No form boxes in this PDF', [{label: 'Type on it with Edit PDF instead', icon: 'edit', fn: () => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }})}]);
+      if (!fields.length) return menu('No form boxes in this PDF', [{label: 'Make it fillable — find the blanks automatically', icon: 'magic', fn: async () => { busy('Finding the blanks…'); try { const n = await autoFields(doc, bytes, pw); busy(false); if (!n) return toast('No blanks found — use Edit PDF to type on it', 3500); fillFormFile(new File([await doc.save()], f.name, {type: 'application/pdf'}), n); } catch (e) { busy(false); toast('Couldn\'t prepare the form: ' + e.message); } }}, {label: 'Type on it with Edit PDF instead', icon: 'edit', fn: () => importImages('doc', {pdfOnly: true, then: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'etext'), 300); }})}]);
       const rows = [], nice = n => n.replace(/[_.]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
       for (const fd of fields) {
         const L = PDFLib, t = fd instanceof L.PDFTextField ? 'PDFTextField' : fd instanceof L.PDFCheckBox ? 'PDFCheckBox' : fd instanceof L.PDFDropdown ? 'PDFDropdown' : fd instanceof L.PDFOptionList ? 'PDFOptionList' : fd instanceof L.PDFRadioGroup ? 'PDFRadioGroup' : '', n = fd.getName(); let el, get;
@@ -4378,7 +4409,7 @@ function fillForm() {
         rows.push({el, get, label: fd._label || nice(n), check: t === 'PDFCheckBox'});
       }
       const flat = h('input', {type: 'checkbox', checked: true});
-      const close = sheet(`Fill “${f.name}”`, h('div', {class: 'vform', style: 'padding:0'}, h('p', {style: 'color:var(--ink2);margin-bottom:12px'}, `${rows.length} boxes found. The PDF stays sharp and keeps its original text.`),
+      const close = sheet(`Fill “${f.name}”`, h('div', {class: 'vform', style: 'padding:0'}, h('p', {style: 'color:var(--ink2);margin-bottom:12px'}, made ? `Made ${made} fill-in boxes. Fill them now, or save the blank fillable form to send to others.` : `${rows.length} boxes found. The PDF stays sharp and keeps its original text.`), made ? h('button', {class: 'btn o full', style: 'margin-bottom:14px', onclick: async () => { const u8 = await doc.save(), file = new File([u8], f.name.replace(/\.pdf$/i, '') + ' (fillable).pdf', {type: 'application/pdf'}); busy(false); const cat = await pickCategory(defaultCat()); if (!cat) return; busy('Uploading…'); try { const u = await sendOrQueue('uploadFile', {name: file.name, mime: 'application/pdf', category: cat, data: await bytesToB64(u8)}); busy(false); toast(u.queued ? 'Saved offline' : `Saved to Scaviar › ${cat}`); } catch (e) { busy(false); toast(e.message); } }}, 'Save blank fillable form') : null,
         rows.map(r => r.check ? h('label', {class: 'vtog', style: 'margin:0 0 12px'}, r.el, h('span', {}, r.label)) : h('label', {class: 'vf'}, h('span', {}, r.label), r.el)),
         h('label', {class: 'vtog'}, flat, h('span', {}, 'Lock the answers (flatten) so they can\'t be changed')),
         h('div', {style: 'display:flex;gap:10px'}, h('button', {class: 'btn o', style: 'flex:1', onclick: () => out('share')}, 'Share'), h('button', {class: 'btn p', style: 'flex:2', onclick: () => out('drive')}, 'Save to Drive'))));
@@ -4387,8 +4418,6 @@ function fillForm() {
           if (where === 'share') { busy(false); const file = new File([u8], name, {type: 'application/pdf'}); if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
           busy(false); const cat = await pickCategory(defaultCat()); if (!cat) return; busy('Uploading…'); const u = await sendOrQueue('uploadFile', {name, mime: 'application/pdf', category: cat, data: await bytesToB64(u8)}); busy(false); close(); toast(u.queued ? 'Saved offline' : `Saved to Scaviar › ${cat}`); } catch (e) { busy(false); toast(e.message); } }
     } catch (e) { busy(false); toast(/encrypt/i.test(e.message) ? 'This PDF is locked. Remove its password first.' : 'Couldn\'t read that PDF: ' + e.message, 3500); }
-  };
-  inp.click();
 }
 
 /* ===================== REDACT (permanent black-out, text underneath removed too) ===================== */
