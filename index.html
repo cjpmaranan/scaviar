@@ -4191,7 +4191,18 @@ function dPickImage(cb, cam) {
 async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one image per page.
   const D = DS.D; await dFonts();
   const imgs = []; for (const pg of D.pages) { for (const e of pg.els) if (e.t === 'image' && e.src) imgs.push(dImgP(e.src, e.look)); if (pg.bg.type === 'image' && pg.bg.src) imgs.push(dImgP(pg.bg.src, pg.bg.look)); } await Promise.all(imgs);
-  const k = fmt === 'pdf' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
+  const k = fmt === 'pdf' || fmt === 'print' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
+  if (fmt === 'print') { // print-ready PDF: 3 mm bleed (edges extended) + crop marks, like Canva's "PDF Print"
+    await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4', fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, bl = 8.5, mk = 18, pw = fw + (bl + mk) * 2, ph = fh + (bl + mk) * 2, o = pw > ph ? 'l' : 'p';
+    const doc = new jsPDF({unit: 'pt', format: [pw, ph], orientation: o});
+    cs.forEach((c, i) => { if (i) doc.addPage([pw, ph], o);
+      const ppt = c.width / fw, B = Math.round(bl * ppt), e = document.createElement('canvas'); e.width = c.width + B * 2; e.height = c.height + B * 2; const x = e.getContext('2d'); // extend the edges outward into the bleed
+      x.drawImage(c, B, B); x.drawImage(c, 0, 0, 1, c.height, 0, B, B, c.height); x.drawImage(c, c.width - 1, 0, 1, c.height, B + c.width, B, B, c.height); x.drawImage(e, 0, B, e.width, 1, 0, 0, e.width, B); x.drawImage(e, 0, B + c.height - 1, e.width, 1, 0, B + c.height, e.width, B);
+      doc.addImage(e.toDataURL('image/jpeg', .95), 'JPEG', mk, mk, fw + bl * 2, fh + bl * 2, undefined, 'FAST');
+      doc.setDrawColor(0); doc.setLineWidth(.4); const L = mk + bl, R = L + fw, T = L, Bt = L + fh, g = 3;
+      [[L, T], [R, T], [L, Bt], [R, Bt]].forEach(([xx, yy]) => { const sx = xx === L ? -1 : 1, sy = yy === T ? -1 : 1; doc.line(xx, yy + sy * (bl + g), xx, yy + sy * (bl + mk - 2)); doc.line(xx + sx * (bl + g), yy, xx + sx * (bl + mk - 2), yy); }); });
+    return [{blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: cs[0].width, H: cs[0].height}];
+  }
   if (fmt === 'pdf') {
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4';
     const fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, o = fw > fh ? 'l' : 'p';
@@ -4210,6 +4221,7 @@ async function dSave() {
     {label: `Save to Drive as PNG${many || ' (best for posts)'}`, icon: 'cloud', fn: () => res('png')},
     {label: `Save to Drive as PDF${n > 1 ? ` (${n} pages)` : ' (best for printing)'}`, icon: "doc", fn: () => res("pdf")},
     {label: `Save to Drive as JPG${many || ' (smaller file)'}`, icon: 'cloud', fn: () => res('jpg')},
+    {label: `Save to Drive as print-ready PDF (bleed + crop marks)`, icon: 'doc', fn: () => res('print')},
     {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
     {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
   if (!fmt) return;
