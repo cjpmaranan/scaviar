@@ -3022,7 +3022,7 @@ function receiptSheet() {
   const sum = h('b', {}), upd = () => { sum.textContent = '₱ ' + fmt(DOC.pages.reduce((a, p) => a + (+p.rc.total || 0), 0)); };
   const cards = DOC.pages.map((p, i) => {
     const r = p.rc, inp = (k, attrs) => h('input', Object.assign({value: r[k], oninput: e => { r[k] = attrs.type === 'number' ? +e.target.value : e.target.value; upd(); saveDraftSoon(); }}, attrs));
-    return h('div', {class:'rcard'}, h('img', {src: p.url || '', alt: '', onclick: () => p.url && window.open(p.url, '_blank')}),
+    return h('div', {class:'rcard'}, h('img', {src: p.url || '', alt: '', onclick: async () => imgView(URL.createObjectURL(p.proc || p.orig), r.store || 'Receipt')}),
       h('div', {class:'rfields'}, r.dup ? h('div', {style: 'background:#FFF4D6;color:#7A5A00;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;margin-bottom:6px'}, '⚠ ' + r.dup + ' — remove it if so', h('button', {class: 'btn sm o', style: 'margin-left:8px;height:28px', onclick: () => { DOC.pages.splice(DOC.pages.indexOf(p), 1); saveDraftSoon(); closeRc(); if (DOC.pages.length) receiptSheet(); else goHome(); }}, 'Remove')) : null,
         h('label', {}, h('span', {}, 'Store'), inp('store', {})),
         h('div', {class:'rrow'}, h('label', {}, h('span', {}, 'Date'), inp('date', {type:'date'})), h('label', {}, h('span', {}, 'Total ₱'), inp('total', {type:'number', step:'0.01', inputmode:'decimal'}))),
@@ -4515,6 +4515,27 @@ async function cmpPixels(A, B) { // boxes around places that differ (B scaled on
   const boxes = []; for (let i = 0; i < cs.size(); i++) { const r = cv.boundingRect(cs.get(i)); if (r.width * r.height > 60) boxes.push([r.x, r.y, r.width, r.height]); }
   [ma, mb, ga, gb, d, k, cs, hi].forEach(m => m.delete()); return {boxes, b2};
 }
+function imgView(src, title = '') { // full-screen viewer: pinch / double-tap to zoom, drag to move, tap ✕ or swipe down to close
+  const img = h('img', {src, alt: '', draggable: false, style: 'position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-select:none'});
+  const wrap = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);touch-action:none;overflow:hidden'}, img,
+    h('div', {style: 'position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;color:#fff;background:linear-gradient(rgba(0,0,0,.6),transparent)'}, h('b', {style: 'flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}, title), h('button', {class: 'ib', style: 'color:#fff', html: ic('close'), 'aria-label': 'Close', onclick: () => close()})));
+  let z = 1, tx = 0, ty = 0; const P = new Map(); let g = null, lastTap = 0;
+  const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${z}) translate(-50%,-50%)`; };
+  const clampT = () => { const r = img.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (z <= 1) { tx = 0; ty = 0; return; } const iw = img.offsetWidth * z, ih = img.offsetHeight * z, mx = Math.max(0, (iw - W) / 2), my = Math.max(0, (ih - H) / 2); tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty)); };
+  const zoomAt = (nz, cx, cy) => { nz = Math.max(1, Math.min(6, nz)); const ox = cx - innerWidth / 2, oy = cy - innerHeight / 2; tx = ox - (ox - tx) * nz / z; ty = oy - (oy - ty) * nz / z; z = nz; clampT(); apply(); };
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; wrap.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { const [a, b] = [...P.values()]; g = {k: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]), z, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2}; }
+    else { g = {k: 'pan', x: e.clientX, y: e.clientY, tx, ty, t: Date.now()}; const now = Date.now(); if (now - lastTap < 300) { img.style.transition = 'transform .22s'; z > 1 ? (z = 1, tx = ty = 0, apply()) : zoomAt(2.5, e.clientX, e.clientY); setTimeout(() => img.style.transition = '', 240); lastTap = 0; } else lastTap = now; } });
+  wrap.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]); if (!g) return;
+    if (g.k === 'pinch' && P.size === 2) { const [a, b] = [...P.values()]; zoomAt(g.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d, g.cx, g.cy); }
+    else if (g.k === 'pan') { tx = g.tx + e.clientX - g.x; ty = g.ty + e.clientY - g.y; if (z <= 1) { tx = 0; wrap.style.background = `rgba(0,0,0,${Math.max(.3, .94 - Math.abs(ty) / 600)})`; } else clampT(); apply(); } });
+  const up = e => { P.delete(e.pointerId); if (g && g.k === 'pan' && z <= 1) { if (Math.abs(ty) > 120) return close(); ty = 0; img.style.transition = 'transform .2s'; apply(); wrap.style.background = 'rgba(0,0,0,.94)'; setTimeout(() => img.style.transition = '', 220); } if (!P.size) g = null; else if (P.size === 1) { const [q] = [...P.values()]; g = {k: 'pan', x: q[0], y: q[1], tx, ty}; } };
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  wrap.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, {passive: false});
+  const key = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', key);
+  const close = () => { removeEventListener('keydown', key); wrap.remove(); };
+  apply(); document.body.append(wrap); return close;
+}
 function compareTool() {
   const pick = () => new Promise(res => { const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'application/pdf,.pdf,image/*'; inp.onchange = () => { const f = inp.files[0]; inp.value = ''; res(f || null); }; inp.click(); });
   menu('Compare two versions', [{label: 'Pick the OLD version first', icon: 'doc', fn: async () => { const a = await pick(); if (!a) return; await new Promise(r => menu('Now the NEW version', [{label: 'Pick the NEW version', icon: 'doc', fn: r}], r)); const b = await pick(); if (!b) return; compareRun(a, b); }}]);
@@ -4537,8 +4558,8 @@ function compareShow(A, B, res, diff, hasText) {
   if (hasText && (add || del)) { const t = h('div', {class: 'cmptext'}); let ctx = 0; diff.forEach((d, k) => { if (d[0] === '=') { const near = diff.slice(Math.max(0, k - 6), k + 7).some(x => x[0] !== '='); if (near) t.append(d[1] + ' '); else if (!ctx++) t.append(' … '); } else { ctx = 0; t.append(h(d[0] === '+' ? 'ins' : 'del', {}, d[1]), ' '); } }); body.append(h('details', {class: 'eshist', open: true}, h('summary', {}, 'Text changes'), t)); }
   const marked = [];
   res.forEach(r => { if (r.only) { body.append(h('div', {class: 'cmppg'}, h('b', {}, `Page ${r.i + 1}: only in the ${r.only} version`), h('img', {src: r.canvas.toDataURL('image/jpeg', .7), alt: ''}))); return; }
-    const mb = mark(r.b, r.boxes, 'rgb(217,99,76)'), ma = mark(r.a, r.boxes, 'rgb(62,116,214)'); marked.push(mb);
-    body.append(h('div', {class: 'cmppg'}, h('b', {}, `Page ${r.i + 1}: ${r.boxes.length ? r.boxes.length + ' change' + (r.boxes.length > 1 ? 's' : '') : 'same'}`), h('div', {class: 'cmp2'}, h('figure', {}, h('img', {src: ma.toDataURL('image/jpeg', .7), alt: 'Old'}), h('figcaption', {}, 'Old')), h('figure', {}, h('img', {src: mb.toDataURL('image/jpeg', .7), alt: 'New'}), h('figcaption', {}, 'New'))))); });
+    const mb = mark(r.b, r.boxes, 'rgb(217,99,76)'), ma = mark(r.a, r.boxes, 'rgb(62,116,214)'); marked.push(mb); ma._t = `Page ${r.i + 1} · old`; mb._t = `Page ${r.i + 1} · new`;
+    body.append(h('div', {class: 'cmppg'}, h('b', {}, `Page ${r.i + 1}: ${r.boxes.length ? r.boxes.length + ' change' + (r.boxes.length > 1 ? 's' : '') : 'same'}`), h('div', {class: 'cmp2'}, h('figure', {}, h('img', {src: ma.toDataURL('image/jpeg', .7), alt: 'Old', onclick: () => imgView(ma.toDataURL('image/jpeg', .92), ma._t)}), h('figcaption', {}, 'Old')), h('figure', {}, h('img', {src: mb.toDataURL('image/jpeg', .7), alt: 'New', onclick: () => imgView(mb.toDataURL('image/jpeg', .92), mb._t)}), h('figcaption', {}, 'New'))))); });
   body.append(h('button', {class: 'btn p full', onclick: async () => { busy('Making the report…'); try { await loadScript(LIBS.pdf); const doc = new window.jspdf.jsPDF({unit: 'pt', format: 'a4'}); doc.setFontSize(18); doc.text('Comparison report', 40, 60); doc.setFontSize(10); doc.text(pdfSafe(`${A.name}  ->  ${B.name}`), 40, 80); doc.text(pdfSafe(`${changed.length} page(s) changed${hasText ? `, ${add} words added, ${del} removed` : ''}. Changes are boxed in red.`), 40, 96);
     if (hasText && (add || del)) { let y = 124; doc.setFontSize(9); const lines = []; diff.forEach(d => { if (d[0] !== '=') lines.push(`${d[0] === '+' ? '+ added:' : '- removed:'} ${d[1]}`); }); for (const l of lines.slice(0, 400)) { if (y > 800) { doc.addPage(); y = 50; } doc.text(pdfSafe(l), 40, y); y += 13; } }
     for (const c of marked) { const s = Math.min(515 / c.width, 760 / c.height); doc.addPage(); doc.addImage(c.toDataURL('image/jpeg', .85), 'JPEG', 40, 40, c.width * s, c.height * s); }
