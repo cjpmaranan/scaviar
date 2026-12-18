@@ -4172,7 +4172,7 @@ function initDesign() {
 /* ===================== SEND FOR SIGNATURE (DocuSign-style), free on your own server ===================== */
 const ES = {pdf: null, pages: [], signers: [], fields: [], cur: 0, sel: null, name: ''};
 const SCOL = ['#B98A3C', '#3E74D6', '#2D9C83', '#D9634C', '#8E6BD8', '#C2458A', '#4C5059', '#3FA0B8', '#8A9A2E', '#D0892A'];
-const FTYPES = [['sig', 'Signature', 'sign', .30, .065], ['init', 'Initials', 'sign', .12, .05], ['date', 'Date signed', 'event', .22, .035], ['name', 'Full name', 'text', .30, .035], ['text', 'Text', 'text', .30, .035], ['check', 'Checkbox', 'check', .035, .025]];
+const FTYPES = [['sig', 'Signature', 'sign', .30, .065], ['init', 'Initials', 'sign', .12, .05], ['date', 'Date signed', 'event', .22, .035], ['name', 'Full name', 'text', .30, .035], ['text', 'Text', 'text', .30, .035], ['check', 'Checkbox', 'check', .035, .025], ['attach', 'Attachment', 'doc', .30, .035]];
 const appBase = () => location.origin + location.pathname.replace(/[^/]*$/, '');
 const apiParam = () => ST.api && ST.api !== SERVER_URL ? '&a=' + encodeURIComponent(ST.api) : '';
 async function bytesToB64(u8) { return blobToB64(new Blob([u8])); }
@@ -4311,6 +4311,7 @@ async function esDetail(id) {
   const close = sheet(e.name, h('div', {class: 'vdet'},
     e.signers.map((s, i) => h('div', {class: 'vfield'}, h('small', {}, `${i + 1}. ${s.name}${s.email ? '  ·  ' + s.email : ''}`), h('b', {}, s.status === 'signed' ? `Signed ${ESIGN_FMT(s.signedAt)}` : s.status === 'declined' && s.reason ? `Declined: “${s.reason}”` : ESTAT[s.status] || s.status),
       e.status !== 'completed' && e.status !== 'cancelled' && e.status !== 'declined' && s.status !== 'signed' ? h('div', {style: 'display:flex;gap:6px;margin-top:6px'}, h('button', {class: 'btn sm o', onclick: () => copyText(links[i].url)}, 'Copy link'), h('button', {class: 'btn sm o', onclick: () => navigator.share ? navigator.share({title: `Please sign: ${e.name}`, text: `Hi ${s.name}, please sign "${e.name}" here:`, url: links[i].url}).catch(() => {}) : copyText(links[i].url)}, 'Share link')) : null)),
+    (e.attachments || []).length ? h('div', {class: 'vfield'}, h('small', {}, 'Attachments from signers'), ...e.attachments.map(x => h('a', {href: x.url, target: '_blank', rel: 'noopener', style: 'display:flex;gap:8px;align-items:center;padding:8px 0;font-weight:600;color:inherit;text-decoration:none'}, h('span', {html: ic('doc')}), h('span', {style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, x.name), h('small', {style: 'color:var(--s)'}, x.by)))) : null,
     h('div', {class: 'vacts'},
       e.finalUrl ? h('button', {class: 'btn p sm', onclick: () => window.open(e.finalUrl, '_blank')}, 'Open signed copy') : null,
       e.status === 'signed' ? h('button', {class: 'btn p sm', onclick: () => { close(); esFinish(id); }}, 'Make the signed copy') : null,

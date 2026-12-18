@@ -521,11 +521,17 @@ function envSign_(req) {
       const f = mine[k], v = vals[f.id];
       if (f.req && (v == null || String(v).trim() === '' || v === false)) return { ok: false, error: 'Please fill in every box marked for you.' };
       if ((f.type === 'sig' || f.type === 'init') && v && (!/^data:image\/png;base64,/.test(v) || v.length > 400000)) return { ok: false, error: 'That signature couldn\'t be read. Please sign again.' };
+      if (f.type === 'attach' && v && (typeof v !== 'object' || !/^(image\/(png|jpeg|webp|heic)|application\/pdf)$/.test(v.mime || '') || !v.data || v.data.length > 14000000)) return { ok: false, error: 'Attach a photo or PDF up to 10 MB.' };
     }
     const at = Date.now();
+    env.attachments = env.attachments || [];
+    mine.forEach(function (f) { const v = vals[f.id]; if (f.type !== 'attach' || !v || typeof v !== 'object') return; // signer attachment: saved as its own file next to the document
+      const nm = String(v.name || 'attachment').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80), file = DriveApp.getFileById(env.pdfId).getParents().next().createFile(Utilities.newBlob(Utilities.base64Decode(v.data), v.mime, s.name + ' - ' + nm));
+      env.attachments.push({ name: nm, by: s.name, id: file.getId(), url: file.getUrl(), mime: v.mime, at: at }); vals[f.id] = 'Attached: ' + nm; });
     mine.forEach(function (f) { if (vals[f.id] != null) env.values[f.id] = { v: f.type === 'date' ? Utilities.formatDate(new Date(at), String(req.tz || 'Asia/Manila'), 'MMM d, yyyy') : vals[f.id], by: s.i, at: at }; });
     s.status = 'signed'; s.signedAt = at; s.agent = String(req.agent || '').slice(0, 200); s.tz = String(req.tz || '').slice(0, 60);
     env.events.push({ t: at, what: 'Signed', who: s.name });
+    (env.attachments || []).filter(function (x) { return x.at === at; }).forEach(function (x) { env.events.push({ t: at, what: 'Attached ' + x.name, who: s.name }); });
     const all = env.signers.every(function (x) { return x.status === 'signed'; });
     if (all) env.status = 'signed';
     else env.signers.forEach(function (x, i) { if (!x.invited && x.status !== 'signed' && envTurn_(env, i)) { x.invited = true; if (x.status === 'waiting') x.status = 'sent'; envInvite_(env, x); env.events.push({ t: at, what: 'Sent to the next signer', who: x.name }); } });
@@ -554,7 +560,7 @@ function envFinal_(req, owner) { // stores the finished, signed PDF (built in th
     const att = [file.getBlob()];
     const lines = ['Everyone has signed "' + esc_(env.name) + '". The signed copy is attached.'];
     env.signers.forEach(function (x) { mail_(x.email, '"' + env.name + '" is signed', mailBox_('All signed', lines, 'Open the signed copy', signerLink_(env, x)), att); });
-    if (env.senderEmail) mail_(env.senderEmail, '"' + env.name + '" is signed', mailBox_('All signed', lines.concat(['It is saved in your Drive › Scaviar › Signed.']), 'Open in Drive', file.getUrl()), att);
+    if (env.senderEmail) mail_(env.senderEmail, '"' + env.name + '" is signed', mailBox_('All signed', lines.concat(['It is saved in your Drive › Scaviar › Signed.']).concat((env.attachments || []).map(function (x) { return 'Attachment from ' + esc_(x.by) + ': <a href="' + x.url + '">' + esc_(x.name) + '</a>'; })), 'Open in Drive', file.getUrl()), att);
     return { ok: true, finalId: env.finalId, url: file.getUrl() };
   } finally { lock.releaseLock(); }
 }
@@ -586,6 +592,7 @@ function envOwner_(req) { // full details for the sender, incl. each person's li
   pub.links = env.signers.map(function (s) { return { name: s.name, email: s.email, url: signerLink_(env, s), status: s.status }; });
   if (req.pdf) pub.pdf = Utilities.base64Encode(DriveApp.getFileById(env.pdfId).getBlob().getBytes());
   if (env.finalId) { try { pub.finalUrl = DriveApp.getFileById(env.finalId).getUrl(); } catch (e) {} }
+  pub.attachments = (env.attachments || []).map(function (x) { return { name: x.name, by: x.by, url: x.url, at: x.at }; });
   return { ok: true, env: pub };
 }
 

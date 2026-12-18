@@ -75,7 +75,7 @@ async function api(action, data) {
   const j = await r.json(); if (!j.ok) throw new Error(j.message || j.error || 'Something went wrong'); return j;
 }
 const S = {vals: {}, sig: null, init: null};
-const LBL = {sig: 'Sign here', init: 'Initials', date: 'Date', name: 'Full name', text: 'Text', check: 'Tick'};
+const LBL = {sig: 'Sign here', init: 'Initials', date: 'Date', name: 'Full name', text: 'Text', check: 'Tick', attach: 'Attach a file'};
 const NETRX = /failed to fetch|networkerror|load failed|network request failed/i;
 const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'currentColor'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
 function errBox(title, text, net) { const m = h('div', {class: 'medal'}); m.append(svgI(net ? 'M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z' : 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z')); const b = h('button', {class: 'retry', onclick: () => location.reload()}, 'Try again'); return h('div', {class: 'center'}, m, h('h2', {}, title), h('p', {style: 'color:var(--ink2);max-width:340px'}, text), net ? b : ''); }
@@ -123,7 +123,7 @@ async function render() {
     footer();
   }
 }
-function refresh() { document.querySelectorAll('.fld.mine').forEach(el => { const f = S.env.fields.find(x => x.id === el.dataset.f), v = S.vals[f.id]; el.innerHTML = ''; el.classList.toggle('done', !!v); if (v && (f.type === 'sig' || f.type === 'init')) el.append(h('img', {src: v, alt: ''})); else if (v && f.type === 'check') el.append(h('span', {class: 'tv', style: 'font-size:16px'}, '✕')); else if (v) el.append(h('span', {class: 'tv'}, v)); else el.append((f.label || LBL[f.type]) + (f.type === 'date' ? ' (today)' : '')); }); footer(); }
+function refresh() { document.querySelectorAll('.fld.mine').forEach(el => { const f = S.env.fields.find(x => x.id === el.dataset.f), v = S.vals[f.id]; el.innerHTML = ''; el.classList.toggle('done', !!v); if (v && (f.type === 'sig' || f.type === 'init')) el.append(h('img', {src: v, alt: ''})); else if (v && f.type === 'check') el.append(h('span', {class: 'tv', style: 'font-size:16px'}, '✕')); else if (v && f.type === 'attach') el.append(h('span', {class: 'tv'}, '📎 ' + v.name)); else if (v) el.append(h('span', {class: 'tv'}, v)); else el.append((f.label || LBL[f.type]) + (f.type === 'date' ? ' (today)' : '')); }); footer(); }
 function left() { return S.env.fields.filter(f => f.s === S.me && f.req && !S.vals[f.id]); }
 function footer() {
   let f = $('.foot'); if (!f) { f = h('div', {class: 'foot'}); document.body.append(f); }
@@ -138,6 +138,9 @@ function fill(f) {
   if (f.type === 'sig' || f.type === 'init') return pad(f);
   if (f.type === 'check') { S.vals[f.id] = S.vals[f.id] ? '' : 'yes'; return refresh(); }
   if (f.type === 'date') return;
+  if (f.type === 'attach') { const inp = h('input', {type: 'file', accept: 'image/*,application/pdf'}); inp.onchange = () => { const file = inp.files[0]; if (!file) return; // signer attachment (ID, proof of payment…)
+      if (file.size > 10 * 1024 * 1024) return alert('That file is over 10 MB. Please pick a smaller one.');
+      const rd = new FileReader(); rd.onload = () => { S.vals[f.id] = {name: file.name, mime: file.type || 'application/pdf', data: String(rd.result).split(',')[1]}; refresh(); }; rd.readAsDataURL(file); }; inp.click(); return; }
   const v = prompt(f.label || LBL[f.type], S.vals[f.id] || ''); if (v != null) { S.vals[f.id] = v.trim(); refresh(); }
 }
 function pad(f) {
