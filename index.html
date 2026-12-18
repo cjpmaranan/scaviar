@@ -6285,6 +6285,10 @@ function openExport(pre = {}) {
   const pw = h('input', {type:'password', placeholder: pre.lock ? 'Set a password to lock the PDF' : 'Optional — locks the PDF', autocomplete:'new-password'});
   const tsTog = h('input', {type:'checkbox', checked: !!pre.ts});
   const pnTog = h('input', {type:'checkbox', checked: !!pre.pn});
+  const PNF = [['n', '1'], ['nt', '1 / 5'], ['pnt', 'Page 1 of 5']], PNP = [['bl', '↙ Left'], ['bc', '↓ Centre'], ['br', '↘ Right'], ['tr', '↗ Top']];
+  const pnSeg = (list, key, def) => { const w = h('div', {class: 'seg', style: 'margin-bottom:8px'}); if (!ST[key]) ST[key] = def; list.forEach(([k, l]) => w.append(h('button', {type: 'button', class: ST[key] === k ? 'on' : '', onclick: e => { ST[key] = k; w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); }}, l))); return w; };
+  const pnBox = h('div', {style: pre.pn ? '' : 'display:none'}, pnSeg(PNF, 'pnFmt', 'nt'), pnSeg(PNP, 'pnPos', 'bc'));
+  pnTog.addEventListener('change', () => pnBox.style.display = pnTog.checked ? '' : 'none');
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
     h('div', {class:'lbl'}, 'Quality'), qSel,
@@ -6300,7 +6304,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, lock: !!pre.lock};
+    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -6311,10 +6315,24 @@ function openExport(pre = {}) {
     h('div', {class:'lbl'}, 'Save as'), chips, pdfBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Watermark'), h('label', {class:'tog'}, wmTog, h('span'))), wmBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Date & time stamp'), h('label', {class:'tog'}, tsTog, h('span'))),
-    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Page numbers (PDF)'), h('label', {class:'tog'}, pnTog, h('span'))),
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Page numbers (PDF)'), h('label', {class:'tog'}, pnTog, h('span'))), pnBox,
     h('div', {style:'display:flex;gap:10px;margin-top:8px'},
       h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
       h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
+  { // a single-purpose tool (page numbers, watermark, stamp, password): its own options come first, right under the summary
+    const top = [], at = body.querySelector('.sumrow');
+    if (pre.pn) top.push(pnTog.closest('.row'), pnBox); if (pre.wm) top.push(wmTog.closest('.row'), wmBox); if (pre.ts) top.push(tsTog.closest('.row'));
+    if (pre.lock && pw.closest('label')) top.push(pw.closest('label'));
+    if (top.length && at) { const box = h('div', {style: 'background:var(--card2,#F6F4EE);border-radius:16px;padding:10px 12px 4px;margin:0 0 14px'}); top.forEach(e => e && box.append(e)); at.after(box);
+      if ((pre.pn || pre.wm || pre.ts) && DOC.pages[0]) { // live preview of page 1 with the stamp on it
+        const pv = h('canvas', {style: 'display:block;margin:6px auto 10px;height:210px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff'}); box.append(pv); let base = null;
+        const draw = () => { if (!base) return; const W = base.width, H = base.height, x = pv.getContext('2d'); pv.width = W; pv.height = H; x.drawImage(base, 0, 0);
+          if (wmTog.checked && wmText.value.trim()) { const t = wmText.value.trim(), fs = W / 16; x.save(); x.globalAlpha = wmOp.value / 100; x.fillStyle = '#6B7075'; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; const tw = x.measureText(t).width + fs * 2.5; x.translate(W / 2, H / 2); x.rotate(-30 * Math.PI / 180); let row = 0; for (let yy = -H; yy < H; yy += fs * 4, row++) for (let xx = -W * 1.2; xx < W * 1.2; xx += tw) x.fillText(t, xx + (row % 2 ? tw / 2 : 0) - tw / 2, yy); x.restore(); }
+          if (pnTog.checked) { const fs = Math.max(9, Math.min(W, H) / 60) * W / 595, m = fs * 2, pos = ST.pnPos || 'bc', t = pnText({pnFmt: ST.pnFmt}, 0, DOC.pages.length); x.fillStyle = '#666'; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; x.textAlign = pos === 'bl' ? 'left' : pos === 'bc' ? 'center' : 'right'; x.fillText(t, pos === 'bl' ? m : pos === 'bc' ? W / 2 : W - m, pos === 'tr' ? m + fs : H - m * .6); }
+          if (tsTog.checked) { const t = stampText(), fs = W / 45; x.font = `700 ${fs}px Helvetica,Arial,sans-serif`; const tw = x.measureText(t).width; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(W - fs * .9 - tw - fs * .4, H - fs * .9 - fs * 1.1, tw + fs * .8, fs * 1.4); x.fillStyle = '#BF3829'; x.textAlign = 'left'; x.fillText(t, W - fs * .9 - tw, H - fs * .9); } };
+        blobToCanvas(DOC.pages[0].proc || DOC.pages[0].orig, 700).then(c => { base = c; draw(); });
+        [wmText, wmOp, wmTog, pnTog, tsTog].forEach(e => { e.addEventListener('input', draw); e.addEventListener('change', draw); }); box.addEventListener('click', () => setTimeout(draw, 0)); } }
+  }
   const close = sheet(pre.title || 'Save document', body);
   if (pre.lock) setTimeout(() => pw.focus(), 350);
 }
@@ -6507,6 +6525,7 @@ async function buildPDFKeep(pages, o, Q, onP) { // original pages copied as they
   if (o.password) out.encrypt({userPassword: o.password, ownerPassword: o.password, permissions: {printing: 'highResolution', copying: true, modifying: true, annotating: true, fillingForms: true}}); // AES-256
   return new Blob([await out.save({useObjectStreams: true})], {type: 'application/pdf'});
 }
+function pnText(o, i, n) { const f = o.pnFmt || 'nt'; return f === 'n' ? `${i + 1}` : f === 'pnt' ? `Page ${i + 1} of ${n}` : `${i + 1} / ${n}`; }
 async function stampPdf(doc, o) { // watermark, page numbers and date stamp as real text on every page (the page underneath stays as it is)
   const {StandardFonts, rgb, degrees} = window.PDFLib, fB = await doc.embedFont(StandardFonts.HelveticaBold), pages = doc.getPages(), n = pages.length, wmT = o.wm ? pdfSafe(o.wmText || '') : '', tsT = o.ts ? pdfSafe(o.tsText || stampText()) : '';
   if (o.wm && wmT) fB.widthOfTextAtSize(wmT, 10); // throws if a letter can't be drawn → caller falls back to the picture PDF
@@ -6517,7 +6536,7 @@ async function stampPdf(doc, o) { // watermark, page numbers and date stamp as r
     if (o.wm && wmT) { const fs = W / 16, tw = fB.widthOfTextAtSize(wmT, fs) + fs * 2.5, step = fs * 4, R = Math.hypot(W, H) / 2 + tw, th = 30 * Math.PI / 180, cx = W / 2, cy = H / 2; let row = 0;
       for (let yy = -R; yy < R; yy += step, row++) for (let xx = -R; xx < R; xx += tw) { const lx = xx + (row % 2 ? tw / 2 : 0) - fB.widthOfTextAtSize(wmT, fs) / 2, ly = yy - fs * .35; // same tiled diagonal look as before
         const u = cx + lx * Math.cos(th) - ly * Math.sin(th), v = cy + lx * Math.sin(th) + ly * Math.cos(th); if (u < -tw || u > W + tw || v < -tw || v > H + tw) continue; text(wmT, u, v, fs, rgb(.42, .44, .46), 30, o.wmOp || .15); } }
-    if (o.pn) { const t = `${i + 1} / ${n}`, fs = 9; text(t, W / 2 - fB.widthOfTextAtSize(t, fs) / 2, 10, fs, rgb(.43, .43, .43)); }
+    if (o.pn) { const t = pnText(o, i, n), fs = Math.max(9, Math.min(W, H) / 60), tw = fB.widthOfTextAtSize(t, fs), m = fs * 2, pos = o.pnPos || 'bc'; text(t, pos === 'bl' ? m : pos === 'bc' ? W / 2 - tw / 2 : W - m - tw, pos === 'tr' ? H - m - fs * .4 : m * .6, fs, rgb(.4, .4, .4)); }
     if (o.ts && tsT) { const fs = Math.max(8, W / 45), tw = fB.widthOfTextAtSize(tsT, fs), pad = fs * .9, bx = W - pad - tw - fs * .4, by = pad - fs * .3;
       const [x0, y0] = P(bx, by); pg.drawRectangle({x: x0, y: y0, width: tw + fs * .8, height: fs * 1.4, color: rgb(1, 1, 1), opacity: .85, rotate: degrees(a)}); text(tsT, W - pad - tw, pad + fs * .1, fs, rgb(.75, .22, .17)); }
   });
@@ -6581,7 +6600,7 @@ async function buildPDF(pages, o, Q, onP) {
     } else doc.addPage([pw, ph], orient);
     if (p.filter === 'bw' && (o.quality === 'best' || o.quality === 'high')) doc.addImage(c.toDataURL('image/png'), 'PNG', dx, dy, dw, dh, undefined, 'FAST'); // lossless: no smudges around letters
     else doc.addImage(c.toDataURL('image/jpeg', Q.q), 'JPEG', dx, dy, dw, dh, undefined, 'NONE');
-    if (o.pn) { doc.setFontSize(9); doc.setTextColor(110); doc.text(`${i + 1} / ${pages.length}`, pw / 2, ph - 10, {align: 'center'}); doc.setTextColor(0); }
+    if (o.pn) { const fs = Math.max(9, Math.min(pw, ph) / 60), m = fs * 2, pos = o.pnPos || 'bc'; doc.setFontSize(fs); doc.setTextColor(102); doc.text(pnText(o, i, pages.length), pos === 'bl' ? m : pos === 'bc' ? pw / 2 : pw - m, pos === 'tr' ? m + fs * .4 : ph - m * .6, {align: pos === 'bl' ? 'left' : pos === 'bc' ? 'center' : 'right'}); doc.setTextColor(0); }
     if (o.searchable && p.ocr && p.ocr.words) {
       const k = dw / p.ocr.w;
       for (const w of p.ocr.words) {
