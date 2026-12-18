@@ -4179,7 +4179,11 @@ async function bytesToB64(u8) { return blobToB64(new Blob([u8])); }
 function esignStart() {
   const fromPdf = () => { const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'application/pdf,.pdf'; inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening PDF…'); try { await esignLoad(new Uint8Array(await f.arrayBuffer()), f.name.replace(/\.pdf$/i, '')); } catch (e) { toast(/password/i.test(e.message || e.name) ? 'This PDF is locked. Remove the password first (PDF Tools › Remove Password).' : 'Couldn\'t open that PDF'); } busy(false); }; inp.click(); };
   const fromScan = async () => { busy('Making the PDF…'); try { for (const p of DOC.pages) if (!p.proc) await renderPage(p); const b = await buildPDF(DOC.pages, {pageSize: 'auto', quality: 'high'}, QUAL.high); await esignLoad(new Uint8Array(await b.arrayBuffer()), DOC.name || autoName()); } catch (e) { toast(e.message); } busy(false); };
+  const useTpl = async () => { const T = (await DB.get('esTemplates').catch(() => null)) || []; if (!T.length) return toast('No templates yet — tick "Save as a template" when you send one');
+    menu('Use a template', T.map(t => ({label: `${t.name} · ${t.roles.length} signer${t.roles.length > 1 ? 's' : ''}`, icon: 'doc', fn: async () => { busy('Opening template…'); try { ES.signers = t.roles.map(r => ({name: r.name, email: r.email || ''})); await esignLoad(new Uint8Array(t.pdf), t.name); ES.fields = t.fields.map(f => Object.assign({}, f)); esRender(); busy(false); toast('Boxes are placed. Tap each person to set who signs, then Next', 3200); } catch (e) { busy(false); toast(e.message); } }}))
+      .concat([{label: 'Delete a template…', icon: 'trash', fn: () => menu('Delete which template?', T.map((t, i) => ({label: t.name, icon: 'trash', fn: async () => { T.splice(i, 1); await DB.set('esTemplates', T); toast('Template deleted'); }})))}])); };
   menu('Document to send', [
+    {label: 'Use a saved template', icon: 'star', fn: useTpl},
     DOC.pages.length ? {label: `Current scan (${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''})`, icon: 'doc', fn: fromScan} : null,
     {label: 'Choose a PDF file', icon: 'doc', fn: fromPdf},
     {label: 'Scan the pages now', icon: 'scan', fn: () => freshDoc(() => { CONVERT_AFTER = fromScan; startScan('doc'); })},
@@ -4248,12 +4252,27 @@ async function esNext() {
   if (miss) { toast(`Add a Signature box for ${miss.name}`); return; }
   const nm = h('input', {value: ES.name}), msg = h('textarea', {rows: 3, placeholder: 'Message to the signers (optional)'});
   const ord = h('input', {type: 'checkbox'}), me = h('input', {value: ST.myName || (AUTH && AUTH.username ? AUTH.username.replace(/^\w/, c => c.toUpperCase()) : ''), placeholder: 'Your name, shown to signers'}), mail = h('input', {type: 'email', value: ST.myEmail || '', placeholder: 'Your email, to get the signed copy (optional)', autocapitalize: 'off'});
+  const tplTog = h('input', {type: 'checkbox'}), bulkTog = h('input', {type: 'checkbox'}), bulkIn = h('textarea', {rows: 5, placeholder: 'One person per line: name, email\nAna Reyes, ana@email.com\nJuan Dela Cruz, juan@email.com'});
+  const bulkBox = h('label', {class: 'vf', style: 'display:none'}, h('span', {}, 'People (paste from Excel or type)'), bulkIn); bulkTog.onchange = () => bulkBox.style.display = bulkTog.checked ? '' : 'none';
   const close = sheet('Send for signature', h('div', {class: 'vform', style: 'padding:0'},
     h('label', {class: 'vf'}, h('span', {}, 'Document name'), nm), h('label', {class: 'vf'}, h('span', {}, 'Message'), msg),
     ES.signers.length > 1 ? h('label', {class: 'vtog'}, ord, h('span', {}, `Sign in order (${ES.signers.map(s => s.name).join(' → ')})`)) : null,
     h('label', {class: 'vf'}, h('span', {}, 'From'), me), h('label', {class: 'vf'}, h('span', {}, 'Your email'), mail),
+    h('label', {class: 'vtog'}, tplTog, h('span', {}, 'Save as a template (same boxes, reuse any time)')),
+    ES.signers.length === 1 ? h('label', {class: 'vtog'}, bulkTog, h('span', {}, 'Bulk send: everyone gets their own copy to sign')) : null, bulkBox,
     h('button', {class: 'btn p full', onclick: async () => {
+      const list = bulkTog.checked ? bulkIn.value.split(/\n+/).map(l => l.split(/[,;\t]+/).map(x => x.trim())).filter(r => r[0]).map(([name, email]) => ({name, email: /@/.test(email || '') ? email : ''})) : [];
+      if (bulkTog.checked && !list.length) return toast('Add one person per line: name, email');
       ST.myName = me.value.trim(); ST.myEmail = mail.value.trim(); saveST(); ES.name = nm.value.trim() || ES.name; close(); busy('Sending…');
+      if (tplTog.checked) { try { const T = (await DB.get('esTemplates').catch(() => null)) || []; T.unshift({id: Date.now(), name: ES.name, pdf: ES.pdf, fields: ES.fields.map(f => Object.assign({}, f)), roles: ES.signers.map(s => ({name: s.name}))}); await DB.set('esTemplates', T.slice(0, 20)); } catch (e) {} }
+      if (list.length) { // DocuSign Bulk Send: one separate request per person, same document and boxes
+        const links = []; let emailed = 0;
+        try { for (const [i, pr] of list.entries()) { busy(`Sending ${i + 1} of ${list.length}…`, (i + 1) / list.length);
+            const r = await api('envCreate', {name: `${ES.name} — ${pr.name}`, pdf: await bytesToB64(ES.pdf), pages: ES.pages.length, signers: [pr], fields: ES.fields.map(({id, s, page, x, y, w, h: hh, type, req}) => ({id, s: 0, page, x, y, w, h: hh, type, req})), order: false, message: msg.value.trim(), sender: ST.myName, senderEmail: ST.myEmail});
+            emailed += r.emailed || 0; links.push(...r.links.map(l => Object.assign(l, {url: l.url + apiParam()}))); }
+          busy(false); goHome(); esLinks(`${ES.name} (bulk, ${list.length} people)`, links, emailed);
+        } catch (e) { busy(false); toast(`Sent ${links.length} of ${list.length}. ${e.message}`, 4000); if (links.length) esLinks(ES.name, links, emailed); }
+        return; }
       try {
         const r = await api('envCreate', {name: ES.name, pdf: await bytesToB64(ES.pdf), pages: ES.pages.length, signers: ES.signers, fields: ES.fields.map(({id, s, page, x, y, w, h: hh, type, req}) => ({id, s, page, x, y, w, h: hh, type, req})), order: ord.checked, message: msg.value.trim(), sender: ST.myName, senderEmail: ST.myEmail});
         busy(false); goHome(); esLinks(ES.name, r.links.map(l => Object.assign(l, {url: l.url + apiParam()})), r.emailed);
