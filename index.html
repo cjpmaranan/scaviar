@@ -5002,7 +5002,7 @@ function renderTools() {
     ['PDF', [
       ['Open PDF', 'open', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
       ['Merge PDFs', 'merge', 'Combine several PDFs into one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => toast('Tap Save to combine everything into one PDF', 2600)}))],
-      ['Split PDF', 'split', 'One file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true})}))],
+      ['Split PDF', 'split', 'One file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true, title: 'Split PDF'})}))],
       ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
       ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
       ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, quality: 'small', compress: true})}))],
@@ -6281,6 +6281,12 @@ function openExport(pre = {}) {
   const sizeSel = seg([['auto','Auto'],['a4','A4'],['letter','Letter'],['legal','Legal']], ST.pageSize);
   const qSel = seg(Object.entries(QUAL).map(([k, v]) => [k, v.label]), pre.quality || ST.quality);
   const splitTog = h('input', {type:'checkbox', checked: !!pre.split});
+  let splitMode = 'each'; const splitN = h('input', {type: 'number', min: 1, value: 2, inputmode: 'numeric', style: 'width:70px'}), splitR = h('input', {placeholder: `e.g. 1-3, 4-${Math.max(4, DOC.pages.length)}`, autocapitalize: 'off'});
+  const splitSeg = h('div', {class: 'seg', style: 'margin:4px 0 8px'}), splitExtra = h('div', {});
+  const splitDraw = () => { splitExtra.innerHTML = ''; if (splitMode === 'every') splitExtra.append(h('label', {class: 'field', style: 'display:flex;align-items:center;gap:10px'}, h('span', {style: 'margin:0'}, 'Pages in each file'), splitN));
+    if (splitMode === 'ranges') splitExtra.append(h('label', {class: 'field'}, h('span', {}, 'Page ranges, one file each'), splitR)); };
+  [['each', 'Every page'], ['every', 'Every N pages'], ['ranges', 'Custom ranges']].forEach(([k, l]) => splitSeg.append(h('button', {type: 'button', class: k === splitMode ? 'on' : '', onclick: e => { splitMode = k; splitSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); splitDraw(); }}, l)));
+  const splitBox = h('div', {style: pre.split ? '' : 'display:none'}, splitSeg, splitExtra); splitTog.addEventListener('change', () => splitBox.style.display = splitTog.checked ? '' : 'none');
   const srch = h('input', {type:'checkbox', checked: ST.searchable});
   const pw = h('input', {type:'password', placeholder: pre.lock ? 'Set a password to lock the PDF' : 'Optional — locks the PDF', autocomplete:'new-password'});
   const tsTog = h('input', {type:'checkbox', checked: !!pre.ts});
@@ -6292,7 +6298,7 @@ function openExport(pre = {}) {
   const pdfBox = h('div', {style: F.pdf ? '' : 'display:none'},
     h('div', {class:'lbl'}, 'Page size'), sizeSel,
     h('div', {class:'lbl'}, 'Quality'), qSel,
-    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'One PDF per page (split)'), h('label', {class:'tog'}, splitTog, h('span'))),
+    h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Split into several PDFs'), h('label', {class:'tog'}, splitTog, h('span'))), splitBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Searchable PDF (copy/search text)'), h('label', {class:'tog'}, srch, h('span'))),
     h('label', {class:'field'}, h('span', {}, 'PDF password'), pw));
   const wmTog = h('input', {type:'checkbox', checked: wmOn});
@@ -6304,7 +6310,7 @@ function openExport(pre = {}) {
     ST.pageSize = sizeSel.val(); ST.quality = qSel.val(); ST.searchable = srch.checked; ST.wmText = wmText.value.trim(); ST.wmOp = wmOp.value / 100; ST.wmOnLast = wmTog.checked; ST.lastCat = cat; saveST();
     if (!pre.F) localStorage.setItem('ms_fmt', JSON.stringify(F));
     DOC.name = cleanName(nameIn.value); DOC.category = cat; saveDraftSoon();
-    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', lock: !!pre.lock};
+    return {compress: !!pre.compress, flatten: !!pre.flatten, F: Object.assign({}, F), name: DOC.name, cat, pageSize: ST.pageSize, quality: ST.quality, searchable: ST.searchable, split: splitTog.checked, splitMode, splitN: Math.max(1, +splitN.value || 1), splitR: splitR.value, password: pw.value, wm: wmTog.checked && !!ST.wmText, wmText: ST.wmText, wmOp: ST.wmOp, ts: tsTog.checked, tsText: stampText(), pn: pnTog.checked, pnFmt: ST.pnFmt || 'nt', pnPos: ST.pnPos || 'bc', lock: !!pre.lock};
   };
   const n = DOC.pages.length;
   const body = h('div', {},
@@ -6321,6 +6327,7 @@ function openExport(pre = {}) {
       h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
   { // a single-purpose tool (page numbers, watermark, stamp, password): its own options come first, right under the summary
     const top = [], at = body.querySelector('.sumrow');
+    if (pre.split) top.push(splitTog.closest('.row'), splitBox);
     if (pre.pn) top.push(pnTog.closest('.row'), pnBox); if (pre.wm) top.push(wmTog.closest('.row'), wmBox); if (pre.ts) top.push(tsTog.closest('.row'));
     if (pre.lock && pw.closest('label')) top.push(pw.closest('label'));
     if (top.length && at) { const box = h('div', {style: 'background:var(--card2,#F6F4EE);border-radius:16px;padding:10px 12px 4px;margin:0 0 14px'}); top.forEach(e => e && box.append(e)); at.after(box);
@@ -6336,6 +6343,11 @@ function openExport(pre = {}) {
   const close = sheet(pre.title || 'Save document', body);
   if (pre.lock) setTimeout(() => pw.focus(), 350);
 }
+function splitGroups(o, n) { // which pages go in each file: every page, every N pages, or ranges like "1-3, 5, 7-9"
+  if (o.splitMode === 'every') { const k = Math.max(1, o.splitN || 1), g = []; for (let i = 0; i < n; i += k) g.push(Array.from({length: Math.min(k, n - i)}, (_, j) => i + j)); return g; }
+  if (o.splitMode === 'ranges') return String(o.splitR || '').split(/[,;]+/).map(t => t.trim()).filter(Boolean).map(t => { const m = t.match(/^(\d+)\s*(?:[-–to]+\s*(\d+|end))?$/i); if (!m) return []; const a = Math.max(1, +m[1]), b = m[2] ? (/end/i.test(m[2]) ? n : +m[2]) : a; const g = []; for (let i = Math.min(a, b); i <= Math.min(n, Math.max(a, b)); i++) g.push(i - 1); return g; }).filter(g => g.length);
+  return Array.from({length: n}, (_, i) => [i]);
+}
 async function buildOutputs(o) {
   const pages = DOC.pages, n = pages.length, Q = QUAL[o.quality] || QUAL.high, outs = [];
   for (const p of pages) if (!p.proc) await renderPage(p);
@@ -6345,7 +6357,8 @@ async function buildOutputs(o) {
     catch (e) { toast('Text reading skipped: ' + e.message, 3500); }
   }
   const text = joinText();
-  if (o.F.pdf && o.split && n > 1) { for (const [i, p] of pages.entries()) { busy(`Making PDF ${i + 1}/${n}…`, (i + 1) / n); outs.push({blob: await buildPDF([p], o, Q), name: `${o.name} - p${i + 1}.pdf`, mime: 'application/pdf'}); } }
+  if (o.F.pdf && o.split && n > 1) { const groups = splitGroups(o, n); if (!groups.length) throw new Error('Those page ranges don\'t match any pages');
+    for (const [k, g] of groups.entries()) { busy(`Making PDF ${k + 1}/${groups.length}…`, (k + 1) / groups.length); const a = g[0] + 1, b = g[g.length - 1] + 1; outs.push({blob: await buildPDF(g.map(i => pages[i]), o, Q), name: `${o.name} - ${a === b ? 'p' + a : 'p' + a + '-' + b}.pdf`, mime: 'application/pdf'}); } }
   else if (o.F.pdf) { busy('Making PDF…', 0); outs.push({blob: await buildPDF(pages, o, Q, pr => busy('Making PDF…', pr)), name: o.name + '.pdf', mime: 'application/pdf'}); }
   if (o.F.jpg) for (const [i, p] of pages.entries()) { busy(`Making images ${i + 1}/${n}…`, (i + 1) / n); const c = await finalCanvas(p, Q.max, o); outs.push({blob: await canvasToBlob(c, 'image/jpeg', Q.q), name: o.name + (n > 1 ? ` - p${i + 1}` : '') + '.jpg', mime: 'image/jpeg'}); }
   if (o.F.long) { busy('Making long image…'); outs.push({blob: await longImage(pages, o, Q), name: o.name + ' - long.jpg', mime: 'image/jpeg'}); }
