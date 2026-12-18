@@ -2970,7 +2970,7 @@ function pickCategory(current) {
 const defaultCat = () => DOC.category || ST.lastCat || (CATS.find(c => c.name === 'Personal') ? 'Personal' : (CATS[0] && CATS[0].name) || 'Personal');
 
 /* ================= tools ================= */
-function collageMenu() { menu('Collage', [{label: '2 per page (top & bottom)', icon: 'apps', fn: () => makeCollage(2)}, {label: '4 per page (2 × 2 grid)', icon: 'apps', fn: () => makeCollage(4)}]); }
+function collageMenu() { menu('Collage', [{label: '2 per page (top & bottom)', icon: 'apps', fn: () => makeCollage(2)}, {label: '4 per page (2 × 2 grid)', icon: 'apps', fn: () => makeCollage(4)}, {label: '6 per page (2 × 3 grid)', icon: 'apps', fn: () => makeCollage(6)}, {label: '9 per page (3 × 3 grid)', icon: 'apps', fn: () => makeCollage(9)}]); }
 /* ===== Receipts → Excel: read store, date and total from each receipt, check them, save a sheet ===== */
 const RCATS = ['Food & drinks', 'Groceries', 'Transport & fuel', 'Utilities & bills', 'Office & supplies', 'Health', 'Shopping', 'Other'];
 const MONTHS = {jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12};
@@ -5038,7 +5038,7 @@ function renderTools() {
       ['Timestamp', 'clock', 'Add the date and time', () => convertMenu('ts')],
       ['Erase Marks', 'eraser', 'Remove pen and highlighter', () => convertMenu('nomarks')],
       ['Smart Erase', 'magic', 'Brush away anything', () => DOC.pages.length ? (openEditor(0), setTimeout(() => openMark(DOC.pages[0], 'erase'), 300)) : convertMenu('erase')],
-      ['Collage', 'collage', '2 or 4 pages on one page', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
+      ['Collage', 'collage', '2, 4, 6 or 9 pages on one sheet', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
     ['Create', [
       ['Create Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
       ['Templates', 'palette', `${DTEMPLATES.length} ready-made designs`, () => designHome()],
@@ -5558,7 +5558,7 @@ async function makeCollage(per) {
   try {
     const src = [];
     for (const [i, p] of DOC.pages.entries()) { if (!p.proc) await renderPage(p); src.push(await finalCanvas(p, 2400, {})); busy('Making collage…', (i + 1) / n * .5); }
-    const W = 2480, H = 3508, m = 120, gap = 80, cols = per === 4 ? 2 : 1, rows = 2;
+    const W = 2480, H = 3508, m = 120, gap = per > 4 ? 56 : 80, cols = per === 9 ? 3 : per >= 4 ? 2 : 1, rows = per === 2 ? 2 : per === 4 ? 2 : 3;
     const cw = (W - 2 * m - (cols - 1) * gap) / cols, chh = (H - 2 * m - (rows - 1) * gap) / rows, out = [];
     for (let i = 0; i < n; i += per) {
       const c = document.createElement('canvas'); c.width = W; c.height = H;
