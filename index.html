@@ -3020,6 +3020,7 @@ async function runReceipts() {
   } catch (e) { busy(false); toast('Couldn\'t read the receipts: ' + e.message); }
 }
 function receiptSheet() {
+  if (!DOC.pages.length) return;
   const fmt = v => (+v || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const sum = h('b', {}), upd = () => { sum.textContent = '₱ ' + fmt(DOC.pages.reduce((a, p) => a + (+p.rc.total || 0), 0)); };
   const cards = DOC.pages.map((p, i) => {
@@ -4393,7 +4394,7 @@ function fillForm() {
 /* ===================== REDACT (permanent black-out, text underneath removed too) ===================== */
 function redactPages(p, boxes) { p.redact = (p.redact || []).concat(boxes); p.ocr = null; p._prev = null; }
 function redactTool() {
-  convertMenuRun(() => menu('Redact', [
+  convertMenuRun(() => DOC.pages.length && menu('Redact', [
     {label: 'Find words or numbers to black out', icon: 'search', fn: redactFind},
     {label: 'Black out by hand', icon: 'edit', fn: () => { openEditor(0); setTimeout(() => openMark(DOC.pages[0], 'redact'), 300); }}]));
 }
@@ -6287,6 +6288,7 @@ async function saveTextAs(kind) {
 
 /* ================= export / save ================= */
 function openExport(pre = {}) {
+  if (!DOC.pages.length) { toast('Add a page first'); return; } // never show an empty save screen
   const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
   let cat = defaultCat(), wmOn = pre.wm ? true : !!ST.wmText && !!ST.wmOnLast;
   const nameIn = h('input', {value: DOC.name || autoName()});
