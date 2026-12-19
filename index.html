@@ -4577,7 +4577,7 @@ function dMultiPanel(box) {
 }
 /* Background Remover (no AI): automatic cut-out (plain backdrops → edge flood fill, busy photos → OpenCV GrabCut),
    then Erase / Restore brushes and Smart Keep / Smart Remove strokes that re-run GrabCut — like Canva Pro's editor */
-async function dBgEditor(s) {
+async function dBgEditor(s, opt = {}) { // opt.onApply: standalone Remove Background tool gets the finished PNG instead of a design element
   const im = await dDecode(s.orig || s.src); if (!im) return toast('Could not open this photo');
   const Z = Math.min(1, 1600 / Math.max(im.width, im.height)), W = Math.max(1, Math.round(im.width * Z)), H = Math.max(1, Math.round(im.height * Z)), mk = (w = W, hh = H) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; };
   const I = mk(), Mk = mk(), Hn = mk(), T = mk(), Ix = I.getContext('2d'), Mx = Mk.getContext('2d', {willReadFrequently: true}), Hx = Hn.getContext('2d', {willReadFrequently: true}), Tx = T.getContext('2d'); Ix.drawImage(im, 0, 0, W, H);
@@ -4645,6 +4645,7 @@ async function dBgEditor(s) {
       dChip('Keep everything', () => { snap(); Hx.clearRect(0, 0, W, H); Mx.globalCompositeOperation = 'source-over'; Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); draw(); })));
   const close = () => { ov.remove(); removeEventListener('resize', fit); };
   const apply = async () => { const O = mk(), Ox = O.getContext('2d'); Ox.drawImage(I, 0, 0); Ox.globalCompositeOperation = 'destination-in'; if (st.soft) Ox.filter = `blur(${st.soft * W / 1000}px)`; Ox.drawImage(Mk, 0, 0); Ox.filter = 'none';
+    if (opt.onApply) { close(); return opt.onApply(O); }
     dPush(); if (!s.orig) s.orig = s.src; s.src = O.toDataURL('image/png'); s.look = 'none'; close(); dRender(); dPanel(); toast('Background removed — Restore original brings the photo back'); };
   const ov = h('div', {class: 'bgedit', style: 'position:fixed;inset:0;z-index:9000;background:#16171B;color:#fff;display:flex;flex-direction:column'},
     h('div', {style: 'display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px'}, h('button', {class: 'phchip', onclick: close}, 'Cancel'), h('b', {style: 'flex:1;text-align:center;font-size:16px'}, 'Background Remover'), h('button', {class: 'phchip on', onclick: apply}, 'Apply')),
@@ -6032,6 +6033,17 @@ function pickPages(done) { // tap pages to keep, then continue
 /* ===== ID Photo Maker: frame the face on a guide, pick size & background, get a single photo + a 4R print sheet ===== */
 const IDSIZES = {'1x1': {l: '1×1 in', mm: [25.4, 25.4]}, '2x2': {l: '2×2 in', mm: [50.8, 50.8]}, 'pass': {l: 'Passport', mm: [35, 45]}};
 const IDBG = {keep: {l: 'Keep', c: null}, white: {l: 'White', c: [255, 255, 255]}, blue: {l: 'Blue', c: [67, 142, 219]}, red: {l: 'Red', c: [204, 40, 40]}};
+/* ===== Remove Background: the full Background Remover as its own tool — saves a transparent PNG to Drive ===== */
+function bgRemoveTool() {
+  const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); let c; try { c = await blobToCanvas(f, 2400); } catch (e) { busy(false); return toast('Could not open this photo'); } busy(false);
+    const name = (f.name || 'Photo').replace(/\.[^.]+$/, '');
+    dBgEditor({src: c.toDataURL('image/png')}, {onApply: async O => {
+      const cat = await pickCategory(defaultCat()); if (!cat) return;
+      busy('Saving…'); try { await sendOrQueue('uploadFile', {name: `${name} no background ${stampText().replace(':', '.')}.png`, mime: 'image/png', category: cat, data: await blobToB64(await canvasToBlob(O, 'image/png'))}); busy(false); toast(`Saved to Scaviar › ${cat} as a clear PNG (${O.width}×${O.height})`, 3000); }
+      catch (e) { busy(false); toast(e.message); } }}); };
+  inp.click();
+}
 function idPhoto() {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
   inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); const c = await blobToCanvas(f, 2400); try { await needCV(); } catch (e) {} busy(false); idEditor(c); };
@@ -6155,7 +6167,8 @@ function renderTools() {
       ['Templates', 'palette', `${DTEMPLATES.length} ready-made designs`, () => designHome()],
       ['Edit Photo', 'photo', 'Light, colour, looks and crop', () => photoOpen()],
       ['Photo from Camera', 'camera', 'Take a photo, then edit it', () => photoOpen(true)],
-      ['ID Photo Maker', 'person', '1×1, 2×2 and passport sizes', idPhoto]]],
+      ['ID Photo Maker', 'person', '1×1, 2×2 and passport sizes', idPhoto],
+      ['Remove Background', 'magic', 'Cut out a person or object as a clear PNG', bgRemoveTool]]],
     ['Vault & Drive', [
       ['My Vault', 'shield', 'IDs and warranties with reminders', () => vaultOpen()],
       ['Add ID or Warranty', 'plus', 'Scan it and track the expiry', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }],
