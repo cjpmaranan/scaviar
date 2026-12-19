@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>tts3</title><pre id=o>running…</pre><script type=module>
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s; const TJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'; const AIX={}; const FX={};
+async function aiSpeak(text, {speed = 1, onp} = {}) { if (!AIX.tts) AIX.tts = (async () => { const T = AIX.T || (AIX.T = await import(TJS)); T.env.allowLocalModels = false; return T.pipeline('text-to-speech', 'Xenova/mms-tts-eng', {device: 'wasm', dtype: 'q8'}); })().catch(e => { AIX.tts = null; throw e; });
+  const tts = await AIX.tts, parts = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?;:])\s+/).flatMap(s => s.length > 220 ? s.match(/.{1,200}(\s|$)/g) : [s]).filter(s => s.trim()), out = []; let sr = 16000;
+  for (let i = 0; i < parts.length; i++) { onp && onp(i, parts.length); const r = await tts(parts[i].trim()); sr = r.sampling_rate; out.push(r.audio, new Float32Array(Math.round(sr * .28))); }
+  const n = out.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const a of out) { all.set(a, o); o += a.length; } let pk = 0; for (const v of all) pk = Math.max(pk, Math.abs(v)); if (pk > 0) for (let i = 0; i < n; i++) all[i] *= .89 / pk;
+  const ab = new AudioBuffer({length: n, numberOfChannels: 1, sampleRate: sr}); ab.copyToChannel(all, 0); return speed !== 1 ? FX.tempo(speed)(ab) : ab; }
+function auWsola(x, rate) { // time-stretch one channel: rate > 1 = faster, pitch unchanged
+  const N = 1024, Hs = 256, Ha = Hs * rate, tol = 192, win = new Float32Array(N).map((_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N)), outLen = Math.floor(x.length / rate), y = new Float32Array(outLen + N), wsum = new Float32Array(outLen + N); let prev = 0;
+  for (let k = 0; k * Hs < outLen; k++) { const ideal = Math.round(k * Ha); let best = 0;
+    if (k) { let bc = -Infinity; const nat = prev + Hs; for (let d = -tol; d <= tol; d += 8) { const p = ideal + d; if (p < 0 || p + N >= x.length) continue; let c = 0; for (let i = 0; i < N / 2; i += 4) c += x[p + i] * (x[nat + i] || 0); if (c > bc) { bc = c; best = d; } } }
+    const p = Math.max(0, Math.min(x.length - N - 1, ideal + best)); prev = p; const o = k * Hs; for (let i = 0; i < N; i++) { y[o + i] += (x[p + i] || 0) * win[i]; wsum[o + i] += win[i]; } }
+  const out = new Float32Array(outLen); for (let i = 0; i < outLen; i++) out[i] = wsum[i] > 1e-3 ? y[i] / wsum[i] : 0; return out; }
+FX.tempo = rate => async s => { const o = auMk(s.numberOfChannels, Math.floor(s.length / rate), s.sampleRate); for (let c = 0; c < s.numberOfChannels; c++) o.copyToChannel(auWsola(s.getChannelData(c), rate), c); return o; };
+function auMk(ch, len, sr) { return auAC().createBuffer(Math.max(1, ch), Math.max(1, len), sr); }
+try { for (const sp of [1,1.15]) { const t0=performance.now(); const b=await aiSpeak('Welcome to Scaviar. Make anything, keep everything! This voice was made on your phone.',{speed:sp,onp:(i,n)=>log(' part '+(i+1)+'/'+n)}); const d=b.getChannelData(0); let pk=0,rms=0; for(const v of d){pk=Math.max(pk,Math.abs(v));rms+=v*v;} log('speed '+sp+': '+b.duration.toFixed(2)+'s @'+b.sampleRate+' peak '+pk.toFixed(2)+' rms '+Math.sqrt(rms/d.length).toFixed(3)+' in '+Math.round(performance.now()-t0)+'ms'); } } catch(e) { log('ERR '+e.stack); }
+log('DONE');
+</script>
