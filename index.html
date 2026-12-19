@@ -6518,7 +6518,7 @@ async function afterCrop(p, m) {
       if (CAM.idSides.length === 1) { openCamera('id', true); } else await finishID();
     } else if (m === 'ocr') {
       busy('Enhancing…'); await renderPage(p); busy('Reading text…', 0);
-      const r = await pageOcr(p, pr => busy('Reading text…', pr));
+      OCRV.smart = true; let r; try { r = await pageOcr(p, pr => busy('Reading text…', pr)); } finally { OCRV.smart = false; }
       busy(false); openText(r.text, {back: goHome});
     } else if (m === 'qr') {
       busy('Looking for a QR code…'); const t = await qrDecode(p.orig); busy(false);
@@ -6648,6 +6648,9 @@ function importImages(mode, o = {}) {
     busy(false);
     if (!ps.length) { toast('No pages found'); return; }
     if (mode === 'qr') return afterCrop(ps[0], 'qr');
+    if (mode === 'ocr' && ps.length === 1 && !ps[0].fromPdf && !quadSure(ps[0].corners, ps[0].w, ps[0].h, 99)) { // screenshots, signs, posters, menus: read the whole photo like Google Lens
+      if (CUR === 'cam') stopCamera(); busy('Reading text…', 0); OCRV.smart = true;
+      try { const r = await ocrBlob(ps[0].orig, pr => busy('Reading text…', pr)); busy(false); openText(r.text, {back: goHome}); } catch (e) { busy(false); toast(e.message); } finally { OCRV.smart = false; } return; }
     if (CUR === 'cam') stopCamera();
     if (ps.length === 1 && !ps[0].fromPdf && ['doc', 'ocr'].includes(mode) && quadSure(ps[0].corners, ps[0].w, ps[0].h, 99)) { return afterCrop(ps[0], mode); } // clear edges: straight to the result (Crop stays in the editor)
     if (ps.length === 1 && !ps[0].fromPdf) { openCrop(ps[0], {title: 'Crop', onDone: () => afterCrop(ps[0], mode), onBack: () => CUR === 'crop' && (DOC.pages.length ? (show('doc'), renderDoc()) : goHome())}); return; }
@@ -7372,10 +7375,58 @@ async function ocrWith(TW, blob, onP) {
     if (bt) { turn = bt; setP(onP); ({data} = await TW.recognize(rotateCanvas(c, bt))); }
   }
   setP(null);
+  if (OCRV.smart && (data.confidence || 0) < 88) { // photos that are not plain paper: also read a contrast-boosted and an inverted copy, keep the clearest reading
+    const base = turn ? rotateCanvas(c, turn) : c, cands = [ocrGray(base, false)]; if (ocrDarkBg(base)) cands.push(ocrGray(base, true));
+    let best = {data, sc: ocrScore(data)};
+    for (const cc of cands) { const d2 = (await TW.recognize(cc)).data, sc2 = ocrScore(d2); if (sc2 > best.sc * 1.04) best = {data: d2, sc: sc2}; }
+    data = best.data;
+  }
+  data.text = ocrLayout(data) || data.text;
   const RW = turn % 180 ? c.height : c.width, RH = turn % 180 ? c.width : c.height; // map word boxes back onto the page as it is shown
   const back = ([x0, y0, x1, y1]) => turn === 180 ? [RW - x1, RH - y1, RW - x0, RH - y0] : turn === 90 ? [y0, RW - x1, y1, RW - x0] : turn === 270 ? [RH - y1, x0, RH - y0, x1] : [x0, y0, x1, y1];
   return {text: (data.text || '').trim(), w: c.width, h: c.height, turned: turn, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: back([w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])}))};
 }
+
+/* --- smarter text reading (no AI): best-of-several readings, column detection and paragraph rebuilding --- */
+function ocrScore(d) { const ws = (d.words || []).filter(w => w.text && w.text.trim()); if (!ws.length) return 0; const good = ws.filter(w => w.confidence > 60 && /[A-Za-z0-9]{2,}/.test(w.text)); return good.reduce((a, w) => a + w.confidence * Math.min(12, w.text.length), 0) / 100; }
+function ocrGray(c, invert) { // grey, contrast-stretched (and optionally inverted) copy, upscaled when the text is small
+  const k = Math.max(1, Math.min(2.5, 1800 / Math.max(c.width, c.height))), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+  const x = o.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height);
+  const id = x.getImageData(0, 0, o.width, o.height), d = id.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const l = (d[i] * 54 + d[i + 1] * 183 + d[i + 2] * 19) >> 8; d[i] = l; hist[l]++; }
+  let lo = 0, hi = 255, n = d.length / 4, acc = 0; for (; lo < 255; lo++) { acc += hist[lo]; if (acc > n * .01) break; } acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > n * .01) break; }
+  const sc = 255 / Math.max(20, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { let v = (d[i] - lo) * sc; v = v < 0 ? 0 : v > 255 ? 255 : v; if (invert) v = 255 - v; d[i] = d[i + 1] = d[i + 2] = v; }
+  x.putImageData(id, 0, 0); return o; }
+function ocrDarkBg(c) { // light text on a dark/colourful background (dark-mode screenshots, signs, posters)?
+  const s = document.createElement('canvas'), k = 96 / Math.max(c.width, c.height); s.width = Math.max(1, Math.round(c.width * k)); s.height = Math.max(1, Math.round(c.height * k));
+  const x = s.getContext('2d', {willReadFrequently: true}); x.drawImage(c, 0, 0, s.width, s.height); const d = x.getImageData(0, 0, s.width, s.height).data, L = [];
+  for (let i = 0; i < d.length; i += 4) L.push(d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722); L.sort((a, b) => a - b); return L[L.length >> 1] < 140; }
+function ocrLayout(d) { // rebuild reading order: columns left→right, paragraphs joined, hyphenated words re-joined, lists kept
+  let lines = d.lines; if (!lines || !lines.length) { lines = []; (d.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => lines.push(l)))); }
+  lines = lines.filter(l => l.text && l.text.trim() && (l.confidence == null || l.confidence > 20)); if (!lines.length) return '';
+  const L = lines.map(l => ({t: l.text.replace(/\s+$/, ''), x0: l.bbox.x0, x1: l.bbox.x1, y0: l.bbox.y0, y1: l.bbox.y1, ws: (l.words || []).map(w => ({t: w.text, x0: w.bbox.x0, x1: w.bbox.x1}))}));
+  const X0 = Math.min(...L.map(l => l.x0)), X1 = Math.max(...L.map(l => l.x1)), Wd = X1 - X0;
+  // column gutter: a vertical band (in the middle) that almost no word crosses
+  let cut = null; if (L.length >= 4 && Wd > 200) { const B = 120, cov = new Float32Array(B); for (const l of L) for (const w of (l.ws.length ? l.ws : [{x0: l.x0, x1: l.x1}])) { const a = Math.max(0, Math.floor((w.x0 - X0) / Wd * B)), b = Math.min(B - 1, Math.floor((w.x1 - X0) / Wd * B)); for (let i = a; i <= b; i++) cov[i]++; }
+    let bestRun = 0, bestMid = -1, run = 0; for (let i = Math.floor(B * .22); i < Math.ceil(B * .78); i++) { if (cov[i] <= L.length * .06) { run++; if (run > bestRun) { bestRun = run; bestMid = i - (run - 1) / 2; } } else run = 0; }
+    const left = L.filter(l => l.x1 < X0 + Wd * .5).length, right = L.filter(l => l.x0 > X0 + Wd * .5).length;
+    if (bestRun >= 2 && (L.filter(l => l.ws.some(w => w.x1 < X0 + (bestMid / B) * Wd)).length >= 2) && (L.filter(l => l.ws.some(w => w.x0 > X0 + (bestMid / B) * Wd)).length >= 2)) cut = X0 + (bestMid + .5) / B * Wd; void left; void right; }
+  const cols = []; if (cut) { const A = [], Bc = []; for (const l of L) { const a = l.ws.filter(w => (w.x0 + w.x1) / 2 < cut), b = l.ws.filter(w => (w.x0 + w.x1) / 2 >= cut);
+      if (a.length) A.push({t: a.map(w => w.t).join(' '), x0: a[0].x0, x1: a[a.length - 1].x1, y0: l.y0, y1: l.y1}); if (b.length) Bc.push({t: b.map(w => w.t).join(' '), x0: b[0].x0, x1: b[b.length - 1].x1, y0: l.y0, y1: l.y1}); }
+    cols.push(A, Bc); } else cols.push(L);
+  const out = [];
+  for (const C of cols) { if (!C.length) continue; C.sort((a, b) => a.y0 - b.y0); const hs = C.map(l => l.y1 - l.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 20, cx0 = Math.min(...C.map(l => l.x0)), cw = Math.max(...C.map(l => l.x1)) - cx0;
+    let para = '';
+    C.forEach((l, i) => { const prev = C[i - 1], gap = prev ? l.y0 - prev.y1 : 0, t = l.t.trim();
+      const newPara = !prev || gap > mh * .95 || /^([•\-–*·]|\d{1,2}[.)]\s|[a-z][.)]\s)/.test(t) || (prev && /[:]$/.test(prev.t.trim())) || (prev && (prev.x1 - cx0) < cw * .6 && /[.!?:]$/.test(prev.t.trim()) === false && /^[A-Z0-9]/.test(t) && (prev.x1 - cx0) < cw * .45) || l.x0 - cx0 > mh * 1.5 && prev && Math.abs(prev.x0 - cx0) < mh;
+      const shortPrev = prev && (prev.x1 - cx0) < cw * .55;
+      if (newPara) { if (para) out.push(para); para = t; }
+      else if (shortPrev && !/[,;]$/.test(prev.t.trim())) para += '\n' + t;
+      else if (/[A-Za-z]-$/.test(para) && /^[a-z]/.test(t)) para = para.slice(0, -1) + t;
+      else para += ' ' + t; });
+    if (para) out.push(para); }
+  return out.join('\n\n').replace(/[ \t]+/g, ' ').trim(); }
 const TX = {};
 function openText(text, o = {}) {
   TX.orig = text; TX.back = o.back || goHome; TX.name = o.name || '';
@@ -7534,9 +7585,11 @@ async function buildXlsx(pages) {
   await loadScript(LIBS.xlsx);
   const wb = XLSX.utils.book_new();
   pages.forEach((p, i) => { const B = pageLayout(p.ocr), num = v => { const n = String(v).replace(/^(PHP|Php|P|₱|\$)\s*/, '').replace(/[₱$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) && n.length < 16 ? +n : v; };
-    let rows = []; B.forEach(b => { if (b.k === 'table') b.rows.forEach(r => rows.push(r.map(num))); else rows.push([b.text]); });
+    let rows = []; B.forEach(b => { if (b.k === 'table') b.rows.forEach(r => rows.push(r.slice())); else rows.push([b.text]); });
     if (!B.some(b => b.k === 'table')) rows = wordsToTable(p.ocr); // no table found: fall back to the whole-page column guess
+    const fmt = []; rows = rows.map((r, ri) => r.map((v, ci) => { if (typeof v === 'string') { const n = num(v); if (typeof n === 'number') { if (/[.,]\d{2}$/.test(v) || /,\d{3}/.test(v)) fmt.push([ri, ci, /\.\d{2}$/.test(v) ? '#,##0.00' : '#,##0']); return n; } } return v; }));
     const ws = XLSX.utils.aoa_to_sheet(rows.length ? rows : [['(no text found on this page)']]);
+    fmt.forEach(([r, c, z]) => { const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell) cell.z = z; }); // amounts keep their 4,500.00 look and stay real numbers you can add up
     ws['!cols'] = (rows[0] || ['']).map((_, c) => ({wch: Math.min(60, Math.max(8, ...rows.map(r => String(r[c] == null ? '' : r[c]).length + 2)))}));
     XLSX.utils.book_append_sheet(wb, ws, 'Page ' + (i + 1)); });
   const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
@@ -7547,7 +7600,11 @@ function pageLayout(ocr) { // words → lines → blocks (heading / paragraph / 
   const W = (ocr && ocr.words || []).filter(w => w.t && w.t.trim() && !/^[©®™@&§¤°|~^`¨´]{1,2}$/.test(w.t.trim())); if (!W.length) return [];
   const hts = W.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b), mh = hts[hts.length >> 1] || 10;
   const byY = W.slice().sort((a, b) => (a.b[1] + a.b[3]) - (b.b[1] + b.b[3])), lines = [];
-  for (const w of byY) { const cy = (w.b[1] + w.b[3]) / 2, l = lines[lines.length - 1]; if (l && Math.abs(cy - l.cy) < Math.min(mh, w.b[3] - w.b[1]) * .6) { l.w.push(w); l.cy = (l.cy * (l.w.length - 1) + cy) / l.w.length; } else lines.push({cy, w: [w]}); }
+  void byY; // lines are followed word by word from left to right, so a slightly tilted photo still keeps each line together
+  for (const w of W.slice().sort((a, b) => a.b[0] - b.b[0])) { const cy = (w.b[1] + w.b[3]) / 2, h = w.b[3] - w.b[1]; let best = null, bd = 1e9;
+    for (const l of lines) { const lw = l.w[l.w.length - 1]; if (lw.b[2] > w.b[0] + h * .5) continue; const dy = Math.abs(cy - l.ey); if (dy < Math.min(mh, h) * .6 && dy < bd) { bd = dy; best = l; } }
+    if (best) { best.w.push(w); best.ey = cy; best.cy = (best.cy * (best.w.length - 1) + cy) / best.w.length; } else lines.push({cy, ey: cy, w: [w]}); }
+  lines.sort((a, b) => a.cy - b.cy);
   for (const l of lines) { l.w.sort((a, b) => a.b[0] - b.b[0]); l.x0 = l.w[0].b[0]; l.x1 = Math.max(...l.w.map(w => w.b[2])); l.y0 = Math.min(...l.w.map(w => w.b[1])); l.y1 = Math.max(...l.w.map(w => w.b[3]));
     const hh = l.w.map(w => w.b[3] - w.b[1]).sort((a, b) => a - b); l.h = hh[hh.length >> 1];
     l.text = l.w.map(w => w.t).join(' '); }
