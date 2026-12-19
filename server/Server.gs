@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.17-2100';
+const SERVER_VERSION = 'v26.12.19-1320';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
@@ -69,6 +69,7 @@ function doPost(e) {
       case 'uploadFile':  return json_(uploadFile_(req));
       case 'saveDoc':     return json_(saveDoc_(req));
       case 'list':        return json_(listFiles_(req));
+      case 'media':       return json_(media_(req));
       case 'thumbs':      return json_(thumbs_(req));
       case 'rename':      return json_(renameFile_(req));
       case 'move':        return json_(moveFile_(req));
@@ -228,7 +229,7 @@ function fileInfo_(file, category) {
 
 function thumbs_(req) { // small Google-made previews, only for files inside the Scaviar folder
   const out = {};
-  (req.ids || []).slice(0, 12).forEach(function (id) {
+  (req.ids || []).slice(0, 30).forEach(function (id) {
     try { const b = ownFile_(String(id)).file.getThumbnail(); if (b) out[id] = 'data:' + (b.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (e) {}
   });
   return { ok: true, thumbs: out };
@@ -249,6 +250,21 @@ function listFiles_(req) {
   });
   out.sort(function (a, b) { return b.date - a.date; });
   return { ok: true, files: out.slice(0, Number(req.limit) || 200) };
+}
+
+function media_(req) { // every photo and video in the Scaviar folder, page by page (for the Photos tab)
+  const folders = []; const it = getRoot_().getFolders();
+  while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); }
+  folders.sort(function (a, b) { return a.getId() < b.getId() ? -1 : 1; });
+  const st = req.cont ? JSON.parse(req.cont) : { i: 0, t: null }, out = [], t0 = Date.now(), max = Math.min(600, Number(req.page) || 400);
+  const q = "(mimeType contains 'image/' or mimeType contains 'video/') and trashed = false";
+  while (st.i < folders.length && out.length < max && Date.now() - t0 < 20000) {
+    const fo = folders[st.i], iter = st.t ? DriveApp.continueFileIterator(st.t) : fo.searchFiles(q);
+    while (iter.hasNext() && out.length < max) out.push(fileInfo_(iter.next(), fo.getName()));
+    if (iter.hasNext()) { st.t = iter.getContinuationToken(); break; }
+    st.i++; st.t = null;
+  }
+  return { ok: true, files: out, next: st.i < folders.length ? JSON.stringify(st) : null };
 }
 
 function ownFile_(id) {
