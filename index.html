@@ -930,6 +930,27 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .dico{height:46px;border-radius:12px;background:rgba(255,255,255,.07);display:grid;place-items:center}.dico svg{width:24px;height:24px;fill:#E4C98E}
 .dshp canvas{width:56px;height:56px;padding:6px;border-radius:14px;background:rgba(255,255,255,.07)}
 .dlayers{max-height:200px;overflow-y:auto;padding:0 10px}
+.dlayers.pro{max-height:none;padding:0 6px}
+.dlr{display:flex;align-items:center;gap:6px;padding:5px 4px;border-radius:12px;border:1.5px solid transparent;color:#fff;cursor:pointer;position:relative;user-select:none;-webkit-user-select:none;transition:background .12s}
+.dlr:hover{background:rgba(255,255,255,.05)}.dlr.on{background:rgba(228,195,119,.13);border-color:rgba(228,195,119,.55)}
+.dlr.off .dlt,.dlr.off .dlnm{opacity:.35}.dlr.sub{margin-left:30px}.dlr.grp .dlnm{font-weight:600}
+.dlr.drag{z-index:3;background:#2A2B31;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:none}
+.dlr.dropt{box-shadow:inset 0 3px 0 #E4C377}.dlr.dropb{box-shadow:inset 0 -3px 0 #E4C377}
+.dlh{width:22px;height:36px;display:grid;place-items:center;flex-shrink:0;color:rgba(255,255,255,.35);cursor:grab;touch-action:none}.dlh svg{width:18px;height:18px;fill:currentColor}.dlh:active{cursor:grabbing}
+.dlt{width:44px;height:44px;flex-shrink:0;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#E9E9EE 0 25%,#FFFFFF 0 50%) 0 0/12px 12px;display:grid;place-items:center}.dlt canvas{width:100%;height:100%;display:block}
+.dlr.sub .dlt{width:36px;height:36px}
+.dlnm{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlnm small{color:rgba(255,255,255,.5);font-size:11.5px}
+.dlr .ib{width:34px;height:34px;color:rgba(255,255,255,.85);flex-shrink:0}.dlr .ib svg{width:18px;height:18px}.dlr .dlc{width:26px}
+.dlbg{color:#E4C98E;font-size:12px;padding-right:8px}.dlr.bgrow{margin-top:4px;border-top:1px dashed rgba(255,255,255,.12);border-radius:0 0 12px 12px}
+.dlact{background:rgba(255,255,255,.04);border-radius:14px;margin:2px 6px 8px;padding:4px 0}
+.dctx{position:fixed;z-index:9600;min-width:236px;background:#23242A;color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);font:500 13.5px Onest,sans-serif}
+.dctx button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:18px;padding:8px 10px;border-radius:8px;color:inherit;text-align:left}.dctx button:hover:not(:disabled){background:rgba(228,195,119,.16)}.dctx button:disabled{opacity:.35}
+.dctx kbd{font:inherit;font-size:12px;color:rgba(255,255,255,.45)}.dctxs{display:block;height:1px;background:rgba(255,255,255,.08);margin:4px 6px}
+.dsel.locked .dh{display:none}.dsel.locked{border-style:dashed!important}
+.dsel.locked:after{content:"";position:absolute;top:-12px;right:-12px;width:24px;height:24px;border-radius:50%;background:#E4C377 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231A140A' d='M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z'/%3E%3C/svg%3E") center/14px no-repeat}
+#dStage.dropon{outline:3px dashed #E4C377;outline-offset:-10px}
+.frbox .inp{background:var(--bg2,#f4f1ea);border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;color:inherit}
+
 .dlayer{display:flex;align-items:center;gap:2px;border-bottom:1px solid rgba(255,255,255,.06)}.dlayer.off .dln{opacity:.4}
 .dln{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:#fff;font-size:13.5px;padding:8px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dln span{width:18px;height:18px;flex-shrink:0;color:#E4C98E}.dln svg{width:18px;height:18px}.dln small{color:rgba(255,255,255,.5)}
 .dlayer .ib{color:rgba(255,255,255,.8);width:34px;height:34px}.dlayer .ib svg{width:18px;height:18px}
@@ -1454,7 +1475,7 @@ html,body{overscroll-behavior:none}
     <button class="tb" data-p="photos"><span data-ic="photo"></span>Photos</button>
     <button class="tb" data-p="elements"><span data-ic="shapes"></span>Elements</button>
     <button class="tb" data-p="bg"><span data-ic="palette"></span>Background</button>
-    <button class="tb" data-p="layers"><span data-ic="pages"></span>Layers</button>
+    <button class="tb" data-p="layers"><span data-ic="layers"></span>Layers</button>
     <button class="tb" data-p="pages"><span data-ic="doc"></span>Pages</button>
     <button class="tb" data-p="resize"><span data-ic="tune"></span>Resize</button>
     <button class="tb" data-p="draw"><span data-ic="pen"></span>Draw</button>
@@ -1607,6 +1628,7 @@ const ICON = {
   edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z',
   water:'M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16h-9v-6h9v6z'
 };
+ICON.star = ICON.star || 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z';
 function ic(n){ return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${ICON[n]||''}"/></svg>`; }
 
 /* ================= helpers ================= */
@@ -4353,13 +4375,13 @@ function dRender() {
 }
 function dOverlay() {
   const s = DS.sel, o = $('#dSel'); o.classList.toggle('multi', DS.multi.length > 0);
-  if (DS.multi.length) { const b = dBox(DS.multi), vk = DS.vk; Object.assign(o.style, {display: 'block', left: b.x * vk + 'px', top: b.y * vk + 'px', width: b.w * vk + 'px', height: b.h * vk + 'px', transform: 'none'}); o.dataset.t = 'multi'; return; }
+  o.classList.remove('locked'); if (DS.multi.length) { const b = dBox(DS.multi), vk = DS.vk; Object.assign(o.style, {display: 'block', left: b.x * vk + 'px', top: b.y * vk + 'px', width: b.w * vk + 'px', height: b.h * vk + 'px', transform: 'none'}); o.dataset.t = 'multi'; return; }
   if (!s) { o.style.display = 'none'; return; }
   dTextH(s); const vk = DS.vk;
   Object.assign(o.style, {display: 'block', left: s.x * vk + 'px', top: s.y * vk + 'px', width: s.w * vk + 'px', height: Math.max(2, s.h * vk) + 'px', transform: `rotate(${s.rot || 0}deg)`});
-  o.dataset.t = s.t; o.classList.toggle('shorty', s.h * vk < 64); o.classList.toggle('narrow', s.w * vk < 64);
+  o.dataset.t = s.t; o.classList.toggle('locked', !!s.lock); o.classList.toggle('shorty', s.h * vk < 64); o.classList.toggle('narrow', s.w * vk < 64);
 }
-function dSelect(e) { DS.sel = e; DS.sub = null; if (!e || !DS.picking) { DS.multi = []; DS.picking = false; } dOverlay(); dPanel(); }
+function dSelect(e) { if (!e) DS.ledit = false; DS.sel = e; DS.sub = null; if (!e || !DS.picking) { DS.multi = []; DS.picking = false; } dOverlay(); dPanel(); }
 function dGoPage(i) { const D = DS.D; D.pi = i; dLink(D); DS.sel = null; DS.multi = []; DS.picking = false; dOverlay(); dPanel(); dRender(); dDirty(); }
 function dPush() { DS.hist.push(dJSON(DS.D)); if (DS.hist.length > 80) DS.hist.shift(); DS.fut = []; dDirty(); }
 function dRestore(json) { const selId = DS.sel && DS.sel.id; DS.D = dLink(JSON.parse(json)); DS.sel = DS.D.els.find(e => e.id === selId) || null; DS.multi = []; dPanel(); dRender(); dDirty(); }
@@ -4423,8 +4445,10 @@ function dPanel() {
   if (DS.tab !== 'draw' || DS.sel || DS.multi.length) dDrawMode(false);
   const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
   $('#dBar').style.display = s ? 'none' : ''; $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
-  if (DS.multi.length) { $('#dBar').style.display = 'none'; return dMultiPanel(box); }
-  if (s) return dSelPanel(box, s);
+  if (DS.tab === 'layers' && !DS.ledit && (s || DS.multi.length) && !DS.picking) { $('#dBar').style.display = ''; return dLayersPanel(box); } // the Layers panel stays open while you pick layers, like Canva
+  const backL = () => DS.tab === 'layers' && box.prepend(h('div', {class: 'phstrip chips'}, dChip('Back to layers', () => { DS.ledit = false; dPanel(); }, {icon: 'layers', on: true})));
+  if (DS.multi.length) { $('#dBar').style.display = 'none'; dMultiPanel(box); backL(); return; }
+  if (s) { dSelPanel(box, s); backL(); return; }
   const W = D.W, H = D.H, sc = Math.min(W, H) / 1080;
   if (DS.tab === 'text') {
     const add = (label, size, font, o = {}) => h('button', {class: 'dtx', style: `font:${o.italic ? 'italic ' : ''}${o.weight || 400} ${Math.min(30, size * .32)}px "${font}";${o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o.upper ? 'text-transform:uppercase;' : ''}`, onclick: () => { const w = W * .8, sz = size * sc; const e = DTX(o.text || label, (W - w) / 2, 0, w, sz, font, o); dTextH(e); e.y = (H - e.h) / 2; dAdd(e); }}, label);
@@ -4514,26 +4538,23 @@ function dPanel() {
       h('p', {class: 'dhint', style: 'padding-top:10px'}, 'Colours in this design — tap one to change it everywhere'), dPaletteEdit(D),
       h('div', {class: 'phstrip chips'}, dChip(DS.grid ? 'Hide grid' : 'Show grid & safe area', () => { DS.grid = !DS.grid; dGridShow(); dPanel(); }, {on: !!DS.grid})));
   } else if (DS.tab === 'layers') {
-    const L = h('div', {class: 'dlayers'});
-    if (!D.els.length) L.append(h('p', {class: 'dhint'}, 'Nothing on this page yet.'));
-    D.els.slice().reverse().forEach(e => { const i = D.els.indexOf(e), nm = e.t === 'text' ? '“' + e.text.split('\n')[0].slice(0, 28) + '”' : e.t === 'image' ? (e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t;
-      L.append(h('div', {class: 'dlayer' + (e.hide ? ' off' : '')}, h('button', {class: 'dln', onclick: () => { if (e.hide) return; if (e.lock) { dPush(); e.lock = false; } dSelect(e); }}, h('span', {html: ic(e.t === 'text' ? 'text' : e.t === 'image' ? 'photo' : e.t === 'icon' ? 'star' in DICON && e.name in DICON ? 'palette' : 'palette' : 'shapes')}), nm, e.gid ? h('small', {}, ' grouped') : null),
-        h('button', {class: 'ib', 'aria-label': e.lock ? 'Unlock' : 'Lock', html: ic(e.lock ? 'lock' : 'unlock'), style: e.lock ? '' : 'opacity:.4', onclick: () => { dPush(); e.lock = !e.lock; dPanel(); }}),
-        h('button', {class: 'ib', 'aria-label': e.hide ? 'Show' : 'Hide', html: ic('eye'), style: e.hide ? 'opacity:.35' : '', onclick: () => { dPush(); e.hide = !e.hide; dRender(); dPanel(); }}),
-        h('button', {class: 'ib', 'aria-label': 'Bring forward', html: ic('up'), onclick: () => { if (i < D.els.length - 1) { dPush(); D.els.splice(i, 1); D.els.splice(i + 1, 0, e); dRender(); dPanel(); } }}),
-        h('button', {class: 'ib', 'aria-label': 'Send back', html: ic('down'), onclick: () => { if (i > 0) { dPush(); D.els.splice(i, 1); D.els.splice(i - 1, 0, e); dRender(); dPanel(); } }}))); });
-    box.append(L);
+    dLayersPanel(box);
   } else if (DS.tab === 'pages') {
     const strip = h('div', {class: 'phstrip dpages'});
     D.pages.forEach((pg, i) => { const c = document.createElement('canvas'), k = 120 / Math.max(D.W, D.H); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k); strip.append(h('button', {class: 'dpage' + (i === D.pi ? ' on' : ''), onclick: () => dGoPage(i)}, c, h('span', {}, String(i + 1)))); });
     strip.append(h('button', {class: 'dpage add', onclick: () => { dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }}, h('span', {html: ic('plus')}), 'Add page'));
     box.append(strip, h('div', {class: 'phstrip chips'},
+      dChip('Present', () => dPresent(), {icon: 'slides'}),
       dChip('Duplicate page', () => { dPush(); const cp = JSON.parse(JSON.stringify(D.pages[D.pi])); cp.els.forEach(e => e.id = did()); D.pages.splice(D.pi + 1, 0, cp); dGoPage(D.pi + 1); }, {icon: 'copy'}),
       D.pi > 0 ? dChip('Move left', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi - 1, 0, pg); dGoPage(D.pi - 1); }) : null,
       D.pi < D.pages.length - 1 ? dChip('Move right', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi + 1, 0, pg); dGoPage(D.pi + 1); }) : null,
       D.pages.length > 1 ? dChip('Delete page', async () => { if (!await confirmBox(`Delete page ${D.pi + 1}?`, 'You can undo.', 'Delete', true)) return; dPush(); D.pages.splice(D.pi, 1); dGoPage(Math.min(D.pi, D.pages.length - 1)); }, {icon: 'trash', danger: true}) : null));
   } else if (DS.tab === 'resize') {
-    box.append(h('p', {class: 'dhint'}, 'Switch size: everything is scaled and centred for you.'), h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))));
+    DS.rsel = DS.rsel || [];
+    box.append(h('p', {class: 'dhint'}, 'Resize this design: everything is scaled and centred for you.'), h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))),
+      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Copy & resize — keep this one and make copies in other sizes (tick as many as you like)'),
+      h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).filter(([k]) => k !== D.size).map(([k, [label]]) => dChip(label, () => { const i = DS.rsel.indexOf(k); i >= 0 ? DS.rsel.splice(i, 1) : DS.rsel.push(k); dPanel(); }, {on: DS.rsel.includes(k), icon: DS.rsel.includes(k) ? 'check' : null}))),
+      h('div', {class: 'phstrip chips'}, dChip(DS.rsel.length ? `Make ${DS.rsel.length} cop${DS.rsel.length > 1 ? 'ies' : 'y'}` : 'Tick sizes above', () => { const k = DS.rsel.slice(); DS.rsel = []; dCopyResize(k); }, {on: !!DS.rsel.length, icon: 'copy'})));
   } else if (DS.tab === 'templates') {
     box.append(h('p', {class: 'dhint'}, 'Styles — restyle this whole design in one tap'), h('div', {class: 'phstrip'}, DSTYLES.map((st, i) => h('button', {class: 'dstyle', onclick: () => { dPush(); dRestyle(DS.D, i); toast(st.n + ' applied — tap again for another, or Undo'); }},
       h('div', {class: 'dsw4'}, ...[st.light, ...st.a, st.dark].map(c => h('i', {style: `background:${c}`}))), h('b', {style: `font-family:'${st.head}'`}, 'Aa'), h('span', {}, st.n)))), h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Templates'));
@@ -4542,6 +4563,146 @@ function dPanel() {
     box.append(dTplBrowser(pick, 92, true));
   }
 }
+
+/* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
+const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
+function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
+function dThumb(els, z = 44, bgOnly) { // a small picture of one layer (or the background), cut out of the page
+  const D = DS.D, c = document.createElement('canvas'); c.width = c.height = z * 2; const x = c.getContext('2d');
+  try {
+    if (bgOnly) { const k = z * 2 / Math.max(D.W, D.H), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(D.W * k)); t.height = Math.max(1, Math.round(D.H * k)); dDraw(t.getContext('2d'), {W: D.W, H: D.H, bg: D.bg, els: []}, k); x.drawImage(t, (c.width - t.width) / 2, (c.height - t.height) / 2); return c; }
+    if (els.length === 1 && els[0].t === 'text' && !els[0].timg) { const e = els[0], t = String(e.text).trim().split(/\s+/)[0].slice(0, 6) || 'T', z2 = c.width; let fs = z2 * .62; x.font = `${e.italic ? 'italic ' : ''}${e.weight || 400} ${fs}px "${e.font}"`; const tw = x.measureText(t).width; if (tw > z2 * .86) { fs *= z2 * .86 / tw; x.font = `${e.italic ? 'italic ' : ''}${e.weight || 400} ${fs}px "${e.font}"`; }
+      x.fillStyle = e.fill2 ? e.color : (e.color || '#1D1F24'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e.upper ? t.toUpperCase() : t, z2 / 2, z2 / 2 + fs * .04); return c; } // text: its first word in its own font & colour, readable at a glance
+    const b = dBox(els); if (!(b.w > 0) || !(b.h > 0)) return c;
+    let k = Math.min(1, z * 2 / Math.max(b.w, b.h)); if (D.W * k > 2400 || D.H * k > 2400) k = 2400 / Math.max(D.W, D.H);
+    const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(D.W * k)); t.height = Math.max(1, Math.round(D.H * k));
+    dDraw(t.getContext('2d'), {W: D.W, H: D.H, bg: D.bg, els: els.map(e => { const c = Object.assign({}, e, {hide: false, anim: ''}); dTextH(c); return c; })}, k, {noBg: true, final: true});
+    const sw = b.w * k, sh = b.h * k, f = Math.min(c.width / sw, c.height / sh);
+    x.drawImage(t, b.x * k, b.y * k, sw, sh, (c.width - sw * f) / 2, (c.height - sh * f) / 2, sw * f, sh * f);
+  } catch (e) {} return c; }
+function dUnits(D) { const out = [], seen = new Set(); for (let i = D.els.length - 1; i >= 0; i--) { const e = D.els[i]; if (e.gid) { if (seen.has(e.gid)) continue; seen.add(e.gid); out.push(D.els.filter(x => x.gid === e.gid)); } else out.push([e]); } return out; } // top → bottom; a group is one unit
+function dSetUnits(D, units) { const flat = []; units.slice().reverse().forEach(u => flat.push(...u)); D.els.splice(0, D.els.length, ...flat); }
+function dZ(how, sel = dSelSet()) { // forward / backward one step, or all the way, groups move as a block
+  const D = DS.D; if (!sel.length) return; dPush(); const ids = new Set(sel.map(e => e.gid || e.id)); let U = dUnits(D); const isS = u => ids.has(u[0].gid || u[0].id);
+  if (how === 'front') U = U.filter(isS).concat(U.filter(u => !isS(u))); else if (how === 'back') U = U.filter(u => !isS(u)).concat(U.filter(isS));
+  else if (how === 'fwd') { for (let i = 1; i < U.length; i++) if (isS(U[i]) && !isS(U[i - 1])) { [U[i - 1], U[i]] = [U[i], U[i - 1]]; } }
+  else if (how === 'bwd') { for (let i = U.length - 2; i >= 0; i--) if (isS(U[i]) && !isS(U[i + 1])) { [U[i + 1], U[i]] = [U[i], U[i + 1]]; } }
+  dSetUnits(D, U); dRender(); dPanel(); }
+function dSelAll() { const L = DS.D.els.filter(e => !e.hide && !e.lock); if (!L.length) return toast('Nothing to select'); if (L.length === 1) return dSelect(L[0]); DS.sel = null; DS.multi = L; DS.picking = false; dOverlay(); dPanel(); }
+function dGroupSel() { const M = dSelSet(); if (M.length < 2) return toast('Select 2 or more items to group'); dPush(); const g = 'g' + did(); M.forEach(e => e.gid = g); const U = dUnits(DS.D); dSetUnits(DS.D, U); DS.sel = null; DS.multi = DS.D.els.filter(e => e.gid === g); DS.picking = false; dOverlay(); dPanel(); dRender(); toast('Grouped — they move together'); }
+function dUngroupSel() { const M = dSelSet().filter(e => e.gid); if (!M.length) return; dPush(); const gs = new Set(M.map(e => e.gid)); DS.D.els.forEach(e => { if (gs.has(e.gid)) delete e.gid; }); dOverlay(); dPanel(); dRender(); toast('Ungrouped'); }
+function dLockSel(v) { const M = dSelSet(); if (!M.length) return; dPush(); const on = v ?? !M.every(e => e.lock); M.forEach(e => e.lock = on); dOverlay(); dPanel(); toast(on ? 'Locked — it can’t be moved by accident' : 'Unlocked'); }
+function dDupSel() { const M = dSelSet(); if (!M.length) return; dPush(); const gm = {}, L = M.map(e => Object.assign(JSON.parse(JSON.stringify(e)), {id: did(), x: e.x + 30, y: e.y + 30}, e.gid ? {gid: gm[e.gid] = gm[e.gid] || 'g' + did()} : {})); DS.D.els.push(...L); if (L.length > 1) { DS.sel = null; DS.multi = L; dOverlay(); dPanel(); } else dSelect(L[0]); dRender(); }
+function dDelSel() { const M = dSelSet(); if (!M.length) return; dPush(); DS.D.els.splice(0, DS.D.els.length, ...DS.D.els.filter(e => !M.includes(e))); DS.multi = []; DS.picking = false; dSelect(null); dRender(); }
+async function dRenameSel(e) { const v = await dialog({title: 'Layer name', input: true, value: dLayerName(e).replace(/^“|”$/g, ''), ok: 'Rename'}); if (v == null) return; dPush(); if (v.trim()) e.lname = v.trim(); else delete e.lname; dPanel(); }
+function dLayersPanel(box) {
+  const D = DS.D, M = dSelSet(), S = new Set(M), any = D.els.length;
+  const bar = h('div', {class: 'phstrip chips'},
+    any ? dChip('Select all', dSelAll, {icon: 'check'}) : null,
+    any ? dChip(DS.lmulti ? 'Done' : 'Select several', () => { DS.lmulti = !DS.lmulti; dPanel(); }, {on: !!DS.lmulti}) : null,
+    D.els.some(e => e.hide) ? dChip('Show all', () => { dPush(); D.els.forEach(e => e.hide = false); dRender(); dPanel(); }, {icon: 'eye'}) : null,
+    D.els.some(e => e.lock) ? dChip('Unlock all', () => { dPush(); D.els.forEach(e => e.lock = false); dOverlay(); dPanel(); }, {icon: 'unlock'}) : null,
+    dChip('Find & replace', dFindReplace, {icon: 'search'}));
+  box.append(bar);
+  if (M.length) { // what you can do with the selected layer(s)
+    const one = M.length === 1 ? M[0] : null, grouped = M.length > 1 && M.every(e => e.gid && e.gid === M[0].gid);
+    box.append(h('div', {class: 'dlact'},
+      h('p', {class: 'dhint', style: 'padding:2px 6px 0'}, one ? dLayerName(one) : `${M.length} layers selected`),
+      dSlider('Opacity', () => Math.round((M[0].op ?? 1) * 100), v => M.forEach(e => e.op = v / 100), 0, 100, 1, v => v + '%'),
+      h('div', {class: 'phstrip chips'},
+        dChip('Forward', () => dZ('fwd'), {icon: 'up'}), dChip('Backward', () => dZ('bwd'), {icon: 'down'}), dChip('To front', () => dZ('front')), dChip('To back', () => dZ('back')),
+        M.length > 1 ? (grouped ? dChip('Ungroup', dUngroupSel) : dChip('Group', dGroupSel, {icon: 'layers'})) : one && one.gid ? dChip('Ungroup', dUngroupSel) : null,
+        dChip(M.every(e => e.lock) ? 'Unlock' : 'Lock', () => dLockSel(), {icon: M.every(e => e.lock) ? 'unlock' : 'lock'}),
+        dChip(one ? 'Edit item' : 'Edit together', () => { DS.ledit = true; dPanel(); }, {icon: 'tune', on: true}), one ? dChip('Rename', () => dRenameSel(one), {icon: 'edit'}) : null,
+        dChip('Duplicate', dDupSel, {icon: 'copy'}), dChip('Delete', dDelSel, {icon: 'trash', danger: true}))));
+  }
+  const L = h('div', {class: 'dlayers pro'}); DS.lcol = DS.lcol || {};
+  if (!any) L.append(h('p', {class: 'dhint'}, 'Nothing on this page yet — add text, photos or elements and they show up here, top layer first.'));
+  const U = dUnits(D);
+  const pick = (ev, els) => { const add = ev.shiftKey || ev.ctrlKey || ev.metaKey || DS.lmulti;
+    if (add) { const cur = dSelSet(), has = els.every(e => cur.includes(e)), nx = has ? cur.filter(e => !els.includes(e)) : cur.concat(els.filter(e => !cur.includes(e)));
+      if (nx.length === 1) { DS.multi = []; DS.picking = false; dSelect(nx[0]); } else { DS.sel = null; DS.multi = nx; DS.picking = false; dOverlay(); dPanel(); } }
+    else if (els.length === 1) dSelect(els[0]); else { DS.sel = null; DS.multi = els.slice(); DS.picking = false; dOverlay(); dPanel(); } };
+  const eye = els => h('button', {class: 'ib', 'aria-label': els.every(e => e.hide) ? 'Show' : 'Hide', title: 'Show / hide', html: ic('eye'), style: els.every(e => e.hide) ? 'opacity:.3' : '', onclick: ev => { ev.stopPropagation(); dPush(); const v = !els.every(e => e.hide); els.forEach(e => e.hide = v); if (v) { DS.multi = DS.multi.filter(e => !els.includes(e)); if (els.includes(DS.sel)) DS.sel = null; dOverlay(); } dRender(); dPanel(); }});
+  const lock = els => h('button', {class: 'ib', 'aria-label': els.every(e => e.lock) ? 'Unlock' : 'Lock', title: 'Lock / unlock', html: ic(els.every(e => e.lock) ? 'lock' : 'unlock'), style: els.every(e => e.lock) ? 'color:#E4C98E' : 'opacity:.4', onclick: ev => { ev.stopPropagation(); dPush(); const v = !els.every(e => e.lock); els.forEach(e => e.lock = v); dOverlay(); dPanel(); }});
+  U.forEach((u, ui) => {
+    const isG = !!u[0].gid, open = isG && !DS.lcol[u[0].gid], on = u.every(e => S.has(e));
+    const handle = h('span', {class: 'dlh', title: 'Drag to reorder', 'aria-label': 'Drag to reorder', html: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'});
+    const row = h('div', {class: 'dlr' + (on ? ' on' : '') + (u.every(e => e.hide) ? ' off' : '') + (isG ? ' grp' : ''), 'data-u': ui, onclick: ev => pick(ev, u), ondblclick: () => !isG && dRenameSel(u[0])},
+      handle, isG ? h('button', {class: 'ib dlc', 'aria-label': open ? 'Collapse group' : 'Expand group', html: ic(open ? 'down' : 'next'), onclick: ev => { ev.stopPropagation(); DS.lcol[u[0].gid] = open; dPanel(); }}) : null,
+      h('span', {class: 'dlt'}, dThumb(u)), h('span', {class: 'dlnm'}, isG ? `Group · ${u.length} items` : dLayerName(u[0]), u[0].op != null && u[0].op < 1 && !isG ? h('small', {}, ` ${Math.round(u[0].op * 100)}%`) : null),
+      lock(u), eye(u));
+    L.append(row);
+    if (open) u.slice().reverse().forEach(e => L.append(h('div', {class: 'dlr sub' + (S.has(e) && !on ? ' on' : '') + (e.hide ? ' off' : ''), onclick: ev => { ev.stopPropagation(); if (ev.shiftKey || ev.ctrlKey || ev.metaKey || DS.lmulti) return pick(ev, [e]); dSelect(e); }, ondblclick: () => dRenameSel(e)},
+      h('span', {class: 'dlt'}, dThumb([e], 36)), h('span', {class: 'dlnm'}, dLayerName(e)), lock([e]), eye([e]))));
+    // drag to reorder (finger or mouse)
+    handle.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); handle.setPointerCapture(ev.pointerId);
+      const rows = [...L.querySelectorAll('.dlr[data-u]')], y0 = ev.clientY, mids = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; }); let to = ui; row.classList.add('drag');
+      const mv = e2 => { const dy = e2.clientY - y0; row.style.transform = `translateY(${dy}px)`; const y = mids[ui] + dy; to = 0; mids.forEach((m, i) => { if (y > m) to = i + (i >= ui ? 0 : 1); }); if (y <= mids[0]) to = 0; to = Math.max(0, Math.min(U.length - 1, to)); rows.forEach((r, i) => r.classList.toggle('dropb', i === to && to > ui) || r.classList.toggle('dropt', i === to && to < ui)); rows.forEach((r, i) => { r.classList.toggle('dropb', i === to && to > ui); r.classList.toggle('dropt', i === to && to < ui); }); };
+      const upf = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', upf); handle.removeEventListener('pointercancel', upf); row.style.transform = ''; row.classList.remove('drag');
+        if (to !== ui) { dPush(); const V = U.slice(), [m] = V.splice(ui, 1); V.splice(to, 0, m); dSetUnits(D, V); dRender(); } dPanel(); };
+      handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', upf); handle.addEventListener('pointercancel', upf); });
+  });
+  if (any) L.append(h('div', {class: 'dlr bgrow', onclick: () => { const b = $('#dBar .tb[data-p="bg"]'); b && b.click(); }}, h('span', {class: 'dlh'}), h('span', {class: 'dlt'}, dThumb(null, 44, true)), h('span', {class: 'dlnm'}, 'Background'), h('small', {class: 'dlbg'}, 'Change')));
+  box.append(L, h('p', {class: 'dhint', style: 'padding-top:6px'}, matchMedia('(pointer:fine)').matches ? 'Drag ⠿ to reorder · Shift/Ctrl-click to select several · double-click to rename · right-click the page for more' : 'Drag ⠿ to reorder · “Select several” to pick more than one · double-tap a name to rename'));
+}
+function dHitAny(p) { const D = DS.D; for (let i = D.els.length - 1; i >= 0; i--) { const e = D.els[i]; if (e.hide) continue; dTextH(e); const a = -(e.rot || 0) * Math.PI / 180, dx = p[0] - e.x - e.w / 2, dy = p[1] - e.y - e.h / 2, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), pad = 6 / DS.vk; if (Math.abs(lx) <= e.w / 2 + pad && Math.abs(ly) <= Math.max(e.h / 2, 14 / DS.vk) + pad) return e; } return null; }
+/* right-click menu on the page (desktop), like Canva / Photoshop */
+function dCtxMenu(ev) {
+  if (!DS.D) return; ev.preventDefault(); $$('.dctx').forEach(m => m.remove());
+  const r = $('#dCv').getBoundingClientRect(), p = [(ev.clientX - r.left) / DS.vk, (ev.clientY - r.top) / DS.vk], t = dHitAny(p);
+  if (t && !dSelSet().includes(t)) { if (t.gid) { DS.sel = null; DS.multi = DS.D.els.filter(x => x.gid === t.gid); dOverlay(); dPanel(); } else dSelect(t); }
+  const M = dSelSet(), has = M.length > 0, grouped = M.length > 1 && M.every(e => e.gid && e.gid === M[0].gid), kb = (a, b) => /Mac|iP/.test(navigator.platform) ? b : a;
+  const items = has ? [
+    ['Copy', kb('Ctrl+C', '⌘C'), () => { DS.clip = JSON.stringify(M); try { navigator.clipboard.writeText('scaviar:clip'); } catch (e) {} toast('Copied', 1000); }],
+    ['Paste', kb('Ctrl+V', '⌘V'), DS.clip ? () => dPasteClip() : null],
+    ['Duplicate', kb('Ctrl+D', '⌘D'), dDupSel], ['Delete', 'Del', dDelSel], '-',
+    ['Bring forward', kb('Ctrl+]', '⌘]'), () => dZ('fwd')], ['Bring to front', kb('Ctrl+Alt+]', '⌥⌘]'), () => dZ('front')], ['Send backward', kb('Ctrl+[', '⌘['), () => dZ('bwd')], ['Send to back', kb('Ctrl+Alt+[', '⌥⌘['), () => dZ('back')], '-',
+    M.length > 1 ? (grouped ? ['Ungroup', kb('Ctrl+Shift+G', '⇧⌘G'), dUngroupSel] : ['Group', kb('Ctrl+G', '⌘G'), dGroupSel]) : M[0].gid ? ['Ungroup', kb('Ctrl+Shift+G', '⇧⌘G'), dUngroupSel] : null,
+    [M.every(e => e.lock) ? 'Unlock' : 'Lock', kb('Alt+Shift+L', '⌥⇧L'), () => dLockSel()], ['Hide', '', () => { dPush(); M.forEach(e => e.hide = true); DS.sel = null; DS.multi = []; dOverlay(); dRender(); dPanel(); }],
+    ['Align to page…', '', () => menu('Align to page', [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => ({label: l, icon: 'align', fn: () => { dPush(); dAlign(M, k, true); dRender(); dOverlay(); }})))],
+    M.length === 1 ? ['Rename layer', '', () => dRenameSel(M[0])] : null, ['Show layers', '', () => { const b = $('#dBar .tb[data-p="layers"]'); b && b.click(); }]]
+    : [['Paste', kb('Ctrl+V', '⌘V'), DS.clip ? () => dPasteClip() : null], ['Select all', kb('Ctrl+A', '⌘A'), dSelAll], '-', ['Add page', '', () => { const D = DS.D; dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }], ['Change background', '', () => { const b = $('#dBar .tb[data-p="bg"]'); b && b.click(); }], ['Find & replace text', '', dFindReplace], ['Present', '', () => dPresent()], ['Show layers', '', () => { const b = $('#dBar .tb[data-p="layers"]'); b && b.click(); }]];
+  const m = h('div', {class: 'dctx', role: 'menu'});
+  items.filter(Boolean).forEach(it => { if (it === '-') return m.append(h('i', {class: 'dctxs'})); const [l, k, fn] = it; m.append(h('button', {role: 'menuitem', disabled: !fn, onclick: () => { m.remove(); fn && fn(); }}, h('span', {}, l), h('kbd', {}, k))); });
+  document.body.append(m); const mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.min(ev.clientX, innerWidth - mw - 8) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - mh - 8) + 'px';
+  const off = e2 => { if (!m.contains(e2.target)) { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', esc, true); } }, esc = e2 => { if (e2.key === 'Escape') { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', esc, true); } };
+  setTimeout(() => { addEventListener('pointerdown', off, true); addEventListener('keydown', esc, true); }, 0);
+}
+function dPasteClip() { if (!DS.clip) return; const D = DS.D; dPush(); const gm = {}, L = JSON.parse(DS.clip).map(e => Object.assign(e, {id: did(), x: e.x + 30, y: e.y + 30}, e.gid ? {gid: gm[e.gid] = gm[e.gid] || 'g' + did()} : {})); D.els.push(...L); DS.clip = JSON.stringify(L); if (L.length > 1) { DS.sel = null; DS.multi = L; dOverlay(); dPanel(); } else dSelect(L[0]); dRender(); }
+async function dAddImageBlob(f) { busy('Adding photo…'); try { const c = await blobToCanvas(f, 1800); let alpha = false; if (/png|webp|gif/.test(f.type)) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 37) if (d[i] < 250) { alpha = true; break; } }
+  const D = DS.D, k = Math.min(D.W * .8 / c.width, D.H * .8 / c.height, 1.5); dAdd(DIM((D.W - c.width * k) / 2, (D.H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(alpha ? 'image/png' : 'image/jpeg', .9)})); } catch (e) { toast('Couldn’t open that image'); } busy(false); }
+/* Find & replace across every page */
+function dFindReplace() {
+  const D = DS.D, fi = h('input', {type: 'text', placeholder: 'Find', class: 'inp'}), ri = h('input', {type: 'text', placeholder: 'Replace with', class: 'inp'}), cs = h('input', {type: 'checkbox'}), info = h('p', {class: 'dhint', style: 'color:inherit;opacity:.7'}, '');
+  const rx = () => fi.value ? new RegExp(fi.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cs.checked ? 'g' : 'gi') : null;
+  const count = () => { const r = rx(); if (!r) { info.textContent = ''; return 0; } let n = 0; D.pages.forEach(pg => pg.els.forEach(e => { if (e.t === 'text') n += (String(e.text).match(r) || []).length; })); info.textContent = n ? `${n} match${n > 1 ? 'es' : ''} on ${D.pages.length > 1 ? 'all pages' : 'this page'}` : 'No matches'; return n; };
+  fi.oninput = count; cs.onchange = count;
+  const go = () => { const r = rx(), n = count(); if (!r || !n) return toast('Nothing to replace'); dPush(); D.pages.forEach(pg => pg.els.forEach(e => { if (e.t === 'text' && r.test(String(e.text))) { r.lastIndex = 0; const f0 = e.font; e.text = String(e.text).replace(r, ri.value); dTextH(e); } r.lastIndex = 0; })); dRender(); dPanel(); close(); toast(`Replaced ${n}`); };
+  const close = sheet('Find & replace', h('div', {class: 'frbox', style: 'display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px'}, fi, ri, h('label', {style: 'display:flex;gap:8px;align-items:center;font-size:14px'}, cs, 'Match case'), info, h('button', {class: 'btn p', onclick: go}, 'Replace all')));
+  setTimeout(() => fi.focus(), 250); fi.addEventListener('keydown', e => { if (e.key === 'Enter') ri.focus(); }); ri.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+/* Present: full-screen slideshow of the pages (keys, clicks, swipes) */
+async function dPresent(start) {
+  const D = DS.D; await dFonts(); let i = start ?? D.pi;
+  const cv = h('canvas', {style: 'max-width:100vw;max-height:100vh;display:block;box-shadow:0 10px 60px rgba(0,0,0,.6)'}), num = h('div', {style: 'position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font:500 13px Onest,sans-serif'});
+  const ov = h('div', {class: 'dpresent', style: 'position:fixed;inset:0;z-index:9500;background:#000;display:grid;place-items:center;touch-action:none;cursor:none'}, cv, num,
+    h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), style: 'position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;color:#fff;opacity:.7;cursor:pointer', onclick: ev => { ev.stopPropagation(); end(); }}));
+  const draw = () => { const k = Math.min(innerWidth / D.W, innerHeight / D.H) * Math.min(2, devicePixelRatio || 1); cv.width = Math.round(D.W * k); cv.height = Math.round(D.H * k); const f = Math.min(innerWidth / D.W, innerHeight / D.H); cv.style.width = D.W * f + 'px'; cv.style.height = D.H * f + 'px'; dDraw(cv.getContext('2d'), dPageView(D, i), k, {final: true}); num.textContent = `${i + 1} / ${D.pages.length}`; };
+  const go = d => { const n = Math.max(0, Math.min(D.pages.length - 1, i + d)); if (n !== i) { i = n; draw(); } else if (d > 0 && i === D.pages.length - 1) end(); };
+  const key = e => { if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); } else if (e.key === 'Escape') end(); else if (e.key === 'Home') { i = 0; draw(); } else if (e.key === 'End') { i = D.pages.length - 1; draw(); } };
+  let x0 = null; ov.addEventListener('pointerdown', e => x0 = e.clientX); ov.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else go(e.clientX > innerWidth / 3 ? 1 : -1); });
+  const end = () => { removeEventListener('keydown', key, true); removeEventListener('resize', draw); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ov.remove(); };
+  addEventListener('keydown', key, true); addEventListener('resize', draw); document.body.append(ov); draw();
+  try { await ov.requestFullscreen?.(); } catch (e) {}
+  ov.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ov.isConnected) end(); });
+}
+/* Copy & resize: keep this design and make resized copies (like Canva's Magic Switch, no AI) */
+async function dCopyResize(keys) {
+  if (!keys.length) return toast('Pick at least one size'); await dPersist(); const src = JSON.parse(dJSON(DS.D)); const made = [];
+  for (const k of keys) { const C = dLink(JSON.parse(JSON.stringify(src))); C.id = 'd' + Date.now().toString(36) + made.length; C.pages.forEach(pg => pg.els.forEach(e => e.id = did())); dScalePages(C, k); C.name = `${src.name} · ${DSIZES[k][0]}`; made.push(C); }
+  for (const C of made) { DS.D = C; await dPersist(); } dOpen(made[made.length - 1]); toast(made.length > 1 ? `Made ${made.length} resized copies — find them in My designs. Your original is kept.` : `Copy made in ${DSIZES[keys[0]][0]} size — your original is kept`, 3200); }
 function dBox(els) { // outer box of several items (rotation included)
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const e of els) { dTextH(e); const a = (e.rot || 0) * Math.PI / 180, cx = e.x + e.w / 2, cy = e.y + e.h / 2, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), hw = (e.w * c + e.h * sn) / 2, hh = (e.w * sn + e.h * c) / 2; x0 = Math.min(x0, cx - hw); x1 = Math.max(x1, cx + hw); y0 = Math.min(y0, cy - hh); y1 = Math.max(y1, cy + hh); }
@@ -5111,13 +5272,17 @@ function initDesign() {
     if (mod && k === 'z') { stop(); (ev.shiftKey ? $('#dRedo') : $('#dUndo')).click(); return; }
     if (mod && k === 'y') { stop(); $('#dRedo').click(); return; }
     const sel = DS.multi.length ? DS.multi : S ? [S] : [];
-    if (mod && k === 'c' && sel.length) { stop(); DS.clip = JSON.stringify(sel); toast(sel.length > 1 ? sel.length + ' items copied' : 'Copied', 1200); return; }
-    if (mod && k === 'v' && DS.clip) { stop(); dPush(); const L = JSON.parse(DS.clip).map(e => Object.assign(e, {id: did(), x: e.x + 30, y: e.y + 30})); D.els.push(...L); DS.clip = JSON.stringify(L); dSelect(L[L.length - 1]); dRender(); return; }
+    if (mod && k === 'a') { stop(); dSelAll(); return; }
+    if (mod && (k === 'c' || k === 'x') && sel.length) { stop(); DS.clip = JSON.stringify(sel); try { navigator.clipboard.writeText('scaviar:clip').catch(() => {}); } catch (e) {} if (k === 'x') { dDelSel(); toast('Cut', 1000); } else toast(sel.length > 1 ? sel.length + ' items copied' : 'Copied', 1200); return; }
+    if (mod && k === 'v' && !navigator.clipboard) { if (DS.clip) { stop(); dPasteClip(); } return; } // otherwise the paste event below handles it (images from other apps too)
     if (!sel.length) return;
+    if (mod && k === 'g') { stop(); ev.shiftKey ? dUngroupSel() : dGroupSel(); return; }
+    if (ev.altKey && ev.shiftKey && k === 'l') { stop(); dLockSel(); return; }
+    if (sel.some(e => e.lock) && (/^arrow/.test(k))) { stop(); toast('Locked — unlock it to move', 1400); return; }
     if (mod && k === 'd') { stop(); dPush(); const L = sel.map(e => Object.assign(JSON.parse(JSON.stringify(e)), {id: did(), x: e.x + 30, y: e.y + 30})); D.els.push(...L); dSelect(L[L.length - 1]); dRender(); return; }
     if (k === 'delete' || k === 'backspace') { stop(); dPush(); sel.forEach(e => { const i = D.els.indexOf(e); if (i >= 0) D.els.splice(i, 1); }); dSelect(null); dRender(); return; }
     if (k === 'escape') { dSelect(null); dRender(); return; }
-    if (mod && (k === ']' || k === '[')) { stop(); dPush(); sel.forEach(e => { D.els.splice(D.els.indexOf(e), 1); if (k === ']') D.els.push(e); else D.els.unshift(e); }); dRender(); dPanel(); return; }
+    if (mod && (ev.code === 'BracketRight' || ev.code === 'BracketLeft' || k === ']' || k === '[')) { stop(); const fw = ev.code === 'BracketRight' || k === ']' || k === '}'; dZ(ev.altKey || ev.shiftKey ? (fw ? 'front' : 'back') : (fw ? 'fwd' : 'bwd'), sel); return; }
     const mv = {arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1]}[k];
     if (mv) { stop(); if (!ev.repeat) dPush(); const st = ev.shiftKey ? 10 : 1; sel.forEach(e => { e.x += mv[0] * st; e.y += mv[1] * st; }); dRender(); dOverlay(); }
   });
@@ -5128,6 +5293,21 @@ function initDesign() {
   addEventListener('resize', () => CUR === 'design' && dRender());
   if (window.ResizeObserver) { new ResizeObserver(() => CUR === 'design' && dRender()).observe($('#dStage')); new ResizeObserver(() => { if (CUR === 'photo' && PH && PH.s && PH.img) try { phRender(); } catch (e) {} }).observe($('#phStage')); } // panels opening/closing resize the canvas area
   const wrap = $('#dWrap'), P = new Map(); let G = null;
+  wrap.addEventListener('contextmenu', dCtxMenu);
+  let lp = null; const lpOff = () => { if (lp) { clearTimeout(lp.t); lp = null; } }; // phones & tablets: press and hold an item for the same menu
+  wrap.addEventListener('pointerdown', e => { lpOff(); if (e.pointerType !== 'touch' || DS.picking) return; const x = e.clientX, y = e.clientY; lp = {x, y, t: setTimeout(() => { lp = null; if (P.size > 1) return; G = null; dCtxMenu({preventDefault() {}, clientX: x, clientY: y}); try { navigator.vibrate && navigator.vibrate(10); } catch (er) {} }, 550)}; });
+  wrap.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpOff(); });
+  ['pointerup', 'pointercancel'].forEach(t => wrap.addEventListener(t, lpOff));
+  document.addEventListener('paste', ev => { if (CUR !== 'design' || !DS.D || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '') || document.activeElement?.isContentEditable || $('.veil.on,.modal.on')) return;
+    const cd = ev.clipboardData; if (!cd) return; const txt = cd.getData('text/plain') || '', f = [...(cd.files || [])].find(x => /^image\//.test(x.type));
+    if (txt === 'scaviar:clip' && DS.clip) { ev.preventDefault(); return dPasteClip(); }
+    if (f) { ev.preventDefault(); return dAddImageBlob(f); }
+    if (txt.trim()) { ev.preventDefault(); const D = DS.D, z = Math.max(28, Math.round(Math.min(D.W, D.H) * .05)); dAdd(DTX(txt.trim().slice(0, 2000), D.W * .1, D.H * .4, D.W * .8, z, 'Onest', {color: dLum((D.bg && D.bg.c1) || '#FFFFFF') < .4 ? '#FFFFFF' : '#1D1F24'})); return; }
+    if (DS.clip) { ev.preventDefault(); dPasteClip(); } });
+  const stg = $('#dStage');
+  stg.addEventListener('dragover', ev => { if ([...(ev.dataTransfer?.items || [])].some(i => i.kind === 'file')) { ev.preventDefault(); stg.classList.add('dropon'); } });
+  stg.addEventListener('dragleave', () => stg.classList.remove('dropon'));
+  stg.addEventListener('drop', async ev => { stg.classList.remove('dropon'); const fs = [...(ev.dataTransfer?.files || [])].filter(f => /^image\//.test(f.type)); if (!fs.length) return; ev.preventDefault(); for (const f of fs.slice(0, 10)) await dAddImageBlob(f); });
   $('#dStage').addEventListener('pointerdown', e => { if (!e.target.closest('#dWrap') && (DS.sel || DS.multi.length)) { DS.picking = false; dSelect(null); } });
   const pt = e => { const r = wrap.getBoundingClientRect(); return [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk]; };
   const guides = (v, hz) => { const D = DS.D, gv = $('#dGV'), gh = $('#dGH'); gv.style.display = v !== false && v != null ? 'block' : 'none'; gh.style.display = hz !== false && hz != null ? 'block' : 'none';
@@ -5149,6 +5329,7 @@ function initDesign() {
     const hd = e.target.closest('.dh');
     const snap = els => els.map(x => ({e: x, x: x.x, y: x.y, w: x.w, h: x.h, size: x.size, sw: x.sw, r: x.r}));
     if (hd && DS.multi.length && hd.dataset.h === 'sc') { dPush(); const b = dBox(DS.multi); G = {k: 'msc', p0: p, c: [b.x + b.w / 2, b.y + b.h / 2], s: snap(DS.multi)}; return; }
+    if (hd && s && s.lock) { toast('Locked — unlock it in Layers to change it', 1600); G = null; return; }
     if (hd && s) { dPush(); G = {k: hd.dataset.h, p0: p, s: {x: s.x, y: s.y, w: s.w, h: s.h, size: s.size, rot: s.rot || 0}}; return; }
     const t = hit(p);
     if (DS.picking) { if (t) { const i = DS.multi.indexOf(t); i >= 0 ? DS.multi.splice(i, 1) : DS.multi.push(...(t.gid ? DS.D.els.filter(x => x.gid === t.gid && !DS.multi.includes(x)) : [t])); dOverlay(); dPanel(); } G = null; return; }
