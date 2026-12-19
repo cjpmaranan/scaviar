@@ -267,7 +267,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 .mi>span:first-child svg{width:22px;height:22px;color:var(--gold)}
 .mi.danger,.mi.danger svg{color:var(--red)!important}
 .mi img{height:46px;max-width:60%;object-fit:contain;background:#FBF8F1;border-radius:8px}
-.modal{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:90;display:flex;align-items:center;justify-content:center;padding:24px}
 .dlg{background:var(--card);border-radius:22px;width:100%;max-width:380px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .dlg h4{font:700 22px/1.2 var(--serif);margin-bottom:8px}
 .dlg p{color:var(--ink2);font-size:15px;margin-bottom:16px;white-space:pre-wrap}
@@ -1235,6 +1235,31 @@ i.tb{display:grid!important;min-width:0!important;padding:0!important;gap:0!impo
 @keyframes blink{from{opacity:.85}to{opacity:0}}
 .zoomtag{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);min-width:44px;height:30px;border-radius:15px;background:rgba(14,13,16,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#E4C377;font:700 12.5px/30px var(--sans,system-ui);text-align:center;padding:0 10px;display:none;pointer-events:none}
 .zoomtag.on{display:block}
+
+/* panels never push the canvas off the screen (phones) */
+.dpanel,#phPanel{max-height:min(44vh,440px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (max-height:560px){.dpanel,#phPanel{max-height:38vh}}
+/* tablets & computers: Canva-style layout — tools on the left, big canvas on the right */
+@media (min-width:1000px) and (min-height:560px){
+  #design.on,#photo.on{display:grid;grid-template-columns:96px minmax(320px,400px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #design .top,#photo .top{grid-column:1/-1;padding-inline:18px!important}
+  #dBar,#phBar{grid-column:1;grid-row:2;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch;gap:4px;max-width:none!important;margin:0!important;width:auto!important;padding:12px 8px!important;border-top:0!important;border-right:1px solid rgba(255,255,255,.07);overflow-y:auto;overflow-x:hidden}
+  #dBar .tb,#phBar .tb{min-width:0!important;width:100%;height:70px;flex:0 0 auto;justify-content:center}
+  #dPanel,#phPanel{grid-column:2;grid-row:2;max-width:none!important;margin:0!important;width:auto!important;max-height:none;min-height:0;overflow-y:auto;border-right:1px solid rgba(255,255,255,.07);padding:16px 0 24px}
+  #dStage,#phStage{grid-column:3;grid-row:2;min-height:0}
+  #dPanel .phstrip,#phPanel .phstrip{flex-wrap:wrap;overflow:visible}
+  #dPanel .phsl,#phPanel .phsl{padding-inline:18px}
+}
+@media (min-width:1500px){#design.on,#photo.on{grid-template-columns:104px 440px minmax(0,1fr)}}
+
+/* empty states: soft outlined art, so they never look like the scan button */
+#recent .empty i,#recent .empty i.pearl{width:64px!important;height:64px!important;border-radius:20px!important;background:var(--goldbg)!important;box-shadow:none!important;border:1.5px dashed rgba(156,122,60,.45);color:var(--gold)!important}
+
+/* scrolling feels like a native app: no whole-app rubber-banding, no scrolling the page behind a sheet/panel */
+html,body{overscroll-behavior:none}
+.scroll,.sheet .sb,.dpanel,#phPanel,#edPanel,.mkopts,.dlayers{overscroll-behavior-y:contain}
+.phstrip,.chips,.dcats,.seg{overscroll-behavior-x:contain;overscroll-behavior-y:auto} /* sideways strips must never block an up/down swipe */
+.phstrip,.chips,.dcats{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -1673,7 +1698,7 @@ let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
 let CATS = JSON.parse(localStorage.getItem('ms_cats') || '[]');
 const saveCats = () => localStorage.setItem('ms_cats', JSON.stringify(CATS));
 
-function isNetErr(e) { return e && (e.name === 'TypeError' || /Failed to fetch|Load failed|NetworkError|network/i.test(e.message)); }
+function isNetErr(e) { return !!e && /Failed to fetch|Load failed|NetworkError|network ?error|ERR_INTERNET|ERR_NETWORK|The Internet connection appears to be offline|timed out/i.test(String(e.message || e)); } // real connection failures only — code bugs must show their own message
 async function api(action, data = {}) {
   if (!ST.api) throw new Error('Add your server link first (Me › Server link).');
   const res = await fetch(ST.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token: AUTH && AUTH.token}, data))});
@@ -4953,7 +4978,7 @@ function dSelPanel(box, s) {
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null, subChip('shadow', 'Shadow'));
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), subChip('lstyle', 'Style & arrows'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' || s.svg.set === 'dc' ? subChip('svgc', 'Colour', 'palette') : null, subChip('shadow', 'Shadow'), subChip('stk', 'Sticker outline'), dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
-  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.fit !== 'contain' ? subChip('pstyle', 'Photo style', 'photo') : null, s.fit !== 'contain' ? subChip('mock', 'Mockup') : null, subChip('stk', 'Sticker outline'), s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), !s.mask ? subChip('corner', 'Corners') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
+  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.fit !== 'contain' ? subChip('pstyle', 'Photo style', 'photo') : null, s.fit !== 'contain' ? subChip('mock', 'Mockup') : null, subChip('stk', 'Sticker outline'), s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src && !s.mock ? dChip('Remove background', () => dBgEditor(s), {icon: 'magic'}) : null, s.orig ? dChip('Restore original', () => { dPush(); s.src = s.orig; delete s.orig; dRender(); dPanel(); }) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
@@ -5100,6 +5125,7 @@ function initDesign() {
   $('#dName').onclick = async () => { const v = await dialog({title: 'Design name', input: true, value: DS.D.name, ok: 'Rename'}); if (v && v.trim()) { DS.D.name = v.trim(); $('#dName').textContent = DS.D.name; dDirty(); } };
   $$('#dBar .tb').forEach(b => b.onclick = () => { DS.tab = b.dataset.p; if (DS.tab === 'draw' && (DS.sel || DS.multi.length)) { DS.sel = null; DS.multi = []; dRender(); } dPanel(); });
   addEventListener('resize', () => CUR === 'design' && dRender());
+  if (window.ResizeObserver) { new ResizeObserver(() => CUR === 'design' && dRender()).observe($('#dStage')); new ResizeObserver(() => { if (CUR === 'photo' && PH && PH.s && PH.img) try { phRender(); } catch (e) {} }).observe($('#phStage')); } // panels opening/closing resize the canvas area
   const wrap = $('#dWrap'), P = new Map(); let G = null;
   $('#dStage').addEventListener('pointerdown', e => { if (!e.target.closest('#dWrap') && (DS.sel || DS.multi.length)) { DS.picking = false; dSelect(null); } });
   const pt = e => { const r = wrap.getBoundingClientRect(); return [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk]; };
@@ -6123,7 +6149,7 @@ function renderTools() {
       ['Timestamp', 'clock', 'Add the date and time', () => convertMenu('ts')],
       ['Erase Marks', 'eraser', 'Remove pen and highlighter', () => convertMenu('nomarks')],
       ['Smart Erase', 'magic', 'Brush away anything', () => DOC.pages.length ? (openEditor(0), setTimeout(() => openMark(DOC.pages[0], 'erase'), 300)) : convertMenu('erase')],
-      ['Collage', 'collage', '2, 4, 6 or 9 pages on one sheet', () => DOC.pages.length > 1 ? collageMenu() : toast('Scan or import at least 2 pages first, then use Collage')]]],
+      ['Collage', 'collage', '2, 4, 6 or 9 pages on one sheet', () => DOC.pages.length > 1 ? collageMenu() : freshDoc(() => { toast('Pick 2 or more photos for your collage', 1800); importImages('doc', {then: () => DOC.pages.length > 1 ? collageMenu() : toast('Add one more photo or page, then tap Collage again', 2600)}); })]]],
     ['Create', [
       ['Create Design', 'design', 'Posts, invites, posters, cards', () => designHome()],
       ['Templates', 'palette', `${DTEMPLATES.length} ready-made designs`, () => designHome()],
@@ -7378,7 +7404,7 @@ async function saveTextAs(kind) {
 function openExport(pre = {}) {
   if (!DOC.pages.length) { toast('Add a page first'); return; } // never show an empty save screen
   const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
-  let cat = defaultCat(), wmOn = pre.wm ? true : !!ST.wmText && !!ST.wmOnLast;
+  let cat = defaultCat(), wmOn = !!pre.wm; // watermark only when chosen for this save — never carried over silently
   const nameIn = h('input', {value: DOC.name || autoName()});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
   catBtn.innerHTML = ic('folder') + esc(cat);
@@ -7417,7 +7443,7 @@ function openExport(pre = {}) {
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Searchable PDF (copy/search text)'), h('label', {class:'tog'}, srch, h('span'))),
     h('label', {class:'field'}, h('span', {}, 'PDF password'), pw));
   const wmTog = h('input', {type:'checkbox', checked: wmOn});
-  const wmText = h('input', {value: ST.wmText || '', placeholder: 'e.g. FOR VERIFICATION ONLY'});
+  const wmText = h('input', {value: ST.wmText || (pre.wm ? 'CONFIDENTIAL' : ''), placeholder: 'e.g. FOR VERIFICATION ONLY'});
   const wmOp = h('input', {type:'range', min: 5, max: 50, value: Math.round(ST.wmOp * 100)});
   const wmBox = h('div', {style: wmOn ? '' : 'display:none'}, h('label', {class:'field'}, h('span', {}, 'Watermark text'), wmText), h('div', {class:'sl', style:'padding:0 2px 10px'}, h('span', {}, 'Strength'), wmOp));
   wmTog.onchange = () => wmBox.style.display = wmTog.checked ? '' : 'none';
@@ -7438,8 +7464,8 @@ function openExport(pre = {}) {
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Date & time stamp'), h('label', {class:'tog'}, tsTog, h('span'))),
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Page numbers (PDF)'), h('label', {class:'tog'}, pnTog, h('span'))), pnBox,
     h('div', {style:'display:flex;gap:10px;margin-top:8px'},
-      h('button', {class:'btn o', onclick: () => { const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
-      h('button', {class:'btn p', style:'flex:1', onclick: () => { const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
+      h('button', {class:'btn o', onclick: () => { if (wmTog.checked && !wmText.value.trim()) { toast('Type the watermark text first (or switch Watermark off)', 2600); wmText.focus(); return; } const o = opts(); close(); runExport(o, 'local'); }}, h('span', {style:'width:20px;height:20px', html: ic('share')}), 'Share'),
+      h('button', {class:'btn p', style:'flex:1', onclick: () => { if (wmTog.checked && !wmText.value.trim()) { toast('Type the watermark text first (or switch Watermark off)', 2600); wmText.focus(); return; } const o = opts(); close(); runExport(o, 'drive'); }}, h('span', {style:'width:20px;height:20px', html: ic('cloud')}), 'Save to Drive')));
   [hdrIn, ftrIn, batesPre, batesStart].forEach(e => e.addEventListener('change', () => { ST.hdr = hdrIn.value; ST.ftr = ftrIn.value; ST.batesPre = batesPre.value; ST.batesStart = +batesStart.value; saveST(); })); batesTog.addEventListener('change', () => { ST.bates = batesTog.checked; saveST(); });
   { // a single-purpose tool (page numbers, watermark, stamp, password): its own options come first, right under the summary
     const top = [], at = body.querySelector('.sumrow');
@@ -7950,6 +7976,15 @@ async function init() {
   setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
 }
 init();
+
+/* computers: a normal mouse wheel scrolls the sideways strips (chips, fonts, colours, templates) */
+document.addEventListener('wheel', e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const el = e.target.closest && e.target.closest('.phstrip,.chips,.dcats,.seg');
+  if (!el || el.scrollWidth <= el.clientWidth + 2) return;
+  const atStart = el.scrollLeft <= 0 && e.deltaY < 0, atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
+  if (atStart || atEnd) return; e.preventDefault(); el.scrollBy({left: e.deltaY * (e.deltaMode === 1 ? 32 : 1), behavior: 'auto'});
+}, {passive: false});
 </script>
 </body>
 </html>
