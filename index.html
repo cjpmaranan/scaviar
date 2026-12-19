@@ -5648,6 +5648,7 @@ function dDelSel() { const M = dSelSet(); if (!M.length) return; dPush(); DS.D.e
 async function dRenameSel(e) { const v = await dialog({title: 'Layer name', input: true, value: dLayerName(e).replace(/^“|”$/g, ''), ok: 'Rename'}); if (v == null) return; dPush(); if (v.trim()) e.lname = v.trim(); else delete e.lname; dPanel(); }
 function dLayersPanel(box) {
   const D = DS.D, M = dSelSet(), S = new Set(M), any = D.els.length;
+  { const pend = D.els.filter(e => e.t === 'image' && e.src && !dImg(e.src, e.look)); if (pend.length && !DS._lpre) { DS._lpre = 1; Promise.all(pend.map(e => dImgP(e.src, e.look, e.adj).catch(() => {}))).then(() => { DS._lpre = 0; if (DS.tab === 'layers' && CUR === 'design') dPanel(); }); } } // photos still loading: redraw the thumbnails when ready
   const bar = h('div', {class: 'phstrip chips'},
     any ? dChip('Select all', dSelAll, {icon: 'check'}) : null,
     any ? dChip(DS.lmulti ? 'Done' : 'Select several', () => { DS.lmulti = !DS.lmulti; dPanel(); }, {on: !!DS.lmulti}) : null,
