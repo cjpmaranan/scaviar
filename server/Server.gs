@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.19-1410';
+const SERVER_VERSION = 'v26.12.19-1440';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
@@ -71,6 +71,7 @@ function doPost(e) {
       case 'list':        return json_(listFiles_(req));
       case 'media':       return json_(media_(req));
       case 'places':      return json_(places_(req));
+      case 'previews':    return json_(previews_(req));
       case 'thumbs':      return json_(thumbs_(req));
       case 'rename':      return json_(renameFile_(req));
       case 'move':        return json_(moveFile_(req));
@@ -234,6 +235,20 @@ function thumbs_(req) { // small Google-made previews, only for files inside the
     try { const b = ownFile_(String(id)).file.getThumbnail(); if (b) out[id] = 'data:' + (b.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (e) {}
   });
   return { ok: true, thumbs: out };
+}
+
+function previews_(req) { // bigger previews (default 1024 px) for face finding and AI search; only files in the Scaviar folder
+  const out = {}, size = Math.max(200, Math.min(1600, Number(req.size) || 1024)), tok = ScriptApp.getOAuthToken(), t0 = Date.now();
+  (req.ids || []).slice(0, 10).forEach(function (id) {
+    if (Date.now() - t0 > 22000) return;
+    try { ownFile_(String(id));
+      const m = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=thumbnailLink', { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+      const link = (JSON.parse(m.getContentText()) || {}).thumbnailLink; if (!link) return;
+      const r = UrlFetchApp.fetch(link.replace(/=s\d+$/, '=s' + size), { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) { const b = r.getBlob(); out[id] = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()); }
+    } catch (e) { if (/permission|authoriz|UrlFetchApp/i.test(String(e))) throw e; }
+  });
+  return { ok: true, previews: out };
 }
 
 function listFiles_(req) {
