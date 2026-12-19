@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.19-1320';
+const SERVER_VERSION = 'v26.12.19-1410';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
@@ -70,6 +70,7 @@ function doPost(e) {
       case 'saveDoc':     return json_(saveDoc_(req));
       case 'list':        return json_(listFiles_(req));
       case 'media':       return json_(media_(req));
+      case 'places':      return json_(places_(req));
       case 'thumbs':      return json_(thumbs_(req));
       case 'rename':      return json_(renameFile_(req));
       case 'move':        return json_(moveFile_(req));
@@ -265,6 +266,24 @@ function media_(req) { // every photo and video in the Scaviar folder, page by p
     st.i++; st.t = null;
   }
   return { ok: true, files: out, next: st.i < folders.length ? JSON.stringify(st) : null };
+}
+
+function places_(req) { // photos that have a GPS location (read by Google Drive from the photo's EXIF), for the map in Photos
+  const folders = []; const it = getRoot_().getFolders();
+  while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); }
+  folders.sort(function (a, b) { return a.getId() < b.getId() ? -1 : 1; });
+  const st = req.cont ? JSON.parse(req.cont) : { i: 0, tok: null }, out = [], t0 = Date.now(); let scanned = 0;
+  while (st.i < folders.length && Date.now() - t0 < 20000) {
+    const fo = folders[st.i], q = "'" + fo.getId() + "' in parents and trashed = false and mimeType contains 'image/'";
+    const url = 'https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,createdTime,imageMediaMetadata(location,time))') + '&q=' + encodeURIComponent(q) + (st.tok ? '&pageToken=' + encodeURIComponent(st.tok) : '');
+    let r; try { r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }); }
+    catch (e) { if (/permission|authoriz|UrlFetchApp/i.test(String(e))) return { ok: false, error: 'NEEDS_UPDATE', message: 'The map needs the one-time server update (Code.gs) first.' }; throw e; }
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + r.getResponseCode() };
+    const j = JSON.parse(r.getContentText());
+    (j.files || []).forEach(function (f) { scanned++; const m = f.imageMediaMetadata || {}, L = m.location; if (L && isFinite(L.latitude) && isFinite(L.longitude) && !(L.latitude === 0 && L.longitude === 0)) out.push({ id: f.id, name: f.name, mime: f.mimeType, lat: Math.round(L.latitude * 1e5) / 1e5, lng: Math.round(L.longitude * 1e5) / 1e5, t: m.time || f.createdTime, category: fo.getName() }); });
+    if (j.nextPageToken) st.tok = j.nextPageToken; else { st.i++; st.tok = null; }
+  }
+  return { ok: true, places: out, scanned: scanned, next: st.i < folders.length ? JSON.stringify(st) : null };
 }
 
 function ownFile_(id) {
