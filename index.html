@@ -4151,11 +4151,29 @@ function dBlurImg(im, amt) { // soft blur that works on every phone (shrink + sm
   a.width = Math.max(1, Math.round(W * f)); a.height = Math.max(1, Math.round(H * f)); const ax = a.getContext('2d'); ax.imageSmoothingQuality = 'high'; ax.drawImage(im, 0, 0, a.width, a.height);
   b.width = W; b.height = H; const bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, W, H); return b;
 }
+function dColorize(im, a) { // duotone (shadows→A, highlights→B) and colour tint, like pro photo apps
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, A = a.duo ? dRGB(a.duo[0]) : null, B = a.duo ? dRGB(a.duo[1]) : null, T = a.tintc ? dRGB(a.tintc) : null, ta = (a.tinta ?? 35) / 100;
+  for (let i = 0; i < p.length; i += 4) { let r = p[i], g = p[i + 1], b = p[i + 2];
+    if (A) { const l = (.2126 * r + .7152 * g + .0722 * b) / 255; r = A[0] + (B[0] - A[0]) * l; g = A[1] + (B[1] - A[1]) * l; b = A[2] + (B[2] - A[2]) * l; }
+    if (T) { r += (T[0] - r) * ta; g += (T[1] - g) * ta; b += (T[2] - b) * ta; }
+    p[i] = r; p[i + 1] = g; p[i + 2] = b; }
+  x.putImageData(d, 0, 0); return c; }
+function dPhotoFx(c, im, x, y, w, hh, e, k) { // straighten inside the frame + fade the edges (soft mask), drawn through a layer
+  const W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(hh * k)), o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'); ox.scale(W / w, H / hh);
+  if (e.cr) { const a = e.cr * Math.PI / 180, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)), f = Math.max((w * cs + hh * sn) / w, (w * sn + hh * cs) / hh); ox.translate(w / 2, hh / 2); ox.rotate(a); dCoverZ(ox, im, -w * f / 2, -hh * f / 2, w * f, hh * f, e); ox.setTransform(W / w, 0, 0, H / hh, 0, 0); }
+  else dCoverZ(ox, im, 0, 0, w, hh, e);
+  if (e.fade && e.fade.dir) { const F = e.fade, t = Math.max(.05, Math.min(1, (F.amt ?? 50) / 100)); ox.globalCompositeOperation = 'destination-in'; let g;
+    if (F.dir === 'radial') { g = ox.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) / 2 * (1 - t), w / 2, hh / 2, Math.hypot(w, hh) / 2 * (1.05 - t * .45)); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); }
+    else { const L = {bottom: [0, 0, 0, hh], top: [0, hh, 0, 0], right: [0, 0, w, 0], left: [w, 0, 0, 0]}[F.dir]; g = ox.createLinearGradient(...L); g.addColorStop(0, '#000'); g.addColorStop(1 - t, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); }
+    ox.fillStyle = g; ox.fillRect(0, 0, w, hh); }
+  c.drawImage(o, x, y, w, hh); }
 function dImgP(src, look, adj) {
   const k = dKey(src, look, adj), on = dAdjOn(adj);
   if (!DIMG[k]) { const rec = DIMG[k] = {}; rec.p = dDecode(src).then(im => { if (!im) return null;
       let c = (look && look !== 'none') || on ? phDevelop(im, Object.assign({}, PDEF, on ? adj : {}, {look: look || 'none'}), document.createElement('canvas')) : im;
       if (on && adj.blur) c = dBlurImg(c, adj.blur);
+      if (on && (adj.duo || adj.tintc)) c = dColorize(c, adj);
       rec.c = c; DLAST[src] = c; return c; });
     rec.p.then(() => DS.D && dRender());
     if (on) { const L = DKEYS[src] = (DKEYS[src] || []).filter(x => x !== k); L.push(k); while (L.length > 4) delete DIMG[L.shift()]; } } // keep memory small while sliding
@@ -4185,12 +4203,13 @@ function dDraw(c, D, k, opt = {}) {
   for (let e of D.els) {
     if (e.hide) continue; dTextH(e);
     let ap = 1, ae = 1; if (A) { const i = vis.indexOf(e), st = Math.min(.22, 1.6 / Math.max(1, vis.length)); ap = Math.max(0, Math.min(1, (A.t - .15 - i * st) / .7)); ae = 1 - (1 - ap) ** 3; if (ap <= 0 && A.kind !== 'zoom') continue; }
-    c.save(); c.globalAlpha = (e.op ?? 1) * (A && A.kind !== 'zoom' ? (A.kind === 'pop' ? Math.min(1, ae * 1.6) : ae) : 1); c.translate(e.x + e.w / 2, e.y + e.h / 2 + (A && A.kind === 'rise' ? (1 - ae) * D.H * .06 : 0)); c.rotate((e.rot || 0) * Math.PI / 180);
+    c.save(); if (e.blend) c.globalCompositeOperation = e.blend; c.globalAlpha = (e.op ?? 1) * (A && A.kind !== 'zoom' ? (A.kind === 'pop' ? Math.min(1, ae * 1.6) : ae) : 1); c.translate(e.x + e.w / 2, e.y + e.h / 2 + (A && A.kind === 'rise' ? (1 - ae) * D.H * .06 : 0)); c.rotate((e.rot || 0) * Math.PI / 180);
     if (A && A.kind === 'pop') { const sp = ap < 1 ? .55 + .45 * ae + Math.sin(ap * Math.PI) * .12 : 1; c.scale(sp, sp); }
     if (A && A.kind === 'type' && e.t === 'text') { const n = Math.round(String(e.text).length * Math.min(1, ap * 1.15)); if (n < String(e.text).length) { e = Object.assign({}, e, {text: String(e.text).slice(0, n) || ' '}); } c.globalAlpha = e.op ?? 1; }
     const w = e.w, hh = e.h, x = -w / 2, y = -hh / 2;
     if (e.t === 'text') {
       const {lines, meas, lsp} = dLines(e, c); c.fillStyle = e.fill2 ? dFillOf(c, {fill: e.color, fill2: e.fill2, gang: e.gang ?? 0}, w, hh) : e.color; c.textBaseline = 'middle';
+      const tIm = e.timg ? dImg(e.timg) : null; if (tIm) { const pat = c.createPattern(tIm, 'no-repeat'), s0 = Math.max(w / tIm.width, hh / tIm.height); pat.setTransform(new DOMMatrix([s0, 0, 0, s0, x + (w - tIm.width * s0) / 2, y + (hh - tIm.height * s0) / 2])); c.fillStyle = pat; } // photo inside the letters
       if (e.shadow) { c.shadowColor = 'rgba(0,0,0,.38)'; c.shadowBlur = e.size * .16 * k; c.shadowOffsetY = e.size * .05 * k; }
       const ow = e.stroke && e.osw ? e.osw * e.size / 100 : 0; if (ow) { c.strokeStyle = e.stroke; c.lineWidth = ow * 2; c.lineJoin = 'round'; c.miterLimit = 2; }
       let put = (ch, xx, yy) => { if (ow) c.strokeText(ch, xx, yy); c.fillText(ch, xx, yy); };
@@ -4213,6 +4232,8 @@ function dDraw(c, D, k, opt = {}) {
       if (fx === 'neon') { c.save(); c.shadowColor = e.color; c.shadowBlur = S * .45 * k; c.fillStyle = mixW(e.color, .55); paint(); c.shadowBlur = S * .2 * k; paint(); c.restore(); c.fillStyle = mixW(e.color, .75); }
       if (fx === 'echo') { const base = c.globalAlpha; [[.12, .25], [.06, .5]].forEach(([o, a2]) => { c.globalAlpha = base * a2; paint(S * o, S * o); }); c.globalAlpha = base; }
       if (fx === 'splice') { c.save(); c.fillStyle = fc; paint(S * .06, S * .06); c.restore(); }
+      if (fx === 'extrude') { c.save(); c.fillStyle = e.fxc || dMix(e.color || '#1D1F24', '#000000', .55); const n = 14; for (let i = n; i >= 1; i--) paint(S * .007 * i, S * .007 * i); c.restore(); }
+      if (fx === 'glitch') { c.save(); c.globalAlpha *= .85; c.fillStyle = '#00E5FF'; paint(-S * .035, 0); c.fillStyle = '#FF2BD6'; paint(S * .035, 0); c.restore(); }
       if (fx === 'hollow' || fx === 'splice') { c.strokeStyle = e.color; c.lineWidth = Math.max(1, S * .035); c.lineJoin = 'round'; put = (ch, xx, yy) => c.strokeText(ch, xx, yy); }
       paint();
     } else if (e.t === 'rect' || e.t === 'ellipse') {
@@ -4229,7 +4250,7 @@ function dDraw(c, D, k, opt = {}) {
       if (e.dsh) { const im0 = e.fit === 'contain' ? dImg(e.src, e.look, e.adj) : null; dShadowOnly(c, e.dsh, k, () => { if (im0) c.drawImage(im0, x, y, w, hh); else if (!e.svg) { frame(); c.fillStyle = '#000'; c.fill(); } }); }
       frame(); c.save(); c.clip(); if (e.flipX || e.flipY) c.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1);
       const im = dImg(e.src, e.look, e.adj);
-      if (im) { if (e.fit === 'contain') c.drawImage(im, x, y, w, hh); else dCoverZ(c, im, x, y, w, hh, e); }
+      if (im) { if (e.fit === 'contain') c.drawImage(im, x, y, w, hh); else if (e.cr || (e.fade && e.fade.dir)) dPhotoFx(c, im, x, y, w, hh, e, k); else dCoverZ(c, im, x, y, w, hh, e); }
       else if (e.svg) {} else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
       c.restore();
       if (e.stroke && e.sw && !e.svg) { frame(); c.strokeStyle = e.stroke; c.lineWidth = e.sw * 2; c.save(); c.clip(); c.setLineDash(e.dash === 'dash' ? [e.sw * 6, e.sw * 4] : e.dash === 'dot' ? [0.1, e.sw * 4] : []); c.lineCap = 'round'; c.stroke(); c.restore(); }
@@ -4278,7 +4299,7 @@ async function dPersist() {
 }
 function dOpen(D) {
   dLink(D); Object.assign(DS, {D, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null});
-  show('design'); $('#dName').textContent = D.name; dPanel(); dRender();
+  show('design'); $('#dName').textContent = D.name; dPanel(); dRender(); dGridShow();
   dFonts().then(() => { DS.D && D.pages.forEach(pg => pg.els.forEach(dTextH)); dRender(); });
 }
 /* --- panels --- */
@@ -4400,7 +4421,7 @@ function dPanel() {
       h('div', {class: 'dicons'}, [...Object.keys(DICON), ...DICON_FROM_APP].map(n => h('button', {class: 'dico', 'aria-label': n, html: `<svg viewBox="0 0 24 24"><path d="${iconPath(n)}"/></svg>`, onclick: () => { const z = Math.min(W, H) * .22; dAdd({t: 'icon', name: n, x: (W - z) / 2, y: (H - z) / 2, w: z, h: z, fill: '#1D1F24', rot: 0, op: 1}); }}))));
   } else if (DS.tab === 'bg') {
     const b = D.bg;
-    box.append(dSwatches(() => b.type === 'solid' ? b.c1 : '', v => { dSetBg(D, {type: 'solid', c1: v || '#FFFFFF'}); }),
+    ap(box, dSwatches(() => b.type === 'solid' ? b.c1 : '', v => { dSetBg(D, {type: 'solid', c1: v || '#FFFFFF'}); }),
       h('div', {class: 'phstrip dsw'}, DGRADS.map(([a, z, ang]) => h('button', {class: 'swt grad' + (b.type === 'grad' && b.c1 === a && b.c2 === z ? ' on' : ''), style: `background:linear-gradient(${ang}deg,${a},${z})`, 'aria-label': 'Gradient', onclick: () => { dPush(); dSetBg(D, {type: 'grad', c1: a, c2: z, angle: ang}); dRender(); dPanel(); }}))),
       h('div', {class: 'phrow'}, dChip('Photo background', () => dPickImage(src => { dPush(); dSetBg(D, {type: 'image', src, c1: '#000000', dim: 0}); dRender(); dPanel(); }), {icon: 'photo'}),
         b.type === 'grad' ? dChip('Flip gradient', () => { dPush(); b.angle = ((b.angle ?? 180) + 180) % 360; dRender(); }, {icon: 'rotr'}) : null),
@@ -4408,7 +4429,9 @@ function dPanel() {
       h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Texture & pattern'),
       h('div', {class: 'phstrip'}, [['', 'None'], ...DTEX].map(([k, l]) => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#2A2C33'; x.fillRect(0, 0, 64, 64); if (k) dTexture(x, {W: 64, H: 64}, {c1: '#2A2C33', tex: {kind: k, op: 70, col: '#E4C377'}});
         return h('button', {class: 'dshp' + ((b.tex && b.tex.kind || '') === k ? ' on' : ''), onclick: () => { dPush(); b.tex = k ? Object.assign({op: 35}, b.tex || {}, {kind: k}) : null; dRender(); dPanel(); }}, h('img', {src: cv.toDataURL(), alt: '', style: 'width:40px;height:40px;border-radius:8px'}), h('span', {}, l)); })),
-      b.tex ? dSlider('Strength', () => b.tex.op ?? 35, v => b.tex.op = v, 5, 100) : null, b.tex ? h('div', {}, h('p', {class: 'dhint'}, 'Pattern colour'), dSwatches(() => b.tex.col || '', v => { b.tex.col = v || ''; }, true)) : null);
+      b.tex ? dSlider('Strength', () => b.tex.op ?? 35, v => b.tex.op = v, 5, 100) : null, b.tex ? h('div', {}, h('p', {class: 'dhint'}, 'Pattern colour'), dSwatches(() => b.tex.col || '', v => { b.tex.col = v || ''; }, true)) : null,
+      h('p', {class: 'dhint', style: 'padding-top:10px'}, 'Colours in this design — tap one to change it everywhere'), dPaletteEdit(D),
+      h('div', {class: 'phstrip chips'}, dChip(DS.grid ? 'Hide grid' : 'Show grid & safe area', () => { DS.grid = !DS.grid; dGridShow(); dPanel(); }, {on: !!DS.grid})));
   } else if (DS.tab === 'layers') {
     const L = h('div', {class: 'dlayers'});
     if (!D.els.length) L.append(h('p', {class: 'dhint'}, 'Nothing on this page yet.'));
@@ -4643,6 +4666,7 @@ async function stockAdd(it) {
     if (!got) try { const r = await api('stockImg', {url: u}); got = await toSrc(new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], {type: r.mime})); } catch (e) {} }
   busy(false); if (!got) return toast('That photo could not be added. Try another one.');
   const [src, w0, h0] = got, D = DS.D, t = DS.photoTarget && D.els.includes(DS.photoTarget) ? DS.photoTarget : null;
+  if (t && t.t === 'text') { dPush(); t.timg = src; DS.photoTarget = null; dSelect(t); dRender(); dPanel(); toast('Photo placed inside the letters'); return; }
   if (t) { dPush(); t.src = src; t.look = 'none'; DS.photoTarget = null; dSelect(t); dRender(); dPanel(); toast('Photo placed in the frame'); return; }
   const k = Math.min(D.W * .8 / w0, D.H * .8 / h0); dAdd(DIM((D.W - w0 * k) / 2, (D.H - h0 * k) / 2, w0 * k, h0 * k, {src}));
 }
@@ -4679,47 +4703,76 @@ function dTexture(c, D, b) {
 function dDecoSrc(d, color) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d[2]}" width="600" color="${color}">${d[3]}</svg>`); }
 function dAddDeco(d) { const D = DS.D, [, , , W0, H0] = [0, 0, 0, ...d[2].split(' ').slice(2).map(Number)], z = Math.min(D.W, D.H) * .45, w = z, hh = z * H0 / W0, col = (BRAND.colors || []).find(c => !NEUTRAL(c)) || '#C9A867';
   dAdd(DIM((D.W - w) / 2, (D.H - hh) / 2, w, hh, {src: dDecoSrc(d, col), fit: 'contain', svg: {set: 'dc', name: d[0], color: col}})); }
-function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
+function dFxPreview(k) { const base = 'display:block;font:800 22px/1.1 Onest,sans-serif;margin-bottom:4px;'; return base + ({extrude: 'color:#E4C377;text-shadow:1px 1px 0 #7A5B22,2px 2px 0 #7A5B22,3px 3px 0 #7A5B22,4px 4px 0 #7A5B22', glitch: 'color:#fff;text-shadow:-2px 0 #00E5FF,2px 0 #FF2BD6', lift: 'color:#fff;text-shadow:0 3px 7px rgba(0,0,0,.5)', neon: 'color:#FFE9A8;text-shadow:0 0 6px #E4C377,0 0 12px #E4C377', hollow: 'color:transparent;-webkit-text-stroke:1.2px #fff', echo: 'color:#fff;text-shadow:3px 3px 0 rgba(255,255,255,.45),6px 6px 0 rgba(255,255,255,.2)', splice: 'color:transparent;-webkit-text-stroke:1.2px #fff;text-shadow:3px 3px 0 #E4C377', bg: 'color:#1D1F24;background:#E4C377;border-radius:5px;padding:0 5px;display:inline-block'}[k] || 'color:#fff'); }
+const ap = (el, ...k) => el.append(...k.flat().filter(x => x != null && x !== false && x !== '')); // append, skipping empty slots
+function dColorsOf(D) { const C = new Map(), add = c => { if (c && dRGB(c) && !/^#[0-9a-f]{8}$/i.test(c)) { const k = c.toUpperCase(); C.set(k, (C.get(k) || 0) + 1); } };
+  for (const pg of D.pages) { const b = pg.bg || {}; add(b.c1); add(b.c2); for (const e of pg.els) { add(e.color); add(e.fill); add(e.fill2); add(e.stroke); add(e.fxc); if (e.svg) add(e.svg.color); } }
+  return [...C.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 14); }
+function dPaletteEdit(D) { // Canva Pro-style "change all": recolour one colour across every page
+  const wrap = h('div', {}), cols = dColorsOf(D), cur = DS.recolor && cols.includes(DS.recolor) ? DS.recolor : null;
+  wrap.append(h('div', {class: 'phstrip'}, cols.map(c => h('button', {class: 'swt' + (c === cur ? ' on' : ''), style: `background:${c}`, 'aria-label': 'Colour ' + c, onclick: () => { DS.recolor = c === cur ? null : c; dPanel(); }}))));
+  if (cur) wrap.append(h('p', {class: 'dhint'}, 'Pick the new colour for ' + cur), dSwatches(() => cur, v => { if (!v) return; const to = v.toUpperCase(), sw = c => c && c.toUpperCase() === cur ? to : c;
+      for (const pg of D.pages) { const b = pg.bg || {}; b.c1 = sw(b.c1); b.c2 = sw(b.c2); for (const e of pg.els) { for (const kk of ['color', 'fill', 'fill2', 'stroke', 'fxc']) if (e[kk]) e[kk] = sw(e[kk]);
+        if (e.svg && e.svg.color && e.svg.color.toUpperCase() === cur) { e.svg = Object.assign({}, e.svg, {color: to}); e.src = e.svg.set === 'dc' ? dDecoSrc(DDECO.find(d => d[0] === e.svg.name), to) : e.svg.set === 'tb' ? gfxSrc('tb', e.svg.body, e.svg.W, e.svg.H, to) : e.src; } } }
+      DS.recolor = to; setTimeout(dPanel, 0); }));
+  return wrap; }
+function dGridShow() { const W = $('#dWrap'); if (!W) return; let g = $('#dGrid'); if (!DS.grid) { if (g) g.remove(); return; }
+  if (!g) { g = h('div', {id: 'dGrid', style: 'position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% + .5px),transparent calc(66.666% + .5px)),linear-gradient(transparent calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% + .5px),transparent calc(66.666% + .5px))'},
+    h('div', {style: 'position:absolute;inset:5%;border:1px dashed rgba(56,189,248,.9)'})); W.append(g); } }
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
   const tog = (k, label, icon) => dChip(label, () => { dPush(); s[k] = !s[k]; dRender(); dPanel(); }, {on: !!s[k], icon});
   const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
   const area = h('div', {class: 'dsub'});
-  if (sub === 'font') area.append(h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont' + (s.font === f ? ' on' : ''), style: `font-family:"${f}"`, onclick: () => { dPush(); s.font = f; dRender(); dPanel(); }}, h('b', {}, 'Aa'), h('span', {}, f)))));
-  if (sub === 'color') area.append(dSwatches(() => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color = v || '#1D1F24' : s.fill = v || (s.t === 'icon' ? '#1D1F24' : v), s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly'));
-  if (sub === 'outline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(3, Math.min(s.w, s.h) * .02); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, Math.max(10, Math.round(Math.min(s.w, s.h) / 4))), h('div', {class: 'phstrip chips'}, [['', 'Solid'], ['dash', 'Dashed'], ['dot', 'Dotted']].map(([k, l]) => dChip(l, () => { dPush(); s.dash = k; if (!s.stroke) { s.stroke = '#1D1F24'; s.sw = s.sw || 6; } dRender(); dPanel(); }, {on: (s.dash || '') === k}))));
-  if (sub === 'size') area.append(dSlider('Size', () => s.size, v => { const cx = s.x + s.w / 2, f = v / s.size; s.size = v; s.w = Math.max(s.w, 0) * f; s.x = cx - s.w / 2; }, 8, Math.round(Math.max(D.W, D.H) * .4)));
-  if (sub === 'spacing') area.append(dSlider('Letters', () => s.ls || 0, v => s.ls = v, -50, 600, 10), dSlider('Lines', () => s.lh, v => s.lh = v, .7, 2.5, .05, v => (+v).toFixed(2)));
-  if (sub === 'opacity') area.append(dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
-  if (sub === 'corner') area.append(dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
-  if (sub === 'toutline') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.osw) s.osw = 6; }, true), dSlider('Thickness', () => s.osw || 0, v => s.osw = v, 0, 25));
-  if (sub === 'svgc') area.append(dSwatches(() => s.svg.color, v => { s.svg.color = v || '#1D1F24'; s.src = s.svg.set === 'dc' ? dDecoSrc(DDECO.find(d => d[0] === s.svg.name), s.svg.color) : gfxSrc('tb', s.svg.body, s.svg.W, s.svg.H, s.svg.color); }, false));
-  if (sub === 'grad') { area.append(h('p', {class: 'dhint'}, 'Second colour (tap the first to turn gradient off)'), dSwatches(() => s.fill2 || '', v => { s.fill2 = v || ''; }, true),
+  if (sub === 'font') ap(area, h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont' + (s.font === f ? ' on' : ''), style: `font-family:"${f}"`, onclick: () => { dPush(); s.font = f; dRender(); dPanel(); }}, h('b', {}, 'Aa'), h('span', {}, f)))));
+  if (sub === 'color') ap(area, dSwatches(() => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color = v || '#1D1F24' : s.fill = v || (s.t === 'icon' ? '#1D1F24' : v), s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly'));
+  if (sub === 'outline') ap(area, dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(3, Math.min(s.w, s.h) * .02); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, Math.max(10, Math.round(Math.min(s.w, s.h) / 4))), h('div', {class: 'phstrip chips'}, [['', 'Solid'], ['dash', 'Dashed'], ['dot', 'Dotted']].map(([k, l]) => dChip(l, () => { dPush(); s.dash = k; if (!s.stroke) { s.stroke = '#1D1F24'; s.sw = s.sw || 6; } dRender(); dPanel(); }, {on: (s.dash || '') === k}))));
+  if (sub === 'size') ap(area, dSlider('Size', () => s.size, v => { const cx = s.x + s.w / 2, f = v / s.size; s.size = v; s.w = Math.max(s.w, 0) * f; s.x = cx - s.w / 2; }, 8, Math.round(Math.max(D.W, D.H) * .4)));
+  if (sub === 'spacing') ap(area, dSlider('Letters', () => s.ls || 0, v => s.ls = v, -50, 600, 10), dSlider('Lines', () => s.lh, v => s.lh = v, .7, 2.5, .05, v => (+v).toFixed(2)));
+  if (sub === 'opacity') ap(area, dSlider('Opacity', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100));
+  if (sub === 'corner') ap(area, dSlider('Corners', () => s.r || 0, v => s.r = v, 0, Math.round(Math.min(s.w, s.h) / 2)));
+  if (sub === 'toutline') ap(area, dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.osw) s.osw = 6; }, true), dSlider('Thickness', () => s.osw || 0, v => s.osw = v, 0, 25));
+  if (sub === 'svgc') ap(area, dSwatches(() => s.svg.color, v => { s.svg.color = v || '#1D1F24'; s.src = s.svg.set === 'dc' ? dDecoSrc(DDECO.find(d => d[0] === s.svg.name), s.svg.color) : gfxSrc('tb', s.svg.body, s.svg.W, s.svg.H, s.svg.color); }, false));
+  if (sub === 'grad') { ap(area, h('p', {class: 'dhint'}, 'Second colour (tap the first to turn gradient off)'), dSwatches(() => s.fill2 || '', v => { s.fill2 = v || ''; }, true),
       h('div', {class: 'phstrip'}, [[90, '↓'], [0, '→'], [135, '↘'], [45, '↗']].map(([g, l]) => dChip(l, () => { dPush(); s.gang = g; if (!s.fill2) s.fill2 = dMix(s.fill || '#1D1F24', '#FFFFFF', .55); dRender(); dPanel(); }, {on: s.fill2 && (s.gang == null ? 135 : s.gang) === g})))); }
-  if (sub === 'frame') area.append(h('div', {class: 'phstrip'}, [['', 'Rounded'], ['circle', 'Circle'], ['heart', 'Heart'], ['star5', 'Star'], ['arch', 'Arch'], ['blob', 'Blob'], ['hexagon', 'Hexagon'], ['diamond', 'Diamond']].map(([k, l]) => dChip(l, () => { dPush(); s.mask = k; if (k && k !== 'arch' && k !== 'blob' && Math.abs(s.w - s.h) > 2) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); }, {on: (s.mask || '') === k}))));
-  if (sub === 'fx') { const strip = h('div', {class: 'phstrip'}); [['', 'None'], ['lift', 'Lift'], ['neon', 'Neon'], ['hollow', 'Hollow'], ['echo', 'Echo'], ['splice', 'Splice'], ['bg', 'Background']].forEach(([k, l]) => strip.append(h('button', {class: 'dfx' + ((s.fx || '') === k ? ' on' : ''), onclick: () => { dPush(); s.fx = k; if (k) s.shadow = false; dRender(); dPanel(); }}, h('span', {style: dFxPreview(k)}, 'Ag'), l)));
-    area.append(strip); if (s.fx === 'splice' || s.fx === 'bg') area.append(dSwatches(() => s.fxc || '#E4C377', v => s.fxc = v || '#E4C377')); }
-  if (sub === 'curve') area.append(dSlider('Curve', () => s.curve || 0, v => s.curve = v, -100, 100), h('p', {class: 'dhint'}, 'Slide right to arch the text up, left to curve it down. Curved text is one line.'));
-  if (sub === 'align') area.append(h('div', {class: 'phstrip chips'}, [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => dChip(l, () => { dPush(); dAlign([s], k, true); dRender(); dOverlay(); }))));
-  if (sub === 'look') { const strip = h('div', {class: 'phstrip'}); Object.entries(LOOKS).forEach(([k, [label]]) => strip.append(h('button', {class: 'dfont' + ((s.look || 'none') === k ? ' on' : ''), onclick: () => { dPush(); s.look = k; dRender(); dPanel(); }}, h('span', {}, label)))); area.append(strip); }
+  if (sub === 'frame') ap(area, h('div', {class: 'phstrip'}, [['', 'Rounded'], ['circle', 'Circle'], ['heart', 'Heart'], ['star5', 'Star'], ['arch', 'Arch'], ['blob', 'Blob'], ['hexagon', 'Hexagon'], ['diamond', 'Diamond']].map(([k, l]) => dChip(l, () => { dPush(); s.mask = k; if (k && k !== 'arch' && k !== 'blob' && Math.abs(s.w - s.h) > 2) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); }, {on: (s.mask || '') === k}))));
+  if (sub === 'fx') { const strip = h('div', {class: 'phstrip'}); [['', 'None'], ['lift', 'Lift'], ['neon', 'Neon'], ['hollow', 'Hollow'], ['echo', 'Echo'], ['splice', 'Splice'], ['extrude', '3D'], ['glitch', 'Glitch'], ['bg', 'Background']].forEach(([k, l]) => strip.append(h('button', {class: 'dfx' + ((s.fx || '') === k ? ' on' : ''), onclick: () => { dPush(); s.fx = k; if (k) s.shadow = false; dRender(); dPanel(); }}, h('span', {style: dFxPreview(k)}, 'Ag'), l)));
+    ap(area, strip); if (s.fx === 'splice' || s.fx === 'bg' || s.fx === 'extrude') ap(area, dSwatches(() => s.fxc || '#E4C377', v => s.fxc = v || '#E4C377')); }
+  if (sub === 'curve') ap(area, dSlider('Curve', () => s.curve || 0, v => s.curve = v, -100, 100), h('p', {class: 'dhint'}, 'Slide right to arch the text up, left to curve it down. Curved text is one line.'));
+  if (sub === 'align') ap(area, h('div', {class: 'phstrip chips'}, [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => dChip(l, () => { dPush(); dAlign([s], k, true); dRender(); dOverlay(); }))));
+  if (sub === 'look') { const strip = h('div', {class: 'phstrip'}); Object.entries(LOOKS).forEach(([k, [label]]) => strip.append(h('button', {class: 'dfont' + ((s.look || 'none') === k ? ' on' : ''), onclick: () => { dPush(); s.look = k; dRender(); dPanel(); }}, h('span', {}, label)))); ap(area, strip); }
+  if (sub === 'blend') ap(area, dSlider('Transparency', () => Math.round((s.op ?? 1) * 100), v => s.op = v / 100, 5, 100, 1, v => v + '%'), h('p', {class: 'dhint'}, 'Blend mode — how this mixes with what is behind it'),
+    h('div', {class: 'phstrip chips'}, [['', 'Normal'], ['multiply', 'Multiply'], ['screen', 'Screen'], ['overlay', 'Overlay'], ['soft-light', 'Soft light'], ['hard-light', 'Hard light'], ['darken', 'Darken'], ['lighten', 'Lighten'], ['color-dodge', 'Dodge'], ['color-burn', 'Burn'], ['difference', 'Difference'], ['hue', 'Hue'], ['color', 'Colour'], ['luminosity', 'Luminosity']].map(([k, l]) => dChip(l, () => { dPush(); s.blend = k; dRender(); dPanel(); }, {on: (s.blend || '') === k}))));
+  if (sub === 'pfx') { const A = () => s.adj || {}, setA = o => { s.adj = Object.assign({}, A(), o); }, DUO = [['#1D1F24', '#F6C177'], ['#2B1B5A', '#FF6B9A'], ['#0F3B57', '#7FE7DC'], ['#3A0CA3', '#F72585'], ['#14281D', '#C6FF3D'], ['#5C2E0E', '#FFE3B3'], ['#0B132B', '#FFFFFF'], ['#7A0B0B', '#FFD23F']];
+    ap(area, h('p', {class: 'dhint'}, 'Duotone'), h('div', {class: 'phstrip'}, h('button', {class: 'swt' + (!A().duo ? ' on' : ''), style: 'background:#FFFFFF;font-size:11px', 'aria-label': 'No duotone', onclick: () => { dPush(); setA({duo: null}); dRender(); dPanel(); }}, '✕'),
+        ...DUO.map(([a, b]) => h('button', {class: 'swt' + (A().duo && A().duo[0] === a && A().duo[1] === b ? ' on' : ''), style: `background:linear-gradient(135deg,${a} 50%,${b} 50%)`, 'aria-label': 'Duotone', onclick: () => { dPush(); setA({duo: [a, b]}); dRender(); dPanel(); }}))),
+      h('p', {class: 'dhint'}, 'Colour tint'), dSwatches(() => A().tintc || '', v => setA({tintc: v || null}), true), A().tintc ? dSlider('Tint strength', () => A().tinta ?? 35, v => setA({tinta: v}), 5, 90) : null,
+      h('p', {class: 'dhint'}, 'Fade edges — melts the photo into the background'), h('div', {class: 'phstrip chips'}, [['', 'None'], ['bottom', 'Bottom'], ['top', 'Top'], ['left', 'Left'], ['right', 'Right'], ['radial', 'All round']].map(([k, l]) => dChip(l, () => { dPush(); s.fade = k ? {dir: k, amt: (s.fade && s.fade.amt) || 50} : null; dRender(); dPanel(); }, {on: ((s.fade && s.fade.dir) || '') === k}))),
+      s.fade && s.fade.dir ? dSlider('Fade amount', () => s.fade.amt ?? 50, v => s.fade.amt = v, 5, 100) : null); }
+  if (sub === 'timg') ap(area, h('p', {class: 'dhint'}, 'Fill the letters with a photo. Works best with big, bold fonts like Anton or Bebas Neue.'),
+    h('div', {class: 'phstrip chips'}, dChip('Photo from phone', () => dPickImage(src => { dPush(); s.timg = src; dRender(); dPanel(); }), {icon: 'photo'}), dChip('Free photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo to fill the letters', 1800); }, {icon: 'search'}),
+      s.timg ? dChip('Remove photo', () => { dPush(); s.timg = null; dRender(); dPanel(); }) : null));
   if (sub === 'adjust') { const A = () => s.adj || {}, sl = (k, label, mn = -100, mx = 100) => dSlider(label, () => A()[k] || 0, v => { s.adj = Object.assign({}, A(), {[k]: v}); }, mn, mx);
-    area.append(h('div', {class: 'phstrip chips'}, dChip('Auto enhance', async () => { const im = await dDecode(s.src); if (!im) return; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; let m = 0, q = 0; for (let i = 0; i < d.length; i += 4) { const l = (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255; m += l; q += l * l; } m /= 4096; const sd = Math.sqrt(Math.max(0, q / 4096 - m * m));
+    ap(area, h('div', {class: 'phstrip chips'}, dChip('Auto enhance', async () => { const im = await dDecode(s.src); if (!im) return; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; let m = 0, q = 0; for (let i = 0; i < d.length; i += 4) { const l = (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255; m += l; q += l * l; } m /= 4096; const sd = Math.sqrt(Math.max(0, q / 4096 - m * m));
         dPush(); s.adj = {exposure: Math.round(Math.max(-35, Math.min(45, (.5 - m) * 120))), contrast: sd < .18 ? 18 : 6, shadows: 14, highlights: -12, vibrance: 22, clarity: 14, sharpen: 10}; dRender(); dPanel(); toast('Enhanced — fine-tune below'); }, {icon: 'magic'}),
       dChip('Reset', () => { dPush(); s.adj = null; dRender(); dPanel(); }),
-      ...[['light', 'Light'], ['color', 'Colour'], ['fx', 'Effects']].map(([k, l]) => dChip(l, () => { DS.adjTab = k; dPanel(); }, {on: (DS.adjTab || 'light') === k}))),
+      ...[['light', 'Light'], ['color', 'Colour'], ['hsl', 'HSL'], ['fx', 'Effects']].map(([k, l]) => dChip(l, () => { DS.adjTab = k; dPanel(); }, {on: (DS.adjTab || 'light') === k}))),
       ...({light: () => [sl('exposure', 'Brightness'), sl('contrast', 'Contrast'), sl('highlights', 'Highlights'), sl('shadows', 'Shadows')],
         color: () => [sl('saturation', 'Saturation'), sl('vibrance', 'Vibrance'), sl('warmth', 'Warmth'), sl('tint', 'Tint')],
+        hsl: () => { const K = DS.hslK || 'red', V = () => ((A().hsl || {})[K] || [0, 0, 0]), setV = (i, v) => { const hs = Object.assign({}, A().hsl || {}), a = V().slice(); a[i] = v; hs[K] = a; s.adj = Object.assign({}, A(), {hsl: hs}); };
+          return [h('div', {class: 'phstrip'}, HSLB.map(([k, l, col]) => h('button', {class: 'swt' + (k === K ? ' on' : ''), style: `background:${col}`, 'aria-label': l, title: l, onclick: () => { DS.hslK = k; dPanel(); }}))),
+            dSlider('Hue', () => V()[0], v => setV(0, v), -100, 100), dSlider('Saturation', () => V()[1], v => setV(1, v), -100, 100), dSlider('Lightness', () => V()[2], v => setV(2, v), -100, 100)]; },
         fx: () => [sl('clarity', 'Clarity', 0, 100), sl('sharpen', 'Sharpen', 0, 100), sl('vignette', 'Vignette', -100, 100), sl('fade', 'Fade', 0, 100), sl('grain', 'Grain', 0, 100), sl('blur', 'Blur', 0, 40)]})[DS.adjTab || 'light']()); }
-  if (sub === 'crop') area.append(h('p', {class: 'dhint'}, 'Zoom in, then slide to choose which part of the photo shows in the frame.'),
-    dSlider('Zoom', () => Math.round((s.cz || 1) * 100), v => s.cz = v / 100, 100, 400, 1, v => v + '%'), dSlider('Left ↔ Right', () => Math.round((s.cpx || 0) * 100), v => s.cpx = v / 100, -100, 100), dSlider('Up ↕ Down', () => Math.round((s.cpy || 0) * 100), v => s.cpy = v / 100, -100, 100),
-    h('div', {class: 'phstrip chips'}, dChip('Reset crop', () => { dPush(); s.cz = 1; s.cpx = s.cpy = 0; dRender(); dPanel(); })));
-  if (sub === 'border') area.append(dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(4, Math.min(s.w, s.h) * .015); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, 60),
+  if (sub === 'crop') ap(area, h('p', {class: 'dhint'}, 'Zoom in, then slide to choose which part of the photo shows in the frame.'),
+    dSlider('Zoom', () => Math.round((s.cz || 1) * 100), v => s.cz = v / 100, 100, 400, 1, v => v + '%'), dSlider('Left ↔ Right', () => Math.round((s.cpx || 0) * 100), v => s.cpx = v / 100, -100, 100), dSlider('Up ↕ Down', () => Math.round((s.cpy || 0) * 100), v => s.cpy = v / 100, -100, 100), dSlider('Straighten', () => s.cr || 0, v => s.cr = v, -45, 45, .5, v => (+v).toFixed(1) + '°'),
+    h('div', {class: 'phstrip chips'}, dChip('Reset crop', () => { dPush(); s.cz = 1; s.cpx = s.cpy = 0; s.cr = 0; dRender(); dPanel(); })));
+  if (sub === 'border') ap(area, dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(4, Math.min(s.w, s.h) * .015); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, 60),
     h('div', {class: 'phstrip chips'}, [['', 'Solid'], ['dash', 'Dashed'], ['dot', 'Dotted']].map(([k, l]) => dChip(l, () => { dPush(); s.dash = k; if (!s.stroke) { s.stroke = '#FFFFFF'; s.sw = s.sw || 8; } dRender(); dPanel(); }, {on: (s.dash || '') === k}))));
   if (sub === 'shadow') { const P = {Soft: {b: 40, d: 16, o: .28, c: '#000000'}, Lifted: {b: 80, d: 40, o: .36, c: '#000000'}, Hard: {b: 0, d: 14, dx: 14, o: .85, c: '#1D1F24'}, Glow: {b: 70, d: 0, o: .85, c: '#FFD23F'}};
-    area.append(h('div', {class: 'phstrip chips'}, dChip('None', () => { dPush(); s.dsh = null; dRender(); dPanel(); }, {on: !s.dsh}), ...Object.entries(P).map(([l, v]) => dChip(l, () => { dPush(); s.dsh = Object.assign({}, v); dRender(); dPanel(); }, {on: !!s.dsh && s.dsh.b === v.b && s.dsh.d === v.d}))));
-    if (s.dsh) area.append(dSlider('Blur', () => s.dsh.b, v => s.dsh.b = v, 0, 150), dSlider('Distance', () => s.dsh.d, v => s.dsh.d = v, -80, 120), dSlider('Strength', () => Math.round(s.dsh.o * 100), v => s.dsh.o = v / 100, 5, 100), dSwatches(() => s.dsh.c, v => s.dsh.c = v || '#000000')); }
+    ap(area, h('div', {class: 'phstrip chips'}, dChip('None', () => { dPush(); s.dsh = null; dRender(); dPanel(); }, {on: !s.dsh}), ...Object.entries(P).map(([l, v]) => dChip(l, () => { dPush(); s.dsh = Object.assign({}, v); dRender(); dPanel(); }, {on: !!s.dsh && s.dsh.b === v.b && s.dsh.d === v.d}))));
+    if (s.dsh) ap(area, dSlider('Blur', () => s.dsh.b, v => s.dsh.b = v, 0, 150), dSlider('Distance', () => s.dsh.d, v => s.dsh.d = v, -80, 120), dSlider('Strength', () => Math.round(s.dsh.o * 100), v => s.dsh.o = v / 100, 5, 100), dSwatches(() => s.dsh.c, v => s.dsh.c = v || '#000000')); }
   if (sub === 'pos') { const keep = s.t === 'image' && (s.svg || s.fit === 'contain'), cx0 = () => s.x + s.w / 2, cy0 = () => s.y + s.h / 2;
-    area.append(dSlider('Left / right', () => Math.round(s.x), v => s.x = v, Math.round(-s.w * .8), Math.round(D.W - s.w * .2)), dSlider('Up / down', () => Math.round(s.y), v => s.y = v, Math.round(-(s.h || s.size) * .8), Math.round(D.H - (s.h || s.size) * .2)),
+    ap(area, dSlider('Left / right', () => Math.round(s.x), v => s.x = v, Math.round(-s.w * .8), Math.round(D.W - s.w * .2)), dSlider('Up / down', () => Math.round(s.y), v => s.y = v, Math.round(-(s.h || s.size) * .8), Math.round(D.H - (s.h || s.size) * .2)),
       dSlider('Width', () => Math.round(s.w), v => { const c = cx0(), r = s.h / s.w; s.w = v; if (keep) { const cy = cy0(); s.h = v * r; s.y = cy - s.h / 2; } s.x = c - v / 2; }, 20, Math.round(D.W * 2)),
       s.t !== 'text' && !keep ? dSlider('Height', () => Math.round(s.h), v => { const c = cy0(); s.h = v; s.y = c - v / 2; }, 4, Math.round(D.H * 2)) : null,
       dSlider('Rotate', () => Math.round(s.rot || 0), v => s.rot = v, -180, 180, 1, v => v + '°'),
@@ -4730,19 +4783,20 @@ function dSelPanel(box, s) {
   const chips = [];
   if (s.t === 'text') chips.push(dChip('Edit', () => dEditText(s), {icon: 'edit'}), subChip('font', 'Font', 'text'), subChip('color', 'Colour', 'palette'), subChip('size', 'Size', 'tune'),
     dChip({left: 'Left', center: 'Centre', right: 'Right'}[s.align], () => { dPush(); s.align = {left: 'center', center: 'right', right: 'left'}[s.align]; dRender(); dPanel(); }, {icon: 'align'}),
-    dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('ul', 'Underline'), tog('upper', 'ABC'), subChip('grad', 'Gradient'), subChip('toutline', 'Outline'), subChip('fx', 'Effects', 'magic'), subChip('curve', 'Curve'), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
+    dChip('Bold', () => { dPush(); s.weight = (s.weight || 400) >= 700 ? 400 : 800; dRender(); dPanel(); }, {on: (s.weight || 400) >= 700}), tog('italic', 'Italic'), tog('ul', 'Underline'), tog('upper', 'ABC'), subChip('grad', 'Gradient'), subChip('toutline', 'Outline'), subChip('fx', 'Effects', 'magic'), subChip('timg', 'Photo in text', 'photo'), subChip('curve', 'Curve'),
+    dChip('• List', () => { dPush(); const L = String(s.text).split('\n'), on = L.every(l => /^• /.test(l)); s.text = L.map(l => on ? l.replace(/^• /, '') : '• ' + l.replace(/^\d+\. /, '')).join('\n'); dRender(); dPanel(); }), dChip('1. List', () => { dPush(); const L = String(s.text).split('\n'), on = L.every((l, i) => l.startsWith((i + 1) + '. ')); s.text = L.map((l, i) => on ? l.replace(/^\d+\. /, '') : (i + 1) + '. ' + l.replace(/^• /, '')).join('\n'); dRender(); dPanel(); }), tog('shadow', 'Shadow'), subChip('spacing', 'Spacing'));
   if (s.t === 'icon' || s.t === 'path') chips.push(subChip('color', 'Colour', 'palette'), s.t === 'icon' ? subChip('shadow', 'Shadow') : null);
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null, subChip('shadow', 'Shadow'));
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' || s.svg.set === 'dc' ? subChip('svgc', 'Colour', 'palette') : null, subChip('shadow', 'Shadow'), dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
-  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), !s.mask ? subChip('corner', 'Corners') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
+  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), !s.mask ? subChip('corner', 'Corners') : null, subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src ? dChip('Remove background', async () => { busy('Removing the background…'); try { const r = await dCutout(s.src); busy(false); if (!r) return toast('Works best on a plain wall or sheet behind the subject', 3200); dPush(); s.src = r; s.look = 'none'; dRender(); dPanel(); toast('Background removed — tap Undo to bring it back'); } catch (e) { busy(false); toast(e.message); } }, {icon: 'magic'}) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
   const STYK = {text: ['font', 'weight', 'italic', 'upper', 'ul', 'color', 'fill2', 'gang', 'stroke', 'osw', 'fx', 'fxc', 'shadow', 'ls', 'lh', 'align', 'op'], image: ['look', 'adj', 'r', 'mask', 'stroke', 'sw', 'dash', 'dsh', 'op'], shape: ['fill', 'fill2', 'gang', 'stroke', 'sw', 'dash', 'r', 'dsh', 'op']}, styT = e => e.t === 'text' ? 'text' : e.t === 'image' ? 'image' : 'shape';
   chips.push(subChip('pos', 'Position', 'move'), dChip('Copy style', () => { const t = styT(s); DS.styleClip = {t, v: JSON.parse(JSON.stringify(Object.fromEntries(STYK[t].map(k => [k, s[k]]))))}; toast('Style copied — select another item and tap Paste style', 2200); dPanel(); }, {icon: 'copy'}),
     DS.styleClip && DS.styleClip.t === styT(s) ? dChip('Paste style', () => { dPush(); const v = JSON.parse(JSON.stringify(DS.styleClip.v)); if (s.t === 'text' && v.font !== s.font) { const f0 = s.font; Object.assign(s, v); dKeepFit(s, f0); } else Object.assign(s, v); if (s.t === 'image' && s.mask && Math.abs(s.w - s.h) > 2 && !['arch', 'blob'].includes(s.mask)) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); toast('Style pasted'); }, {icon: 'magic'}) : null,
-    subChip('opacity', 'Opacity'),
+    subChip('blend', 'Transparency & blend'),
     dChip('Forward', () => { if (idx < D.els.length - 1) { dPush(); D.els.splice(idx, 1); D.els.splice(idx + 1, 0, s); dRender(); dPanel(); } }, {icon: 'up'}),
     dChip('Back', () => { if (idx > 0) { dPush(); D.els.splice(idx, 1); D.els.splice(idx - 1, 0, s); dRender(); dPanel(); } }, {icon: 'down'}),
     subChip('align', 'Align', 'align'),
@@ -4750,7 +4804,7 @@ function dSelPanel(box, s) {
     dChip('Lock', () => { dPush(); s.lock = true; dSelect(null); dRender(); toast('Locked. Unlock it from Layers.', 2000); }, {icon: 'lock'}),
     dChip('Duplicate', () => { const c = JSON.parse(JSON.stringify(s)); c.x += 30; c.y += 30; dAdd(c); }, {icon: 'copy'}),
     dChip('Delete', () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); }, {icon: 'trash', danger: true}));
-  box.append(area, h('div', {class: 'phstrip chips'}, chips.filter(Boolean)));
+  ap(box, area, h('div', {class: 'phstrip chips'}, chips.filter(Boolean)));
 }
 const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { dTplIO.unobserve(e.target); e.target._draw && e.target._draw(); } }), {rootMargin: '300px'}) : null;
 function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
