@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>tts</title><body style="font:15px sans-serif"><pre id="o">running…</pre><script type="module">
+const o=document.getElementById('o'), log=s=>o.textContent+='\n'+s;
+const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'); T.env.allowLocalModels=false;
+for (const [id,txt] of [['Xenova/mms-tts-eng','Hello! Welcome to Scaviar, the everything app.'],['Xenova/mms-tts-tgl','Magandang umaga po sa inyong lahat.'],['onnx-community/Kokoro-82M-v1.0-ONNX','x']]) { try {
+  const t0=performance.now(); const p=await T.pipeline('text-to-speech',id,{dtype:'q8'}); log(id+' loaded '+Math.round((performance.now()-t0)/1000)+'s');
+  const t1=performance.now(); const r=await p(txt); log(' → '+r.audio.length+' samples @'+r.sampling_rate+' ('+(r.audio.length/r.sampling_rate).toFixed(2)+'s) in '+Math.round(performance.now()-t1)+'ms, peak '+Math.max(...r.audio.slice(0,50000).map(Math.abs)).toFixed(2));
+ } catch(e) { log(id+' ERR '+e.message); } }
+log('DONE');
+</script>
