@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>sr test</title><body style="font:16px sans-serif"><pre id="o">running…</pre><script type="module">
-const o=document.getElementById('o'), log=s=>o.textContent+='\n'+s;
-try{ const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'); T.env.allowLocalModels=false;
- const t0=performance.now(); const up=await T.pipeline('image-to-image','Xenova/swin2SR-classical-sr-x2-64',{device:'wasm',dtype:'fp32'}); log('loaded '+Math.round((performance.now()-t0)/1000)+'s');
- const im=await T.RawImage.fromURL('https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Portrait_of_a_man_%28Unsplash%29.jpg/250px-Portrait_of_a_man_%28Unsplash%29.jpg'); log('in '+im.width+'x'+im.height);
- const t1=performance.now(); const out=await up(im); const r=Array.isArray(out)?out[0]:out; log('out '+r.width+'x'+r.height+' ch'+r.channels+' '+Math.round((performance.now()-t1)/1000)+'s');
-}catch(e){log('ERR '+e.message)} log('DONE');
-</script>
