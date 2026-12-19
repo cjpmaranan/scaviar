@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>p11</title><pre id=o>running…</pre><script type=module>
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s;
+const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'); T.env.allowLocalModels=false;
+const TL='Magandang umaga po. Pakipadala ang resibo bago mag-alas singko.', EN='Good morning. Please send the receipt before five o\'clock.';
+const tries=[['Xenova/opus-mt-tl-en',{}],['Xenova/opus-mt-en-tl',{}],['Xenova/opus-mt-mul-en',{}],['Xenova/m2m100_418M',{src_lang:'tl',tgt_lang:'en'}],['Xenova/nllb-200-distilled-600M',{src_lang:'tgl_Latn',tgt_lang:'eng_Latn'}]];
+for (const [id,opt] of tries) { try { let t0=performance.now(); let bytes=0; const p=await T.pipeline('translation',id,{device:'wasm',dtype:'q8',progress_callback:e=>{ if(e.status==='done'&&e.total) bytes+=e.total; }}); const lt=Math.round(performance.now()-t0);
+  const src=/en-tl|en-mul/.test(id)?EN:TL; t0=performance.now(); const r=await p(src,opt); log(id+' load '+lt+'ms → "'+r[0].translation_text+'" '+Math.round(performance.now()-t0)+'ms');
+  if (/m2m|nllb/.test(id)) { const r2=await p(EN, /m2m/.test(id)?{src_lang:'en',tgt_lang:'tl'}:{src_lang:'eng_Latn',tgt_lang:'tgl_Latn'}); log('   en→tl: "'+r2[0].translation_text+'"'); }
+ } catch(e){ log(id+' ERR '+String(e.message||e).slice(0,120)); } }
+log('DONE');
+</script>
