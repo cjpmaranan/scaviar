@@ -957,6 +957,19 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .veexp{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;text-align:center;font:600 15px Onest,sans-serif}.veexp>div{display:flex;flex-direction:column;align-items:center;gap:12px}
 .vebarw{width:min(70vw,420px);height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.vebar{display:block;height:100%;width:0;background:#E4C377}
 @media (min-width:1000px) and (min-height:560px){.vemain{flex-direction:row}.vebot{width:min(46vw,640px);display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.06)}.vepanel{max-height:none;flex:1}.vetl{min-height:170px}.vepanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
+.scvc{padding:4px 2px 10px}.scvtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scvt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 12px;border-radius:18px;background:var(--bg2,#F4F1EA);text-align:left;min-height:96px}.scvt i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#1D1F24;color:#E4C377;margin-bottom:4px}.scvt i svg{width:19px;height:19px}.scvt b{font-size:14.5px}.scvt small{font-size:11.5px;opacity:.65;line-height:1.25}
+.scvt.big{grid-column:span 3;flex-direction:row;align-items:center;min-height:0;gap:12px;background:linear-gradient(135deg,#1D1F24,#2B2C33);color:#fff}.scvt.big i{margin:0;background:#E4C377;color:#1A140A}.scvt.big small{opacity:.7}
+.scvh{font-size:13px;margin:16px 4px 8px;opacity:.7;font-weight:600}.scvrec{gap:10px}
+.scvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:4px 2px 10px}
+.scvit{display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0}.scvit img,.scvit>i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#1D1F24;display:grid;place-items:center;color:#E4C377}.scvit>i svg{width:30px;height:30px}.scvit b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scvit small{font-size:11px;opacity:.6}
+.scvit.sm{width:92px;flex-shrink:0}
+@media (min-width:700px){.scvtiles{grid-template-columns:repeat(4,1fr)}.scvt.big{grid-column:span 4}}
+.auwave{flex:1;min-height:0;position:relative;padding:12px}.aucv{width:100%;height:100%;display:block;border-radius:14px;touch-action:none;cursor:text}
+.auempty{position:absolute;inset:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#121318;border-radius:14px}.auempty b{font-size:18px}
+.aulvl{width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#4ADE80 calc(var(--l,0)*100%),rgba(255,255,255,.12) 0)}
+.aued .vebot{max-height:55vh;display:flex;flex-direction:column}.aued .aupanel{flex:1}
+@media (min-width:1000px) and (min-height:560px){.aued .vemain,.aued{}.aued{display:grid;grid-template-columns:1fr min(44vw,560px);grid-template-rows:auto 1fr}.aued .vetop{grid-column:1/3}.aued .vebot{max-height:none}}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1314,17 +1327,17 @@ html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Every page is precious</small></div>
+<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Make anything. Keep everything.</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <div class="lg-stage"><img class="brandmark" src="icon.png?v=4" alt=""><h2>Scaviar</h2><p class="sub">Every page is precious</p></div>
+    <div class="lg-stage"><img class="brandmark" src="icon.png?v=4" alt=""><h2>Scaviar</h2><p class="sub">Make anything. Keep everything.</p></div>
     <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
     <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
     <div class="err" id="lgErr"></div>
     <button class="btn p full" id="lgBtn">Sign in</button>
-    <p class="foot">Your scans are saved only in your own Google Drive.</p>
+    <p class="foot">Everything you make is saved only in your own Google Drive.</p>
   </div>
 </section>
 
@@ -1365,7 +1378,7 @@ html,body{overscroll-behavior:none}
   <nav class="nav">
     <button data-t="home"><span data-ic="home"></span>Home</button>
     <button data-t="files"><span data-ic="folder"></span>Files</button>
-    <button class="fab" id="fab" aria-label="Scan"><span><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#E4C377" stroke-width="13" stroke-linecap="round"><path d="M42 80V60a18 18 0 0 1 18-18h20"/><path d="M120 42h20a18 18 0 0 1 18 18v20"/><path d="M158 120v20a18 18 0 0 1-18 18h-20"/><path d="M80 158H60a18 18 0 0 1-18-18v-20"/></g><circle cx="100" cy="100" r="30" fill="#F3ECDF"/><ellipse cx="90" cy="89" rx="9" ry="7" fill="#fff"/></svg></span></button>
+    <button class="fab" id="fab" aria-label="Create"><span><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#E4C377" stroke-width="13" stroke-linecap="round"><path d="M42 80V60a18 18 0 0 1 18-18h20"/><path d="M120 42h20a18 18 0 0 1 18 18v20"/><path d="M158 120v20a18 18 0 0 1-18 18h-20"/><path d="M80 158H60a18 18 0 0 1-18-18v-20"/></g><circle cx="100" cy="100" r="30" fill="#F3ECDF"/><ellipse cx="90" cy="89" rx="9" ry="7" fill="#fff"/></svg></span></button>
     <button data-t="tools"><span data-ic="apps"></span>Tools</button>
     <button data-t="me"><span data-ic="me"></span>Me</button>
   </nav>
@@ -3405,13 +3418,14 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
 }
 var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06};
 async function phSave() {
-  const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
+  const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to another tool (design, video, cut-out…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
   if (!choice) return;
   busy('Applying edits at full quality…');
   await new Promise(r => setTimeout(r, 30));
   try {
     const out = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s);
-    const blob = await canvasToBlob(out, 'image/jpeg', .93), name = `${PH.name} edited ${stampText().replace(':', '.')}.jpg`;
+    const blob = await canvasToBlob(out, 'image/jpeg', .93), name = `${PH.name} edited ${stampText().replace(':', '.')}.jpg`; scvPut(blob, {name: PH.name + ' edited', from: 'Photo', kind: 'image'}).catch(() => {});
+    if (choice === 'send') { busy(false); return scvSendBlob(new File([blob], name, {type: 'image/jpeg'}), {name: PH.name + ' edited', from: 'Photo', kind: 'image'}); }
     if (choice === 'share') { busy(false); const f = new File([blob], name, {type: 'image/jpeg'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(f), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
     busy(false); const cat = await pickCategory(CATS.find(c => c.name === 'Photos') ? 'Photos' : defaultCat()); if (!cat) return;
     busy('Uploading…'); const r = await sendOrQueue('uploadFile', {name, mime: 'image/jpeg', category: cat, data: await blobToB64(blob)});
@@ -4498,7 +4512,7 @@ function dPanel() {
       combo('Poster', [['LIVE MUSIC', 140, 'Bebas Neue', {ls: 40}], ['Friday 8 PM · Free entry', 42, DM8, {weight: 700}]])));
   } else if (DS.tab === 'photos') {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
-    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}),
+    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps', on: true}),
       dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
       h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'),
       h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Free stock photos — free for any use, no credit needed'), stockBrowser(it => stockAdd(it)));
@@ -4678,16 +4692,22 @@ async function veThumbs(mid) { const m = VE.M[mid]; if (!m || m.kind !== 'video'
   m.thumb = c.toDataURL('image/jpeg', .7); m.tw = ww; veTimeline(); }
 function veNewClip(mid) { const m = VE.M[mid]; return m.kind === 'image' ? {id: veId(), mid, kind: 'image', dur: 3, kb: true, fit: 'fill', filt: 'none', tr: 'none'} : {id: veId(), mid, kind: 'video', in: 0, out: m.dur, speed: 1, vol: 100, fit: 'fill', filt: 'none', tr: 'none'}; }
 function vePick(accept, multi = true) { return new Promise(res => { const inp = h('input', {type: 'file', accept, multiple: multi, style: 'display:none'}); inp.onchange = () => { res([...inp.files]); inp.remove(); }; document.body.append(inp); inp.click(); setTimeout(() => { if (!inp.files || !inp.files.length) {} }, 0); }); }
-async function veImport(atEnd = true) { const fs = await vePick('video/*,image/*'); if (!fs.length) return; busy('Adding…'); const ids = await veAddMedia(fs); busy(false); if (!ids.length) return; vePush();
+async function veImport(atEnd = true) { const src = (await scvList()).some(x => x.kind === 'image' || x.kind === 'video') ? await new Promise(res => menu('Add clips', [{label: 'From my phone', icon: 'gallery', fn: () => res('phone')}, {label: 'From Scaviar — things I made (designs, photos, cut-outs, videos)', icon: 'apps', fn: () => res('tray')}], () => res(null))) : 'phone'; if (!src) return;
+  if (src === 'tray') { const it = await scvPickFromTray(['image', 'video'], 'Add to my video'); if (it && it.blob) veAddFiles([new File([it.blob], it.name + '.' + (it.blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg'), {type: it.blob.type})], 'clip'); return; }
+  const fs = await vePick('video/*,image/*'); if (!fs.length) return; busy('Adding…'); const ids = await veAddMedia(fs); busy(false); if (!ids.length) return; vePush();
   const clips = ids.filter(i => VE.M[i].kind !== 'audio').map(veNewClip); const at = atEnd ? VE.P.clips.length : veIndexAt(VE.t) + 1; VE.P.clips.splice(at, 0, ...clips);
   ids.filter(i => VE.M[i].kind === 'audio').forEach(mid => VE.P.audio.push({id: veId(), mid, t0: 0, in: 0, out: VE.M[mid].dur, vol: 100})); veChanged(); toast(`Added ${clips.length} clip${clips.length > 1 ? 's' : ''}`, 1400); }
 const veIndexAt = t => { const L = VE.L; for (let i = L.length - 1; i >= 0; i--) if (t >= L[i].st) return i; return 0; };
-async function veOpen() {
+async function veOpen(o = {}) {
+  if (o.files && VE.ov && VE.ov.isConnected) return veAddFiles(o.files, o.as);
   Object.assign(VE, {M: {}, el: {}, ael: {}, gn: {}, agn: {}, hist: [], fut: [], sel: null, t: 0, playing: false, pps: 50});
   let saved = null; try { saved = await DB.get('vproj'); } catch (e) {}
-  let resume = false; if (saved) { const p = JSON.parse(saved); if (p.clips && p.clips.length) resume = await new Promise(res => menu('Video Editor', [{label: 'Continue my last video', icon: 'play', fn: () => res(true)}, {label: 'Start a new video', icon: 'plus', fn: () => res(false)}], () => res(null))); if (resume === null) return; if (resume) { VE.P = p; busy('Opening…'); for (const mid of new Set([...p.clips, ...p.audio].map(c => c.mid))) { try { const r = await DB.get('vmedia:' + mid); if (!r) continue; const url = URL.createObjectURL(r.blob), m = {blob: r.blob, url, kind: r.kind, name: r.name, dur: r.dur, saved: true}; if (r.kind === 'image') m.img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; }); VE.M[mid] = m; if (r.kind === 'video') veThumbs(mid); } catch (e) {} } busy(false); VE.P.clips = VE.P.clips.filter(c => VE.M[c.mid]); VE.P.audio = VE.P.audio.filter(a => VE.M[a.mid]); } }
+  let resume = false; if (saved) { const p = JSON.parse(saved); if (p.clips && p.clips.length) resume = o.files ? true : await new Promise(res => menu('Video Editor', [{label: 'Continue my last video', icon: 'play', fn: () => res(true)}, {label: 'Start a new video', icon: 'plus', fn: () => res(false)}], () => res(null))); if (resume === null) return; if (resume) { VE.P = p; busy('Opening…'); for (const mid of new Set([...p.clips, ...p.audio].map(c => c.mid))) { try { const r = await DB.get('vmedia:' + mid); if (!r) continue; const url = URL.createObjectURL(r.blob), m = {blob: r.blob, url, kind: r.kind, name: r.name, dur: r.dur, saved: true}; if (r.kind === 'image') m.img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; }); VE.M[mid] = m; if (r.kind === 'video') veThumbs(mid); } catch (e) {} } busy(false); VE.P.clips = VE.P.clips.filter(c => VE.M[c.mid]); VE.P.audio = VE.P.audio.filter(a => VE.M[a.mid]); } }
   if (!resume) VE.P = {ratio: '9:16', bg: 'blur', clips: [], texts: [], audio: []};
-  veBuild(); veChanged(); if (!VE.P.clips.length) setTimeout(() => veImport(), 250); }
+  veBuild(); veChanged(); if (o.files) return veAddFiles(o.files, o.as); if (!VE.P.clips.length) setTimeout(() => veImport(), 250); }
+async function veAddFiles(files, as = 'clip') { busy('Adding…'); const ids = await veAddMedia(files); busy(false); if (!ids.length) return; vePush();
+  for (const mid of ids) { const m = VE.M[mid]; if (as === 'clip' && m.kind !== 'audio') VE.P.clips.push(veNewClip(mid)); else { const voice = as === 'voice'; VE.P.audio.push({id: veId(), mid, t0: voice ? VE.t : 0, in: 0, out: voice ? m.dur : Math.min(m.dur, Math.max(VE.total, 1)), vol: voice ? 120 : 80, fout: voice ? 0 : 2, rec: voice}); } }
+  veChanged(); vePanel(); toast(as === 'clip' ? 'Added to your video' : as === 'voice' ? 'Added as voice-over' : 'Added as music', 1600); }
 function veBuild() {
   $$('.ved').forEach(e => e.remove());
   const [W, H] = VRAT[VE.P.ratio]; const k = Math.min(1, 720 / Math.max(W, H)); VE.cv = h('canvas', {width: Math.round(W * k), height: Math.round(H * k), class: 'vecv'}); VE.x = VE.cv.getContext('2d');
@@ -4747,8 +4767,8 @@ function vePanel() { const P = VE.panel; if (!P) return; P.innerHTML = ''; const
     if (sub === 'ratio') P.append(row(...Object.entries(VRAT).map(([k2, [w, hh, l]]) => chip(`${k2} · ${l}`, () => { vePush(); VE.P.ratio = k2; veRebuildIfRatio(); veChanged(); vePanel(); }, {on: VE.P.ratio === k2}))));
     if (sub === 'bg') P.append(h('p', {class: 'dhint'}, 'Shown around clips set to “Fit”'), row(...[['blur', 'Blurred clip'], ['#000000', 'Black'], ['#FFFFFF', 'White'], ['#1D1F24', 'Charcoal'], ['#F5EFE2', 'Cream'], ['#E4C377', 'Gold'], ['#2F6FD6', 'Blue'], ['#F8D7DF', 'Pink']].map(([v, l]) => chip(l, () => { vePush(); VE.P.bg = v; veChanged(false); vePanel(); }, {on: VE.P.bg === v}))));
     if (sub === 'fall') P.append(row(...VFILT.map(([k2, l]) => chip(l, () => { vePush(); VE.P.clips.forEach(c => c.filt = k2); veChanged(false); }))), row(...VTR.map(([k2, l]) => chip('All: ' + l, () => { vePush(); VE.P.clips.forEach((c, i) => c.tr = i ? k2 : 'none'); veChanged(); toast('Transition “' + l + '” between every clip', 1400); }))));
-    if (sub === 'cap') P.append(h('p', {class: 'dhint'}, 'Captions — paste the words that are said, then time them while the video plays, or load a subtitle file.'),
-      row(chip('Paste words & spread evenly', () => veCapPaste(false), {icon: 'text'}), chip('Paste words & tap to sync', () => veCapPaste(true), {icon: 'play', on: true}), chip('Load .srt / .vtt file', veCapSrt, {icon: 'open'}), VE.P.texts.some(t => t.cap) ? chip('Caption style', () => set('capsty'), {icon: 'palette'}) : null, VE.P.texts.some(t => t.cap) ? chip('Save .srt file', veCapExport, {icon: 'download'}) : null, VE.P.texts.some(t => t.cap) ? chip('Remove captions', () => { vePush(); VE.P.texts = VE.P.texts.filter(t => !t.cap); veChanged(); vePanel(); }, {icon: 'trash', danger: true}) : null));
+    if (sub === 'cap') P.append(h('p', {class: 'dhint'}, 'Captions — let the free on-phone AI listen and write them, or paste the words and time them, or load a subtitle file.'),
+      row(chip('Auto captions (AI)', () => veAutoCap(), {icon: 'magic', on: true}), chip('Paste words & spread evenly', () => veCapPaste(false), {icon: 'text'}), chip('Paste words & tap to sync', () => veCapPaste(true), {icon: 'play'}), chip('Load .srt / .vtt file', veCapSrt, {icon: 'open'}), VE.P.texts.some(t => t.cap) ? chip('Caption style', () => set('capsty'), {icon: 'palette'}) : null, VE.P.texts.some(t => t.cap) ? chip('Save .srt file', veCapExport, {icon: 'download'}) : null, VE.P.texts.some(t => t.cap) ? chip('Remove captions', () => { vePush(); VE.P.texts = VE.P.texts.filter(t => !t.cap); veChanged(); vePanel(); }, {icon: 'trash', danger: true}) : null));
     if (sub === 'capsty') P.append(row(...VTSTY.map(([k2, l]) => chip(l, () => { vePush(); VE.P.texts.filter(t => t.cap).forEach(t => t.style = k2); veChanged(false); }))), row(...['#FFFFFF', '#FFD23F', '#22D3EE', '#4ADE80', '#F472B6', '#111111'].map(c => h('button', {class: 'swt', style: `background:${c}`, 'aria-label': c, onclick: () => { vePush(); VE.P.texts.filter(t => t.cap).forEach(t => t.color = c); veChanged(false); }}))),
       S('Caption size', () => Math.round(((VE.P.texts.find(t => t.cap) || {}).size || .06) * 1000), v => VE.P.texts.filter(t => t.cap).forEach(t => t.size = v / 1000), 30, 120), S('Caption height', () => Math.round(((VE.P.texts.find(t => t.cap) || {}).y || .8) * 100), v => VE.P.texts.filter(t => t.cap).forEach(t => t.y = v / 100), 10, 95, 1, v => v + '%'));
     if (!VE.P.clips.length) P.append(h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Add videos and photos to start. Tap a clip to trim, split, change speed, add filters and transitions.'));
@@ -4785,7 +4805,9 @@ function vePanel() { const P = VE.panel; if (!P) return; P.innerHTML = ''; const
       row(chip('Fit to video length', () => { vePush(); a.t0 = 0; a.out = Math.min(m.dur, a.in + VE.total); a.fout = a.fout || 2; veChanged(); }, {icon: 'crop'}))); } }
 function veAddText(o = {}) { vePush(); const t = Object.assign({id: veId(), text: 'Your text', t0: VE.t, t1: Math.min(Math.max(VE.total, VE.t + 3), VE.t + 3), x: .5, y: .3, size: .085, font: 'Montserrat', weight: 800, color: '#FFFFFF', style: 'shadow', anim: 'pop'}, o); if (t.t1 <= t.t0) t.t1 = t.t0 + 3; VE.P.texts.push(t); VE.sel = {type: 'text', id: t.id}; VE.sub = null; veChanged(); vePanel();
   if (!o.text) dialog({title: 'Text', input: true, value: '', placeholder: 'Type your text', ok: 'Add'}).then(v => { if (v && v.trim()) { t.text = v; veChanged(); } }); return t; }
-async function veAddAudio() { const fs = await vePick('audio/*,video/*', false); if (!fs.length) return; busy('Adding music…'); const f = fs[0], mid = veId(), url = URL.createObjectURL(f), el = new Audio(); el.preload = 'metadata'; el.src = url; await new Promise(r => { el.onloadedmetadata = r; el.onerror = r; setTimeout(r, 8000); }); busy(false);
+async function veAddAudio() { const src = (await scvList()).some(x => x.kind === 'audio' || x.kind === 'video') ? await new Promise(res => menu('Add music or sound', [{label: 'From my phone', icon: 'gallery', fn: () => res('phone')}, {label: 'From Scaviar — audio I edited or recorded', icon: 'apps', fn: () => res('tray')}], () => res(null))) : 'phone'; if (!src) return;
+  if (src === 'tray') { const it = await scvPickFromTray(['audio', 'video'], 'Sound for my video'); if (it && it.blob) veAddFiles([new File([it.blob], it.name + '.' + (it.blob.type.split('/')[1] || 'bin').replace('mpeg', 'mp3'), {type: it.blob.type})], 'music'); return; }
+  const fs = await vePick('audio/*,video/*', false); if (!fs.length) return; busy('Adding music…'); const f = fs[0], mid = veId(), url = URL.createObjectURL(f), el = new Audio(); el.preload = 'metadata'; el.src = url; await new Promise(r => { el.onloadedmetadata = r; el.onerror = r; setTimeout(r, 8000); }); busy(false);
   if (!isFinite(el.duration) || !el.duration) return toast('Could not read that audio file'); VE.M[mid] = {blob: f, url, kind: 'audio', name: f.name || 'Music', dur: el.duration}; vePush(); const a = {id: veId(), mid, t0: 0, in: 0, out: Math.min(el.duration, Math.max(VE.total, 1)), vol: 80, fin: 0, fout: 2}; VE.P.audio.push(a); VE.sel = {type: 'audio', id: a.id}; veChanged(); vePanel(); toast('Music added — trimmed to your video, fades out at the end', 2200); }
 async function veVoice() { if (!navigator.mediaDevices || !window.MediaRecorder) return toast('This browser can\'t record audio');
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); } catch (e) { return toast('Allow the microphone to record a voice-over'); }
@@ -4798,6 +4820,19 @@ async function veFreeze() { const i = VE.P.clips.indexOf(veSelObj()), l = VE.L[i
   const blob = await new Promise(r => cc.toBlob(r, 'image/jpeg', .92)), [mid] = await veAddMedia([new File([blob], 'Freeze.jpg', {type: 'image/jpeg'})]); vePush(); const loc = VE.t - l.st, b = JSON.parse(JSON.stringify(c)); b.id = veId(); b.tr = 'none'; const cut = c.in + loc * (c.speed || 1); b.in = cut; c.out = Math.max(c.in + .1, cut);
   const fz = Object.assign(veNewClip(mid), {dur: 2, kb: false, filt: c.filt, adj: c.adj, fit: c.fit}); VE.P.clips.splice(i + 1, 0, fz, b); veChanged(); toast('2-second freeze frame added', 1400); }
 function veCapLines(txt) { const out = []; String(txt).replace(/\r/g, '').split(/\n+/).forEach(par => { const words = par.trim().split(/\s+/).filter(Boolean); let cur = []; words.forEach(w => { cur.push(w); if (cur.length >= 6 || /[.!?…]$/.test(w) && cur.length >= 3) { out.push(cur.join(' ')); cur = []; } }); if (cur.length) { if (cur.length <= 2 && out.length && out[out.length - 1].split(' ').length <= 7) out[out.length - 1] += ' ' + cur.join(' '); else out.push(cur.join(' ')); } }); return out; }
+async function veAutoCap() { // speech → timed captions with Whisper running on the phone (free; model downloaded once, ~80 MB)
+  const lang = await new Promise(res => menu('Auto captions — spoken language', [['auto', 'Detect automatically'], ['english', 'English'], ['tagalog', 'Tagalog / Taglish'], ['spanish', 'Spanish'], ['japanese', 'Japanese'], ['korean', 'Korean'], ['chinese', 'Chinese'], ['indonesian', 'Indonesian']].map(([k, l]) => ({label: l, icon: 'translate', fn: () => res(k)})), () => res(null))); if (!lang) return;
+  const srcs = []; for (const l of VE.L) { const c = l.c, m = VE.M[c.mid]; if (c.kind === 'video' && !c.mute && m) srcs.push({blob: m.blob, a: c.in, b: c.out, st: l.st, sp: c.speed || 1}); }
+  for (const a of VE.P.audio) { const m = VE.M[a.mid]; if (a.rec && m) srcs.push({blob: m.blob, a: a.in, b: a.out, st: a.t0, sp: 1}); }
+  if (!srcs.length) return toast('No speech to listen to — add a video with sound or a voice-over'); const cues = [];
+  try { busy('Getting the speech model ready…', 0); await aiWhisper((p, f) => busy(`Downloading the free speech model (first time only)… ${Math.round(p * 100)}%`, p));
+    for (const [i, s] of srcs.entries()) { busy(`Listening… part ${i + 1} of ${srcs.length}`, i / srcs.length); const pcm = await aiDecode16k(s.blob, s.a, s.b); const ch = await aiTranscribe(pcm, lang);
+      ch.forEach(c => { const t0 = s.st + c.t0 / s.sp, t1 = s.st + Math.min(c.t1, s.b - s.a) / s.sp; if (t1 > t0 && t0 < VE.total) cues.push([t0, Math.min(t1, VE.total), c.text]); }); }
+    busy(false); } catch (e) { busy(false); return toast('Auto captions need an internet connection the first time (to download the free model). ' + (e.message || ''), 3600); }
+  if (!cues.length) return toast('No speech was heard'); vePush(); VE.P.texts = VE.P.texts.filter(t => !t.cap);
+  const split = []; for (const [a, b, text] of cues) { const words = text.split(/\s+/); if (words.length <= 7) { split.push([a, b, text]); continue; } const parts = []; for (let i = 0; i < words.length; i += 6) parts.push(words.slice(i, i + 6).join(' ')); if (parts.length > 1 && parts[parts.length - 1].split(' ').length <= 2) parts[parts.length - 2] += ' ' + parts.pop(); const tot = parts.reduce((x, p) => x + p.length, 0); let t = a; parts.forEach(p => { const d = (b - a) * p.length / tot; split.push([t, t + d, p]); t += d; }); }
+  split.forEach(([a, b, text]) => VE.P.texts.push({id: veId(), text, t0: a, t1: Math.max(a + .3, b - .02), x: .5, y: .8, size: .058, font: 'Montserrat', weight: 800, color: '#FFFFFF', style: 'caption', anim: 'pop', cap: true, w: .82}));
+  veChanged(); vePanel(); toast(`${split.length} captions made from the speech — tap any to fix a word`, 2800); }
 async function veCapPaste(sync) { const v = await dialog({title: 'Captions', input: true, value: '', placeholder: 'Paste or type what is said', ok: sync ? 'Next: tap to sync' : 'Add captions'}); if (!v || !v.trim()) return; const lines = veCapLines(v); if (!lines.length) return; vePush(); VE.P.texts = VE.P.texts.filter(t => !t.cap);
   const mk = (text, t0, t1) => ({id: veId(), text, t0, t1, x: .5, y: .8, size: .058, font: 'Montserrat', weight: 800, color: '#FFFFFF', style: 'caption', anim: 'none', cap: true, w: .82});
   if (!sync) { const T = VE.total || lines.length * 2, wts = lines.map(l => l.length + 8), sum = wts.reduce((a, b) => a + b, 0); let t = 0; lines.forEach((l, i) => { const d = T * wts[i] / sum; VE.P.texts.push(mk(l, t, t + d - .02)); t += d; }); veChanged(); vePanel(); toast(lines.length + ' captions added — tap one to fix its timing', 2400); return; }
@@ -4827,6 +4862,206 @@ async function veExport() { if (!VE.L.length) return toast('Add a clip first'); 
   await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; if (VE.cancel || t >= VE.total) { r(); return; } VE.t = t; veSync(t, true); veFrame(x, t, W, H, true); lab.textContent = `Exporting… ${Math.round(t / VE.total * 100)}%`; bar.style.width = (t / VE.total * 100) + '%'; requestAnimationFrame(tick); }; tick(); });
   veFrame(x, VE.total - .001, W, H, true); await new Promise(r => setTimeout(r, 150)); rec.stop(); await done; VE.exporting = null; veSync(VE.t, false); if (dest) try { VE.mix.disconnect(dest); } catch (e) {} ov.remove();
   if (VE.cancel) return toast('Export cancelled'); const blob = new Blob(chunks, {type: mime.split(';')[0]}); vidDeliver(blob, `Video ${stampText().replace(':', '.')}.${/mp4/.test(mime) ? 'mp4' : 'webm'}`); }
+/* ===== Scaviar Hub: every tool can hand its work to every other tool ("i-Scaviar mo na") — a shared tray of recent creations + "Open in…" ===== */
+const SCVK = {image: 'Photo', video: 'Video', audio: 'Audio', pdf: 'PDF'};
+async function scvList() { try { return (await DB.get('tray')) || []; } catch (e) { return []; } }
+async function scvPut(blob, o = {}) { // keep a creation in the tray (last 40) so any tool can pick it up
+  const kind = o.kind || (/^image\//.test(blob.type) ? 'image' : /^video\//.test(blob.type) ? 'video' : /^audio\//.test(blob.type) ? 'audio' : /pdf/.test(blob.type) ? 'pdf' : 'file');
+  const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); let thumb = '';
+  try { if (kind === 'image') thumb = (await blobToCanvas(blob, 220)).toDataURL('image/jpeg', .72); else if (kind === 'video') thumb = await scvVideoThumb(blob); } catch (e) {}
+  const it = {id, kind, name: o.name || SCVK[kind] || 'File', from: o.from || '', at: Date.now(), thumb, type: blob.type};
+  try { await DB.set('tray:' + id, blob); let L = await scvList(); L.unshift(it); for (const x of L.slice(40)) DB.set('tray:' + x.id, null).catch(() => {}); await DB.set('tray', L.slice(0, 40)); } catch (e) {}
+  return Object.assign({blob}, it); }
+async function scvGet(it) { if (it.blob) return it.blob; try { return await DB.get('tray:' + it.id); } catch (e) { return null; } }
+async function scvVideoThumb(blob) { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(blob); await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 4000); }); try { await new Promise(r => { v.onseeked = r; v.currentTime = Math.min(1, (v.duration || 2) / 3); setTimeout(r, 2000); }); const c = document.createElement('canvas'), k = 220 / Math.max(v.videoWidth || 1, v.videoHeight || 1); c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); } catch (e) { return ''; } finally { URL.revokeObjectURL(v.src); } }
+function scvTargets(kind) { // where each kind of work can go next
+  const T = {
+    image: [['photo', 'Edit Photo', 'photo'], ['bg', 'Remove Background', 'magic'], ['design', 'Put in a design', 'design'], ['video', 'Add to my video', 'play'], ['pres', 'New slide in a presentation', 'slides'], ['pdf', 'Make a PDF', 'doc'], ['text', 'Get the text from it', 'text']],
+    video: [['video', 'Open in Video Editor', 'play'], ['audio', 'Edit its sound in Audio', 'music'], ['vmusic', 'Use its sound as music in my video', 'music']],
+    audio: [['audio', 'Open in Audio Editor', 'music'], ['vmusic', 'Add to my video as music', 'play'], ['vvoice', 'Add to my video as voice-over', 'pen']],
+    pdf: [['pdf', 'Open as a document', 'doc']]};
+  return (T[kind] || []).concat([['share', 'Share or save to phone', 'share'], ['drive', 'Save to Drive', 'cloud']]); }
+async function scvOpenIn(it, title) { const blob = await scvGet(it); if (!blob) return toast('That item is no longer in the tray');
+  const t = await new Promise(res => menu(title || `Send “${it.name}” to…`, scvTargets(it.kind).map(([k, l, i]) => ({label: l, icon: i, fn: () => res(k)})), () => res(null))); if (!t) return;
+  return scvDo(t, blob, it); }
+async function scvDo(t, blob, it = {}) { const name = (it.name || 'Scaviar').replace(/\.[a-z0-9]+$/i, ''), ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/;.*/, ''), file = blob instanceof File ? blob : new File([blob], `${name}.${ext}`, {type: blob.type});
+  if (t === 'photo') { busy('Opening photo…'); try { photoEdit(await blobToCanvas(blob, 4096), name); } catch (e) { toast('Could not open it'); } busy(false); }
+  else if (t === 'bg') bgRemoveWith(file);
+  else if (t === 'design') { const c = await blobToCanvas(blob, 1800), src = c.toDataURL(/png/.test(blob.type) ? 'image/png' : 'image/jpeg', .9), add = () => { const D = DS.D, k = Math.min(D.W * .8 / c.width, D.H * .8 / c.height); dAdd(DIM((D.W - c.width * k) / 2, (D.H - c.height * k) / 2, c.width * k, c.height * k, {src})); };
+    const has = DS.D && DS.D.pages; const w = has ? await new Promise(res => menu('Put it in…', [{label: `My open design “${DS.D.name}”`, icon: 'design', fn: () => res('cur')}, {label: 'A new design', icon: 'plus', fn: () => res('new')}], () => res(null))) : 'new'; if (!w) return;
+    if (w === 'new') { const r = c.width / c.height, k = r > 1.3 ? 'fb' : r < .7 ? 'story' : r < .9 ? 'portrait' : 'post'; dOpen(dNew(k)); } else show('design'); setTimeout(add, 60); }
+  else if (t === 'video' || t === 'vmusic' || t === 'vvoice') { await veOpen({files: [file], as: t === 'video' ? 'clip' : t === 'vmusic' ? 'music' : 'voice'}); }
+  else if (t === 'audio') auOpen(file);
+  else if (t === 'pres') { const c = await blobToCanvas(blob, 2400), src = c.toDataURL('image/jpeg', .9); if (!(DS.D && DS.D.name && /Presentation/.test(DS.D.name))) presNew(); const D = DS.D; dPush(); D.pages.push({bg: {type: 'solid', c1: '#000000'}, els: [Object.assign(DIM(0, 0, D.W, D.H, {src}), {id: did()})], tr: 'fade', anim: 'zoom'}); dGoPage(D.pages.length - 1); show('design'); toast('Added as a new slide', 1400); }
+  else if (t === 'pdf') { freshDoc(() => importImages('doc', {files: [file]})); }
+  else if (t === 'text') { busy('Reading text…', 0); OCRV.smart = true; try { const r = await ocrBlob(blob, pr => busy('Reading text…', pr)); busy(false); openText(r.text, {back: goHome}); } catch (e) { busy(false); toast(e.message); } finally { OCRV.smart = false; } }
+  else if (t === 'share') { if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }
+  else if (t === 'drive') { const cat = await pickCategory(defaultCat()); if (!cat) return; busy('Saving…'); try { const r = await sendOrQueue('uploadFile', {name: file.name, mime: blob.type, category: cat, data: await bytesToB64(new Uint8Array(await blob.arrayBuffer()))}); busy(false); toast(r && r.queued ? 'Saved offline — uploads when you are back online' : `Saved to Scaviar › ${cat}`, 2400); } catch (e) { busy(false); toast(e.message); } } }
+async function scvSendBlob(blob, o) { const it = await scvPut(blob, o); return scvOpenIn(it, 'Send to another tool…'); }
+async function scvPickFromTray(kinds, title = 'From Scaviar') { // pick something made in another tool
+  const L = (await scvList()).filter(x => kinds.includes(x.kind)); if (!L.length) { toast('Nothing here yet — things you make in Photo, Design, Video and Audio show up here', 2800); return null; }
+  return new Promise(res => { const close = sheet(title, h('div', {class: 'scvgrid'}, L.map(it => h('button', {class: 'scvit', onclick: async () => { close(); res(Object.assign({blob: await scvGet(it)}, it)); }}, it.thumb ? h('img', {src: it.thumb, alt: ''}) : h('i', {html: ic(it.kind === 'audio' ? 'music' : it.kind === 'video' ? 'play' : 'doc')}), h('b', {}, it.name), h('small', {}, (SCVK[it.kind] || '') + (it.from ? ' · from ' + it.from : ''))))), () => res(null)); }); }
+/* the centre button: one place to start anything */
+async function scvCreate() {
+  const go = fn => () => { close(); fn(); };
+  const tile = (l, i, d, fn, cls = '') => h('button', {class: 'scvt ' + cls, onclick: go(fn)}, h('i', {html: ic(i)}), h('b', {}, l), h('small', {}, d));
+  const recent = (await scvList()).slice(0, 12);
+  const body = h('div', {class: 'scvc'},
+    h('div', {class: 'scvtiles'},
+      tile('Camera', 'camera', 'Scan or take a photo', () => menu('Camera', [{label: 'Scan a document', icon: 'scan', fn: () => startScan('doc')}, {label: 'Take a photo to edit', icon: 'camera', fn: () => photoOpen(true)}, {label: 'Scan text', icon: 'text', fn: () => startScan('ocr')}, {label: 'Scan a QR code', icon: 'qr', fn: () => startScan('qr')}]), 'big'),
+      tile('Photo', 'photo', 'Edit like a pro', () => photoOpen()), tile('Cut-out', 'magic', 'Remove background', bgRemoveTool),
+      tile('Design', 'design', 'Posts, posters, cards', designHome), tile('Video', 'play', 'Edit like CapCut', () => veOpen()), tile('Audio', 'music', 'Record, clean, mix', () => auOpen()),
+      tile('Slides', 'slides', 'Animated decks', presNew), tile('PDF', 'doc', 'Open, sign, convert', () => tab('tools')), tile('All tools', 'apps', `${document.querySelectorAll('#toolsBox .trow').length || 40} tools`, () => tab('tools'))),
+    recent.length ? h('h4', {class: 'scvh'}, 'Continue with something you made') : null,
+    recent.length ? h('div', {class: 'phstrip scvrec'}, recent.map(it => h('button', {class: 'scvit sm', onclick: go(() => scvOpenIn(it))}, it.thumb ? h('img', {src: it.thumb, alt: ''}) : h('i', {html: ic(it.kind === 'audio' ? 'music' : it.kind === 'video' ? 'play' : 'doc')}), h('b', {}, it.name)))) : null);
+  const close = sheet('Create with Scaviar', body); }
+/* ===== Free on-device AI (no account, no cost, nothing uploaded): person cut-out (MediaPipe) and speech-to-text captions (Whisper) ===== */
+const AIX = {};
+async function aiPersonMask(src) { // returns {prob: Float32Array 0..1 (person), w, h} at the image's working size, or null
+  try {
+    if (!AIX.seg) { AIX.seg = (async () => { const V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/vision_bundle.mjs'); const fs = await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/wasm');
+      for (const [url, del] of [['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'GPU'], ['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'CPU'], ['models/selfie.tflite', 'CPU']]) {
+        try { return await V.ImageSegmenter.createFromOptions(fs, {baseOptions: {modelAssetPath: url, delegate: del}, outputCategoryMask: false, outputConfidenceMasks: true, runningMode: 'IMAGE'}); } catch (e) {} } throw new Error('model'); })(); }
+    const seg = await AIX.seg; const r = seg.segment(src), M = r.confidenceMasks; if (!M || !M.length) return null;
+    const w = M[0].width, h0 = M[0].height, prob = new Float32Array(w * h0);
+    if (M.length > 1) { const bg = M[0].getAsFloat32Array(); for (let i = 0; i < prob.length; i++) prob[i] = 1 - bg[i]; } else prob.set(M[0].getAsFloat32Array());
+    M.forEach(m => m.close && m.close()); return {prob, w, h: h0}; } catch (e) { AIX.seg = null; return null; } }
+async function aiWhisper(onP) { // speech recognition model, downloaded once (cached by the browser)
+  if (!AIX.asr) AIX.asr = (async () => { const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'); T.env.allowLocalModels = false;
+    const dev = navigator.gpu ? 'webgpu' : 'wasm'; try { return await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base', {device: dev, dtype: dev === 'webgpu' ? {encoder_model: 'fp32', decoder_model_merged: 'q4'} : 'q8', progress_callback: p => p && p.status === 'progress' && onP && onP(p.progress / 100, p.file)}); }
+    catch (e) { return await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base', {device: 'wasm', dtype: 'q8', progress_callback: p => p && p.status === 'progress' && onP && onP(p.progress / 100, p.file)}); } })().catch(e => { AIX.asr = null; throw e; });
+  return AIX.asr; }
+async function aiDecode16k(blob, t0 = 0, t1 = Infinity) { // any audio/video file → mono 16 kHz samples
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close && ac.close();
+  const a = Math.max(0, Math.floor(t0 * buf.sampleRate)), b = Math.min(buf.length, Math.floor(Math.min(t1, buf.duration) * buf.sampleRate)), n = Math.max(1, b - a), sr = 16000, outN = Math.max(1, Math.round(n / buf.sampleRate * sr));
+  const off = new OfflineAudioContext(1, outN, sr), sb = off.createBuffer(buf.numberOfChannels, n, buf.sampleRate); for (let c = 0; c < buf.numberOfChannels; c++) sb.copyToChannel(buf.getChannelData(c).subarray(a, b), c);
+  const s = off.createBufferSource(); s.buffer = sb; s.connect(off.destination); s.start(); return (await off.startRendering()).getChannelData(0); }
+async function aiTranscribe(samples, lang, onP) { const asr = await aiWhisper(onP); onP && onP(1, 'listening');
+  const r = await asr(samples, {return_timestamps: true, chunk_length_s: 30, stride_length_s: 5, language: lang && lang !== 'auto' ? lang : null, task: 'transcribe'});
+  return (r.chunks || []).map(c => ({t0: c.timestamp[0] ?? 0, t1: c.timestamp[1] ?? ((c.timestamp[0] ?? 0) + 2), text: String(c.text || '').trim()})).filter(c => c.text); }
+/* ===== Audio Editor (Audacity / Audition-style): record · cut/copy/paste · trim · fades · normalize · EQ presets · compressor · noise reduction · AI voice clean · reverb · echo · speed · reverse · WAV/MP3 export ===== */
+const AU = {};
+const auAC = () => { if (!AU.ac) { const A = window.AudioContext || window.webkitAudioContext; AU.ac = new A(); } if (AU.ac.state === 'suspended') AU.ac.resume().catch(() => {}); return AU.ac; };
+const auFmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
+function auMk(ch, len, sr) { return auAC().createBuffer(Math.max(1, ch), Math.max(1, len), sr); }
+function auSlice(b, a, z) { a = Math.max(0, Math.min(b.length, a)); z = Math.max(a, Math.min(b.length, z)); const o = auMk(b.numberOfChannels, z - a, b.sampleRate); for (let c = 0; c < b.numberOfChannels; c++) o.copyToChannel(b.getChannelData(c).subarray(a, z), c); return o; }
+function auJoin(...bs) { bs = bs.filter(x => x && x.length > 1); if (!bs.length) return auMk(1, 1, 44100); const ch = Math.max(...bs.map(b => b.numberOfChannels)), sr = bs[0].sampleRate, o = auMk(ch, bs.reduce((a, b) => a + b.length, 0), sr); let off = 0; for (const b of bs) { for (let c = 0; c < ch; c++) o.getChannelData(c).set(b.getChannelData(Math.min(c, b.numberOfChannels - 1)), off); off += b.length; } return o; }
+const auSel = () => { const b = AU.buf, sr = b.sampleRate; let a = Math.round((AU.s0 ?? 0) * sr), z = Math.round((AU.s1 ?? 0) * sr); if (a > z) [a, z] = [z, a]; return z - a > sr * .01 ? [a, z] : [0, b.length]; };
+const auHasSel = () => AU.s0 != null && AU.s1 != null && Math.abs(AU.s1 - AU.s0) > .01;
+function auPush() { AU.hist.push(AU.buf); if (AU.hist.length > 15) AU.hist.shift(); AU.fut = []; }
+function auSet(b, keepSel) { AU.buf = b; if (!keepSel) AU.s0 = AU.s1 = null; AU.cur = Math.min(AU.cur || 0, b.duration); auPeaks(); auDraw(); auInfo(); }
+async function auApply(fn, label) { // run an effect on the selection (or everything), with undo
+  if (!AU.buf) return; if (AU.playing) auStop(); const [a, z] = auSel(); busy(label + '…'); await new Promise(r => setTimeout(r, 30));
+  try { const seg = auSlice(AU.buf, a, z), out = await fn(seg); auPush(); auSet(auJoin(auSlice(AU.buf, 0, a), out, auSlice(AU.buf, z, AU.buf.length)), true); if (auHasSel()) { AU.s0 = a / AU.buf.sampleRate; AU.s1 = (a + out.length) / AU.buf.sampleRate; } auDraw(); busy(false); toast(label + (auHasSel() ? ' — on the selection' : ''), 1200); } catch (e) { busy(false); toast(e.message || 'Could not apply ' + label); } }
+async function auRender(seg, build, len) { // through a Web Audio graph, offline
+  const off = new OfflineAudioContext(seg.numberOfChannels, len || seg.length, seg.sampleRate), s = off.createBufferSource(); s.buffer = seg; const out = build(off, s) || s; out.connect(off.destination); s.start(); return off.startRendering(); }
+const auMap = (seg, f) => { const o = auMk(seg.numberOfChannels, seg.length, seg.sampleRate); for (let c = 0; c < seg.numberOfChannels; c++) { const i = seg.getChannelData(c), d = o.getChannelData(c); for (let k = 0; k < i.length; k++) d[k] = f(i[k], k, i.length, c); } return o; };
+const FX = {
+  fadeIn: s => auMap(s, (v, k, n) => v * Math.pow(k / n, 1.6)), fadeOut: s => auMap(s, (v, k, n) => v * Math.pow(1 - k / n, 1.6)),
+  gain: db => s => auMap(s, v => Math.max(-1, Math.min(1, v * Math.pow(10, db / 20)))),
+  normalize: s => { let p = 0; for (let c = 0; c < s.numberOfChannels; c++) for (const v of s.getChannelData(c)) p = Math.max(p, Math.abs(v)); const g = p ? .891 / p : 1; return auMap(s, v => v * g); },
+  silence: s => auMap(s, () => 0), reverse: s => { const o = auMk(s.numberOfChannels, s.length, s.sampleRate); for (let c = 0; c < s.numberOfChannels; c++) o.copyToChannel(s.getChannelData(c).slice().reverse(), c); return o; },
+  invert: s => auMap(s, v => -v), mono: s => { const o = auMk(1, s.length, s.sampleRate), d = o.getChannelData(0); for (let c = 0; c < s.numberOfChannels; c++) { const i = s.getChannelData(c); for (let k = 0; k < i.length; k++) d[k] += i[k] / s.numberOfChannels; } return o; },
+  eq: bands => s => auRender(s, (o, src) => { let n = src; for (const [type, f, g, q] of bands) { const b = o.createBiquadFilter(); b.type = type; b.frequency.value = f; if (g != null) b.gain.value = g; if (q) b.Q.value = q; n.connect(b); n = b; } return n; }),
+  comp: (th = -24, ratio = 4, makeup = 6) => s => auRender(s, (o, src) => { const c = o.createDynamicsCompressor(); c.threshold.value = th; c.ratio.value = ratio; c.knee.value = 8; c.attack.value = .005; c.release.value = .15; const g = o.createGain(); g.gain.value = Math.pow(10, makeup / 20); src.connect(c); c.connect(g); return g; }),
+  reverb: (secs = 2.2, mix = .28) => s => auRender(s, (o, src) => { const len = Math.round(secs * s.sampleRate), ir = o.createBuffer(2, len, s.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const cv = o.createConvolver(); cv.buffer = ir; const wet = o.createGain(), dry = o.createGain(), out = o.createGain(); wet.gain.value = mix; dry.gain.value = 1 - mix * .5; src.connect(dry); src.connect(cv); cv.connect(wet); dry.connect(out); wet.connect(out); return out; }, s.length + Math.round(secs * s.sampleRate)),
+  echo: (dt = .32, fb = .38) => s => auRender(s, (o, src) => { const d = o.createDelay(2), g = o.createGain(), out = o.createGain(); d.delayTime.value = dt; g.gain.value = fb; src.connect(out); src.connect(d); d.connect(g); g.connect(d); d.connect(out); return out; }, s.length + Math.round(dt * 6 * s.sampleRate)),
+  speed: r => s => auRender(s, (o, src) => { src.playbackRate.value = r; return src; }, Math.ceil(s.length / r)),
+  denoise: (amt = 1) => s => auDenoise(s, amt), voiceAI: s => auRnnoise(s) };
+function auFFT(re, im, inv) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const ang = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let ur = 1, ui = 0; for (let j = 0; j < len / 2; j++) { const a = i + j, b = a + len / 2, xr = re[b] * ur - im[b] * ui, xi = re[b] * ui + im[b] * ur; re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi; const t = ur * wr - ui * wi; ui = ur * wi + ui * wr; ur = t; } } }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } }
+function auDenoise(s, amt) { // spectral gate: learn the noise from the quietest part (or the noise profile you picked), then turn it down
+  const N = 2048, H = N / 4, win = new Float32Array(N).map((_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N)), o = auMk(s.numberOfChannels, s.length, s.sampleRate);
+  for (let c = 0; c < s.numberOfChannels; c++) { const x = s.getChannelData(c), y = o.getChannelData(c), frames = Math.max(1, Math.floor((x.length - N) / H) + 1), mags = [];
+    const prof = AU.noise && AU.noise[c] ? AU.noise[c] : null, re = new Float32Array(N), im = new Float32Array(N);
+    const spec = (src, f) => { for (let i = 0; i < N; i++) { re[i] = (src[f * H + i] || 0) * win[i]; im[i] = 0; } auFFT(re, im); };
+    let noise = prof; if (!noise) { const E = []; for (let f = 0; f < frames; f++) { let e = 0; for (let i = 0; i < N; i += 4) e += Math.abs(x[f * H + i] || 0); E.push([e, f]); } E.sort((a, b) => a[0] - b[0]); const pick = E.slice(0, Math.max(3, Math.round(frames * .1))).map(q => q[1]); noise = new Float32Array(N / 2 + 1); for (const f of pick) { spec(x, f); for (let k = 0; k <= N / 2; k++) noise[k] += Math.hypot(re[k], im[k]) / pick.length; } }
+    const gPrev = new Float32Array(N / 2 + 1).fill(1);
+    for (let f = 0; f < frames; f++) { spec(x, f); for (let k = 0; k <= N / 2; k++) { const m = Math.hypot(re[k], im[k]), th = noise[k] * (1.5 + amt), g0 = m > th ? 1 : Math.max(.06, Math.pow(m / (th + 1e-9), 2)), g = gPrev[k] * .55 + g0 * .45; gPrev[k] = g; re[k] *= g; im[k] *= g; if (k && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; } } auFFT(re, im, true); for (let i = 0; i < N && f * H + i < y.length; i++) y[f * H + i] += re[i] * win[i] / 1.5; } }
+  return o; }
+async function auRnnoise(s) { // AI voice clean (RNNoise neural network, free & on the phone) — works at 48 kHz, 480-sample frames
+  const R = AIX.rn || (AIX.rn = import('https://cdn.jsdelivr.net/npm/@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js').then(m => m.Rnnoise.load())); const rn = await R;
+  const src = await (async () => { const off = new OfflineAudioContext(1, Math.ceil(s.length * 48000 / s.sampleRate), 48000), b = off.createBufferSource(); b.buffer = FX.mono(s); b.connect(off.destination); b.start(); return off.startRendering(); })();
+  const st = rn.createDenoiseState(), x = src.getChannelData(0), y = new Float32Array(x.length), fr = new Float32Array(480);
+  for (let i = 0; i + 480 <= x.length; i += 480) { for (let k = 0; k < 480; k++) fr[k] = x[i + k] * 32768; st.processFrame(fr); for (let k = 0; k < 480; k++) y[i + k] = fr[k] / 32768; } st.destroy();
+  const back = new OfflineAudioContext(s.numberOfChannels, s.length, s.sampleRate), bb = back.createBuffer(1, y.length, 48000); bb.copyToChannel(y, 0); const b2 = back.createBufferSource(); b2.buffer = bb; b2.connect(back.destination); b2.start(); return back.startRendering(); }
+function auPeaks() { const b = AU.buf, n = 4096, step = Math.max(1, Math.floor(b.length / n)), P = new Float32Array(Math.ceil(b.length / step) * 2); const chs = [...Array(b.numberOfChannels).keys()].map(c => b.getChannelData(c));
+  for (let i = 0, j = 0; i < b.length; i += step, j += 2) { let mn = 0, mx = 0; for (let k = i; k < Math.min(b.length, i + step); k += Math.max(1, step >> 5)) for (const d of chs) { const v = d[k]; if (v < mn) mn = v; if (v > mx) mx = v; } P[j] = mn; P[j + 1] = mx; } AU.peaks = P; AU.pstep = step; }
+function auDraw() { const cv = AU.cv; if (!cv || !AU.buf) return; const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const b = AU.buf, dur = b.duration, vis = dur / AU.zoom, v0 = Math.max(0, Math.min(dur - vis, AU.view || 0)); AU.view = v0; const t2x = t => (t - v0) / vis * W;
+  x.fillStyle = '#121318'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(255,255,255,.06)'; x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
+  if (auHasSel()) { const a = Math.min(AU.s0, AU.s1), z = Math.max(AU.s0, AU.s1); x.fillStyle = 'rgba(228,195,119,.18)'; x.fillRect(t2x(a), 0, t2x(z) - t2x(a), H); }
+  const P = AU.peaks, sr = b.sampleRate, grad = x.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, '#F3D48D'); grad.addColorStop(.5, '#C9A24F'); grad.addColorStop(1, '#F3D48D'); x.fillStyle = grad;
+  for (let px = 0; px < W; px++) { const ta = v0 + px / W * vis, tb = v0 + (px + 1) / W * vis; let i0 = Math.floor(ta * sr / AU.pstep) * 2, i1 = Math.max(i0 + 2, Math.floor(tb * sr / AU.pstep) * 2), mn = 0, mx = 0; for (let i = i0; i < i1 && i < P.length; i += 2) { if (P[i] < mn) mn = P[i]; if (P[i + 1] > mx) mx = P[i + 1]; } const y0 = H / 2 - mx * H * .46, y1 = H / 2 - mn * H * .46; x.fillRect(px, y0, 1, Math.max(1, y1 - y0)); }
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.font = '10px Onest,sans-serif'; const stp = [.1, .25, .5, 1, 2, 5, 10, 15, 30, 60, 120].find(s => s * W / vis > 70) || 300; for (let t = Math.ceil(v0 / stp) * stp; t < v0 + vis; t += stp) { x.fillRect(t2x(t), 0, 1, 6); x.fillText(auFmt(t).replace(/\.00$/, ''), t2x(t) + 3, 12); }
+  x.fillStyle = '#fff'; x.fillRect(t2x(AU.cur || 0) - 1, 0, 2, H); }
+function auInfo() { if (!AU.lab) return; const b = AU.buf; AU.lab.textContent = `${auFmt(AU.cur || 0)} / ${auFmt(b.duration)}` + (auHasSel() ? ` · selected ${auFmt(Math.abs(AU.s1 - AU.s0))}` : ''); }
+function auStop() { if (AU.src) { try { AU.src.stop(); } catch (e) {} AU.src = null; } AU.playing = false; cancelAnimationFrame(AU.raf); AU.pb && (AU.pb.innerHTML = ic('play')); }
+function auPlay(selOnly) { if (AU.playing) { auStop(); return; } const ac = auAC(), b = AU.buf; let a = AU.cur || 0, z = b.duration; if ((selOnly || auHasSel()) && auHasSel()) { a = Math.min(AU.s0, AU.s1); z = Math.max(AU.s0, AU.s1); } if (a >= z - .02) a = 0;
+  const s = ac.createBufferSource(); s.buffer = b; s.loop = !!AU.loop; if (AU.loop) { s.loopStart = a; s.loopEnd = z; } s.connect(ac.destination); s.start(0, a, AU.loop ? undefined : z - a); AU.src = s; AU.playing = true; AU.pb.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'; const t0 = ac.currentTime;
+  s.onended = () => { if (AU.src === s) { auStop(); auDraw(); } }; const tick = () => { if (!AU.playing) return; let t = a + (ac.currentTime - t0); if (AU.loop) t = a + ((ac.currentTime - t0) % (z - a)); AU.cur = Math.min(z, t); const vis = b.duration / AU.zoom; if (AU.cur > AU.view + vis * .92 || AU.cur < AU.view) AU.view = Math.max(0, AU.cur - vis * .1); auDraw(); auInfo(); AU.raf = requestAnimationFrame(tick); }; tick(); }
+async function auLoad(blob, name) { busy('Opening audio…'); try { const buf = await auAC().decodeAudioData(await blob.arrayBuffer()); AU.name = (name || 'Audio').replace(/\.[a-z0-9]+$/i, ''); AU.hist = []; AU.fut = []; AU.zoom = 1; AU.view = 0; AU.cur = 0; busy(false); auSet(buf); $('.aued b') && ($('.aued b').textContent = AU.name); } catch (e) { busy(false); toast('Could not read the sound in that file'); } }
+async function auRecord() { if (!navigator.mediaDevices || !window.MediaRecorder) return toast('This browser can\'t record');
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); } catch (e) { return toast('Allow the microphone to record'); }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '', rec = new MediaRecorder(stream, mime ? {mimeType: mime} : {}), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const ac = auAC(), an = ac.createAnalyser(), srcN = ac.createMediaStreamSource(stream); an.fftSize = 1024; srcN.connect(an); const lvl = h('i', {class: 'aulvl'}), lab = h('b', {}, 'Recording 0.0 s'), box = h('div', {class: 'vevo'}, h('i', {class: 'vedot'}), lab, lvl, h('button', {class: 'btn p', onclick: () => rec.state !== 'inactive' && rec.stop()}, 'Stop')); (AU.ov || document.body).append(box);
+  const done = new Promise(r => rec.onstop = r), t0 = performance.now(); rec.start(200); const arr = new Float32Array(1024); const iv = setInterval(() => { an.getFloatTimeDomainData(arr); let p = 0; for (const v of arr) p = Math.max(p, Math.abs(v)); lvl.style.setProperty('--l', Math.min(1, p * 1.4)); lab.textContent = `Recording ${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 80);
+  await done; clearInterval(iv); stream.getTracks().forEach(t => t.stop()); srcN.disconnect(); box.remove(); const blob = new Blob(ch, {type: (mime || 'audio/webm').split(';')[0]}), nb = await auAC().decodeAudioData(await blob.arrayBuffer()).catch(() => null); if (!nb) return toast('Recording failed');
+  if (AU.buf) { auPush(); const at = Math.round((AU.cur || 0) * AU.buf.sampleRate); auSet(auJoin(auSlice(AU.buf, 0, at), nb, auSlice(AU.buf, at, AU.buf.length))); toast('Recording inserted at the playhead', 1500); } else { AU.name = 'Recording'; AU.hist = []; AU.fut = []; AU.zoom = 1; AU.view = 0; AU.cur = 0; auSet(nb); } }
+function auWav(b) { const ch = b.numberOfChannels, n = b.length, sr = b.sampleRate, buf = new ArrayBuffer(44 + n * ch * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * ch * 2, true);
+  const D = [...Array(ch).keys()].map(c => b.getChannelData(c)); let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, D[c][i])); v.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2; } return new Blob([buf], {type: 'audio/wav'}); }
+async function auMp3(b, kbps = 192) { if (!window.lamejs) await loadScript('https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/dist/lamejs.iife.js'); const L = window.lamejs, ch = Math.min(2, b.numberOfChannels), enc = new L.Mp3Encoder(ch, b.sampleRate, kbps), out = [], toI = d => { const r = new Int16Array(d.length); for (let i = 0; i < d.length; i++) { const s = Math.max(-1, Math.min(1, d[i])); r[i] = s < 0 ? s * 32768 : s * 32767; } return r; };
+  const Lc = toI(b.getChannelData(0)), Rc = ch > 1 ? toI(b.getChannelData(1)) : null; for (let i = 0; i < Lc.length; i += 1152) { const m = ch > 1 ? enc.encodeBuffer(Lc.subarray(i, i + 1152), Rc.subarray(i, i + 1152)) : enc.encodeBuffer(Lc.subarray(i, i + 1152)); if (m.length) out.push(new Uint8Array(m)); if (i % (1152 * 400) === 0) await new Promise(r => setTimeout(r, 0)); } const e = enc.flush(); if (e.length) out.push(new Uint8Array(e)); return new Blob(out, {type: 'audio/mpeg'}); }
+async function auExport() { if (!AU.buf) return; if (AU.playing) auStop(); const f = await new Promise(res => menu('Export audio', [{label: 'MP3 — small, plays everywhere', icon: 'music', fn: () => res('mp3')}, {label: 'WAV — best quality', icon: 'music', fn: () => res('wav')}, {label: 'Send to another tool (video, …)', icon: 'swap', fn: () => res('send')}], () => res(null))); if (!f) return;
+  busy('Making the file…'); let blob; try { blob = f === 'wav' ? auWav(AU.buf) : await auMp3(AU.buf); } catch (e) { busy(false); return toast('Could not make the file'); } busy(false); const name = `${AU.name} ${stampText().replace(':', '.')}.${f === 'wav' ? 'wav' : 'mp3'}`, file = new File([blob], name, {type: blob.type}); AU.last = blob;
+  if (f === 'send') return scvSendBlob(file, {name: AU.name, from: 'Audio', kind: 'audio'}); await scvPut(file, {name: AU.name, from: 'Audio', kind: 'audio'});
+  menu('Your audio is ready', [{label: 'Save to Drive', icon: 'cloud', fn: () => scvDo('drive', file, {name})}, {label: 'Share or save to phone', icon: 'share', fn: () => scvDo('share', file, {name})}, {label: 'Add to my video as music', icon: 'play', fn: () => scvDo('vmusic', file, {name})}]); }
+async function auOpen(file) {
+  $$('.aued').forEach(e => e.remove()); Object.assign(AU, {buf: null, hist: [], fut: [], zoom: 1, view: 0, cur: 0, s0: null, s1: null, loop: false, noise: null, sub: 'edit'});
+  AU.cv = h('canvas', {class: 'aucv'}); AU.lab = h('span', {class: 'vetime'}, '0:00.00'); AU.pb = h('button', {class: 'vebtn play', 'aria-label': 'Play', html: ic('play'), onclick: () => AU.buf && auPlay()}); AU.panel = h('div', {class: 'vepanel aupanel'});
+  const empty = h('div', {class: 'auempty'}, h('b', {}, 'Start with a sound'), h('div', {class: 'phstrip chips', style: 'justify-content:center;flex-wrap:wrap'},
+    dChip('Record', auRecord, {icon: 'pen', on: true}), dChip('Open a file', async () => { const fs = await vePick('audio/*,video/*', false); fs[0] && auLoad(fs[0], fs[0].name); }, {icon: 'open'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['audio', 'video']); it && it.blob && auLoad(it.blob, it.name); }, {icon: 'apps'})));
+  const ov = h('div', {class: 'ved aued'}, h('div', {class: 'vetop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { if (AU.buf && AU.hist.length && !await confirmBox('Leave the audio editor?', 'Export first if you want to keep your changes.', 'Leave')) return; auStop(); ov.remove(); removeEventListener('keydown', AU.key); AU.ov = null; }}), h('b', {}, 'Audio'), h('span', {style: 'flex:1'}),
+      h('button', {class: 'ib', 'aria-label': 'Undo', html: ic('undo'), onclick: () => { if (!AU.hist.length) return; AU.fut.push(AU.buf); auSet(AU.hist.pop()); }}), h('button', {class: 'ib', 'aria-label': 'Redo', html: ic('undo'), style: 'transform:scaleX(-1)', onclick: () => { if (!AU.fut.length) return; AU.hist.push(AU.buf); auSet(AU.fut.pop()); }}), h('button', {class: 'phchip on', onclick: auExport}, 'Export')),
+    h('div', {class: 'auwave'}, AU.cv, empty), h('div', {class: 'vebot'}, h('div', {class: 'vectr'}, AU.lab, h('span', {style: 'flex:1'}), h('button', {class: 'vebtn', 'aria-label': 'Back to start', html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>', onclick: () => { AU.cur = 0; AU.view = 0; auDraw(); auInfo(); }}), AU.pb, h('button', {class: 'vebtn', 'aria-label': 'Record', html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#EF4444"/></svg>', onclick: auRecord}), h('span', {style: 'flex:1'}), h('button', {class: 'vebtn', 'aria-label': 'Loop', html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>', onclick: ev => { AU.loop = !AU.loop; ev.currentTarget.style.color = AU.loop ? '#E4C377' : ''; }})), AU.panel));
+  document.body.append(ov); AU.ov = ov; AU.empty = empty;
+  // waveform: tap = move playhead, drag = select, two fingers / ctrl+wheel = zoom
+  const T = new Map(); let drag = null, pz = null; const tOf = ev => { const r = AU.cv.getBoundingClientRect(), vis = AU.buf.duration / AU.zoom; return Math.max(0, Math.min(AU.buf.duration, AU.view + (ev.clientX - r.left) / r.width * vis)); };
+  AU.cv.addEventListener('pointerdown', ev => { if (!AU.buf) return; T.set(ev.pointerId, ev.clientX); AU.cv.setPointerCapture(ev.pointerId); if (T.size === 2) { const [a, b] = [...T.values()]; pz = {d: Math.abs(a - b) || 1, z: AU.zoom, c: tOf({clientX: (a + b) / 2})}; drag = null; return; } drag = {t: tOf(ev), moved: false}; });
+  AU.cv.addEventListener('pointermove', ev => { if (!AU.buf || !T.has(ev.pointerId)) return; T.set(ev.pointerId, ev.clientX); if (pz && T.size === 2) { const [a, b] = [...T.values()], z = Math.max(1, Math.min(400, pz.z * Math.abs(a - b) / pz.d)), vis = AU.buf.duration / z; AU.zoom = z; AU.view = pz.c - vis / 2; auDraw(); return; } if (!drag) return; const t = tOf(ev); if (Math.abs(t - drag.t) > AU.buf.duration / AU.zoom * .01) { drag.moved = true; AU.s0 = drag.t; AU.s1 = t; auDraw(); auInfo(); } });
+  const up = ev => { T.delete(ev.pointerId); if (T.size < 2) pz = null; if (drag && !drag.moved) { if (AU.playing) auStop(); AU.cur = drag.t; AU.s0 = AU.s1 = null; auDraw(); auInfo(); auPanel(); } else if (drag) auPanel(); drag = null; }; AU.cv.addEventListener('pointerup', up); AU.cv.addEventListener('pointercancel', up);
+  AU.cv.addEventListener('wheel', ev => { if (!AU.buf) return; ev.preventDefault(); if (ev.ctrlKey || ev.metaKey) { const c = tOf(ev), z = Math.max(1, Math.min(400, AU.zoom * (ev.deltaY < 0 ? 1.2 : 1 / 1.2))); AU.view = c - (c - AU.view) * AU.zoom / z; AU.zoom = z; } else AU.view += (ev.deltaX || ev.deltaY) / AU.cv.clientWidth * AU.buf.duration / AU.zoom; auDraw(); }, {passive: false});
+  AU.key = e => { if (!AU.ov || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '') || $('.veil.on,.modal.on') || !AU.buf) return; const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (e.key === ' ') { e.preventDefault(); auPlay(); } else if (m && k === 'z') { e.preventDefault(); $$('.aued .vetop .ib')[e.shiftKey ? 2 : 1].click(); } else if (m && k === 'x') { e.preventDefault(); auEdit('cut'); } else if (m && k === 'c') { e.preventDefault(); auEdit('copy'); } else if (m && k === 'v') { e.preventDefault(); auEdit('paste'); } else if (m && k === 'a') { e.preventDefault(); AU.s0 = 0; AU.s1 = AU.buf.duration; auDraw(); auInfo(); auPanel(); } else if (k === 'delete' || k === 'backspace') { e.preventDefault(); auEdit('del'); } };
+  addEventListener('keydown', AU.key); addEventListener('resize', auDraw); auPanel();
+  if (file) await auLoad(file, file.name); }
+function auEdit(k) { if (!AU.buf) return; if (AU.playing) auStop(); const b = AU.buf, sr = b.sampleRate; const [a, z] = auSel(), hs = auHasSel();
+  if (k === 'copy') { if (!hs) return toast('Select a part first (drag on the wave)'); AU.clip = auSlice(b, a, z); toast('Copied ' + auFmt((z - a) / sr), 1000); return; }
+  if (k === 'paste') { if (!AU.clip) return toast('Copy or cut something first'); auPush(); const at = hs ? a : Math.round((AU.cur || 0) * sr); auSet(auJoin(auSlice(b, 0, at), AU.clip, auSlice(b, hs ? z : at, b.length))); return; }
+  if (!hs && k !== 'silins') return toast('Select a part first (drag on the wave)');
+  auPush(); if (k === 'cut') AU.clip = auSlice(b, a, z);
+  if (k === 'cut' || k === 'del') { AU.cur = a / sr; auSet(auJoin(auSlice(b, 0, a), auSlice(b, z, b.length))); }
+  else if (k === 'trim') { AU.cur = 0; auSet(auSlice(b, a, z)); }
+  else if (k === 'dup') auSet(auJoin(auSlice(b, 0, z), auSlice(b, a, z), auSlice(b, z, b.length)));
+  else if (k === 'silins') { const at = Math.round((AU.cur || 0) * sr); auSet(auJoin(auSlice(b, 0, at), auMk(b.numberOfChannels, sr, sr), auSlice(b, at, b.length))); }
+  auPanel(); }
+function auPanel() { const P = AU.panel; if (!P) return; P.innerHTML = ''; AU.empty && (AU.empty.style.display = AU.buf ? 'none' : ''); if (!AU.buf) return; const sub = AU.sub, hs = auHasSel(), ch = (l, fn, o = {}) => dChip(l, fn, o), row = (...k) => h('div', {class: 'phstrip chips'}, ...k.filter(Boolean)), tabs = [['edit', 'Edit'], ['clean', 'Clean up'], ['vol', 'Volume'], ['eq', 'EQ & voice'], ['fx', 'Effects'], ['more', 'More']];
+  P.append(row(...tabs.map(([k, l]) => ch(l, () => { AU.sub = k; auPanel(); }, {on: sub === k}))), h('p', {class: 'dhint'}, hs ? 'Effects apply to the selected part. Tap the wave to clear the selection.' : 'Drag on the wave to select a part — or effects apply to everything.'));
+  if (sub === 'edit') P.append(row(ch('Cut', () => auEdit('cut'), {icon: 'eraser'}), ch('Copy', () => auEdit('copy'), {icon: 'copy'}), ch('Paste', () => auEdit('paste'), {icon: 'plus'}), ch('Delete', () => auEdit('del'), {icon: 'trash'}), ch('Keep only this (trim)', () => auEdit('trim'), {icon: 'crop'}), ch('Duplicate', () => auEdit('dup'), {icon: 'copy'}), ch('Select all', () => { AU.s0 = 0; AU.s1 = AU.buf.duration; auDraw(); auInfo(); auPanel(); }, {icon: 'check'}), ch('Insert 1 s silence', () => auEdit('silins')), ch('Record at playhead', auRecord, {icon: 'pen'}), ch('Add another file', async () => { const fs = await vePick('audio/*,video/*', false); if (!fs[0]) return; const nb = await auAC().decodeAudioData(await fs[0].arrayBuffer()).catch(() => null); if (!nb) return toast('Could not read that file'); auPush(); const at = Math.round((AU.cur || 0) * AU.buf.sampleRate); auSet(auJoin(auSlice(AU.buf, 0, at), nb, auSlice(AU.buf, at, AU.buf.length))); }, {icon: 'open'})),
+    dSlider('Zoom', () => Math.round(AU.zoom * 10) / 10, v => { AU.zoom = v; auDraw(); }, 1, 100, .5, v => v + '×'));
+  if (sub === 'clean') P.append(row(ch('AI voice clean', () => auApply(FX.voiceAI, 'AI voice clean'), {icon: 'magic', on: true}), ch('Reduce noise', () => auApply(FX.denoise(1), 'Noise reduction'), {icon: 'eraser'}), ch('Strong noise reduction', () => auApply(FX.denoise(3), 'Strong noise reduction')), ch(AU.noise ? 'Noise profile ✓' : 'Learn noise from selection', () => { if (!hs) return toast('Select a part with only background noise first'); const [a, z] = auSel(), seg = auSlice(AU.buf, a, z), N = 2048; AU.noise = []; for (let c = 0; c < seg.numberOfChannels; c++) { const x = seg.getChannelData(c), acc = new Float32Array(N / 2 + 1); let n = 0; for (let f = 0; f + N <= x.length; f += N / 2) { const re = new Float32Array(N), im = new Float32Array(N); for (let i = 0; i < N; i++) re[i] = x[f + i] * (.5 - .5 * Math.cos(2 * Math.PI * i / N)); auFFT(re, im); for (let k = 0; k <= N / 2; k++) acc[k] += Math.hypot(re[k], im[k]); n++; } AU.noise.push(acc.map(v => v / Math.max(1, n))); } AU.s0 = AU.s1 = null; auDraw(); auPanel(); toast('Noise learned — now Reduce noise cleans exactly that sound', 2400); }),
+    ch('Remove hum (50/60 Hz)', () => auApply(FX.eq([['notch', 50, null, 30], ['notch', 60, null, 30], ['notch', 100, null, 30], ['notch', 120, null, 30], ['highpass', 70, null, .7]]), 'Hum removed')), ch('Remove rumble', () => auApply(FX.eq([['highpass', 90, null, .7]]), 'Low rumble removed')), ch('De-ess (soften “s”)', () => auApply(FX.eq([['peaking', 6500, -7, 2.5]]), 'De-essed'))), h('p', {class: 'dhint'}, 'AI voice clean uses a free neural network on this phone (about 100 KB, downloaded once).'));
+  if (sub === 'vol') P.append(row(ch('Fade in', () => auApply(FX.fadeIn, 'Fade in'), {icon: 'up'}), ch('Fade out', () => auApply(FX.fadeOut, 'Fade out'), {icon: 'down'}), ch('Normalize', () => auApply(FX.normalize, 'Normalized'), {icon: 'tune'}), ch('Louder +3 dB', () => auApply(FX.gain(3), 'Louder')), ch('Softer −3 dB', () => auApply(FX.gain(-3), 'Softer')), ch('Silence', () => auApply(FX.silence, 'Silenced')), ch('Compressor (even level)', () => auApply(FX.comp(-24, 4, 6), 'Compressed')), ch('Limiter', () => auApply(FX.comp(-3, 20, 2), 'Limited'))),
+    (() => { let g = 0; const sl = dSlider('Custom volume', () => g, v => g = v, -24, 24, 1, v => (v > 0 ? '+' : '') + v + ' dB'); return h('div', {}, sl, row(ch('Apply volume', () => g && auApply(FX.gain(g), 'Volume ' + (g > 0 ? '+' : '') + g + ' dB')))); })());
+  if (sub === 'eq') P.append(row(ch('Podcast voice', () => auApply(async s => FX.comp(-22, 3.5, 5)(await FX.eq([['highpass', 80, null, .7], ['peaking', 200, -2, 1], ['peaking', 3000, 3, 1], ['highshelf', 9000, 2]])(s)), 'Podcast voice'), {icon: 'magic', on: true}), ch('Warm voice', () => auApply(FX.eq([['lowshelf', 180, 3], ['peaking', 3500, 1.5, 1], ['highshelf', 10000, -2]]), 'Warm voice')), ch('Clear voice', () => auApply(FX.eq([['highpass', 100, null, .7], ['peaking', 300, -3, 1.2], ['peaking', 4000, 4, 1]]), 'Clear voice')), ch('Radio', () => auApply(FX.eq([['highpass', 400, null, .9], ['lowpass', 4000, null, .9], ['peaking', 1500, 5, 1]]), 'Radio')), ch('Telephone', () => auApply(FX.eq([['highpass', 500, null, 1], ['lowpass', 3000, null, 1]]), 'Telephone')),
+    ch('Bass boost', () => auApply(FX.eq([['lowshelf', 120, 6]]), 'Bass boost')), ch('Treble boost', () => auApply(FX.eq([['highshelf', 6000, 5]]), 'Treble boost')), ch('Less bass', () => auApply(FX.eq([['lowshelf', 150, -6]]), 'Less bass')), ch('Muffled', () => auApply(FX.eq([['lowpass', 1200, null, .7]]), 'Muffled'))),
+    (() => { const G = [0, 0, 0, 0, 0], F = [60, 250, 1000, 4000, 12000], L = ['Bass 60', 'Low 250', 'Mid 1k', 'High 4k', 'Air 12k']; return h('div', {}, ...F.map((f, i) => dSlider(L[i] + ' Hz', () => G[i], v => G[i] = v, -12, 12, 1, v => (v > 0 ? '+' : '') + v + ' dB')), row(ch('Apply EQ', () => auApply(FX.eq(F.map((f, i) => [i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking', f, G[i], 1])), 'Equalizer')))); })());
+  if (sub === 'fx') P.append(row(ch('Reverb — room', () => auApply(FX.reverb(1.2, .22), 'Room reverb')), ch('Reverb — hall', () => auApply(FX.reverb(3, .32), 'Hall reverb')), ch('Echo', () => auApply(FX.echo(.32, .38), 'Echo')), ch('Long echo', () => auApply(FX.echo(.6, .45), 'Long echo')), ch('Speed 0.75×', () => auApply(FX.speed(.75), 'Slower')), ch('Speed 1.25×', () => auApply(FX.speed(1.25), 'Faster')), ch('Deep voice', () => auApply(FX.speed(.8), 'Deep voice')), ch('Chipmunk', () => auApply(FX.speed(1.4), 'Chipmunk')), ch('Reverse', () => auApply(FX.reverse, 'Reversed')), ch('Invert', () => auApply(FX.invert, 'Inverted'))));
+  if (sub === 'more') P.append(row(ch('Make mono', () => auApply(FX.mono, 'Mono')), ch('Auto captions from this audio', async () => { const it = await scvPut(auWav(AU.buf), {name: AU.name, from: 'Audio', kind: 'audio'}); await veOpen({files: [new File([it.blob], AU.name + '.wav', {type: 'audio/wav'})], as: 'voice'}); toast('Added to your video — open Captions → Auto captions', 2600); }, {icon: 'translate'}), ch('Send to another tool', async () => scvSendBlob(new File([auWav(AU.buf)], AU.name + '.wav', {type: 'audio/wav'}), {name: AU.name, from: 'Audio', kind: 'audio'}), {icon: 'swap'})),
+    h('p', {class: 'dhint'}, `${AU.buf.numberOfChannels > 1 ? 'Stereo' : 'Mono'} · ${AU.buf.sampleRate} Hz · ${auFmt(AU.buf.duration)}`)); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -4996,10 +5231,11 @@ async function presVideo() { // the whole deck as one video, with the transition
     await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; presFrame(x, D, i, prev, t, k); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(total - el - t))}s`; if (t < dur) requestAnimationFrame(tick); else r(); }; tick(); });
     el += dur; prev = document.createElement('canvas'); prev.width = cv.width; prev.height = cv.height; prev.getContext('2d').drawImage(cv, 0, 0); }
   rec.stop(); await done; ov.remove(); const blob = new Blob(chunks, {type: mime.split(';')[0]}); return vidDeliver(blob, `${D.name}.${/mp4/.test(mime) ? 'mp4' : 'webm'}`); }
-function vidDeliver(blob, name) { window._lastVid = blob;
+function vidDeliver(blob, name) { window._lastVid = blob; scvPut(blob, {name: name.replace(/\.[a-z0-9]+$/i, ''), from: 'Video', kind: 'video'}).catch(() => {});
   menu('Your video is ready', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat()); if (!cat) return; busy('Uploading video…'); try { const u = await sendOrQueue('uploadFile', {name, mime: blob.type, category: cat, data: await bytesToB64(new Uint8Array(await blob.arrayBuffer()))}); busy(false); toast(u && u.queued ? 'Saved offline — uploads when you are back online' : `Saved to Scaviar › ${cat}`, 2600); } catch (e) { busy(false); toast(e.message); } }},
     {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); } }},
-    {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }}]); return blob; }
+    {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }},
+    {label: 'Send to another tool (audio, …)', icon: 'swap', fn: () => scvSendBlob(new File([blob], name, {type: blob.type}), {name: name.replace(/\.[a-z0-9]+$/i, ''), from: 'Video', kind: 'video'})}]); return blob; }
 async function presPptx() { // PowerPoint file: every page as a full-quality slide (opens in PowerPoint, Keynote, Google Slides)
   const D = DS.D; busy('Making PowerPoint…'); try { await presPrep(D); await loadScript(LIBS.pptx); const P = new PptxGenJS(), wIn = 13.333, hIn = wIn * D.H / D.W; P.defineLayout({name: 'SCV', width: wIn, height: hIn}); P.layout = 'SCV';
     const k = Math.min(2, 2400 / Math.max(D.W, D.H)); for (let i = 0; i < D.pages.length; i++) { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true}); const sl = P.addSlide(); sl.addImage({data: c.toDataURL('image/jpeg', .92), x: 0, y: 0, w: wIn, h: hIn});
@@ -5077,13 +5313,16 @@ function bgRefine(I, M, W, H, soft) { // smooth the cut so it hugs hair, hands a
   const r = Math.max(2, Math.round(Math.max(W, H) / 380)), q = bgGuided(G, A, W, H, r, 1e-3), lo = .5 - .38 / (1 + (soft || 0)), hi = 1 - lo;
   for (let i = 0, j = 0; i < N; i++, j += 4) { let v = (q[i] - lo) / (hi - lo); v = v < 0 ? 0 : v > 1 ? 1 : v; v = v * v * (3 - 2 * v); d[j] = d[j + 1] = d[j + 2] = 255; d[j + 3] = Math.round(v * 255); }
   mx.putImageData(md, 0, 0); }
+let M_AI = false;
 async function bgSegment(I, o = {}) { // whole automatic cut-out → white mask canvas the size of I (alpha = subject)
   const W = I.width, H = I.height, sc = Math.min(1, (o.res || 640) / Math.max(W, H)), w = Math.max(8, Math.round(W * sc)), hh = Math.max(8, Math.round(H * sc)), sm = document.createElement('canvas'); sm.width = w; sm.height = hh; const sx = sm.getContext('2d', {willReadFrequently: true}); sx.imageSmoothingQuality = 'high'; sx.drawImage(I, 0, 0, w, hh);
   await needCV(); const faces = o.faces || (await bgFaces(sm)), src = cv.imread(sm), rgb = new cv.Mat(); cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB);
   const mask = new cv.Mat(hh, w, cv.CV_8UC1), md = mask.data, bgm = new cv.Mat(), fgm = new cv.Mat(), seed = new Uint8Array(w * hh), BG = cv.GC_BGD, FG = cv.GC_FGD, PB = cv.GC_PR_BGD, PF = cv.GC_PR_FGD;
   const set = (x0, y0, x1, y1, v, test) => { for (let y = Math.max(0, Math.floor(y0)); y < Math.min(hh, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(w, Math.ceil(x1)); x++) if (!test || test(x, y)) { md[y * w + x] = v; if (v === FG) seed[y * w + x] = 1; } };
   const bw = Math.max(2, Math.round(Math.min(w, hh) * .025));
-  if (faces.length) { md.fill(PB);
+  let aiP = null; if (!o.noAI && !o.hints) { const r = await aiPersonMask(sm); if (r) { let s2 = 0; const P2 = new Float32Array(w * hh); for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const v = r.prob[Math.min(r.h - 1, Math.floor(y * r.h / hh)) * r.w + Math.min(r.w - 1, Math.floor(x * r.w / w))]; P2[y * w + x] = v; s2 += v > .5; } if (s2 > w * hh * .02) aiP = P2; } }
+  if (aiP) { for (let i = 0; i < md.length; i++) { const v = aiP[i]; md[i] = v > .9 ? FG : v > .5 ? PF : v > .12 ? PB : BG; if (md[i] === FG) seed[i] = 1; } } // AI person mask (MediaPipe) → GrabCut polishes the edges with the photo's own colours
+  else if (faces.length) { md.fill(PB);
     for (const f of faces) { const x = f.x, y = f.y, fw = f.w, fh = f.h, cx = x + fw / 2; // person-shaped prior from the face
       set(x - fw * .45, y - fh * .6, x + fw * 1.45, y + fh * 1.2, PF, (px, py) => ((px - cx) / (fw * .95)) ** 2 + ((py - (y + fh * .35)) / (fh * .95)) ** 2 < 1); // head + hair
       const top = y + fh * .95; set(cx - fw * 2.6, top, cx + fw * 2.6, hh, PF, (px, py) => Math.abs(px - cx) < fw * (.75 + Math.min(1.75, (py - top) / (fh * .55)))); // shoulders widening into the body
@@ -5096,7 +5335,7 @@ async function bgSegment(I, o = {}) { // whole automatic cut-out → white mask 
   else { md.fill(PF); set(0, 0, w, bw, BG); set(0, 0, bw, hh, BG); set(w - bw, 0, w, hh, BG); set(0, hh - bw, w, hh, PB); // objects: the frame edge is background
     set(w * .4, hh * .4, w * .6, hh * .6, PF); }
   if (o.hints) { const hx = document.createElement('canvas'); hx.width = w; hx.height = hh; const hc = hx.getContext('2d', {willReadFrequently: true}); hc.drawImage(o.hints, 0, 0, w, hh); const Hd = hc.getImageData(0, 0, w, hh).data; for (let i = 0, j = 0; i < md.length; i++, j += 4) if (Hd[j + 3] > 60) { md[i] = Hd[j + 1] > Hd[j] ? FG : BG; if (md[i] === FG) seed[i] = 1; } }
-  const useRect = !faces.length && !o.hints; // no face, no hints: the classic rectangle start works best for objects
+  const useRect = !faces.length && !o.hints && !aiP; M_AI = !!aiP; // no face, no hints: the classic rectangle start works best for objects
   try { if (useRect) cv.grabCut(rgb, mask, new cv.Rect(bw, bw, w - bw * 2, hh - bw - 1), bgm, fgm, o.iter || 6, cv.GC_INIT_WITH_RECT); else cv.grabCut(rgb, mask, new cv.Rect(0, 0, 1, 1), bgm, fgm, o.iter || 6, cv.GC_INIT_WITH_MASK); } catch (e) {}
   // keep only the pieces that belong to the subject
   const n = w * hh, on = new Uint8Array(n); for (let i = 0; i < n; i++) on[i] = md[i] === 1 || md[i] === 3 ? 1 : 0;
@@ -5110,7 +5349,7 @@ async function bgSegment(I, o = {}) { // whole automatic cut-out → white mask 
   const out = sx.createImageData(w, hh); for (let i = 0, j = 0; i < n; i++, j += 4) { out.data[j] = out.data[j + 1] = out.data[j + 2] = 255; out.data[j + 3] = on[i] ? 255 : 0; } sx.putImageData(out, 0, 0);
   [src, rgb, mask, bgm, fgm].forEach(m => m.delete());
   const M = document.createElement('canvas'); M.width = W; M.height = H; const Mx = M.getContext('2d', {willReadFrequently: true}); Mx.imageSmoothingQuality = 'high'; Mx.drawImage(sm, 0, 0, W, H); bgRefine(I, M, W, H, o.soft);
-  M.faces = faces; return M; }
+  M.faces = faces; M.ai = M_AI; return M; }
 async function dBgEditor(s, opt = {}) { // opt.onApply: standalone Remove Background tool gets the finished PNG instead of a design element
   const im = await dDecode(s.orig || s.src); if (!im) return toast('Could not open this photo');
   const Z = Math.min(1, 1600 / Math.max(im.width, im.height)), W = Math.max(1, Math.round(im.width * Z)), H = Math.max(1, Math.round(im.height * Z)), mk = (w = W, hh = H) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; };
@@ -5155,13 +5394,13 @@ async function dBgEditor(s, opt = {}) { // opt.onApply: standalone Remove Backgr
       const hd = Hx.getImageData(0, 0, W, H).data, mdd = Mx.getImageData(0, 0, W, H); for (let j = 0; j < hd.length; j += 4) if (hd[j + 3] > 60) mdd.data[j + 3] = hd[j + 1] > hd[j] ? 255 : 0; Mx.putImageData(mdd, 0, 0);
     } finally { [src, rgb, mask, bg, fg].forEach(m => m.delete()); } };
   const auto = async () => { msg.textContent = 'Removing the background…'; await new Promise(r => setTimeout(r, 30)); snap(); Hx.clearRect(0, 0, W, H);
-    let done = false, pre = []; try { await needCV(); pre = await bgFaces(I); } catch (e) {}
+    let done = false, pre = []; try { await needCV(); pre = await bgFaces(I); } catch (e) {} M_AI = false; if (!pre.length) { const r = await aiPersonMask(I); if (r) { let n = 0; for (const v of r.prob) n += v > .5; if (n > r.prob.length * .02) pre = [1]; } }
     if (!pre.length) try { const r = await dCutout(s.orig || s.src); if (r) { const c = await dDecode(r); Mx.clearRect(0, 0, W, H); Mx.drawImage(c, 0, 0, W, H); Mx.globalCompositeOperation = 'source-in'; Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); Mx.globalCompositeOperation = 'source-over'; done = fgShare() < .6; } } catch (e) {} // plain backdrop worked? (kept most of the frame → it didn't)
     let faces = [];
     if (done) bgRefine(I, Mk, W, H, 0);
     else { Mx.clearRect(0, 0, W, H); try { await needCV(); } catch (e) {} if (!window.cv || !cv.grabCut) { Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); msg.textContent = 'Brush away the background with Erase.'; draw(); return; }
       const M = await bgSegment(I); faces = M.faces || []; Mx.drawImage(M, 0, 0); }
-    msg.textContent = done ? 'Done — plain background removed. Touch up with the brushes if needed.' : faces.length ? `Done — found ${faces.length > 1 ? faces.length + ' people' : 'the person'}. Fix any part with Smart keep / Smart remove.` : 'Done — scribble Smart keep on your subject or Smart remove on leftovers to perfect it.'; draw(); };
+    msg.textContent = done ? 'Done — plain background removed. Touch up with the brushes if needed.' : M_AI ? 'Done — AI found the person. Fix any part with Smart keep / Smart remove.' : faces.length ? `Done — found ${faces.length > 1 ? faces.length + ' people' : 'the person'}. Fix any part with Smart keep / Smart remove.` : 'Done — scribble Smart keep on your subject or Smart remove on leftovers to perfect it.'; draw(); };
   // painting
   let down = false, last = null; const pt = ev => { const r = V.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
   const dab = (a, b) => { const t = st.tool, r = st.size * W / 1000, ctx = t === 'keep' || t === 'remove' ? Hx : Mx; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = r * 2;
@@ -5621,7 +5860,8 @@ async function dSave() {
     {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
     {label: 'Animate → video (for stories and reels)', icon: 'magic', fn: () => res('anim')},
     ...(n > 1 ? [{label: `Presentation video — all ${n} pages with transitions`, icon: 'play', fn: () => res('deckvid')}] : []), {label: 'PowerPoint (.pptx)', icon: 'slides', fn: () => res('pptx')},
-    {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}], () => res(null)));
+    {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send this page to another tool (video, photo, slides…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
+  if (fmt === 'send') { await dFonts(); const D = DS.D, k = Math.min(2, 2160 / Math.max(D.W, D.H)), c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, D.pi), k, {final: true}); const b = await canvasToBlob(c, 'image/png'); return scvSendBlob(new File([b], D.name + '.png', {type: 'image/png'}), {name: D.name, from: 'Design', kind: 'image'}); }
   if (!fmt) return; if (fmt === 'anim') return dAnimate(); if (fmt === 'deckvid') return presVideo(); if (fmt === 'pptx') return presPptx();
   busy('Making your design…'); await dPersist();
   try {
@@ -6602,13 +6842,15 @@ const IDBG = {keep: {l: 'Keep', c: null}, white: {l: 'White', c: [255, 255, 255]
 /* ===== Remove Background: the full Background Remover as its own tool — saves a transparent PNG to Drive ===== */
 function bgRemoveTool() {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
-  inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening…'); let c; try { c = await blobToCanvas(f, 2400); } catch (e) { busy(false); return toast('Could not open this photo'); } busy(false);
+  inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) bgRemoveWith(f); }; inp.click(); }
+async function bgRemoveWith(f) { { busy('Opening…'); let c; try { c = await blobToCanvas(f, 2400); } catch (e) { busy(false); return toast('Could not open this photo'); } busy(false);
     const name = (f.name || 'Photo').replace(/\.[^.]+$/, '');
     dBgEditor({src: c.toDataURL('image/png')}, {onApply: async (O, I) => {
       const pick = await new Promise(res => menu('Save as', [
         {label: 'Clear background (PNG)', icon: 'magic', fn: () => res('clear')}, {label: 'White background (JPG)', icon: 'photo', fn: () => res('#FFFFFF')},
         {label: 'Colour background…', icon: 'palette', fn: () => res('colour')}, {label: 'Blurred background (portrait look)', icon: 'eye', fn: () => res('blur')},
-        {label: 'Sticker — white outline (PNG)', icon: 'star', fn: () => res('sticker')}], () => res(null)));
+        {label: 'Sticker — white outline (PNG)', icon: 'star', fn: () => res('sticker')}, {label: 'Send the cut-out to another tool (design, video…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
+      if (pick === 'send') { const b = await canvasToBlob(O, 'image/png'); return scvSendBlob(new File([b], name + ' cut-out.png', {type: 'image/png'}), {name: name + ' cut-out', from: 'Cut-out', kind: 'image'}); }
       if (!pick) return; let out = O, mime = 'image/png', tag = 'no background';
       const mk = () => { const c2 = document.createElement('canvas'); c2.width = O.width; c2.height = O.height; return c2; };
       if (pick === 'colour') { const col = await new Promise(res => menu('Background colour', [['White', '#FFFFFF'], ['Light grey', '#EEEEF0'], ['Black', '#111111'], ['Navy blue', '#1F3A68'], ['Royal blue (ID photo)', '#2F6FD6'], ['Red', '#C8102E'], ['Cream', '#F5EFE2'], ['Gold', '#E4C377'], ['Pastel pink', '#F8D7DF'], ['Mint', '#CDEFE0']].map(([l, v]) => ({label: l, icon: 'palette', fn: () => res(v)})), () => res(null))); if (!col) return; out = mk(); const x = out.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, out.width, out.height); x.drawImage(O, 0, 0); mime = 'image/jpeg'; tag = 'new background'; }
@@ -6616,10 +6858,10 @@ function bgRemoveTool() {
       else if (pick === 'blur') { out = mk(); const x = out.getContext('2d'), r = Math.max(6, out.width / 90); x.filter = `blur(${r}px)`; x.drawImage(I, -r * 2, -r * 2, out.width + r * 4, out.height + r * 4); x.filter = 'none'; x.drawImage(O, 0, 0); mime = 'image/jpeg'; tag = 'portrait blur'; }
       else if (pick === 'sticker') { out = mk(); const x = out.getContext('2d'), r = Math.max(4, out.width / 120), t = mk(), tx = t.getContext('2d'); tx.drawImage(O, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#fff'; tx.fillRect(0, 0, t.width, t.height);
         for (let a = 0; a < 16; a++) x.drawImage(t, Math.cos(a / 8 * Math.PI) * r, Math.sin(a / 8 * Math.PI) * r); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = r * 2; x.drawImage(t, 0, 0); x.shadowColor = 'transparent'; x.drawImage(O, 0, 0); tag = 'sticker'; }
+      canvasToBlob(out, mime, .94).then(b => scvPut(b, {name: `${name} ${tag}`, from: 'Cut-out', kind: 'image'})).catch(() => {});
       const cat = await pickCategory(defaultCat()); if (!cat) return;
       busy('Saving…'); try { await sendOrQueue('uploadFile', {name: `${name} ${tag} ${stampText().replace(':', '.')}.${mime === 'image/png' ? 'png' : 'jpg'}`, mime, category: cat, data: await blobToB64(await canvasToBlob(out, mime, .94))}); busy(false); toast(`Saved to Scaviar › ${cat} (${out.width}×${out.height})`, 3000); }
-      catch (e) { busy(false); toast(e.message); } }}); };
-  inp.click();
+      catch (e) { busy(false); toast(e.message); } }}); }
 }
 function idPhoto() {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
@@ -6734,10 +6976,11 @@ function renderTools() {
     ['Create', [
       ['Design & Templates', 'design', `Posts, invites, posters — ${DTEMPLATES.length} templates`, () => designHome(), 'create design templates canva poster'],
       ['Presentation', 'slides', 'Slides with animations and transitions', () => presNew(), 'slides slideshow powerpoint deck present'],
-      ['Video Editor', 'play', 'Trim, split, text, music, transitions, captions', () => veOpen(), 'video capcut edit reels tiktok subtitles captions'],
+      ['Video Editor', 'play', 'Trim, split, text, music, transitions, AI captions', () => veOpen(), 'video capcut edit reels tiktok subtitles captions'],
+      ['Audio Editor', 'music', 'Record, cut, clean noise, EQ, effects, MP3', () => auOpen(), 'audio audacity audition podcast voice record mp3 noise'],
       ['Edit Photo', 'photo', 'Light, colour, looks and crop', TM('Edit Photo', [['Choose a photo', 'gallery', () => photoOpen()], ['Take a photo', 'camera', () => photoOpen(true)]]), 'photo from camera'],
       ['ID Photo Maker', 'person', '1×1, 2×2 and passport sizes', idPhoto],
-      ['Remove Background', 'magic', 'Cut out a person or object as a clear PNG', bgRemoveTool]]],
+      ['Remove Background', 'magic', 'AI cut-out of people and objects', bgRemoveTool]]],
     ['Vault & Drive', [
       ['My Vault', 'shield', 'IDs and warranties with expiry reminders', TM('My Vault', [['Open my vault', 'shield', () => vaultOpen()], ['Add an ID or warranty', 'plus', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }]]), 'add id or warranty'],
       ['Shared Links', 'link', 'Links with password and expiry', () => sharedLinks()],
@@ -7207,7 +7450,7 @@ function importImages(mode, o = {}) {
   inp.multiple = mode === 'doc';
   inp.accept = o.pdfOnly ? 'application/pdf,.pdf' : (mode === 'doc' ? 'image/*,application/pdf,.pdf' : 'image/*');
   inp.onchange = async () => {
-    const files = [...inp.files]; inp.value = '';
+    const files = o.files ? [...o.files] : [...inp.files]; inp.value = '';
     if (!files.length) return;
     busy('Importing…');
     const ps = []; let pdfs = 0;
@@ -7241,7 +7484,7 @@ function importImages(mode, o = {}) {
     if (pdfs) toast(`${ps.length} page${ps.length > 1 ? 's' : ''} from ${pdfs} PDF${pdfs > 1 ? 's' : ''} added`, 2000);
     if (o.then) setTimeout(o.then, 400);
   };
-  inp.click();
+  if (o.files) inp.onchange(); else inp.click();
 }
 
 /* ================= collage ================= */
@@ -8508,7 +8751,7 @@ function wire() {
   $('#lgBtn').onclick = doLogin;
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; tab(b.dataset.t); });
-  $('#fab').onclick = () => startScan('doc');
+  $('#fab').onclick = () => scvCreate();
   $('#heroScan').onclick = () => startScan('doc');
   $('#hmRefresh').onclick = () => loadHome();
   $('#hmMe').onclick = () => tab('me');

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>ai self-test</title><body style="font:16px sans-serif"><pre id="o">running…</pre><script type="module">
+const o=document.getElementById('o'), log=s=>o.textContent+= '\n'+s;
+const load=u=>new Promise((r,j)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=j;i.src=u;});
+try{
+ const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/vision_bundle.mjs'); const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/wasm');
+ const seg=await V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',delegate:'CPU'},outputCategoryMask:false,outputConfidenceMasks:true,runningMode:'IMAGE'});
+ for (const p of ['7/73/Woman_with_a_MacBook_on_a_sofa_%28Unsplash%29.jpg','9/91/Portrait_of_a_man_%28Unsplash%29.jpg']) { const f=p.split('/').pop(); const im=await load(`https://upload.wikimedia.org/wikipedia/commons/thumb/${p}/640px-${f}`); const c=document.createElement('canvas'); c.width=640; c.height=Math.round(640*im.height/im.width); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const t0=performance.now(); const r=seg.segment(c), M=r.confidenceMasks; const bg=M[0].getAsFloat32Array(); let n=0; for(const v of bg) n+=v<.5; log(`seg ok ${f.slice(0,20)}: masks=${M.length} ${M[0].width}x${M[0].height} person=${(n/bg.length*100).toFixed(1)}% ${Math.round(performance.now()-t0)}ms`);
+  const w=M[0].width,h=M[0].height,v=document.createElement('canvas'); v.width=w; v.height=h; const x=v.getContext('2d'); x.drawImage(c,0,0,w,h); const id=x.getImageData(0,0,w,h); for(let i=0;i<w*h;i++) id.data[i*4+3]=Math.round((1-bg[i])*255); x.putImageData(id,0,0); v.style.cssText='width:240px;background:#0f0;margin:4px'; document.body.append(v); }
+}catch(e){log('SEG ERR '+e.message)}
+try{
+ const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm'); T.env.allowLocalModels=false;
+ const t0=performance.now(); const asr=await T.pipeline('automatic-speech-recognition','onnx-community/whisper-base',{device:'wasm',dtype:'q8'});
+ log('whisper loaded in '+Math.round((performance.now()-t0)/1000)+'s');
+ const ab=await (await fetch('https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav')).arrayBuffer(); const ac=new AudioContext({sampleRate:16000}); const buf=await ac.decodeAudioData(ab); const pcm=buf.getChannelData(0);
+ const t1=performance.now(); const r=await asr(pcm,{return_timestamps:true,chunk_length_s:30,language:'english',task:'transcribe'}); log('asr '+Math.round((performance.now()-t1)/1000)+'s: '+JSON.stringify(r.chunks));
+}catch(e){log('ASR ERR '+e.message)}
+log('DONE');
+</script>
