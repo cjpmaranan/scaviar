@@ -5483,6 +5483,9 @@ async function veExport() { if (!VE.L.length) return toast('Add a clip first'); 
   const rec = new MediaRecorder(new MediaStream(tracks), {mimeType: mime, videoBitsPerSecond: q === 2 ? 35e6 : q === 1 ? 10e6 : 6e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data); const done = new Promise(r => rec.onstop = r);
   const lab = h('p', {}, 'Exporting… 0%'), bar = h('i', {class: 'vebar'}), cancel = h('button', {class: 'phchip', onclick: () => { VE.cancel = true; }}, 'Cancel'), ov = h('div', {class: 'veexp'}, h('div', {}, cv, h('div', {class: 'vebarw'}, bar), lab, cancel));
   Object.assign(cv.style, {maxWidth: '70vw', maxHeight: '55vh', borderRadius: '12px'}); document.body.append(ov); VE.cancel = false;
+  let fast = null; try { fast = await veExportFast(cv, x, W, H, q, lab, bar); } catch (e) { fast = null; VE.lastExportErr = String(e && e.message || e); }
+  if (fast === 'cancel') { ov.remove(); veSync(VE.t, false); return toast('Export cancelled'); } if (fast) { ov.remove(); veSync(VE.t, false); return vidDeliver(fast, `Video ${stampText().replace(':', '.')}.mp4`); }
+  lab.textContent = 'Exporting… 0%'; VE.lastExport = {mode: 'realtime'};
   // let every clip get ready at its first frame, then play the edit in real time while recording
   VE.t = 0; veSync(0, false); await new Promise(r => setTimeout(r, 600)); VE.exporting = true; rec.start(500); const t0 = performance.now();
   await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; if (VE.cancel || t >= VE.total) { r(); return; } VE.t = t; veSync(t, true); veFrame(x, t, W, H, true); lab.textContent = `Exporting… ${Math.round(t / VE.total * 100)}%`; bar.style.width = (t / VE.total * 100) + '%'; requestAnimationFrame(tick); }; tick(); });
@@ -8119,6 +8122,91 @@ function plDragSelect() { const grid = $('#plGrid'); if (!grid || grid._ds) retu
     PL.sel = new Set(G.base); T.slice(lo, hi + 1).forEach(x => G.mode ? PL.sel.add(x.dataset.tid) : PL.sel.delete(x.dataset.tid)); T.forEach(x => x.classList.toggle('on', PL.sel.has(x.dataset.tid))); plSelBar(); });
   const end = e => { if (G && G.on) { const s = G.start; s.dataset.skip = 1; setTimeout(() => { delete s.dataset.skip; }, 80); } G = null; }; grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end); }
 
+/* ===== Fast video export (like CapCut's export): draw each frame as fast as the phone can and encode it with the phone's own video chip (WebCodecs), instead of playing the whole edit in real time while recording. Falls back to the old real-time recorder when the browser can't. ===== */
+const FV = {lib: 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js'};
+async function fvVideoCfg(W, H, br) { if (!window.VideoEncoder || !window.VideoFrame) return null;
+  const big = W * H > 1920 * 1088, list = big ? ['avc1.640033', 'avc1.4d0033', 'avc1.640034'] : ['avc1.640028', 'avc1.4d0028', 'avc1.640029', 'avc1.640033'];
+  for (const codec of list) { const cfg = {codec, width: W, height: H, bitrate: br, framerate: 30, avc: {format: 'avc'}}; try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return cfg; } catch (e) {} } return null; }
+async function fvAudioCfg(SR) { if (!window.AudioEncoder || !window.AudioData) return null;
+  for (const [codec, mc] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) { const cfg = {codec, sampleRate: SR, numberOfChannels: 2, bitrate: 192000}; try { const s = await AudioEncoder.isConfigSupported(cfg); if (s && s.supported) return {cfg, mc}; } catch (e) {} } return null; }
+/* o: {W, H, fps, total, br, draw: async (t) => canvas, audio: {L, R, SR} | null, onp: (p) => {}, cancel: () => bool} → mp4 Blob, or null when this browser can't */
+async function fastVideo(o) { const vcfg = await fvVideoCfg(o.W, o.H, o.br); if (!vcfg) return null; let acfg = null; if (o.audio) { acfg = await fvAudioCfg(o.audio.SR); if (!acfg) return null; }
+  if (!window.Mp4Muxer) { try { await loadScript(FV.lib); } catch (e) {} if (!window.Mp4Muxer) return null; }
+  const M = window.Mp4Muxer, target = new M.ArrayBufferTarget(), mux = new M.Muxer({target, video: {codec: 'avc', width: o.W, height: o.H, frameRate: o.fps}, ...(acfg ? {audio: {codec: acfg.mc, sampleRate: o.audio.SR, numberOfChannels: 2}} : {}), fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
+  let err = null; const ve = new VideoEncoder({output: (ch, meta) => { try { mux.addVideoChunk(ch, meta); } catch (e) { err = e; } }, error: e => { err = e; }}); ve.configure(vcfg);
+  const n = Math.max(1, Math.round(o.total * o.fps)), us = 1e6 / o.fps, gop = o.fps * 2;
+  for (let i = 0; i < n; i++) { if (err) throw err; if (o.cancel && o.cancel()) { try { ve.close(); } catch (e) {} return 'cancel'; }
+    const cv = await o.draw(Math.min(o.total - .001, i / o.fps)); const f = new VideoFrame(cv, {timestamp: Math.round(i * us), duration: Math.round(us)}); ve.encode(f, {keyFrame: i % gop === 0}); f.close();
+    if (ve.encodeQueueSize > 6) await new Promise(r => { const w = () => ve.encodeQueueSize > 2 ? setTimeout(w, 4) : r(); w(); });
+    if (o.onp && (i % 3 === 0 || i === n - 1)) { o.onp((i + 1) / n * (acfg ? .92 : 1)); await new Promise(r => setTimeout(r, 0)); } }
+  await ve.flush(); ve.close(); if (err) throw err;
+  if (acfg) { const A = o.audio, ae = new AudioEncoder({output: (ch, meta) => { try { mux.addAudioChunk(ch, meta); } catch (e) { err = e; } }, error: e => { err = e; }}); ae.configure(acfg.cfg);
+    const len = Math.min(A.L.length, Math.round(o.total * A.SR)), step = 4800; for (let s = 0; s < len; s += step) { const k = Math.min(step, len - s), buf = new Float32Array(k * 2); buf.set(A.L.subarray(s, s + k), 0); buf.set(A.R.subarray(s, s + k), k);
+      const ad = new AudioData({format: 'f32-planar', sampleRate: A.SR, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round(s / A.SR * 1e6), data: buf}); ae.encode(ad); ad.close(); if (ae.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 2)); }
+    await ae.flush(); ae.close(); if (err) throw err; }
+  mux.finalize(); if (o.onp) o.onp(1); return new Blob([target.buffer], {type: 'video/mp4'}); }
+/* the edit's sound, mixed offline: every clip, overlay and music track at its place on the timeline with its volume, fades and ducking */
+async function veDecodeAudio(mid) { VE.dec = VE.dec || {}; if (mid in VE.dec) return VE.dec[mid]; const m = VE.M[mid]; let b = null;
+  try { const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ac = new AC(2, 48000, 48000), ab = await m.blob.arrayBuffer(); b = await new Promise((res, rej) => { const p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); } catch (e) { b = null; } VE.dec[mid] = b; return b; }
+async function veMixAudio(SR) { const total = VE.total, N = Math.ceil(total * SR) + 1, L = new Float32Array(N), R = new Float32Array(N); let any = false;
+  const add = (buf, st, en, mt, gain) => { if (!buf) return; any = true; const bL = buf.getChannelData(0), bR = buf.numberOfChannels > 1 ? buf.getChannelData(1) : bL, bs = buf.sampleRate, s0 = Math.max(0, Math.floor(st * SR)), s1 = Math.min(N, Math.ceil(en * SR)), B = 256;
+    for (let s = s0; s < s1; s += B) { const t = s / SR, g = gain(t); if (g <= 0) continue; const m0 = mt(t), m1 = mt(Math.min(en, (s + B) / SR)), e = Math.min(s1, s + B), span = e - s;
+      for (let j = 0; j < span; j++) { const p = (m0 + (m1 - m0) * j / B) * bs, i = p | 0, f = p - i; if (i < 0 || i + 1 >= bL.length) continue; L[s + j] += g * (bL[i] + (bL[i + 1] - bL[i]) * f); R[s + j] += g * (bR[i] + (bR[i + 1] - bR[i]) * f); } } };
+  for (const l of VE.L) { const c = l.c; if (c.kind !== 'video' || c.mute || (c.vol ?? 100) <= 0) continue; add(await veDecodeAudio(c.mid), l.st, l.end, t => veMediaT(c, Math.max(0, t - l.st)), () => (c.vol ?? 100) / 100); }
+  for (const o of VE.P.ovl || []) { if (o.kind !== 'video' || o.mute || (o.vol ?? 100) <= 0) continue; add(await veDecodeAudio(o.mid), o.t0, Math.min(total, o.t0 + veOvlDur(o)), t => o.in + Math.max(0, t - o.t0), () => (o.vol ?? 100) / 100); }
+  for (const a of VE.P.audio) { const st = a.t0, en = Math.min(total, a.t0 + (a.out - a.in)); add(await veDecodeAudio(a.mid), st, en, t => a.in + t - st, t => { let g = (a.vol ?? 100) / 100; if (!a.rec && !a.voice && !a.sfx) g *= veDuckAt(t); if (a.fin) g *= Math.min(1, (t - st) / a.fin); if (a.fout) g *= Math.min(1, (en - t) / a.fout); return Math.max(0, g); }); }
+  if (!any) return null; for (let i = 0; i < N; i++) { const l = L[i], r = R[i]; L[i] = l > 1 ? 1 : l < -1 ? -1 : l; R[i] = r > 1 ? 1 : r < -1 ? -1 : r; } return {L, R, SR}; }
+/* move every video on screen to the exact frame, and wait until it is really there */
+async function veSeekAll(t) { const jobs = [], SW = VE.fsw || {};
+  const go = (v, want, id) => { if (SW[id]) { jobs.push(SW[id].s.at(want, SW[id].cv)); return; } if (!v || !v.pause) return; if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) < .002 && v.readyState >= 2) return; jobs.push(new Promise(r => { let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', fin); r(); }; v.addEventListener('seeked', fin); setTimeout(fin, 1500); v.currentTime = want; })); };
+  for (const l of VE.L) { const c = l.c; if (c.kind !== 'video' || t < l.st - .001 || t >= l.end) continue; go(VE.el[c.id], Math.min(c.out - .02, veMediaT(c, Math.max(0, t - l.st))), c.id); }
+  for (const o of VE.P.ovl || []) { if (o.kind !== 'video' || t < o.t0 || t >= o.t0 + veOvlDur(o)) continue; go((VE.oel || {})[o.id], Math.min(o.out - .02, o.in + t - o.t0), 'o' + o.id); }
+  if (jobs.length) await Promise.all(jobs); }
+async function veExportFast(cv, x, W, H, q, lab, bar) { const SR = 48000;
+  /* sped-up clips with sound keep their voice pitch only in the real-time recorder */
+  if (VE.L.some(l => l.c.kind === 'video' && !l.c.mute && (l.c.vol ?? 100) > 0 && ((l.c.speed || 1) !== 1 || l.c.ramp))) return null;
+  if (!(await fvVideoCfg(W, H, 8e6))) return null; lab.textContent = 'Getting the sound ready…';
+  let audio = null; try { audio = await veMixAudio(SR); } catch (e) { audio = null; }
+  if (audio && !(await fvAudioCfg(SR))) return null;
+  Object.values(VE.el).concat(Object.values(VE.oel || {}), Object.values(VE.ael)).forEach(v => { try { v.pause(); } catch (e) {} }); VE.exporting = 'fast'; const t0 = performance.now();
+  /* read each video file once with the hardware decoder; each clip draws into its own canvas that stands in for its <video> while exporting */
+  const srcs = {}, keep = {}, okeep = {}; VE.fsw = {}; lab.textContent = 'Reading your clips…';
+  const want = async (mid) => { if (!(mid in srcs)) { try { srcs[mid] = await fvSource(VE.M[mid].blob); } catch (e) { srcs[mid] = null; } } return srcs[mid]; };
+  for (const l of VE.L) { const c = l.c, v = VE.el[c.id]; if (c.kind !== 'video' || !v) continue; const s = await want(c.mid); if (!s) continue; const cv2 = s.canvas(v.videoWidth, v.videoHeight); VE.fsw[c.id] = {s, cv: cv2}; keep[c.id] = v; VE.el[c.id] = cv2; }
+  for (const o of VE.P.ovl || []) { const v = (VE.oel || {})[o.id]; if (o.kind !== 'video' || !v) continue; const s = await want(o.mid); if (!s) continue; const cv2 = s.canvas(v.videoWidth, v.videoHeight); VE.fsw['o' + o.id] = {s, cv: cv2}; okeep[o.id] = v; VE.oel[o.id] = cv2; }
+  VE.lastDecoded = Object.keys(VE.fsw).length;
+  try { const r = await fastVideo({W, H, fps: 30, total: VE.total, br: q === 2 ? 35e6 : q === 1 ? 10e6 : 6e6, audio, cancel: () => VE.cancel,
+      draw: async t => { await veSeekAll(t); VE.t = t; veFrame(x, t, W, H, true); return cv; },
+      onp: p => { lab.textContent = `Exporting… ${Math.round(p * 100)}%`; bar.style.width = (p * 100) + '%'; }});
+    VE.lastExport = {mode: 'fast', ms: Math.round(performance.now() - t0), len: VE.total, audio: !!audio, decoded: VE.lastDecoded}; return r; }
+  finally { Object.assign(VE.el, keep); Object.assign(VE.oel || {}, okeep); VE.fsw = null; Object.values(srcs).forEach(s => s && s.close()); VE.exporting = null; } }
+/* Fast frame reading: unpack the video file once (mp4box) and decode its frames in order with the phone's video chip (VideoDecoder) — far quicker than seeking a <video> 30 times a second. Any clip it can't read falls back to seeking. */
+FV.box = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js';
+async function fvSource(blob, vw, vh) { if (!window.VideoDecoder) return null; if (!window.MP4Box) { try { await loadScript(FV.box); } catch (e) {} if (!window.MP4Box) return null; }
+  const buf = await blob.arrayBuffer(); buf.fileStart = 0; const f = MP4Box.createFile(); let info = null, samples = [];
+  f.onReady = i => { info = i; }; f.onError = () => {}; f.appendBuffer(buf); f.flush(); if (!info || !info.videoTracks.length) return null;
+  const tr = info.videoTracks[0], trak = f.getTrackById(tr.id); let desc = null; for (const e of trak.mdia.minf.stbl.stsd.entries) { const b = e.avcC || e.hvcC || e.vpcC || e.av1C; if (b) { const s = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); b.write(s); desc = new Uint8Array(s.buffer, 8); break; } }
+  f.onSamples = (id, u, s) => { samples = samples.concat(s); }; f.setExtractionOptions(tr.id, null, {nbSamples: 1e9}); f.start(); f.flush(); if (!samples.length) return null;
+  const cfg = {codec: tr.codec.startsWith('vp08') ? 'vp8' : tr.codec, codedWidth: tr.video.width, codedHeight: tr.video.height, ...(desc ? {description: desc} : {})};
+  try { const s = await VideoDecoder.isConfigSupported(cfg); if (!s || !s.supported) return null; } catch (e) { return null; }
+  const m = (trak.tkhd && trak.tkhd.matrix) || [65536, 0, 0, 0, 65536, 0], rot = Math.round(Math.atan2(m[1], m[0]) * 180 / Math.PI / 90) * 90 % 360;
+  /* the first shown frame is time 0 (B-frame files start a couple of frames late — the edit list) */ const t00 = samples.reduce((m, s) => Math.min(m, s.cts / s.timescale), Infinity);
+  const S = samples.map(s => ({key: s.is_sync, ts: s.cts / s.timescale - t00, dur: s.duration / s.timescale, data: s.data})); samples = null;
+  const src = {W: rot % 180 ? tr.video.height : tr.video.width, H: rot % 180 ? tr.video.width : tr.video.height, frames: [], next: 0, dec: null, err: null, curT: -1, done: false,
+    reset(t) { try { this.dec && this.dec.close(); } catch (e) {} this.frames.forEach(fr => fr.close()); this.frames = []; this.done = false; this.err = null;
+      this.dec = new VideoDecoder({output: fr => this.frames.push(fr), error: e => { this.err = e; }}); this.dec.configure(cfg);
+      let k = 0; for (let i = 0; i < S.length; i++) { if (S[i].key && S[i].ts <= t + 1e-4) k = i; } /* samples are in decode order; walk back to the keyframe before t */ this.next = k; },
+    async at(t, cv) { const tol = 1e-3; if (!this.dec || t < this.curT - tol || t > this.curT + 2.5) this.reset(t);
+      const ready = () => this.frames.some(fr => fr.timestamp / 1e6 > t + tol);
+      while (!ready() && !this.err) { if (this.next < S.length) { const n = Math.min(S.length, this.next + 6); for (; this.next < n; this.next++) { const s = S[this.next]; this.dec.decode(new EncodedVideoChunk({type: s.key ? 'key' : 'delta', timestamp: Math.round(s.ts * 1e6), duration: Math.round(s.dur * 1e6), data: s.data})); } if (this.dec.decodeQueueSize > 3) await new Promise(r => setTimeout(r, 1)); else await new Promise(r => setTimeout(r, 0)); }
+        else if (!this.done) { this.done = true; await this.dec.flush(); break; } else break; }
+      if (this.err) throw this.err; this.frames.sort((a, b) => a.timestamp - b.timestamp);
+      let pick = -1; for (let i = 0; i < this.frames.length; i++) if (this.frames[i].timestamp / 1e6 <= t + tol) pick = i; if (pick < 0) pick = 0;
+      for (let i = 0; i < pick; i++) this.frames[i].close(); this.frames = this.frames.slice(pick); const fr = this.frames[0]; this.curT = t;
+      if (fr && cv) { const cx = cv.getContext('2d'); cx.save(); cx.translate(cv.width / 2, cv.height / 2); cx.rotate(rot * Math.PI / 180); const dw = rot % 180 ? cv.height : cv.width, dh = rot % 180 ? cv.width : cv.height; cx.drawImage(fr, -dw / 2, -dh / 2, dw, dh); cx.restore(); } return cv; },
+    canvas(vw, vh) { const c = document.createElement('canvas'); c.width = vw || this.W; c.height = vh || this.H; c.videoWidth = c.width; c.videoHeight = c.height; return c; },
+    close() { try { this.dec && this.dec.close(); } catch (e) {} this.frames.forEach(fr => fr.close()); this.frames = []; }};
+  await src.at(0, null); if (src.err) return null; return src; }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -8275,6 +8363,11 @@ async function presVideo() { // the whole deck as one video, with the transition
   const total = D.pages.reduce((a, pg) => a + (pg.dur || 4), 0), mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
   const lab = h('p', {style: 'margin-top:14px'}, 'Making your video…'), ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}, h('div', {}, cv, lab));
   Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '12px'}); document.body.append(ov);
+  const starts = []; D.pages.reduce((a, pg, i) => (starts[i] = a, a + (pg.dur || 4)), 0); let curP = -1, prevC = null;
+  try { const t0 = performance.now(), fast = await fastVideo({W: cv.width, H: cv.height, fps: 30, total, br: 8e6, audio: null,
+      draw: async t => { let i = starts.length - 1; while (i > 0 && t < starts[i]) i--; if (i !== curP) { if (curP >= 0) { prevC = document.createElement('canvas'); prevC.width = cv.width; prevC.height = cv.height; prevC.getContext('2d').drawImage(cv, 0, 0); } curP = i; } presFrame(x, D, i, prevC, t - starts[i], k); return cv; },
+      onp: p => { lab.textContent = `Making your video… ${Math.round(p * 100)}%`; }});
+    if (fast) { window._presExport = {mode: 'fast', ms: Math.round(performance.now() - t0), len: total}; ov.remove(); return vidDeliver(fast, `${D.name}.mp4`); } } catch (e) { window._presExport = {err: String(e && e.message || e)}; }
   const rec = new MediaRecorder(cv.captureStream(30), {mimeType: mime, videoBitsPerSecond: 8e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data); const done = new Promise(r => rec.onstop = r); rec.start(250);
   let prev = null, el = 0; for (let i = 0; i < D.pages.length; i++) { const dur = D.pages[i].dur || 4, t0 = performance.now();
     await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; presFrame(x, D, i, prev, t, k); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(total - el - t))}s`; if (t < dur) requestAnimationFrame(tick); else r(); }; tick(); });
