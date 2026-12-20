@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.19-1440';
+const SERVER_VERSION = 'v26.12.19-1640';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
@@ -80,6 +80,9 @@ function doPost(e) {
       case 'stockSearch': return json_(stockSearch_(req));
       case 'stockImg':    return json_(stockImg_(req));
       case 'translate':   return json_(translate_(req));
+      case 'trashList':   return json_(trashList_(req));
+      case 'restore':     return json_(restore_(req));
+      case 'deleteForever': return json_(deleteForever_(req));
       case 'setTags':     return json_(setTags_(req));
       case 'officePdf':   return json_(officePdf_(req));
       case 'shareCreate': return json_(shareCreate_(req));
@@ -359,7 +362,29 @@ function trashFile_(req) {
   return { ok: true };
 }
 
+function trashList_(req) { // files in Drive's trash that came from the Scaviar folder ("Recently deleted")
+  const out = [], it = getRoot_().getFolders(), t0 = Date.now();
+  while (it.hasNext() && Date.now() - t0 < 20000) { const fo = it.next(); if (fo.getName().charAt(0) === '.') continue; const fi = fo.searchFiles('trashed = true'); while (fi.hasNext() && out.length < 500) { const f = fi.next(); if (f.isTrashed()) { const o = fileInfo_(f, fo.getName()); o.trashedAt = f.getLastUpdated().getTime(); out.push(o); } } }
+  out.sort(function (a, b) { return b.trashedAt - a.trashedAt; }); return { ok: true, files: out };
+}
+
+function restore_(req) { const o = ownFile_(req.id); o.file.setTrashed(false); return { ok: true }; }
+
+function deleteForever_(req) { // permanently delete a file that is already in the trash
+  const o = ownFile_(req.id); if (!o.file.isTrashed()) return { ok: false, error: 'Move it to the trash first.' };
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(req.id), { method: 'delete', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) return { ok: false, error: 'Drive said ' + r.getResponseCode() }; return { ok: true };
+}
+
 function translate_(req) {
+  if (req.texts) { // many short texts (captions, document lines, design text): translate joined by new lines, keep the order
+    const L = (req.texts || []).slice(0, 400).map(function (t) { return String(t == null ? '' : t).replace(/\s*\n\s*/g, ' '); }), out = new Array(L.length), to = req.to || 'en', from = req.from || '';
+    let i = 0; while (i < L.length) { let j = i, n = 0; while (j < L.length && n + L[j].length < 4500) { n += L[j].length + 1; j++; } if (j === i) j = i + 1;
+      const chunk = L.slice(i, j), tr = String(LanguageApp.translate(chunk.join('\n'), from, to) || '').split('\n');
+      if (tr.length === chunk.length) tr.forEach(function (t, k) { out[i + k] = t; }); else chunk.forEach(function (t, k) { out[i + k] = t.trim() ? LanguageApp.translate(t, from, to) : t; });
+      i = j; }
+    return { ok: true, texts: out };
+  }
   const text = String(req.text || '').slice(0, 20000);
   if (!text.trim()) return { ok: false, error: 'No text to translate.' };
   // translate in chunks so long scans still work
