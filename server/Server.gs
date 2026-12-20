@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.20-1500';
+const SERVER_VERSION = 'v26.12.20-1630';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -62,6 +62,11 @@ function doPost(e) {
       case 'changePassword': return json_(changePassword_(req));
       case 'upStart':     return json_(upStart_(req));
       case 'upChunk':     return json_(upChunk_(req));
+      case 'fileChunk':   return json_(fileChunk_(req));
+      case 'people':      return json_(people_());
+      case 'sendTo':      return json_(sendTo_(req));
+      case 'inbox':       return json_(inbox_());
+      case 'storage':     return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
       case 'addCategory': return json_(addCategory_(req.name));
       case 'uploadFile':  return json_(uploadFile_(req));
@@ -179,14 +184,17 @@ function topRoot_() { // My Drive › Scaviar (holds one folder per person, plus
 
 function getRoot_() { // the signed-in person's own folder: Scaviar › Christian (only they can reach it from the app)
   if (!USER) throw new Error('Please sign in again.');
-  const U = users_(), rec = U[USER]; if (!rec) throw new Error('Please sign in again.');
+  return userRoot_(USER);
+}
+function userRoot_(who) {
+  const U = users_(), rec = U[who]; if (!rec) throw new Error('Please sign in again.');
   if (rec.f) { try { const f = DriveApp.getFolderById(rec.f); if (!f.isTrashed()) return f; } catch (e) {} }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const top = topRoot_(), name = cleanName_(rec.n || USER), it = top.getFoldersByName(name);
+    const top = topRoot_(), name = cleanName_(rec.n || who), it = top.getFoldersByName(name);
     const f = it.hasNext() ? it.next() : top.createFolder(name);
     USER_FOLDERS.forEach(function (c) { if (!f.getFoldersByName(c).hasNext()) f.createFolder(c); });
-    const U2 = users_(); U2[USER].f = f.getId(); saveUsers_(U2);
+    const U2 = users_(); U2[who].f = f.getId(); saveUsers_(U2);
     return f;
   } finally { lock.releaseLock(); }
 }
@@ -790,3 +798,29 @@ function upChunk_(req) {
   if (code === 200 || code === 201) { const id = JSON.parse(r.getContentText()).id; CacheService.getScriptCache().remove('up_' + req.key); return { ok: true, done: true, file: fileInfo_(DriveApp.getFileById(id), s.cat) }; }
   return { ok: false, error: 'Drive said ' + code };
 }
+
+/* ---------------- big files out of Drive in parts (opening a long video inside Scaviar) ---------------- */
+
+function fileChunk_(req) {
+  const o = ownFile_(req.id), size = o.file.getSize(), start = Math.max(0, Number(req.start) || 0), len = Math.min(Number(req.len) || 4194304, 8388608), end = Math.min(size, start + len) - 1;
+  if (start >= size) return { ok: true, data: '', size: size, done: true };
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(req.id) + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + start + '-' + end }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 206 && r.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + r.getResponseCode() };
+  return { ok: true, data: Utilities.base64Encode(r.getBlob().getBytes()), size: size, mime: o.file.getMimeType(), name: o.file.getName(), done: end + 1 >= size };
+}
+
+/* ---------------- sending between the two of you (each folder stays private; this is a copy you choose to give) ---------------- */
+
+function people_() { const U = users_(); return { ok: true, me: USER, people: Object.keys(U).filter(function (u) { return u !== USER; }).map(function (u) { return { u: u, name: U[u].n || u }; }) }; }
+
+function sendTo_(req) {
+  const U = users_(), to = String(req.to || ''); if (!U[to] || to === USER) return { ok: false, error: 'Pick who to send it to.' };
+  const ids = (req.ids || (req.id ? [req.id] : [])).slice(0, 50); if (!ids.length) return { ok: false, error: 'Nothing to send.' };
+  const root = userRoot_(to), it = root.getFoldersByName('Shared with me'), box = it.hasNext() ? it.next() : root.createFolder('Shared with me'), from = (U[USER] || {}).n || USER, note = String(req.note || '').slice(0, 300), sent = [];
+  ids.forEach(function (id) { const o = ownFile_(String(id)), c = o.file.makeCopy(o.file.getName(), box); c.setDescription('From ' + from + (note ? ': ' + note : '') + '\n' + (o.file.getDescription() || '').replace(/^From .*\n?/, '')); sent.push({ id: c.getId(), name: c.getName() }); });
+  const props = PropertiesService.getScriptProperties(), k = 'inbox_' + to; let L = []; try { L = JSON.parse(props.getProperty(k) || '[]'); } catch (e) {}
+  sent.forEach(function (s) { L.unshift({ id: s.id, name: s.name, from: from, note: note, at: Date.now() }); }); props.setProperty(k, JSON.stringify(L.slice(0, 60)));
+  return { ok: true, sent: sent.length, to: U[to].n || to };
+}
+
+function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScriptProperties().getProperty('inbox_' + USER) || '[]'); } catch (e) {} return { ok: true, items: L }; }

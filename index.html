@@ -1052,6 +1052,17 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .cxlooks{overflow-x:auto;justify-content:flex-start;padding:0 2px;scrollbar-width:none}.cxlooks::-webkit-scrollbar{display:none}.cxlooks button{flex:none;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;border-radius:99px;padding:6px 12px;font:600 12px/1 Onest,sans-serif}.cxlooks button.on{background:#fff;color:#111}
 .tptop .ib.on{color:#E4C377;background:rgba(0,0,0,.6)}
 .plpend .plp{position:relative;opacity:.8}.plp .plpb{position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}.plp .plpb svg{width:14px;height:14px}.plpv{width:100%;height:100%;display:grid;place-items:center;background:#222;color:#fff}.plpv svg{width:28px}
+.fvov{position:fixed;inset:0;z-index:140;background:#111;color:#fff;display:flex;flex-direction:column}.fvtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 8px 8px;background:#111}.fvtop .ib{color:#fff}
+.fvt{flex:1;min-width:0}.fvt b{display:block;font:650 15px/1.25 Onest,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fvt small{font:500 12px/1.2 Onest,sans-serif;opacity:.6}
+.fvbody{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;-webkit-overflow-scrolling:touch}
+.fvload{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:30px;max-width:320px}.fvload small{opacity:.7;font:500 13px/1.4 Onest,sans-serif}.fvic svg{width:48px;height:48px;opacity:.6}
+.fvimg,.fvvid{max-width:100%;max-height:100%;margin:auto;display:block;object-fit:contain}.fvaud{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px}.fvaud i svg{width:64px;height:64px;color:#E4C377}
+.fvpdf{display:flex;flex-direction:column;gap:10px;padding:10px;width:100%;max-width:900px}.fvpg{width:100%;height:auto;background:#fff;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.fvpn{opacity:.6;font:500 12px Onest,sans-serif;text-align:center}
+.fvdoc{background:#fff;color:#1D1F24;margin:12px;padding:28px 24px;border-radius:6px;max-width:820px;width:100%;font:15px/1.6 Onest,sans-serif}.fvdoc table{border-collapse:collapse}.fvdoc td,.fvdoc th{border:1px solid #ddd;padding:4px 8px}
+.fvxl{padding:10px;width:100%;overflow:auto}.fvxl table{border-collapse:collapse;background:#fff;color:#1D1F24;font:13px Onest,sans-serif}.fvxl td,.fvxl th{border:1px solid #ddd;padding:5px 9px;white-space:nowrap}.fvxl th{background:#F1E8D8}
+.fvacts{display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:#111;scrollbar-width:none}.fvacts::-webkit-scrollbar{display:none}
+.fvbtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:10px 6px;font:600 11.5px/1.2 Onest,sans-serif}.fvbtn i svg{width:22px;height:22px;color:#E4C377}
+.hubin{border-style:solid;background:rgba(91,141,239,.08);border-color:#5B8DEF}.hubin i{color:#5B8DEF}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -3062,7 +3073,7 @@ function fileRow(f) {
   const k = kindOf(f.mime);
   const th = THUMBS[f.id];
   const row = h('div', {class:'frow', 'data-tid': f.id}, th ? h('div', {class:'fthumb'}, h('img', {src: th, alt: ''}), h('span', {class:'t' + k}, k)) : h('div', {class:'ftype t' + k}, k),
-    h('div', {class:'finfo', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '), (f.tags || []).map(t => h('span', {class:'ftag'}, '#' + t)))),
+    h('div', {class:'finfo', onclick: () => fileView(f)}, h('div', {class:'fname'}, f.name), h('div', {class:'fmeta'}, [f.category, fmtDate(f.date), fmtSize(f.size)].filter(Boolean).join(',  '), (f.tags || []).map(t => h('span', {class:'ftag'}, '#' + t)))),
     h('button', {class:'ib', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)}));
   fselWire(row, f); if (FSEL.has(f.id)) row.classList.add('fsel'); return row;
 }
@@ -3071,7 +3082,7 @@ function fileCard(f) { // gallery card: the page itself is the hero
   const k = kindOf(f.mime), th = THUMBS[f.id];
   const pg = h('div', {class:'gpage'}, th ? h('img', {src: th, alt: '', loading: 'lazy'}) : h('div', {class:'gph t' + k}, h('b', {}, k)), h('span', {class:'gtag t' + k}, k));
   pg.dataset.tid = f.id;
-  const card = h('div', {class:'gcard'}, h('button', {class:'gopen', onclick: () => window.open(f.url, '_blank'), 'aria-label': 'Open ' + f.name}, pg),
+  const card = h('div', {class:'gcard'}, h('button', {class:'gopen', onclick: () => fileView(f), 'aria-label': 'Open ' + f.name}, pg),
     h('div', {class:'gmeta'}, h('div', {class:'gtxt'}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date)].filter(Boolean).join(', '), (f.tags || []).slice(0, 2).map(t => h('span', {class:'ftag'}, '#' + t)))),
       h('button', {class:'ib sm', html: ic('more'), 'aria-label': 'More for ' + f.name, onclick: () => fileMenu(f)})));
   fselWire(card, f); if (FSEL.has(f.id)) card.classList.add('fsel'); return card;
@@ -3156,9 +3167,11 @@ async function fselMerge() {
 async function fselMove() { const fs = [...FSEL.values()], c = await pickCategory(fs[0].category); if (!c) return; busy('Moving…'); let n = 0; for (const f of fs) { try { if (f.category !== c) { await api('move', {id: f.id, category: c}); } n++; } catch (e) {} } busy(false); FSEL.clear(); fselBar(); toast(`Moved ${n} file${n > 1 ? 's' : ''} to ${c}`); reloadLists(); }
 function fselShare() { const fs = [...FSEL.values()], t = fs.map(f => `${f.name}\n${f.url}`).join('\n\n'); if (navigator.share) navigator.share({title: `${fs.length} files`, text: t}).catch(() => {}); else copyText(t); }
 async function fselDelete() { const fs = [...FSEL.values()]; if (!await confirmBox(`Delete ${fs.length} file${fs.length > 1 ? 's' : ''}?`, 'They go to your Drive trash (you can restore them there for 30 days).', 'Delete', true)) return; busy('Deleting…'); for (const f of fs) { try { await api('trash', {id: f.id}); delete THUMBS[f.id]; } catch (e) {} } busy(false); FSEL.clear(); fselBar(); toast('Moved to Drive trash'); reloadLists(); }
-function fileMenu(f) {
+function fileMenu(f, inViewer) {
   menu('', [
-    {label:'Open', icon:'open', fn: () => window.open(f.url, '_blank')},
+    inViewer ? null : {label:'Open', icon:'open', fn: () => fileView(f)},
+    {label:'Send to…', icon:'person', fn: () => sendToPerson([f])},
+    {label:'Open in Google Drive', icon:'cloud', fn: () => window.open(f.url, '_blank')},
     {label:'Share link', icon:'share', fn: () => navigator.share ? navigator.share({title: f.name, url: f.url}).catch(() => {}) : copyText(f.url)},
     {label:'Copy link', icon:'link', fn: () => copyText(f.url)},
     {label:'Share with password / expiry', icon:'lock', fn: () => shareLink(f)},
@@ -5152,9 +5165,9 @@ async function scvGet(it) { if (it.blob) return it.blob; try { return await DB.g
 async function scvVideoThumb(blob) { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(blob); await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 4000); }); try { await new Promise(r => { v.onseeked = r; v.currentTime = Math.min(1, (v.duration || 2) / 3); setTimeout(r, 2000); }); const c = document.createElement('canvas'), k = 220 / Math.max(v.videoWidth || 1, v.videoHeight || 1); c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .7); } catch (e) { return ''; } finally { URL.revokeObjectURL(v.src); } }
 function scvTargets(kind) { // where each kind of work can go next
   const T = {
-    image: [['photo', 'Edit Photo', 'photo'], ['doc', 'Put in a document', 'doc'], ['bg', 'Remove Background', 'magic'], ['design', 'Put in a design', 'design'], ['video', 'Add to my video', 'play'], ['vovl', 'Add to my video as an overlay / sticker', 'layers'], ['pres', 'New slide in a presentation', 'slides'], ['pdf', 'Make a PDF', 'doc'], ['text', 'Get the text from it', 'text']],
-    video: [['video', 'Open in Video Editor', 'play'], ['vovl', 'Add to my video as an overlay', 'layers'], ['audio', 'Edit its sound in Audio', 'music'], ['vmusic', 'Use its sound as music in my video', 'music']],
-    audio: [['audio', 'Open in Audio Editor', 'music'], ['avis', 'Make a video with moving bars', 'play'], ['vmusic', 'Add to my video as music', 'play'], ['vvoice', 'Add to my video as voice-over', 'pen']],
+    image: [['person', 'Send to the other account', 'person'], ['photo', 'Edit Photo', 'photo'], ['doc', 'Put in a document', 'doc'], ['bg', 'Remove Background', 'magic'], ['design', 'Put in a design', 'design'], ['video', 'Add to my video', 'play'], ['vovl', 'Add to my video as an overlay / sticker', 'layers'], ['pres', 'New slide in a presentation', 'slides'], ['pdf', 'Make a PDF', 'doc'], ['text', 'Get the text from it', 'text']],
+    video: [['person', 'Send to the other account', 'person'], ['video', 'Open in Video Editor', 'play'], ['vovl', 'Add to my video as an overlay', 'layers'], ['audio', 'Edit its sound in Audio', 'music'], ['vmusic', 'Use its sound as music in my video', 'music']],
+    audio: [['person', 'Send to the other account', 'person'], ['audio', 'Open in Audio Editor', 'music'], ['avis', 'Make a video with moving bars', 'play'], ['vmusic', 'Add to my video as music', 'play'], ['vvoice', 'Add to my video as voice-over', 'pen']],
     pdf: [['pdf', 'Open as a document', 'doc']]};
   return (T[kind] || []).concat([['share', 'Share or save to phone', 'share'], ['drive', 'Save to Drive', 'cloud']]); }
 async function scvOpenIn(it, title) { const blob = await scvGet(it); if (!blob) return toast('That item is no longer in the tray');
@@ -5169,6 +5182,7 @@ async function scvDo(t, blob, it = {}) { const name = (it.name || 'Scaviar').rep
   else if (t === 'vovl') { await veOpen({files: [file], as: 'overlay'}); }
   else if (t === 'video' || t === 'vmusic' || t === 'vvoice') { await veOpen({files: [file], as: t === 'video' ? 'clip' : t === 'vmusic' ? 'music' : 'voice'}); }
   else if (t === 'audio') auOpen(file);
+  else if (t === 'person') sendBlobToPerson(blob, name);
   else if (t === 'avis') avOpen(file);
   else if (t === 'doc') { const c = await blobToCanvas(blob, 1600); docsOpen({html: `<p><img src="${c.toDataURL('image/jpeg', .88)}" style="max-width:100%"></p><p><br></p>`, name}); }
   else if (t === 'pres') { const c = await blobToCanvas(blob, 2400), src = c.toDataURL('image/jpeg', .9); if (!(DS.D && DS.D.name && /Presentation/.test(DS.D.name))) presNew(true); const D = DS.D; dPush(); D.pages.push({bg: {type: 'solid', c1: '#000000'}, els: [Object.assign(DIM(0, 0, D.W, D.H, {src}), {id: did()})], tr: 'fade', anim: 'zoom'}); dGoPage(D.pages.length - 1); show('design'); toast('Added as a new slide', 1400); }
@@ -5620,7 +5634,7 @@ async function docsOpen(start) {
       L.length ? h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Recent documents') : null, ...L.slice(0, 12).map(d => h('button', {class: 'frow offrow', onclick: () => { close(); res({id: d.id}); }}, h('i', {html: ic('doc')}), h('span', {class: 'tt'}, h('b', {}, d.name), h('small', {}, fmtShort(d.at)))))), () => res(null)); }); if (!pick) return; start = pick; }
   let doc = null;
   if (start.id) doc = await DB.get('doc:' + start.id).catch(() => null);
-  else if (start.file) { const fs = await vePick('.docx,.doc,.txt,.md,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', false); if (!fs[0]) return; const f = fs[0]; busy('Opening…');
+  else if (start.file) { const fs = start.file instanceof Blob ? [start.file] : await vePick('.docx,.doc,.txt,.md,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', false); if (!fs[0]) return; const f = fs[0]; busy('Opening…');
     try { let html; if (/\.docx$/i.test(f.name)) { await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'); html = (await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()}, {convertImage: mammoth.images.imgElement(im => im.read('base64').then(b => ({src: `data:${im.contentType};base64,${b}`})))})).value; } else if (/\.html?$/i.test(f.name)) html = await f.text(); else html = (await f.text()).split(/\n{2,}/).map(p => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>`).join('');
       doc = {id: 'd' + Date.now().toString(36), name: f.name.replace(/\.[a-z0-9]+$/i, ''), html}; } catch (e) { busy(false); return toast('Could not open that file'); } busy(false); }
   else if (start.scan) { return importImages('ocr'); }
@@ -5801,7 +5815,7 @@ async function sheetsOpen(start) {
       h('div', {class: 'phstrip chips'}, dChip('Open Excel or CSV file', () => { close(); res({file: true}); }, {icon: 'open'})), L.length ? h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Recent spreadsheets') : null, ...L.slice(0, 12).map(d => h('button', {class: 'frow offrow', onclick: () => { close(); res({id: d.id}); }}, h('i', {html: ic('table')}), h('span', {class: 'tt'}, h('b', {}, d.name), h('small', {}, fmtShort(d.at)))))), () => res(null)); }); if (!pick) return; start = pick; }
   let wb = null; const nid = () => 's' + Date.now().toString(36);
   if (start.id) wb = await DB.get('sheet:' + start.id).catch(() => null);
-  else if (start.file) { const fs = await vePick('.xlsx,.xls,.csv,.ods,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', false); if (!fs[0]) return; busy('Opening…'); try { await loadScript(LIBS.xlsx); const X = XLSX.read(await fs[0].arrayBuffer(), {type: 'array', cellFormula: true}); wb = {id: nid(), name: fs[0].name.replace(/\.[a-z0-9]+$/i, ''), sheets: X.SheetNames.map(n => { const ws = X.Sheets[n], cells = {}; Object.keys(ws).filter(k => k[0] !== '!').forEach(k => { const p = SHRef(k), c = ws[k]; if (p) cells[p[0] + ',' + p[1]] = {v: c.f ? '=' + c.f : c.v}; }); return {name: n, cells, cw: {}}; })}; } catch (e) { busy(false); return toast('Could not open that file'); } busy(false); }
+  else if (start.file) { const fs = start.file instanceof Blob ? [start.file] : await vePick('.xlsx,.xls,.csv,.ods,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', false); if (!fs[0]) return; busy('Opening…'); try { await loadScript(LIBS.xlsx); const X = XLSX.read(await fs[0].arrayBuffer(), {type: 'array', cellFormula: true}); wb = {id: nid(), name: fs[0].name.replace(/\.[a-z0-9]+$/i, ''), sheets: X.SheetNames.map(n => { const ws = X.Sheets[n], cells = {}; Object.keys(ws).filter(k => k[0] !== '!').forEach(k => { const p = SHRef(k), c = ws[k]; if (p) cells[p[0] + ',' + p[1]] = {v: c.f ? '=' + c.f : c.v}; }); return {name: n, cells, cw: {}}; })}; } catch (e) { busy(false); return toast('Could not open that file'); } busy(false); }
   else if (start.rows) { const cells = {}; start.rows.forEach((r, i) => r.forEach((v, j) => { if (v !== '' && v != null) cells[i + ',' + j] = {v}; })); wb = {id: nid(), name: start.name || 'Sheet', sheets: [{name: 'Sheet1', cells, cw: {}}]}; }
   else { const cells = {}; (SHTPL[start.tpl] || []).forEach((r, i) => r.forEach((v, j) => { if (v !== '') cells[i + ',' + j] = Object.assign({v}, i === 0 && start.tpl !== 'Loan calculator' ? {b: 1, bg: '#EFEAE0'} : {}); })); if (start.tpl === 'Budget') for (let r = 1; r <= 6; r++) for (const c of [1, 2, 3]) (cells[r + ',' + c] = cells[r + ',' + c] || {v: ''}).f = 'peso'; wb = {id: nid(), name: start.tpl === 'Blank sheet' ? 'Untitled spreadsheet' : start.tpl, sheets: [{name: 'Sheet1', cells, cw: {}}]}; }
   if (!wb) return toast('That spreadsheet could not be opened'); sheetsEditor(wb); }
@@ -6875,7 +6889,7 @@ function camxAfter(blob, name) { // the last shot: open it in any tool (Scaviar 
 async function renderHub() { // Home: everything you made lately, in any tool — tap to keep going in another tool
   const box = $('#hmHub'); if (!box) return; let L = []; try { L = (await scvList()).slice(0, 14); } catch (e) {}
   const pend = (await DB.qAll().catch(() => [])).length;
-  box.replaceChildren(...(L.length || pend ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Continue in any tool')), pend ? h('button', {class: 'hubpend', onclick: () => { flushQueue(); toast(navigator.onLine ? 'Uploading…' : 'Waiting for internet', 1600); }}, h('i', {html: ic('cloud')}), `${pend} waiting to upload to Drive`, h('small', {}, navigator.onLine ? 'Tap to send now' : 'They go up as soon as you\'re online')) : null,
+  const inb = await renderInbox(); box.replaceChildren(...(inb ? [inb] : []), ...(L.length || pend ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Continue in any tool')), pend ? h('button', {class: 'hubpend', onclick: () => { flushQueue(); toast(navigator.onLine ? 'Uploading…' : 'Waiting for internet', 1600); }}, h('i', {html: ic('cloud')}), `${pend} waiting to upload to Drive`, h('small', {}, navigator.onLine ? 'Tap to send now' : 'They go up as soon as you\'re online')) : null,
     L.length ? h('div', {class: 'phstrip scvrec'}, L.map(it => h('button', {class: 'scvit sm', onclick: () => scvOpenIn(it)}, it.thumb ? h('img', {src: it.thumb, alt: ''}) : h('i', {html: ic(it.kind === 'audio' ? 'music' : it.kind === 'video' ? 'play' : 'doc')}), h('b', {}, it.name), h('small', {}, it.from || '')))) : null] : [])); }
 async function changePassword() { const o = await ask('Current password', {type: 'password', ok: 'Next', placeholder: 'Your password now'}); if (!o) return; const n = await ask('New password', {type: 'password', ok: 'Next', placeholder: 'At least 4 characters'}); if (!n) return;
   const n2 = await ask('Type the new password again', {type: 'password', ok: 'Change password'}); if (n2 == null) return; if (n !== n2) return toast('The two new passwords are different', 2400);
@@ -6941,6 +6955,42 @@ const TPSCRIPTS = {
   'Thank-you video': 'Hi [name], I just wanted to say thank you for [what they did].\n\nIt really helped because [why].\n\nI appreciate you!',
   'Job application video': 'Hi, I\'m [name], and I\'m applying for the [job] role.\n\nI have [years] years of experience in [field].\n\nOne thing I\'m proud of: [achievement].\n\nThank you for watching — I hope to talk with you soon.',
   'Recipe video': 'Today we\'re cooking [dish]!\n\nYou need: [ingredients].\n\nFirst… then… finally…\n\nSo easy! Try it and tag me.'};
+/* ===== Open any of your Drive files inside Scaviar, then keep working on it in the right tool ===== */
+const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function fileBytes(f, onP) { // the file itself from your Drive (big ones in 4 MB parts)
+  if ((f.size || 0) <= 20e6) { const r = await api('fileData', {id: f.id}); return new File([b64u8(r.data)], r.name || f.name, {type: r.mime || f.mime}); }
+  const parts = []; let at = 0, r; do { r = await api('fileChunk', {id: f.id, start: at, len: 4194304}); parts.push(b64u8(r.data)); at += 4194304; if (onP) onP(Math.min(1, at / r.size)); } while (!r.done);
+  return new File(parts, r.name || f.name, {type: r.mime || f.mime}); }
+function fileKind(f) { const m = f.mime || '', n = f.name || ''; return /^image\//.test(m) ? 'image' : /^video\//.test(m) ? 'video' : /^audio\//.test(m) ? 'audio' : /pdf|google-apps\.document|google-apps\.presentation/.test(m) || /\.pdf$/i.test(n) ? 'pdf' : /wordprocessing|msword|^text\/|\.docx?$|\.txt$|\.md$/i.test(m + ' ' + n) ? 'docx' : /spreadsheet|ms-excel|csv|google-apps\.spreadsheet|\.xlsx?$|\.csv$/i.test(m + ' ' + n) ? 'xlsx' : /presentation|powerpoint|\.pptx?$/i.test(m + ' ' + n) ? 'pptx' : 'other'; }
+const FVACT = {image: [['photo', 'Edit photo', 'photo'], ['design', 'Put in a design', 'design'], ['bg', 'Remove background', 'magic'], ['pdf', 'Make a PDF', 'doc'], ['text', 'Get the text', 'text']],
+  video: [['video', 'Edit in Video Editor', 'play'], ['audio', 'Edit its sound', 'music']], audio: [['audio', 'Edit in Audio Editor', 'music'], ['avis', 'Make a video with moving bars', 'play'], ['vmusic', 'Add to my video', 'play']],
+  pdf: [['pdf', 'Edit, sign or split the PDF', 'edit']], docx: [['docx', 'Edit in Docs', 'doc']], xlsx: [['xlsx', 'Edit in Sheets', 'table']], pptx: [['pptx', 'Turn into a PDF', 'doc']], other: []};
+async function fileView(f) { $$('.fvov').forEach(e => e.remove()); const kind = fileKind(f), body = h('div', {class: 'fvbody'}, h('div', {class: 'fvload'}, h('span', {class: 'spin'}), h('small', {}, 'Opening ' + f.name + '…')));
+  let file = null, alive = true; const acts = h('div', {class: 'fvacts'});
+  const close = () => { alive = false; ov.remove(); }, go = async k => { if (!file) return toast('Still opening — one moment'); close(); if (k === 'pptx') return officeToPdf(file); if (k === 'docx') return docsOpen({file}); if (k === 'xlsx') return sheetsOpen({file}); scvDo(k, file, {name: f.name.replace(/\.[a-z0-9]+$/i, ''), kind: kind === 'image' || kind === 'video' || kind === 'audio' ? kind : 'doc'}); };
+  const ov = h('div', {class: 'fvov'}, h('div', {class: 'vetop fvtop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('div', {class: 'fvt'}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date), fmtSize(f.size)].filter(Boolean).join(' · '))), h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: () => fileMenu(f, true)})), body, acts);
+  document.body.append(ov);
+  acts.replaceChildren(...FVACT[kind].map(([k, l, i]) => h('button', {class: 'fvbtn', onclick: () => go(k)}, h('i', {html: ic(i)}), l)), h('button', {class: 'fvbtn', onclick: () => sendToPerson([f])}, h('i', {html: ic('share')}), 'Send to…'), h('button', {class: 'fvbtn', onclick: () => window.open(f.url, '_blank')}, h('i', {html: ic('open')}), 'Open in Google Drive'));
+  try { file = await fileBytes(f, p => { const s = body.querySelector('.fvload small'); if (s) s.textContent = `Opening ${f.name}… ${Math.round(p * 100)}%`; }); } catch (e) { if (alive) body.replaceChildren(h('div', {class: 'fvload'}, h('b', {}, 'Could not open it here'), h('small', {}, e.message), h('button', {class: 'btn p', onclick: () => window.open(f.url, '_blank')}, 'Open in Google Drive'))); return; }
+  if (!alive) return; const url = URL.createObjectURL(file); let view;
+  try {
+    if (kind === 'image') view = h('img', {class: 'fvimg', src: url, alt: f.name});
+    else if (kind === 'video') view = h('video', {class: 'fvvid', src: url, controls: true, playsinline: true, autoplay: true});
+    else if (kind === 'audio') view = h('div', {class: 'fvaud'}, h('i', {html: ic('music')}), h('audio', {src: url, controls: true, autoplay: true}));
+    else if (kind === 'pdf' || /pdf/.test(file.type)) { const pj = await needPdfJs(), doc = await pj.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise; view = h('div', {class: 'fvpdf'}, h('small', {class: 'fvpn'}, `${doc.numPages} page${doc.numPages > 1 ? 's' : ''}`));
+      for (let i = 1; i <= Math.min(doc.numPages, 30) && alive; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({scale: Math.min(2, 1400 / pg.getViewport({scale: 1}).width)}), c = h('canvas', {class: 'fvpg'}); c.width = vp.width; c.height = vp.height; await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; view.append(c); if (i === 1) body.replaceChildren(view); } }
+    else if (kind === 'docx') { let html; if (/\.docx$/i.test(file.name) || /wordprocessing/.test(file.type)) { await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'); html = (await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()})).value; } else { const t = await file.text(); html = t.split('\n').map(l => `<p>${l.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;') || '<br>'}</p>`).join(''); } view = h('div', {class: 'fvdoc', html: html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/ on\w+="[^"]*"/gi, '')}); }
+    else if (kind === 'xlsx') { await loadScript(LIBS.xlsx); const X = XLSX.read(await file.arrayBuffer(), {type: 'array'}), ws = X.Sheets[X.SheetNames[0]], rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: false}).slice(0, 200); view = h('div', {class: 'fvxl'}, h('small', {class: 'fvpn'}, `${X.SheetNames.length} sheet${X.SheetNames.length > 1 ? 's' : ''} · showing “${X.SheetNames[0]}”`), h('table', {}, ...rows.map((r, i) => h('tr', {}, ...Array.from({length: Math.max(1, r.length)}, (_, j) => h(i ? 'td' : 'th', {}, r[j] == null ? '' : String(r[j]))))))); }
+    else view = h('div', {class: 'fvload'}, h('i', {html: ic('doc'), class: 'fvic'}), h('b', {}, f.name), h('small', {}, 'No preview for this kind of file — you can still send it or open it in Google Drive.'));
+  } catch (e) { view = h('div', {class: 'fvload'}, h('b', {}, 'Preview not available'), h('small', {}, e.message)); }
+  if (alive && view && !view.isConnected) body.replaceChildren(view); }
+async function sendToPerson(files) { let P; busy('Loading…'); try { P = await api('people'); } catch (e) { busy(false); return toast(e.message); } busy(false); if (!P.people.length) return toast('There is no one else to send to yet');
+  const who = P.people.length === 1 ? P.people[0] : await new Promise(res => menu('Send to', P.people.map(p => ({label: p.name, icon: 'person', fn: () => res(p)})), () => res(null))); if (!who) return;
+  const note = await ask(`Send to ${who.name}`, {placeholder: 'Add a note (optional)', ok: `Send ${files.length > 1 ? files.length + ' files' : ''}`.trim(), value: ''}); if (note == null) return;
+  busy(`Sending to ${who.name}…`); try { const r = await api('sendTo', {ids: files.map(f => f.id), to: who.u, note}); busy(false); toast(`Sent to ${r.to} — it's in their “Shared with me” folder`, 2800); } catch (e) { busy(false); toast(e.message, 2800); } }
+async function sendBlobToPerson(blob, name) { busy('Getting it ready…'); try { const ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/;.*/, ''), nm = /\.[a-z0-9]+$/i.test(name) ? name : `${name}.${ext}`; const r = await uploadBlob({blob, name: nm, mime: blob.type, category: defaultCat(/^video/.test(blob.type) ? 'video' : /^audio/.test(blob.type) ? 'audio' : /^image/.test(blob.type) ? 'image' : 'doc')}); busy(false); await sendToPerson([r.file]); } catch (e) { busy(false); toast(e.message, 2800); } }
+async function renderInbox(box) { let L = []; try { L = (await api('inbox')).items || []; } catch (e) { return null; } const seen = +localStorage.getItem('scv_inbox_seen_' + (AUTH && AUTH.username)) || 0, nw = L.filter(x => x.at > seen); if (!nw.length) return null;
+  const froms = [...new Set(nw.map(x => x.from))].join(' & '); return h('button', {class: 'hubpend hubin', onclick: async () => { localStorage.setItem('scv_inbox_seen_' + AUTH.username, String(Date.now())); FCAT = 'Shared with me'; tab('files'); }}, h('i', {html: ic('share')}), `${froms} sent you ${nw.length} file${nw.length > 1 ? 's' : ''}`, h('small', {}, nw.slice(0, 3).map(x => x.name).join(', ') + (nw[0].note ? ` — “${nw[0].note}”` : '') + ' · tap to see them')); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -8082,10 +8132,10 @@ async function tagView(tag) {
 }
 
 /* ===================== WORD / EXCEL / POWERPOINT → PDF ===================== */
-function officeToPdf() {
+function officeToPdf(given) {
   const inp = $('#fileImp'); inp.multiple = false; inp.accept = '.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation';
   inp.onchange = async () => {
-    const f = inp.files[0]; inp.value = ''; if (!f) return;
+    const f = inp._given || inp.files[0]; inp._given = null; inp.value = ''; if (!f) return;
     if (f.size > 35 * 1048576) return toast('That file is too big (over 35 MB)');
     busy('Converting to PDF…');
     try {
@@ -8097,6 +8147,7 @@ function officeToPdf() {
         {label: 'Open as pages (edit, sign, mark up)', icon: 'doc', fn: () => freshDoc(async () => { busy('Opening…'); const ps = await pdfToPages(file); for (const p of ps) { addPage(p); await renderPage(p); } DOC.name = r.name.replace(/\.pdf$/, ''); busy(false); saveDraftSoon(); show('doc'); renderDoc(); })}]);
     } catch (e) { busy(false); if (/NEEDS_UPDATE|needs the one-time/.test(e.message)) serverUpdateHelp('Word, Excel and PowerPoint to PDF'); else toast(e.message, 3500); }
   };
+  if (given instanceof Blob) { inp._given = given; return inp.onchange(); }
   inp.click();
 }
 function serverUpdateHelp(why) {
@@ -8899,7 +8950,7 @@ async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
   const RI = {'Default filter': ['palette', 'tg'], 'Auto-capture': ['camera', 'tb'], 'Straighten & un-curl pages': ['crop', 'tv'], 'Clean page edges': ['eraser', 'tt'], 'Batch mode (Docs)': ['pages', 'ta'], 'Grid lines': ['grid', 'ta'],
-    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'Sign out': ['logout', 'tr']};
+    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'Drive storage': ['cloud', 'tg'], 'Sign out': ['logout', 'tr']};
   const ri = label => RI[label] ? h('i', {class:'ri ' + RI[label][1], html: ic(RI[label][0])}) : null;
   const sel = (label, key, opts) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
   const tog = (label, key, defOn) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
@@ -8916,10 +8967,12 @@ async function renderMe() {
     grp('Account', [
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
       act('My signatures', null, openSigs),
+      act('Drive storage', h('span', {class:'v', id:'meStore'}, '…'), () => window.open('https://one.google.com/storage', '_blank')),
       act('Change password', null, changePassword),
       act('Sign out', null, async () => { if (await confirmBox('Sign out?', 'You\'ll need your username and password to sign back in.', 'Sign out', true)) signOut(); }, true)
     ]),
     h('div', {class:'empty', style:'padding:10px'}, 'Scaviar v' + APP_VERSION));
+  api('storage').then(r => { const g = n => n >= 1e12 ? (n / 1e12).toFixed(1) + ' TB' : (n / 1e9).toFixed(1) + ' GB', el = $('#meStore'); if (el) el.textContent = `${g(r.used)} of ${g(r.limit)} (${Math.round(r.used / r.limit * 100)}%)`; }).catch(() => { const el = $('#meStore'); if (el) el.textContent = 'Offline'; });
 }
 
 /* ================= camera ================= */
