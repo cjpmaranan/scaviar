@@ -1771,10 +1771,11 @@ function fillIcons(root = document) { root.querySelectorAll('[data-ic]').forEach
 /* sheets, menus and dialogs */
 function sheet(title, body, onClose) {
   const veil = h('div', {class:'veil'});
-  const close = () => { veil.classList.remove('on'); setTimeout(() => veil.remove(), 180); onClose && onClose(); };
-  const sh = h('div', {class:'sheet'}, h('div', {class:'sh'}, h('span', {}, title), h('button', {class:'ib', html: ic('close'), onclick: close})), h('div', {class:'sb'}, body));
-  veil.append(sh);
-  veil.addEventListener('click', e => { if (e.target === veil) close(); });
+  let shut = false; // closing after a choice is not a cancel: onClose runs only when the person dismisses the sheet (✕, tap outside, back)
+  const close = dismissed => { if (shut) return; shut = true; veil.classList.remove('on'); setTimeout(() => veil.remove(), 180); if (dismissed === true && onClose) onClose(); };
+  const sh = h('div', {class:'sheet'}, h('div', {class:'sh'}, h('span', {}, title), h('button', {class:'ib', html: ic('close'), onclick: () => close(true)})), h('div', {class:'sb'}, body));
+  veil.append(sh); veil._dismiss = () => close(true);
+  veil.addEventListener('click', e => { if (e.target === veil) close(true); });
   document.body.append(veil);
   requestAnimationFrame(() => veil.classList.add('on'));
   return close;
@@ -5001,7 +5002,7 @@ async function aiPersonMask(src) { // MODNet portrait matting (Apache-2.0, ~25 M
 async function aiPersonMaskMP(src) {
   try {
     if (!AIX.seg) { AIX.seg = (async () => { const V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/vision_bundle.mjs'); const fs = await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/wasm');
-      for (const [url, del] of [['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'GPU'], ['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'CPU'], ['models/selfie.tflite', 'CPU']]) {
+      for (const [url, del] of [['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'GPU'], ['https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite', 'CPU']]) {
         try { return await V.ImageSegmenter.createFromOptions(fs, {baseOptions: {modelAssetPath: url, delegate: del}, outputCategoryMask: false, outputConfidenceMasks: true, runningMode: 'IMAGE'}); } catch (e) {} } throw new Error('model'); })(); }
     const seg = await AIX.seg; const r = seg.segment(src), M = r.confidenceMasks; if (!M || !M.length) return null;
     const w = M[0].width, h0 = M[0].height, prob = new Float32Array(w * h0);
@@ -6224,6 +6225,25 @@ function mockupMake(img, k) { const iw = img.width, ih = img.height, W = 1600, H
 async function mockupPick() { return new Promise(res => menu('Show it in a mockup', MOCKS.map(([k, l]) => ({label: l, icon: 'photo', fn: () => res(k)})), () => res(null))); }
 /* ===== Colour pop (Google Photos): keep the person in colour, the background black & white ===== */
 async function fxColorPop(s) { const r = await aiPersonMask(s); if (!r) throw new Error('No person found'); const W = s.width, H = s.height, mc = veProbCanvas(r), out = mkCv(W, H), x = out.getContext('2d'); x.filter = 'grayscale(1) contrast(1.05)'; x.drawImage(s, 0, 0); x.filter = 'none'; const fg = mkCv(W, H), fx = fg.getContext('2d'); fx.drawImage(s, 0, 0); fx.globalCompositeOperation = 'destination-in'; fx.filter = `blur(${Math.max(1, W / 600).toFixed(1)}px)`; fx.drawImage(mc, 0, 0, W, H); x.drawImage(fg, 0, 0); return out; }
+/* ===== Phone back button (Android) / browser back: close what's on top instead of leaving the app ===== */
+const BACKX = {armed: false};
+function backArm() { try { if (!history.state || !history.state.scv) history.pushState({scv: 1}, ''); BACKX.armed = true; } catch (e) {} }
+function backTopOverlay() { const vis = e => e.isConnected && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; const L = [...document.body.children].filter(e => e.nodeType === 1 && vis(e) && !/^(SCRIPT|STYLE|SECTION|NAV|LINK)$/.test(e.tagName) && !/toast|busy|fab|veil|modal|dvoice/.test(String(e.className)) && !e.id && getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect().height > innerHeight * .5); return L.pop() || null; }
+function backHandle() { // returns true if something was closed
+  const m = [...document.querySelectorAll('.modal')].pop(); if (m) { const t = (m.querySelector('h4') || {}).textContent || '', safe = m.querySelector('.acts .btn.p'); // back on a safe "Leave…?" question (nothing is lost) means leave; anything that would lose work is cancelled
+    const b = /^Leave/.test(t) && safe ? safe : m.querySelector('.acts .btn:not(.p):not(.danger)') || m.querySelector('.acts .btn'); b ? b.click() : m.remove(); return true; }
+  const v = [...document.querySelectorAll('.veil')].filter(x => x.classList.contains('on')).pop(); if (v) { v._dismiss ? v._dismiss() : v.remove(); return true; }
+  const dp = document.querySelector('.dpresent'); if (dp) { const x = dp.querySelector('[aria-label="Close"],[aria-label="Exit"],.ib'); x ? x.click() : dp.remove(); return true; }
+  const fs = document.querySelector('.vefull, .ved .vefs.on'); if (fs) { fs.click(); return true; }
+  const o = backTopOverlay(); if (o) { const b = o.querySelector('[aria-label="Back"],[aria-label="Close"]') || o.querySelector('.vetop .ib, .offtop .ib, header .ib'); if (b) b.click(); else o.remove(); return true; }
+  if (typeof CUR !== 'undefined' && CUR && CUR !== 'main' && CUR !== 'login') { const s = document.getElementById(CUR), b = s && (s.querySelector('[aria-label="Back"]') || s.querySelector('header .ib, .bar .ib, .top .ib')); if (b) b.click(); else show('main'); return true; }
+  if (typeof TAB !== 'undefined' && TAB !== 'home' && CUR === 'main') { tab('home'); return true; }
+  return false; }
+let backLast = 0;
+window.addEventListener('popstate', () => { if (!BACKX.armed) return; BACKX.armed = false; let done = false; try { done = backHandle(); } catch (e) { done = true; }
+  if (done) { backArm(); return; } // nothing open and on Home: a second back within 2 s leaves the app, like most Android apps
+  const now = Date.now(); if (now - backLast < 2000) { history.back(); return; } backLast = now; toast('Press back again to leave Scaviar', 1800); backArm(); });
+document.addEventListener('click', () => { if (!BACKX.armed) backArm(); }, {capture: true}); document.addEventListener('touchstart', () => { if (!BACKX.armed) backArm(); }, {capture: true, passive: true});
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
