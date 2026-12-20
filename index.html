@@ -1012,6 +1012,23 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .dvoice{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;background:#1D1F24;color:#fff;padding:10px 12px 10px 16px;border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,.3);font:14px Onest,sans-serif}.dvlive{color:#9C7A3C;opacity:.8}.dtoc{border:1px solid #E1DED6;border-radius:10px;padding:8px 16px;margin:10px 0 18px;background:#FBFAF7;user-select:none}.dtoc p{margin:3px 0}.dtoc a{color:#2F6FD6;text-decoration:none}.shdvc{position:relative;padding-right:18px!important}.shdd{position:absolute;right:3px;top:50%;transform:translateY(-50%);color:#9C7A3C;font-size:12px;cursor:pointer;padding:4px}.shtbl td.shflt{box-shadow:inset 0 -3px 0 #2F6FD6}
 .stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;max-height:60vh;overflow:auto}.stkb{font-size:32px;line-height:1;padding:8px 0;border:0;background:none;cursor:pointer;border-radius:10px}.stkb:active{background:#EFEDE8}
 .shtbl td.shmg{background:#FBFAF7;font-weight:600}
+.dgta{width:100%;min-height:220px;border:1px solid var(--line,#e3ddd2);border-radius:14px;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,monospace;background:#fff;color:#1D1F24;resize:vertical}
+.tpov{position:fixed;inset:0;z-index:150;background:#000;color:#fff;overflow:hidden}
+.tpvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tpvid.mir{transform:scaleX(-1)}
+.tpwin{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);height:42%;overflow:hidden;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.45) 80%,rgba(0,0,0,0));-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.tptxt{padding:18px 22px 40vh;font-weight:650;line-height:1.38;white-space:pre-wrap;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6);will-change:transform}
+.tpwin.paused::after{content:'Paused — tap to continue';position:absolute;right:12px;top:10px;font:600 12px/1 Onest,sans-serif;background:rgba(255,255,255,.18);padding:6px 9px;border-radius:99px}
+.tptop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;align-items:center;justify-content:space-between}
+.tptop .ib{color:#fff;background:rgba(0,0,0,.35);border-radius:99px}.tpclock{font:700 15px/1 Onest,sans-serif;color:#FF5A5A}
+.tpbar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(transparent,rgba(0,0,0,.7) 30%);display:flex;flex-direction:column;gap:14px}
+.tprow{display:flex;gap:14px;align-items:center}.tprow.c{justify-content:space-around}
+.tprng{flex:1;display:flex;flex-direction:column;gap:4px;font:600 12px/1 Onest,sans-serif;color:rgba(255,255,255,.8)}.tprng input{width:100%;accent-color:#C9A867}
+.tpbtn{min-width:74px;padding:11px 14px;border-radius:99px;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 14px/1 Onest,sans-serif}
+.tprec{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle,#FF3B3B 60%,transparent 62%);transition:background .2s}
+.tpov.rec .tprec{background:radial-gradient(circle,#FF3B3B 0 0) center/30px 30px no-repeat;border-radius:50%}
+.tpcd{position:absolute;inset:0;display:none;place-items:center;font:800 120px/1 Onest,sans-serif;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}.tpcd.on{display:grid}
+.avpv{display:block;max-width:100%;max-height:44vh;margin:0 auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.avin{width:100%;padding:11px 13px;border:1px solid var(--line,#e3ddd2);border-radius:12px;font:15px Onest,sans-serif;background:#fff}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -4959,7 +4976,7 @@ function scvTargets(kind) { // where each kind of work can go next
   const T = {
     image: [['photo', 'Edit Photo', 'photo'], ['doc', 'Put in a document', 'doc'], ['bg', 'Remove Background', 'magic'], ['design', 'Put in a design', 'design'], ['video', 'Add to my video', 'play'], ['vovl', 'Add to my video as an overlay / sticker', 'layers'], ['pres', 'New slide in a presentation', 'slides'], ['pdf', 'Make a PDF', 'doc'], ['text', 'Get the text from it', 'text']],
     video: [['video', 'Open in Video Editor', 'play'], ['vovl', 'Add to my video as an overlay', 'layers'], ['audio', 'Edit its sound in Audio', 'music'], ['vmusic', 'Use its sound as music in my video', 'music']],
-    audio: [['audio', 'Open in Audio Editor', 'music'], ['vmusic', 'Add to my video as music', 'play'], ['vvoice', 'Add to my video as voice-over', 'pen']],
+    audio: [['audio', 'Open in Audio Editor', 'music'], ['avis', 'Make a video with moving bars', 'play'], ['vmusic', 'Add to my video as music', 'play'], ['vvoice', 'Add to my video as voice-over', 'pen']],
     pdf: [['pdf', 'Open as a document', 'doc']]};
   return (T[kind] || []).concat([['share', 'Share or save to phone', 'share'], ['drive', 'Save to Drive', 'cloud']]); }
 async function scvOpenIn(it, title) { const blob = await scvGet(it); if (!blob) return toast('That item is no longer in the tray');
@@ -4974,6 +4991,7 @@ async function scvDo(t, blob, it = {}) { const name = (it.name || 'Scaviar').rep
   else if (t === 'vovl') { await veOpen({files: [file], as: 'overlay'}); }
   else if (t === 'video' || t === 'vmusic' || t === 'vvoice') { await veOpen({files: [file], as: t === 'video' ? 'clip' : t === 'vmusic' ? 'music' : 'voice'}); }
   else if (t === 'audio') auOpen(file);
+  else if (t === 'avis') avOpen(file);
   else if (t === 'doc') { const c = await blobToCanvas(blob, 1600); docsOpen({html: `<p><img src="${c.toDataURL('image/jpeg', .88)}" style="max-width:100%"></p><p><br></p>`, name}); }
   else if (t === 'pres') { const c = await blobToCanvas(blob, 2400), src = c.toDataURL('image/jpeg', .9); if (!(DS.D && DS.D.name && /Presentation/.test(DS.D.name))) presNew(); const D = DS.D; dPush(); D.pages.push({bg: {type: 'solid', c1: '#000000'}, els: [Object.assign(DIM(0, 0, D.W, D.H, {src}), {id: did()})], tr: 'fade', anim: 'zoom'}); dGoPage(D.pages.length - 1); show('design'); toast('Added as a new slide', 1400); }
   else if (t === 'pdf') { freshDoc(() => importImages('doc', {files: [file]})); }
@@ -5530,7 +5548,7 @@ function sheetsEditor(wb) { window.SHWB = wb; const ov = offShell('Sheets', 'she
     ...['#FFF59D', '#C8F7C5', '#CFE3FF', '#FFD6E0', '#EFEAE0'].map(c => h('button', {class: 'offsw', style: `--c:${c}`, title: 'Fill ' + c, 'aria-label': 'Fill colour ' + c, onclick: () => fmt('bg', c)})), btn('No fill', () => fmt('bg', null), '⌀'),
     h('span', {class: 'offsep'}), btn('AutoSum', () => { const c = sel.c; let r = sel.r - 1; while (r >= 0 && typeof shEval(S(), r, c) === 'number') r--; if (r === sel.r - 1) return toast('Put the cursor under a column of numbers', 1800); commit(`=SUM(${SHC(c)}${r + 2}:${SHC(c)}${sel.r})`, [0, 0]); }, 'Σ'),
     selx('Insert', [['', '+ Insert'], ['rb', 'Row above'], ['cb', 'Column left'], ['dr', 'Delete row(s)'], ['dc', 'Delete column(s)']], v => v === 'rb' ? ins(true) : v === 'cb' ? ins(false) : v === 'dr' ? ins(true, true) : v === 'dc' && ins(false, true)),
-    selx('Data', [['', 'Data'], ['az', 'Sort A → Z'], ['za', 'Sort Z → A'], ['fill', 'Fill down'], ['wide', 'Wider column'], ['narrow', 'Narrower column'], ['chart', 'Make a chart'], ['merge', 'Merge cells'], ['unmerge', 'Unmerge cells'], ['pivot', 'Pivot table…'], ['filter', 'Filter rows…'], ['nofilter', 'Show all rows (clear filter)'], ['dv', 'Dropdown list in cells…'], ['rule', 'Highlight rule…'], ['norule', 'Clear highlight rules'], ['freeze', 'Freeze top row & first column']], v => { if (v === 'merge') { const r0 = Math.min(sel.r, sel.r2), c0 = Math.min(sel.c, sel.c2), r1 = Math.max(sel.r, sel.r2), c1 = Math.max(sel.c, sel.c2); if (r0 === r1 && c0 === c1) return toast('Select 2 or more cells first', 1500); push(); const sh = S(); sh.mg = (sh.mg || []).filter(m => m[2] < r0 || m[0] > r1 || m[3] < c0 || m[1] > c1); sh.mg.push([r0, c0, r1, c1]); render(); saved(); return; } if (v === 'unmerge') { push(); const sh = S(); sh.mg = (sh.mg || []).filter(m => !(sel.r >= m[0] && sel.r <= m[2] && sel.c >= m[1] && sel.c <= m[3])); render(); saved(); return; } if (v === 'filter') return shFilterAsk(); if (v === 'nofilter') { push(); delete S().flt; render(); saved(); return toast('Showing all rows', 1200); } if (v === 'dv') return shDVAsk(); if (v === 'pivot') return shPivot(wb, S(), selCells(), ns => { push(); wb.sheets.push(ns); si = wb.sheets.length - 1; sel = {r: 0, c: 0, r2: 0, c2: 0}; render(); saved(); }); if (v === 'rule') return shRuleAdd(); if (v === 'norule') { push(); S().cf = []; render(); saved(); return; } if (v === 'freeze') { push(); S().frz = !S().frz; render(); saved(); toast(S().frz ? 'Top row and first column stay in view' : 'Unfrozen', 1400); return; } if (v === 'az' || v === 'za') sortBy(v === 'za'); else if (v === 'fill') { push(); const top = cell(Math.min(sel.r, sel.r2), sel.c); for (let r = Math.min(sel.r, sel.r2) + 1; r <= Math.max(sel.r, sel.r2); r++) { let val = top ? top.v : ''; if (typeof val === 'string' && val[0] === '=') { const d = r - Math.min(sel.r, sel.r2); val = val.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, (m, a, col, b, row) => a + col + b + (b ? row : +row + d)); } setV(r, sel.c, val); } render(); saved(); } else if (v === 'wide' || v === 'narrow') { push(); const sh = S(); for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) sh.cw[c] = Math.max(48, Math.min(420, (sh.cw[c] || 96) + (v === 'wide' ? 40 : -24))); render(); saved(); } else if (v === 'chart') shChart(S(), selCells()); }),
+    selx('Data', [['', 'Data'], ['az', 'Sort A → Z'], ['za', 'Sort Z → A'], ['fill', 'Fill down'], ['wide', 'Wider column'], ['narrow', 'Narrower column'], ['chart', 'Make a chart'], ['merge', 'Merge cells'], ['unmerge', 'Unmerge cells'], ['pivot', 'Pivot table…'], ['filter', 'Filter rows…'], ['nofilter', 'Show all rows (clear filter)'], ['dv', 'Dropdown list in cells…'], ['rule', 'Highlight rule…'], ['norule', 'Clear highlight rules'], ['freeze', 'Freeze top row & first column'], ['dedupe', 'Remove duplicate rows'], ['split', 'Split text to columns…'], ['trim', 'Trim extra spaces']], v => { if (v === 'dedupe' || v === 'trim' || v === 'split') { (async () => { let d; if (v === 'split') { d = await new Promise(res => menu('Split each cell at…', [[',', 'Comma  ,'], [';', 'Semicolon  ;'], [' ', 'Space'], ['\t', 'Tab'], ['-', 'Dash  -'], ['/', 'Slash  /'], ['|', 'Bar  |']].map(([k, l]) => ({label: l, icon: 'split', fn: () => res(k)})), () => res(null))); if (d == null) return; } push(); const n = shClean(S(), v, sel, d); render(); saved(); toast(v === 'dedupe' ? (n ? `${n} duplicate row${n > 1 ? 's' : ''} removed` : 'No duplicate rows found') : v === 'trim' ? (n ? `Tidied ${n} cell${n > 1 ? 's' : ''}` : 'No extra spaces found') : (n ? `Split ${n} cell${n > 1 ? 's' : ''} into columns` : 'Nothing to split — try another separator'), 2400); })(); return; } if (v === 'merge') { const r0 = Math.min(sel.r, sel.r2), c0 = Math.min(sel.c, sel.c2), r1 = Math.max(sel.r, sel.r2), c1 = Math.max(sel.c, sel.c2); if (r0 === r1 && c0 === c1) return toast('Select 2 or more cells first', 1500); push(); const sh = S(); sh.mg = (sh.mg || []).filter(m => m[2] < r0 || m[0] > r1 || m[3] < c0 || m[1] > c1); sh.mg.push([r0, c0, r1, c1]); render(); saved(); return; } if (v === 'unmerge') { push(); const sh = S(); sh.mg = (sh.mg || []).filter(m => !(sel.r >= m[0] && sel.r <= m[2] && sel.c >= m[1] && sel.c <= m[3])); render(); saved(); return; } if (v === 'filter') return shFilterAsk(); if (v === 'nofilter') { push(); delete S().flt; render(); saved(); return toast('Showing all rows', 1200); } if (v === 'dv') return shDVAsk(); if (v === 'pivot') return shPivot(wb, S(), selCells(), ns => { push(); wb.sheets.push(ns); si = wb.sheets.length - 1; sel = {r: 0, c: 0, r2: 0, c2: 0}; render(); saved(); }); if (v === 'rule') return shRuleAdd(); if (v === 'norule') { push(); S().cf = []; render(); saved(); return; } if (v === 'freeze') { push(); S().frz = !S().frz; render(); saved(); toast(S().frz ? 'Top row and first column stay in view' : 'Unfrozen', 1400); return; } if (v === 'az' || v === 'za') sortBy(v === 'za'); else if (v === 'fill') { push(); const top = cell(Math.min(sel.r, sel.r2), sel.c); for (let r = Math.min(sel.r, sel.r2) + 1; r <= Math.max(sel.r, sel.r2); r++) { let val = top ? top.v : ''; if (typeof val === 'string' && val[0] === '=') { const d = r - Math.min(sel.r, sel.r2); val = val.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, (m, a, col, b, row) => a + col + b + (b ? row : +row + d)); } setV(r, sel.c, val); } render(); saved(); } else if (v === 'wide' || v === 'narrow') { push(); const sh = S(); for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) sh.cw[c] = Math.max(48, Math.min(420, (sh.cw[c] || 96) + (v === 'wide' ? 40 : -24))); render(); saved(); } else if (v === 'chart') shChart(S(), selCells()); }),
     btn('Find & replace', async () => { const q = await dialog({title: 'Find', input: true, placeholder: 'Find', ok: 'Next'}); if (!q) return; const rep = await dialog({title: `Replace “${q}” with`, input: true, placeholder: 'Leave empty to just find', ok: 'Replace all'}); let n = 0; push(); Object.values(S().cells).forEach(o => { if (typeof o.v === 'string' && o.v.toLowerCase().includes(q.toLowerCase())) { n++; if (rep != null && rep !== '') o.v = o.v.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), rep); } }); render(); saved(); toast(`${n} found${rep ? ' and replaced' : ''}`, 1500); }, ic('search')));
   const top = h('div', {class: 'vetop offtop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => { offSave('sheet', wb); ov.remove(); removeEventListener('keydown', key); }}), h('i', {class: 'offlogo sheets', html: ic('table')}), nameB, h('span', {style: 'flex:1'}), h('button', {class: 'phchip on', onclick: () => sheetsExport(wb)}, 'Save'));
   nameB.onclick = async () => { const v = await dialog({title: 'Spreadsheet name', input: true, value: wb.name, ok: 'Rename'}); if (v && v.trim()) { wb.name = v.trim(); nameB.textContent = wb.name; saved(); } };
@@ -6251,6 +6269,215 @@ window.addEventListener('popstate', () => { if (!BACKX.armed) return; BACKX.arme
   if (done) { backArm(); return; } // nothing open and on Home: a second back within 2 s leaves the app, like most Android apps
   const now = Date.now(); if (now - backLast < 2000) { history.back(); return; } backLast = now; toast('Press back again to leave Scaviar', 1800); backArm(); });
 document.addEventListener('click', () => { if (!BACKX.armed) backArm(); }, {capture: true}); document.addEventListener('touchstart', () => { if (!BACKX.armed) backArm(); }, {capture: true, passive: true});
+/* ===== Diagrams from an outline (Canva whiteboards, XMind, Lucidchart): mind map, org chart, flowchart, timeline — all editable in Design ===== */
+const DIAGK = [['mind', 'Mind map', 'Ideas branching out from the middle'], ['org', 'Org chart', 'Who reports to whom, top to bottom'], ['flow', 'Flowchart', 'Steps with arrows — end a step with ? for a yes/no question'], ['time', 'Timeline', 'Dates or stages along a line']];
+const DIAGEX = {
+  mind: 'Wedding plan\n  Venue\n    Church\n    Reception hall\n  Guests\n    Family\n    Friends\n    Sponsors\n  Budget\n    Food\n    Photos & video\n  Timeline\n    Invitations\n    Rehearsal',
+  org: 'General Manager\n  Operations\n    Facilities\n    Security\n    Housekeeping\n  Finance\n    Accounting\n    Payroll\n  Sales\n    Leasing\n    Marketing',
+  flow: 'Start\nReceive the request\nIs it urgent?\n  Yes: fix it today\n  No: schedule this week\nAssign a technician\nCheck the finished work\nDone',
+  time: '2024: Idea\n  First sketches\n2025: Build\n  Testing with friends\n2026: Launch\n  App goes live\n2027: Grow\n  More people use it'};
+const DGC = ['#C9A867', '#5B8DEF', '#3FA37A', '#E0705A', '#9B7EDE', '#E9A23B', '#3AAFC4', '#D9628F'];
+function diagParse(txt) { // indented outline → tree (indent with spaces/tab, or start lines with - * • 1.)
+  const items = String(txt || '').replace(/\r/g, '').split('\n').map(l => { const m = l.replace(/\t/g, '  ').match(/^(\s*)(?:[-*•·]\s+|\d+[.)]\s+)?(.*)$/); return {ind: m[1].length, text: m[2].trim()}; }).filter(o => o.text);
+  const root = {kids: []}, st = [{ind: -1, n: root}];
+  for (const it of items) { while (st.length > 1 && st[st.length - 1].ind >= it.ind) st.pop(); const n = {text: it.text.slice(0, 160), kids: []}; st[st.length - 1].n.kids.push(n); st.push({ind: it.ind, n}); }
+  return root.kids; }
+const DGM = document.createElement('canvas').getContext('2d');
+function diagWrap(text, size, maxW, weight = 600) { DGM.font = `${weight} ${size}px Montserrat, "Helvetica Neue", Arial, sans-serif`; const lines = []; let cur = '';
+  for (const w of String(text).split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (cur && DGM.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
+  return {lines, w: Math.max(1, ...lines.map(l => DGM.measureText(l).width)), h: lines.length * size * 1.25}; }
+function diagBox(n, size, maxW, weight = 600) { const r = diagWrap(n.text, size, maxW, weight); Object.assign(n, {size, weight, lines: r.lines, w: r.w + size * 1.5, h: r.h + size * .95}); return n; }
+function diagLayout(kind, tops) { // returns {nodes, edges} in free units; each node {x,y,w,h,lines,size,shape,fill,stroke,color}
+  const nodes = [], edges = [];
+  if (kind === 'mind' || kind === 'org') {
+    const root = tops.length === 1 ? tops[0] : {text: tops[0].text, kids: tops[0].kids.concat(tops.slice(1))};
+    if (kind === 'mind') {
+      const sz = l => l === 0 ? 46 : l === 1 ? 32 : 26, prep = (n, l) => { n.lvl = l; diagBox(n, sz(l), l === 0 ? 520 : 360, l < 2 ? 700 : 500); n.kids.forEach(k => prep(k, l + 1)); }; prep(root, 0);
+      const GX = 84, GY = 22, kidsH = n => n.kids.reduce((s, k) => s + k.sh, 0) + GY * Math.max(0, n.kids.length - 1), sh = n => { n.kids.forEach(sh); n.sh = n.kids.length ? Math.max(n.h, kidsH(n)) : n.h; return n.sh; };
+      root.kids.forEach(sh); const R = [], L = []; let hr = 0, hl = 0; root.kids.forEach(k => { if (hr <= hl) { R.push(k); hr += k.sh + GY; } else { L.push(k); hl += k.sh + GY; } });
+      root.x = -root.w / 2; root.y = -root.h / 2;
+      const place = (n, x, yTop, dir) => { n.x = dir > 0 ? x : x - n.w; n.y = yTop + (n.sh - n.h) / 2; let y = yTop + (n.sh - kidsH(n)) / 2; for (const k of n.kids) { place(k, dir > 0 ? n.x + n.w + GX : n.x - GX, y, dir); y += k.sh + GY; } };
+      const side = (arr, dir, tot) => { let y = -(tot - GY) / 2; for (const k of arr) { place(k, dir > 0 ? root.w / 2 + GX * 1.5 : -root.w / 2 - GX * 1.5, y, dir); y += k.sh + GY; } };
+      side(R, 1, hr); side(L, -1, hl);
+      Object.assign(root, {shape: 'round', fill: '#1D1F24', color: '#FFFFFF'}); nodes.push(root);
+      root.kids.forEach((k, i) => { const c = DGC[i % DGC.length], walk = (n, p) => { Object.assign(n, n.lvl === 1 ? {shape: 'pill', fill: c, color: '#FFFFFF'} : {shape: 'round', fill: c + '1F', stroke: c, sw: 3, color: '#1D1F24'}); nodes.push(n);
+        const right = n.x > p.x; edges.push({kind: 'curve', color: c, sw: n.lvl === 1 ? 7 : 4, a: [right ? p.x + p.w : p.x, p.y + p.h / 2], b: [right ? n.x : n.x + n.w, n.y + n.h / 2]}); n.kids.forEach(q => walk(q, n)); }; walk(k, root); });
+    } else { // org chart: top-down; a boss with 4+ people who have no one under them gets a compact list
+      const sz = l => l === 0 ? 34 : l === 1 ? 28 : 24, prep = (n, l) => { n.lvl = l; diagBox(n, sz(l), l === 0 ? 560 : 300, l < 2 ? 700 : 500); n.kids.forEach(k => prep(k, l + 1)); }; prep(root, 0);
+      const GX = 36, GY = 86, IND = 34, VG = 18;
+      const lay = n => { n.kids.forEach(lay); n.list = n.kids.length >= 4 && n.kids.every(k => !k.kids.length) && n.lvl > 0;
+        if (!n.kids.length) { n.sw = n.w; n.th = n.h; } else if (n.list) { n.sw = Math.max(n.w, IND + Math.max(...n.kids.map(k => k.w))); n.th = n.h + n.kids.reduce((s, k) => s + VG + k.h, 0); }
+        else { const kw = n.kids.reduce((s, k) => s + k.sw, 0) + GX * (n.kids.length - 1); n.sw = Math.max(n.w, kw); n.th = n.h + GY + Math.max(...n.kids.map(k => k.th)); } };
+      lay(root);
+      const place = (n, xl, y) => { n.x = n.list ? xl : xl + (n.sw - n.w) / 2; n.y = y;
+        if (n.list) { let yy = y + n.h + VG; for (const k of n.kids) { k.x = xl + IND; k.y = yy; yy += k.h + VG; } return; }
+        const kw = n.kids.reduce((s, k) => s + k.sw, 0) + GX * (n.kids.length - 1); let x = xl + (n.sw - kw) / 2; for (const k of n.kids) { place(k, x, y + n.h + GY); x += k.sw + GX; } };
+      place(root, 0, 0);
+      const walk = (n, c) => { const col = n.lvl === 0 ? '#1D1F24' : c; Object.assign(n, n.lvl === 0 ? {shape: 'round', fill: '#1D1F24', color: '#FFFFFF'} : n.lvl === 1 ? {shape: 'round', fill: col, color: '#FFFFFF'} : {shape: 'round', fill: '#FFFFFF', stroke: col, sw: 3, color: '#1D1F24'}); nodes.push(n);
+        if (!n.kids.length) return; const lc = n.lvl === 0 ? '#8A8F98' : col;
+        if (n.list) { const x0 = n.x + IND / 2, last = n.kids[n.kids.length - 1]; edges.push({kind: 'seg', color: lc, sw: 3, a: [x0, n.y + n.h], b: [x0, last.y + last.h / 2]}); n.kids.forEach(k => { edges.push({kind: 'seg', color: lc, sw: 3, a: [x0, k.y + k.h / 2], b: [k.x, k.y + k.h / 2]}); walk(k, col); }); return; }
+        const my = n.y + n.h + GY / 2, cx = n.x + n.w / 2; edges.push({kind: 'seg', color: lc, sw: 3, a: [cx, n.y + n.h], b: [cx, my]});
+        const xs = n.kids.map(k => k.x + k.w / 2); if (n.kids.length > 1) edges.push({kind: 'seg', color: lc, sw: 3, a: [Math.min(...xs), my], b: [Math.max(...xs), my]});
+        n.kids.forEach((k, i) => { edges.push({kind: 'seg', color: lc, sw: 3, a: [xs[i], my], b: [xs[i], k.y]}); walk(k, n.lvl === 0 ? DGC[i % DGC.length] : col); }); };
+      walk(root, DGC[0]);
+    }
+  } else if (kind === 'flow') {
+    const N = tops.length; let y = 0; const GY = 64, main = [];
+    tops.forEach((t, i) => { const dec = /\?\s*$/.test(t.text), end = N >= 3 && (i === 0 || i === N - 1), n = diagBox({text: t.text}, 30, dec ? 300 : 440, 600);
+      if (dec) { n.w = Math.max(n.w * 1.55, 300); n.h = Math.max(n.h * 1.9, 170); }
+      Object.assign(n, {x: -n.w / 2, y, shape: dec ? 'diamond' : end ? 'pill' : 'round', fill: end ? '#1D1F24' : dec ? '#E9A23B' : '#5B8DEF', color: '#FFFFFF'}); nodes.push(n); main.push(n);
+      if (!dec && t.kids.length) { n.sub = t.kids.map(k => k.text); const s = diagWrap(n.sub.map(x => '• ' + x).join('   '), 22, 440, 500); n.subLines = n.sub.map(x => '• ' + x); n.h += n.subLines.length * 22 * 1.3 + 8; n.w = Math.max(n.w, Math.max(...n.subLines.map(l => (DGM.font = '500 22px Montserrat, Arial, sans-serif', DGM.measureText(l).width))) + 50); n.x = -n.w / 2; }
+      if (dec && t.kids.length) { let by = y + n.h / 2 - (t.kids.length * 96) / 2 + 10; t.kids.forEach((k, j) => { const m = k.text.match(/^([^:]{1,14}):\s*(.+)$/), b = diagBox({text: m ? m[2] : k.text}, 24, 300, 500); Object.assign(b, {x: n.w / 2 + 120, y: by, shape: 'round', fill: '#FFFFFF', stroke: '#E9A23B', sw: 3, color: '#1D1F24'}); nodes.push(b);
+        edges.push({kind: 'elbow', color: '#E9A23B', sw: 4, arrow: true, a: [n.w / 2, y + n.h / 2], b: [b.x, b.y + b.h / 2], label: m ? m[1] : ''}); by += b.h + 26; }); n.sideBottom = by; }
+      y += n.h + GY; if (n.sideBottom) y = Math.max(y, n.sideBottom + 24); });
+    for (let i = 0; i + 1 < main.length; i++) edges.push({kind: 'seg', color: '#8A8F98', sw: 5, arrow: true, a: [0, main[i].y + main[i].h], b: [0, main[i + 1].y]});
+  } else { // timeline
+    let x = 0; const GX = 46;
+    tops.forEach((t, i) => { const m = t.text.match(/^([^:]{1,24}):\s*(.+)$/), c = DGC[i % DGC.length], n = diagBox({text: m ? m[2] : t.text}, 28, 300, 700);
+      n.date = m ? m[1] : ''; n.subLines = t.kids.map(k => k.text); let sw = n.w; DGM.font = '500 22px Montserrat, Arial, sans-serif'; n.subLines = n.subLines.flatMap(s => diagWrap(s, 22, 300, 500).lines); n.subLines.forEach(l => { sw = Math.max(sw, DGM.measureText(l).width + 42); });
+      if (n.date) { DGM.font = '800 34px Montserrat, Arial, sans-serif'; sw = Math.max(sw, DGM.measureText(n.date).width + 42); }
+      n.w = Math.max(sw, 220); n.h += (n.date ? 34 * 1.3 : 0) + n.subLines.length * 22 * 1.3 + (n.subLines.length ? 10 : 0);
+      const up = i % 2 === 0; Object.assign(n, {x, y: up ? -70 - n.h : 70, shape: 'card', fill: '#FFFFFF', stroke: c, sw: 3, color: '#1D1F24', accent: c}); nodes.push(n);
+      edges.push({kind: 'seg', color: c, sw: 4, a: [x + n.w / 2, up ? -70 : 0], b: [x + n.w / 2, up ? 0 : 70]}); edges.push({kind: 'dot', color: c, a: [x + n.w / 2, 0], r: 16});
+      x += n.w * .62 + GX; });
+    const last = nodes[nodes.length - 1]; edges.unshift({kind: 'seg', color: '#1D1F24', sw: 6, arrow: true, a: [-40, 0], b: [last.x + last.w + 60, 0]});
+  }
+  return {nodes, edges}; }
+function diagBuild(kind, txt) { const tops = diagParse(txt); if (!tops.length) return null; const {nodes, edges} = diagLayout(kind, tops);
+  const pts = nodes.flatMap(n => [[n.x, n.y], [n.x + n.w, n.y + n.h]]).concat(edges.flatMap(e => [e.a, e.b || e.a])), x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), bw = Math.max(...pts.map(p => p[0])) - x0, bh = Math.max(...pts.map(p => p[1])) - y0;
+  const cands = kind === 'flow' ? ['a4', 'story', 'slide'] : kind === 'time' ? ['slide', 'cover', 'a4'] : ['slide', 'a4', 'post'];
+  let best = null; for (const s of cands) { const [, W, H] = DSIZES[s], k = Math.min(W * .9 / bw, H * .86 / bh, 1.8); if (!best || k > best.k * 1.08) best = {s, k, W, H}; }
+  const {s, k, W, H} = best, ox = (W - bw * k) / 2 - x0 * k, oy = (H - bh * k) / 2 - y0 * k, X = v => ox + v * k, Y = v => oy + v * k, els = [];
+  const D = dNew(s); D.name = (DIAGK.find(d => d[0] === kind) || [0, 'Diagram'])[1] + ' · ' + tops[0].text.slice(0, 30); dSetBg(D, {type: 'solid', c1: kind === 'mind' ? '#FAF7F0' : '#FFFFFF'});
+  const seg = (a, b, color, sw, o = {}) => { const ax = X(a[0]), ay = Y(a[1]), bx = X(b[0]), by = Y(b[1]), len = Math.hypot(bx - ax, by - ay); if (len < 1) return; els.push(DLN((ax + bx) / 2 - len / 2, (ay + by) / 2 - sw * k / 2, len, Object.assign({sw: Math.max(2, sw * k), color, rot: Math.atan2(by - ay, bx - ax) * 180 / Math.PI}, o))); };
+  for (const e of edges) {
+    if (e.kind === 'seg') seg(e.a, e.b, e.color, e.sw, e.arrow ? {capE: 'arrow'} : {});
+    else if (e.kind === 'dot') { const r = e.r * k; els.push(DEP(X(e.a[0]) - r, Y(e.a[1]) - r, r * 2, r * 2, {fill: e.color, stroke: '#FFFFFF', sw: Math.max(2, 4 * k)})); }
+    else if (e.kind === 'elbow') { const mx = (e.a[0] + e.b[0]) / 2; seg(e.a, [mx, e.a[1]], e.color, e.sw); seg([mx, e.a[1]], [mx, e.b[1]], e.color, e.sw); seg([mx, e.b[1]], e.b, e.color, e.sw, {capE: 'arrow'}); if (e.label) els.push(DTX(e.label, X(mx) + 8 * k, Y(e.b[1]) - 34 * k, 120 * k, 20 * k, DM8, {weight: 700, color: e.color, align: 'left'})); }
+    else { const P = []; for (let i = 0; i <= 16; i++) { const t = i / 16, u = 1 - t, mx = (e.a[0] + e.b[0]) / 2, px = u * u * u * e.a[0] + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * e.b[0], py = u * u * u * e.a[1] + 3 * u * u * t * e.a[1] + 3 * u * t * t * e.b[1] + t * t * t * e.b[1]; P.push([X(px), Y(py)]); }
+      const px0 = Math.min(...P.map(p => p[0])), py0 = Math.min(...P.map(p => p[1])), pw = Math.max(1, Math.max(...P.map(p => p[0])) - px0), ph = Math.max(1, Math.max(...P.map(p => p[1])) - py0); els.push({t: 'path', x: px0, y: py0, w: pw, h: ph, pts: P.map(([u, v]) => [(u - px0) / pw, (v - py0) / ph]), sw: Math.max(2, e.sw * k), color: e.color, rot: 0, op: 1}); } }
+  let g = 0; for (const n of nodes) { const gid = 'dg' + Date.now().toString(36) + (g++), x = X(n.x), y = Y(n.y), w = n.w * k, hh = n.h * k, sz = n.size * k, lh = 1.25;
+    const shape = n.shape === 'diamond' ? {t: 'poly', kind: 'diamond', x, y, w, h: hh, fill: n.fill, stroke: '', sw: 0, rot: 0, op: 1} : DRC(x, y, w, hh, {fill: n.fill || '#FFFFFF', stroke: n.stroke || '', sw: n.stroke ? Math.max(2, (n.sw || 3) * k) : 0, r: n.shape === 'pill' ? hh / 2 : Math.min(hh / 2, 22 * k)});
+    shape.gid = gid; els.push(shape);
+    const parts = [], dateH = n.date ? 34 * k * 1.3 : 0, subH = (n.subLines || []).length * 22 * k * 1.3, mainH = n.lines.length * sz * lh, total = dateH + mainH + subH + (n.subLines && n.subLines.length ? 8 * k : 0); let ty = y + (hh - total) / 2;
+    if (n.date) { parts.push(DTX(n.date, x, ty, w, 34 * k, DM8, {weight: 800, color: n.accent || n.color})); ty += dateH; }
+    parts.push(DTX(n.lines.join('\n'), x, ty, w, sz, DM8, {weight: n.weight || 600, color: n.color, lh})); ty += mainH + 8 * k;
+    if (n.subLines && n.subLines.length) parts.push(DTX(n.subLines.join('\n'), x, ty, w, 22 * k, DM8, {weight: 500, color: n.shape === 'card' ? '#5A5F68' : 'rgba(255,255,255,.88)', lh: 1.3}));
+    parts.forEach(p => { p.gid = gid; els.push(p); }); }
+  els.forEach(e => { e.id = did(); }); D.pages[0].els = els; dLink(D); return D; }
+async function diagStart(kind0) { let kind = kind0 || 'mind', ta; const chips = h('div', {class: 'phstrip chips'}), hint = h('p', {class: 'dhint'});
+  const draw = () => { chips.replaceChildren(...DIAGK.map(([k, l]) => dChip(l, () => { const wasEx = Object.values(DIAGEX).includes(ta.value.trim()); kind = k; if (wasEx || !ta.value.trim()) ta.value = DIAGEX[k]; draw(); }, {on: k === kind}))); hint.textContent = (DIAGK.find(d => d[0] === kind) || [])[2] + '. One idea per line — indent a line with spaces (or start it with -) to put it under the line above.'; };
+  ta = h('textarea', {class: 'dgta', rows: 12, spellcheck: false, autocapitalize: 'sentences'}); ta.value = DIAGEX[kind]; draw();
+  const close = sheet('Mind map & diagrams', h('div', {class: 'ttsbox', style: 'display:flex;flex-direction:column;gap:10px'}, chips, hint, ta,
+    h('button', {class: 'btn p', onclick: async () => { const D = diagBuild(kind, ta.value); if (!D) return toast('Type at least one idea'); close(); await dFonts().catch(() => {}); dOpen(D); toast('Tap any box to change its text or colour — each box moves with its words', 3200); }}, 'Make it'))); }
+
+/* ===== Teleprompter (CapCut / BIGVU): your script scrolls over the camera while you record ===== */
+async function tpOpen() { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return toast('This browser can\'t record video');
+  const P = Object.assign({text: 'Hi everyone! Tap “Script” to paste what you want to say.\n\nThe words scroll up slowly while you record, so you can look at the camera and read at the same time.\n\nTap the words to pause or continue. Change the speed and size with the sliders.', speed: 38, size: 32}, lsJSON('scv_tp', {}));
+  const keep = () => { try { localStorage.setItem('scv_tp', JSON.stringify(P)); } catch (e) {} };
+  let face = 'user', stream = null, rec = null, chunks = [], raf = 0, scrolling = false, off = 0, last = 0, tStart = 0, gone = false;
+  const vid = h('video', {class: 'tpvid', playsinline: true, autoplay: true}); vid.muted = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+  const txt = h('div', {class: 'tptxt'}), win = h('div', {class: 'tpwin', onclick: () => { scrolling = !scrolling; last = performance.now(); paint(); }}, txt), clock = h('span', {class: 'tpclock'}, ''), cd = h('div', {class: 'tpcd'});
+  const paint = () => { txt.textContent = P.text; txt.style.fontSize = P.size + 'px'; txt.style.transform = `translateY(${-off}px)`; win.classList.toggle('paused', !scrolling); };
+  const loop = now => { if (gone) return; if (scrolling) { off += (now - last) / 1000 * P.speed; const max = Math.max(0, txt.scrollHeight - win.clientHeight * .35); if (off >= max) { off = max; scrolling = false; } txt.style.transform = `translateY(${-off}px)`; win.classList.toggle('paused', !scrolling); }
+    last = now; if (rec && rec.state === 'recording') { const s = Math.floor((Date.now() - tStart) / 1000); clock.textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); } raf = requestAnimationFrame(loop); };
+  const cam = async () => { if (stream) stream.getTracks().forEach(t => t.stop()); try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 1920}, height: {ideal: 1080}}, audio: {echoCancellation: true, noiseSuppression: true}}); vid.srcObject = stream; vid.classList.toggle('mir', face === 'user'); await vid.play().catch(() => {}); } catch (e) { toast('Allow the camera and microphone to record'); } };
+  const rng = (label, min, max, k) => h('label', {class: 'tprng'}, h('span', {}, label), h('input', {type: 'range', min, max, value: P[k], oninput: e => { P[k] = +e.target.value; paint(); keep(); }}));
+  const recBtn = h('button', {class: 'tprec', 'aria-label': 'Start recording', onclick: () => rec && rec.state === 'recording' ? stop() : start()});
+  const start = async () => { if (!stream) await cam(); if (!stream) return; for (const n of [3, 2, 1]) { cd.textContent = n; cd.classList.add('on'); await new Promise(r => setTimeout(r, 800)); } cd.classList.remove('on'); if (gone) return;
+    const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; chunks = [];
+    try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 8e6} : {}); } catch (e) { rec = new MediaRecorder(stream); }
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; rec.onstop = () => { ov.classList.remove('rec'); recBtn.setAttribute('aria-label', 'Start recording'); clock.textContent = ''; if (gone || !chunks.length) return; const type = (rec.mimeType || mime || 'video/mp4').split(';')[0]; vidDeliver(new Blob(chunks, {type}), `Teleprompter ${stampText().replace(':', '.')}.${/mp4/.test(type) ? 'mp4' : 'webm'}`); };
+    rec.start(1000); tStart = Date.now(); ov.classList.add('rec'); recBtn.setAttribute('aria-label', 'Stop recording'); off = 0; scrolling = true; last = performance.now(); paint(); };
+  const stop = () => { scrolling = false; if (rec && rec.state !== 'inactive') rec.stop(); paint(); };
+  const close = () => { gone = true; cancelAnimationFrame(raf); if (rec && rec.state !== 'inactive') { chunks = []; rec.stop(); } if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); };
+  const editScript = () => { const ta = h('textarea', {class: 'dgta', rows: 12}); ta.value = P.text; const c = sheet('Your script', h('div', {class: 'ttsbox', style: 'display:flex;flex-direction:column;gap:10px'}, h('p', {class: 'dhint'}, 'Paste or type what you want to say. It scrolls from the top when you start recording.'), ta, h('button', {class: 'btn p', onclick: () => { P.text = ta.value.trim() || P.text; off = 0; keep(); paint(); c(); }}, 'Use this script'))); };
+  const ov = h('div', {class: 'tpov'}, vid, win, cd,
+    h('div', {class: 'tptop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), onclick: close}), clock, h('button', {class: 'ib', 'aria-label': 'Switch camera', html: ic('swap'), onclick: () => { if (rec && rec.state === 'recording') return toast('Stop recording first'); face = face === 'user' ? 'environment' : 'user'; cam(); }})),
+    h('div', {class: 'tpbar'}, h('div', {class: 'tprow'}, rng('Speed', 10, 140, 'speed'), rng('Size', 20, 60, 'size')), h('div', {class: 'tprow c'}, h('button', {class: 'tpbtn', onclick: editScript}, 'Script'), recBtn, h('button', {class: 'tpbtn', onclick: () => { off = 0; scrolling = false; paint(); }}, 'Top'))));
+  document.body.append(ov); paint(); raf = requestAnimationFrame(loop); cam(); return ov; }
+
+/* ===== Audio to video (Headliner / Canva audiogram): bars or waves that move with the sound, title, cover photo ===== */
+const AVSTY = [['bars', 'Bars'], ['mirror', 'Mirror bars'], ['wave', 'Wave'], ['circle', 'Circle'], ['dots', 'Dots']];
+const AVTH = [['Ink & gold', '#16151B', '#2A2731', '#C9A867', '#FFFFFF'], ['Sunset', '#FF7E5F', '#C2416B', '#FFE3B3', '#FFFFFF'], ['Ocean', '#0F2027', '#2C5364', '#6FE3E1', '#FFFFFF'], ['Mint', '#E9F5EE', '#CFEBDC', '#2E8B57', '#1D1F24'], ['Berry', '#41295A', '#2F0743', '#FF6FB5', '#FFFFFF'], ['Paper', '#FBF8F2', '#EFE7DA', '#1D1F24', '#1D1F24']];
+const AVSZ = [['sq', 'Square', 1080, 1080], ['story', 'Story / Reel', 1080, 1920], ['wide', 'YouTube', 1920, 1080]];
+function avFFT(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
+function avBands(buf, t0, dur, fps = 30, NB = 48) { // per-frame loudness in NB log-spaced bands, 0..1, smoothed like a real analyser
+  const sr = buf.sampleRate, ch = buf.numberOfChannels, d0 = buf.getChannelData(0), d1 = ch > 1 ? buf.getChannelData(1) : null, N = 2048, win = new Float32Array(N).map((_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const edges = Array.from({length: NB + 1}, (_, i) => Math.round(40 * Math.pow(12000 / 40, i / NB) / sr * N)), F = Math.ceil(dur * fps), raw = [], re = new Float32Array(N), im = new Float32Array(N);
+  for (let f = 0; f < F; f++) { const c = Math.round((t0 + f / fps) * sr); for (let i = 0; i < N; i++) { const k = c - N / 2 + i, v = k >= 0 && k < d0.length ? (d1 ? (d0[k] + d1[k]) / 2 : d0[k]) : 0; re[i] = v * win[i]; im[i] = 0; } avFFT(re, im);
+    const row = new Float32Array(NB); for (let b = 0; b < NB; b++) { let s = 0, cnt = 0; for (let k = edges[b]; k <= Math.max(edges[b], edges[b + 1] - 1); k++) { s += re[k] * re[k] + im[k] * im[k]; cnt++; } row[b] = 10 * Math.log10(s / cnt + 1e-10); } raw.push(row); }
+  const lo = new Float32Array(NB), hi = new Float32Array(NB); for (let b = 0; b < NB; b++) { const v = raw.map(r => r[b]).sort((a, c) => a - c); lo[b] = v[Math.floor(v.length * .2)]; hi[b] = v[Math.floor(v.length * .97)]; }
+  const out = [], prev = new Float32Array(NB); for (const r of raw) { const row = new Float32Array(NB); for (let b = 0; b < NB; b++) { const x = Math.max(0, Math.min(1, (r[b] - lo[b]) / Math.max(6, hi[b] - lo[b]))); row[b] = prev[b] = x > prev[b] ? x : prev[b] * .82 + x * .18; } out.push(row); } return out; }
+function avLoudest(buf, len) { const sr = buf.sampleRate, d = buf.getChannelData(0), S = Math.floor(d.length / sr), e = []; for (let s = 0; s < S; s++) { let a = 0; for (let i = s * sr; i < (s + 1) * sr; i += 8) a += d[i] * d[i]; e.push(a); } if (S <= len) return 0; let w = e.slice(0, len).reduce((a, b) => a + b, 0), best = w, at = 0; for (let s = len; s < S; s++) { w += e[s] - e[s - len]; if (w > best) { best = w; at = s - len + 1; } } return at; }
+function avDraw(x, W, H, o, row, t, dur) { const th = AVTH[o.th], [, c1, c2, acc, ink] = th, k = Math.min(W, H) / 1080;
+  const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (o.cover) { x.save(); x.globalAlpha = .35; x.filter = 'blur(40px)'; const s = Math.max(W / o.cover.width, H / o.cover.height); x.drawImage(o.cover, (W - o.cover.width * s) / 2, (H - o.cover.height * s) / 2, o.cover.width * s, o.cover.height * s); x.restore(); }
+  const wide = W > H * 1.2, title = o.title || '', circ = o.sty === 'circle'; let fs = 76 * k;
+  const fitTitle = tw => { fs = 76 * k; x.font = `800 ${fs}px Montserrat, Arial, sans-serif`; while (x.measureText(title).width > tw && fs > 30 * k) { fs -= 2; x.font = `800 ${fs}px Montserrat, Arial, sans-serif`; } };
+  const py = H - H * .08; let art = 0, ax = 0, ay = 0, tx, tw, align, ttop, vx, vw, vy, vh;
+  if (wide) { // landscape: cover on the left, words and the moving part on the right
+    art = o.cover ? H * .56 : 0; ax = W * .07; ay = (py - 40 * k - art) / 2; tx = o.cover ? ax + art + W * .05 : W * .08; tw = o.cover ? W - tx - W * .06 : W * .84; align = o.cover ? 'left' : 'center'; fitTitle(tw);
+    const th = fs * 1.25 + (o.sub ? 52 * k : 0); vh = H * (circ ? .42 : .3); const block = th + 50 * k + vh; ttop = Math.max(H * .08, (py - 40 * k - block) / 2); vx = tx; vw = tw; vy = ttop + th + 50 * k; }
+  else { // square and tall: progress at the bottom, the moving part above it, then the title, then the cover in the space that is left
+    const tall = H > W * 1.4; tx = W * .08; tw = W * .84; align = 'center'; fitTitle(tw); vx = tx; vw = tw;
+    vh = H * (circ ? (tall ? .3 : .34) : tall ? .2 : .22); vy = py - 70 * k - vh; const th = fs * 1.25 + (o.sub ? 52 * k : 0); ttop = vy - 56 * k - th; const top = H * (tall ? .1 : .07), room = ttop - 50 * k - top;
+    if (o.cover) { art = Math.max(0, Math.min(W * (tall ? .62 : .5), room)); ax = (W - art) / 2; ay = top + (room - art) / 2; } else { const shift = Math.max(0, room * (tall ? .45 : .35)); ttop -= shift; } }
+  if (o.cover && art > 20) { x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 50 * k; x.shadowOffsetY = 20 * k; rrect(x, ax, ay, art, art, 36 * k); x.fill(); x.restore(); x.save(); rrect(x, ax, ay, art, art, 36 * k); x.clip(); const s = Math.max(art / o.cover.width, art / o.cover.height); x.drawImage(o.cover, ax + (art - o.cover.width * s) / 2, ay + (art - o.cover.height * s) / 2, o.cover.width * s, o.cover.height * s); x.restore(); }
+  x.textAlign = align; x.textBaseline = 'top'; x.fillStyle = ink; x.font = `800 ${fs}px Montserrat, Arial, sans-serif`; const ax2 = align === 'left' ? tx : W / 2; x.fillText(title, ax2, ttop); if (o.sub) { x.globalAlpha = .72; x.font = `500 ${40 * k}px Montserrat, Arial, sans-serif`; x.fillText(o.sub, ax2, ttop + fs * 1.25); x.globalAlpha = 1; }
+  const NB = row.length; x.fillStyle = acc; x.strokeStyle = acc; x.lineCap = 'round';
+  if (o.sty === 'bars' || o.sty === 'mirror') { const bw = vw / NB; for (let i = 0; i < NB; i++) { const v = .04 + row[i] * .96, bh = vh * v, bx = vx + i * bw + bw * .18; if (o.sty === 'bars') { rrect(x, bx, vy + vh - bh, bw * .64, bh, bw * .32); x.fill(); } else { rrect(x, bx, vy + vh / 2 - bh / 2, bw * .64, bh, bw * .32); x.fill(); } } }
+  else if (o.sty === 'wave') { x.lineWidth = 8 * k; x.beginPath(); for (let i = 0; i <= 120; i++) { const u = i / 120, b = Math.min(NB - 1, Math.floor(u * NB)), amp = row[b] * vh * .5, y = vy + vh / 2 + Math.sin(u * Math.PI * 9 + t * 7) * amp * Math.sin(u * Math.PI); i ? x.lineTo(vx + u * vw, y) : x.moveTo(vx + u * vw, y); } x.stroke(); x.globalAlpha = .4; x.lineWidth = 4 * k; x.beginPath(); for (let i = 0; i <= 120; i++) { const u = i / 120, b = Math.min(NB - 1, Math.floor(u * NB)), y = vy + vh / 2 - Math.sin(u * Math.PI * 6 - t * 5) * row[b] * vh * .4 * Math.sin(u * Math.PI); i ? x.lineTo(vx + u * vw, y) : x.moveTo(vx + u * vw, y); } x.stroke(); x.globalAlpha = 1; }
+  else if (o.sty === 'circle') { const cx = vx + vw / 2, cy = vy + vh / 2, R = Math.min(vw, vh) * .24; x.lineWidth = Math.max(3, vw / NB / 3.4); for (let i = 0; i < NB * 2; i++) { const b = i < NB ? i : NB * 2 - 1 - i, a = i / (NB * 2) * Math.PI * 2 - Math.PI / 2, l = R * .12 + row[b] * R * .9; x.beginPath(); x.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.lineTo(cx + Math.cos(a) * (R + l), cy + Math.sin(a) * (R + l)); x.stroke(); } }
+  else { const cols = 24, rows = 8, cw = vw / cols, chh = vh / rows; for (let i = 0; i < cols; i++) { const b = Math.floor(i / cols * NB), lit = Math.round(row[b] * rows); for (let r = 0; r < rows; r++) { x.globalAlpha = r < lit ? 1 : .14; x.beginPath(); x.arc(vx + (i + .5) * cw, vy + vh - (r + .5) * chh, Math.min(cw, chh) * .34, 0, Math.PI * 2); x.fill(); } } x.globalAlpha = 1; }
+  const pw = W * .84, px = W * .08; x.globalAlpha = .25; x.fillStyle = ink; rrect(x, px, py, pw, 8 * k, 4 * k); x.fill(); x.globalAlpha = 1; x.fillStyle = acc; rrect(x, px, py, Math.max(8 * k, pw * Math.min(1, t / dur)), 8 * k, 4 * k); x.fill();
+  const fm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); x.fillStyle = ink; x.globalAlpha = .7; x.font = `600 ${28 * k}px Montserrat, Arial, sans-serif`; x.textBaseline = 'top'; x.textAlign = 'left'; x.fillText(fm(t), px, py + 22 * k); x.textAlign = 'right'; x.fillText(fm(dur), px + pw, py + 22 * k); x.globalAlpha = 1; }
+async function avOpen(file) { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('This browser can\'t make videos');
+  if (!file) { file = (await vePick('audio/*,video/*', false))[0]; if (!file) return; }
+  busy('Reading the sound…'); let buf; const AC = window.AudioContext || window.webkitAudioContext;
+  try { const ac = new AC(), ab = await file.arrayBuffer(); buf = await new Promise((res, rej) => { const r = ac.decodeAudioData(ab, res, rej); if (r && r.then) r.then(res, rej); }); if (ac.close) ac.close(); } catch (e) { busy(false); return toast('Could not read the sound in that file'); } busy(false);
+  const o = {sty: 'bars', th: 0, sz: 0, part: buf.duration > 75 ? 30 : 0, title: (file.name || 'My audio').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').slice(0, 60), sub: '', cover: null};
+  const pv = h('canvas', {class: 'avpv'}), px = pv.getContext('2d'), info = h('p', {class: 'dhint'}); let bandsPv = null, pvKey = '', raf = 0, alive = true;
+  const seg = () => { const len = o.part ? Math.min(o.part, buf.duration) : buf.duration, t0 = o.part ? Math.min(avLoudest(buf, o.part), Math.max(0, buf.duration - len)) : 0; return {t0, len}; };
+  const fm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const refresh = () => { const [, , W, H] = AVSZ[o.sz], {t0, len} = seg(); pv.width = Math.round(W / 4); pv.height = Math.round(H / 4); info.textContent = o.part ? `The ${o.part} loudest seconds (from ${fm(t0)}) — ${fm(len)} video` : `The whole audio — ${fm(len)} video (making it takes that long too)`;
+    const key = t0 + ':' + Math.min(len, 8); if (key !== pvKey) { pvKey = key; bandsPv = avBands(buf, t0, Math.min(len, 8), 30); } };
+  const anim = () => { if (!alive) return; const f = Math.floor(performance.now() / 33.3) % bandsPv.length, {len} = seg(), [, , W, H] = AVSZ[o.sz]; px.save(); px.scale(pv.width / W, pv.height / H); avDraw(px, W, H, o, bandsPv[f], f / 30, len); px.restore(); raf = requestAnimationFrame(anim); };
+  const row = (items, k, after) => { const el = h('div', {class: 'phstrip chips'}); const d = () => el.replaceChildren(...items.map(([v, l]) => dChip(l, () => { o[k] = v; d(); refresh(); after && after(); }, {on: o[k] === v}))); d(); return el; };
+  const titleIn = h('input', {class: 'avin', value: o.title, placeholder: 'Title', oninput: e => { o.title = e.target.value; }}), subIn = h('input', {class: 'avin', value: '', placeholder: 'Second line (artist, episode…)', oninput: e => { o.sub = e.target.value; }});
+  const coverBtn = h('button', {class: 'phchip', onclick: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; try { o.cover = await blobToCanvas(f, 1400); coverBtn.textContent = 'Change cover photo'; } catch (e) { toast('Could not open that photo'); } }}, 'Add cover photo');
+  refresh();
+  const close = sheet('Audio to video', h('div', {class: 'ttsbox', style: 'display:flex;flex-direction:column;gap:8px'}, pv, info,
+    h('p', {class: 'dhint'}, 'Style'), row(AVSTY, 'sty'), h('p', {class: 'dhint'}, 'Colours'), row(AVTH.map((t, i) => [i, t[0]]), 'th'), h('p', {class: 'dhint'}, 'Size'), row(AVSZ.map((s, i) => [i, s[1]]), 'sz'),
+    h('p', {class: 'dhint'}, 'Length'), row([[15, '15 s'], [30, '30 s'], [60, '60 s'], [0, 'Whole audio']].filter(([v]) => !v || v < buf.duration), 'part'), titleIn, subIn, h('div', {class: 'phstrip chips'}, coverBtn),
+    h('button', {class: 'btn p', onclick: async () => { alive = false; cancelAnimationFrame(raf); close(); await avRender(buf, o, seg()); }}, 'Make video')), () => { alive = false; cancelAnimationFrame(raf); });
+  raf = requestAnimationFrame(anim); }
+async function avRender(buf, o, {t0, len}) { const [, , W, H] = AVSZ[o.sz], c = mkCv(W, H), x = c.getContext('2d');
+  busy('Getting the bars ready…', 0); await new Promise(r => setTimeout(r, 30)); const B = avBands(buf, t0, len, 30); await (document.fonts && document.fonts.ready);
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), dest = ac.createMediaStreamDestination(), src = ac.createBufferSource(); src.buffer = buf; src.connect(dest);
+  const vs = c.captureStream(30), mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]), mime ? {mimeType: mime, videoBitsPerSecond: 8e6} : {}), chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
+  avDraw(x, W, H, o, B[0], 0, len); if (ac.state === 'suspended') await ac.resume().catch(() => {}); rec.start(1000); const at = ac.currentTime + .05; src.start(at, t0, len);
+  await new Promise(res => { const tick = () => { const t = Math.max(0, ac.currentTime - at); if (t >= len) return res(); const f = Math.min(B.length - 1, Math.floor(t * 30)); avDraw(x, W, H, o, B[f], t, len); busy(`Making your video… ${Math.round(t / len * 100)}%`, t / len); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  avDraw(x, W, H, o, B[B.length - 1], len, len); await new Promise(r => setTimeout(r, 150)); rec.stop(); await done; ac.close && ac.close(); busy(false);
+  const type = (rec.mimeType || mime || 'video/webm').split(';')[0]; return vidDeliver(new Blob(chunks, {type}), `${o.title || 'Audio'} video.${/mp4/.test(type) ? 'mp4' : 'webm'}`); }
+
+/* ===== Sheets clean-up (Google Sheets "Data cleanup"): remove duplicate rows, split text to columns, trim spaces ===== */
+function shClean(sh, kind, sel, delim) { const ks = Object.keys(sh.cells).map(k => k.split(',').map(Number)); if (!ks.length) return 0;
+  const R = Math.max(...ks.map(k => k[0])), C = Math.max(...ks.map(k => k[1])), one = sel.r === sel.r2 && sel.c === sel.c2, get = (r, c) => sh.cells[r + ',' + c];
+  const r0 = one ? 0 : Math.min(sel.r, sel.r2), r1 = one ? R : Math.max(sel.r, sel.r2), c0 = one ? 0 : Math.min(sel.c, sel.c2), c1 = one ? C : Math.max(sel.c, sel.c2), num = s => /^-?\d+(\.\d+)?$/.test(s) ? +s : s;
+  if (kind === 'trim') { let n = 0; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const o = get(r, c); if (o && typeof o.v === 'string' && o.v[0] !== '=') { const t = o.v.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').trim(); if (t !== o.v) { o.v = num(t); n++; } } } return n; }
+  if (kind === 'dedupe') { const top = r0 === 0 ? 1 : r0, seen = new Set(), keep = []; let drop = 0; // row 1 (the headings) always stays
+    for (let r = top; r <= r1; r++) { const key = []; for (let c = c0; c <= c1; c++) { const o = get(r, c); key.push(String(o && o.v != null ? o.v : '').trim().toLowerCase()); } const k = key.join('\u0001'); if (!k.replace(/\u0001/g, '')) { keep.push(r); continue; } if (seen.has(k)) drop++; else { seen.add(k); keep.push(r); } }
+    if (!drop) return 0; const order = keep.concat(Array.from({length: Math.max(0, R - r1)}, (_, i) => r1 + 1 + i)), rows = {};
+    for (const [k, o] of Object.entries(sh.cells)) { const [r, c] = k.split(',').map(Number); if (r >= top) { (rows[r] = rows[r] || {})[c] = o; delete sh.cells[k]; } }
+    order.forEach((r, i) => { for (const [c, o] of Object.entries(rows[r] || {})) sh.cells[(top + i) + ',' + c] = o; }); return drop; }
+  if (kind === 'split') { let n = 0; const col = Math.min(sel.c, sel.c2);
+    for (let r = r0; r <= r1; r++) { const o = get(r, col); if (!o || typeof o.v !== 'string' || o.v[0] === '=' || !o.v.includes(delim)) continue; const parts = o.v.split(delim).map(s => delim === ' ' ? s : s.trim()).filter((s, i, a) => delim !== ' ' || s !== ''); if (parts.length < 2) continue;
+      parts.forEach((p, i) => { const k = r + ',' + (col + i), cur = sh.cells[k] || {}; sh.cells[k] = Object.assign(cur, {v: num(p)}); }); n++; } return n; }
+  return 0; }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -7069,7 +7296,7 @@ async function dSave() {
 async function designHome() {
   show('dstart'); const body = $('#dsBody'); body.innerHTML = ''; body.scrollTop = 0;
   const sizes = h('div', {class: 'phstrip dsizes'}, Object.entries(DSIZES).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }));
-  body.append(h('h3', {class: 'dsh'}, 'Start blank'), sizes);
+  body.append(h('h3', {class: 'dsh'}, 'Start blank'), sizes, h('div', {class: 'phstrip chips', style: 'margin-top:10px'}, dChip('Mind map & diagrams', () => diagStart(), {icon: 'apps'})));
   const list = (await DB.get('designs').catch(() => null)) || [];
   if (list.length) body.append(h('h3', {class: 'dsh'}, 'Your designs'), h('div', {class: 'phstrip dmine'}, list.map(m => h('div', {class: 'dtpl'},
     h('button', {class: 'dthumb', onclick: async () => { const j = await DB.get('design:' + m.id); if (j) dOpen(JSON.parse(j)); else toast('That design could not be opened'); }}, h('img', {src: m.thumb, alt: ''})),
@@ -8170,6 +8397,9 @@ function renderTools() {
       ['Sheets', 'table', 'Spreadsheets with formulas — Excel files', () => sheetsOpen(), 'sheets excel spreadsheet google sheets budget formula table'],
       ['Presentation', 'slides', 'Slides with animations and transitions', () => presNew(), 'slides slideshow powerpoint deck present'],
       ['Video Editor', 'play', 'Trim, split, text, music, transitions, AI captions', () => veOpen(), 'video capcut edit reels tiktok subtitles captions'],
+      ['Mind Map & Diagrams', 'apps', 'Mind maps, org charts, flowcharts, timelines — from a typed outline', () => diagStart(), 'mind map mindmap org chart organization chart flowchart flow chart timeline diagram whiteboard brainstorm'],
+      ['Teleprompter', 'camera', 'Read your script while you record yourself', () => tpOpen(), 'teleprompter script record vlog selfie video talking reel'],
+      ['Audio to Video', 'music', 'Moving bars or waves for songs and podcasts', () => avOpen(), 'audiogram visualizer visualiser podcast music video spectrum waveform song lyric video'],
       ['Audio Editor', 'music', 'Record, cut, clean noise, AI voice, karaoke, MP3', () => auOpen(), 'audio audacity audition podcast voice record mp3 noise karaoke vocal remover'],
       ['AI Voice', 'magic', 'Type text, get a natural voice (English)', () => { auOpen(); setTimeout(auTTS, 300); }, 'text to speech tts narrator voiceover read aloud'],
       ['Edit Photo', 'photo', 'Light, colour, looks and crop', TM('Edit Photo', [['Choose a photo', 'gallery', () => photoOpen()], ['Take a photo', 'camera', () => photoOpen(true)]]), 'photo from camera'],
