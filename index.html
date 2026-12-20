@@ -1046,6 +1046,12 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .scvit small{display:block;font-size:10.5px;opacity:.6;margin-top:1px}
 .tplpick .dtsearch{margin-bottom:8px}.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:6px 0 12px}
 .tplcard{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;font:600 13px/1.25 Onest,sans-serif;color:var(--ink,#1D1F24)}.tplcard canvas{width:100%;aspect-ratio:16/9;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.12);background:#eee}
+.cxstage{position:absolute;inset:0;overflow:hidden}.cxstage .cxvid{transition:transform .12s}
+.cxmask{position:absolute;inset:0;pointer-events:none;display:none}.cxmask.on{display:block}.cxmask.on::before{content:'';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:var(--ar);max-height:100%;margin:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);outline:1px solid rgba(255,255,255,.5)}
+.cxzoom,.cxlooks{display:flex;justify-content:center;gap:8px}.cxzoom button{min-width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 12px/1 Onest,sans-serif}.cxzoom button.on{background:rgba(0,0,0,.7);color:#E4C377;min-width:46px;height:46px;font-size:13px}
+.cxlooks{overflow-x:auto;justify-content:flex-start;padding:0 2px;scrollbar-width:none}.cxlooks::-webkit-scrollbar{display:none}.cxlooks button{flex:none;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;border-radius:99px;padding:6px 12px;font:600 12px/1 Onest,sans-serif}.cxlooks button.on{background:#fff;color:#111}
+.tptop .ib.on{color:#E4C377;background:rgba(0,0,0,.6)}
+.plpend .plp{position:relative;opacity:.8}.plp .plpb{position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}.plp .plpb svg{width:14px;height:14px}.plpv{width:100%;height:100%;display:grid;place-items:center;background:#222;color:#fff}.plpv svg{width:28px}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1717,6 +1723,7 @@ const ICON = {
   back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
   flash:'M7 2v11h3v9l7-12h-4l4-8z',
+  pin:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
   flashoff:'M3.27 3 2 4.27l5 5V13h3v9l3.58-6.14L17.73 20 19 18.73 3.27 3zM17 10h-4l4-8H7v2.18l8.46 8.46L17 10z',
   grid:'M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z',
   gallery:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
@@ -1866,13 +1873,13 @@ async function sendOrQueue(action, payload) {
   try { return await api(action, payload); }
   catch (e) { if (isNetErr(e)) { await DB.qAdd({action, payload, at: Date.now()}); return {ok:true, queued:true}; } throw e; }
 }
-let flushing = false;
+let flushing = false; const UPP = {name: '', f: 0};
 async function flushQueue() {
   if (flushing || !AUTH || !navigator.onLine) return;
   flushing = true;
   try {
     const items = await DB.qAll(); let sent = 0;
-    for (const it of items) { try { if (it.action === '__blob') await uploadBlob(it.payload); else await api(it.action, it.payload); await DB.qDel(it.id); sent++; } catch (e) { if (!isNetErr(e) && it.action === '__blob' && /not right|too large|empty/i.test(e.message)) { await DB.qDel(it.id); continue; } break; } }
+    for (const it of items) { try { if (it.action === '__blob') { const P = it.payload; if (P.blob && P.blob.size > 5e6) P.onProgress = f => { UPP.name = P.name; UPP.f = f; toast(`Uploading ${P.name} to ${P.category}… ${Math.round(f * 100)}%`, 3000); }; await uploadBlob(P); UPP.f = 0; } else await api(it.action, it.payload); await DB.qDel(it.id); sent++; } catch (e) { if (!isNetErr(e) && it.action === '__blob' && /not right|too large|empty/i.test(e.message)) { await DB.qDel(it.id); continue; } break; } }
     if (sent) { toast(`${sent} pending upload${sent > 1 ? 's' : ''} saved to Drive`); if ($('#main').classList.contains('on')) { if (TAB === 'photos') plLoad(true); else loadHome(); } }
   } finally { flushing = false; }
 }
@@ -5348,7 +5355,7 @@ function auPanel() { const P = AU.panel; if (!P) return; P.innerHTML = ''; AU.em
 const PL = {items: [], filt: 'all', cols: +(localStorage.getItem('pl_cols') || 0), sel: new Set(), selMode: false, album: null, q: ''};
 const plIsMedia = f => /^(image|video)\//.test(f.mime || '');
 const plFav = f => (f.tags || []).includes('Favourite');
-async function plLoad(force) { const box = $('#plGrid'); if (!box) return;
+async function plLoad(force) { const box = $('#plGrid'); if (!box) return; await plPendLoad();
   if (!PL.items.length || force) { if (!PL.items.length) box.replaceChildren(h('div', {class: 'plskel'}, ...Array.from({length: 18}, () => h('i')))); try { let got = null; try { let cont = null, acc = [], first = true; do { const r = await api('media', {cont, page: first ? 240 : 600}); acc = acc.concat(r.files || []); cont = r.next; if (first || !cont) { PL.items = acc.slice().sort((a, b) => (b.date || 0) - (a.date || 0)); plRender(); } first = false; } while (cont && acc.length < 20000); got = acc; } catch (e) { if (!/Unknown action/i.test(e.message || '')) throw e; }
       if (!got) { const r = await api('list', {limit: 3000}); got = (r.files || []).filter(plIsMedia); } PL.items = got.sort((a, b) => (b.date || 0) - (a.date || 0)); try { DB.set('pl_items', PL.items); } catch (e) {} } catch (e) { if (!PL.items.length) { const c = await DB.get('pl_items').catch(() => null); if (c) PL.items = c; } if (!PL.items.length) { box.replaceChildren(h('div', {class: 'tnone'}, 'Could not load your photos — check your connection, then pull down to refresh.')); return; } } }
   plRender(); }
@@ -5357,12 +5364,17 @@ function plVisible() { let L = PL.items; L = PL.filt === 'archive' ? L.filter(pl
   if (PL.q) { const q = PL.q.toLowerCase(); L = L.filter(f => (f.name + ' ' + f.category + ' ' + (f.tags || []).join(' ') + ' ' + new Date(f.date).toLocaleDateString(undefined, {month: 'long', year: 'numeric', weekday: 'long'})).toLowerCase().includes(q)); } return L; }
 function plDayLabel(t) { const d = new Date(t), now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); if (t >= d0) return 'Today'; if (t >= d0 - 864e5) return 'Yesterday'; if (t >= d0 - 6 * 864e5) return d.toLocaleDateString(undefined, {weekday: 'long'}); return d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric'}); }
 function plCols() { const w = ($('#plGrid') || document.body).clientWidth || 390; return PL.cols || (w > 1200 ? 8 : w > 900 ? 6 : w > 600 ? 5 : 4); }
+function plPendRow() { // camera shots still on this phone (no internet yet, or uploading now)
+  return h('div', {class: 'plpend'}, h('div', {class: 'plday'}, h('b', {}, `Uploading to Drive · ${PL.pend.length}`), h('small', {}, navigator.onLine ? ' — they appear below when done' : ' — waiting for internet')),
+    h('div', {class: 'plg'}, PL.pend.map(p => h('button', {class: 'plt plp', onclick: () => camxAfter(p.blob, p.name)}, /^image/.test(p.blob.type) ? h('img', {src: p.url, alt: ''}) : h('div', {class: 'plpv', html: ic('play')}), h('span', {class: 'plpb', html: ic('cloud')}))))); }
+async function plPendLoad() { const L = (await DB.qAll().catch(() => [])).filter(it => it.action === '__blob' && it.payload && it.payload.blob && it.payload.category === 'Gallery');
+  (PL.pend || []).forEach(p => URL.revokeObjectURL(p.url)); PL.pend = L.map(it => ({name: it.payload.name, blob: it.payload.blob, url: URL.createObjectURL(it.payload.blob)})); }
 function plRender() { const box = $('#plGrid'); if (!box) return; const L = plVisible(), cols = plCols(); box.style.setProperty('--plc', cols);
-  $('#plCount') && ($('#plCount').textContent = PL.items.length ? `${L.length} ${PL.filt === 'videos' ? 'videos' : PL.filt === 'photos' ? 'photos' : 'items'}${PL.album ? ' in ' + PL.album : ''}` : '');
+  $('#plCount') && ($('#plCount').textContent = PL.items.length ? `${L.length} ${(PL.filt === 'videos' ? 'video' : PL.filt === 'photos' ? 'photo' : 'item') + (L.length === 1 ? '' : 's')}${PL.album ? ' in ' + PL.album : ''}` : '');
   if (PL.filt === 'albums' && !PL.album) return plAlbums(box);
   if (!L.length) { box.replaceChildren(h('div', {class: 'plempty'}, h('i', {html: ic('photo')}), h('b', {}, PL.items.length ? 'Nothing here' : 'Your photos and videos live here'), h('span', {}, PL.items.length ? 'Try another filter.' : 'Back up photos from this phone, or save anything you make in Scaviar — it all lands in your Google Drive.'), h('button', {class: 'btn p', onclick: plUpload}, 'Back up photos & videos'))); return; }
   if (PL.ai && PL.ai.q === PL.q && PL.q) { const g = h('div', {class: 'plg'}); L.forEach(f => g.append(plTile(f, L))); box.replaceChildren(h('div', {class: 'plday'}, h('b', {}, `Best matches for “${PL.q}”`)), g); plObserve(); return; }
-  const frag = []; let cur = null, grid = null; const mem = plMemories();
+  const frag = []; let cur = null, grid = null; const mem = plMemories(); if (PL.pend && PL.pend.length && !PL.album && !PL.q) frag.push(plPendRow());
   if (mem && !PL.album && PL.filt === 'all' && !PL.q) frag.push(mem);
   L.forEach((f, i) => { const lab = plDayLabel(f.date); if (lab !== cur) { cur = lab; const dayItems = L.filter(x => plDayLabel(x.date) === lab); frag.push(h('div', {class: 'plday'}, h('b', {}, lab), PL.selMode ? h('button', {class: 'plsday', onclick: () => { const all = dayItems.every(x => PL.sel.has(x.id)); dayItems.forEach(x => all ? PL.sel.delete(x.id) : PL.sel.add(x.id)); plRender(); plSelBar(); }}, dayItems.every(x => PL.sel.has(x.id)) ? 'Unselect' : 'Select all') : null)); grid = h('div', {class: 'plg'}); frag.push(grid); }
     grid.append(plTile(f, L)); });
@@ -6780,29 +6792,69 @@ async function keepAndUpload(blob, name, category, o = {}) { // saved on the pho
   let queued = false; try { await DB.qAdd(item); queued = true; } catch (e) {}
   if (!queued) { try { await uploadBlob(item.payload); return {ok: true, uploaded: true}; } catch (e) { throw e; } }
   if (navigator.onLine) flushQueue(); return {ok: true, queued: !navigator.onLine}; }
+const CXLOOK = [['natural', 'Natural', ''], ['vivid', 'Vivid', 'saturate(1.35) contrast(1.06)'], ['warm', 'Warm', 'sepia(.22) saturate(1.2) contrast(1.03)'], ['cool', 'Cool', 'saturate(1.05) hue-rotate(-8deg) brightness(1.03)'], ['mono', 'Mono', 'grayscale(1) contrast(1.12)'], ['film', 'Film', 'sepia(.35) contrast(.92) brightness(1.06) saturate(.85)']];
+function cxLookPixels(c, look) { // the look baked into the photo with plain pixel math (works on every phone, even where canvas filters don't)
+  if (!look || look === 'natural') return c; const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  const M = {vivid: [1.32, -.2, -.12, -.12, 1.32, -.2, -.2, -.12, 1.32], warm: [1.12, .06, 0, .03, 1.02, 0, -.04, -.02, .9], cool: [.92, 0, .04, 0, 1.0, .04, .02, .04, 1.12], mono: [.36, .6, .12, .36, .6, .12, .36, .6, .12], film: [.95, .12, .05, .07, .9, .07, .05, .08, .78]}[look], k = look === 'mono' ? 1.12 : look === 'vivid' ? 1.06 : look === 'film' ? .92 : 1, off = look === 'film' ? 14 : 0;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; let R = M[0] * r + M[1] * g + M[2] * b, G = M[3] * r + M[4] * g + M[5] * b, B = M[6] * r + M[7] * g + M[8] * b; R = (R - 128) * k + 128 + off; G = (G - 128) * k + 128 + off; B = (B - 128) * k + 128 + off; d[i] = R; d[i + 1] = G; d[i + 2] = B; }
+  x.putImageData(im, 0, 0); return c; }
+function exifJpeg(jpegBytes, o = {}) { // adds the date (and GPS, if allowed) inside the photo, like a phone camera does — so Drive and the Gallery map know when and where
+  const enc = new TextEncoder(), ents = (n, list) => list, ascii = s => { const a = enc.encode(s + '\0'); return a; };
+  const dt = (o.date || new Date()), p = n => String(n).padStart(2, '0'), ds = `${dt.getFullYear()}:${p(dt.getMonth() + 1)}:${p(dt.getDate())} ${p(dt.getHours())}:${p(dt.getMinutes())}:${p(dt.getSeconds())}`;
+  // build a little-endian TIFF: IFD0 (Make, Software, DateTime, ExifIFD ptr, GPS ptr) → Exif IFD (DateTimeOriginal) → GPS IFD
+  const ifd0 = [[0x010F, 2, ascii('Scaviar')], [0x0131, 2, ascii('Scaviar Camera')], [0x0132, 2, ascii(ds)], [0x8769, 4, null]], exif = [[0x9003, 2, ascii(ds)], [0x9004, 2, ascii(ds)]];
+  const gps = o.gps ? (() => { const dms = v => { v = Math.abs(v); const d = Math.floor(v), mF = (v - d) * 60, m = Math.floor(mF), s = Math.round((mF - m) * 60 * 1000); return [[d, 1], [m, 1], [s, 1000]]; };
+    return [[0x0000, 1, new Uint8Array([2, 3, 0, 0])], [0x0001, 2, ascii(o.gps.lat >= 0 ? 'N' : 'S')], [0x0002, 5, dms(o.gps.lat)], [0x0003, 2, ascii(o.gps.lng >= 0 ? 'E' : 'W')], [0x0004, 5, dms(o.gps.lng)]]; })() : null;
+  if (gps) ifd0.push([0x8825, 4, null]);
+  const size = list => 2 + list.length * 12 + 4 + list.reduce((a, [, t, v]) => { const n = t === 5 ? v.length * 8 : v ? v.length : 0; return a + (n > 4 ? n + (n & 1) : 0); }, 0);
+  const s0 = size(ifd0), s1 = size(exif), s2 = gps ? size(gps) : 0, tot = 8 + s0 + s1 + s2, buf = new Uint8Array(tot), dv = new DataView(buf.buffer);
+  buf.set([0x49, 0x49, 0x2A, 0x00]); dv.setUint32(4, 8, true);
+  const write = (list, at, ptrs) => { let dataAt = at + 2 + list.length * 12 + 4; dv.setUint16(at, list.length, true); list.forEach(([tag, type, v], i) => { const e = at + 2 + i * 12; dv.setUint16(e, tag, true); dv.setUint16(e + 2, type, true);
+      if (type === 4) { dv.setUint32(e + 4, 1, true); dv.setUint32(e + 8, ptrs[tag], true); return; }
+      if (type === 5) { dv.setUint32(e + 4, v.length, true); dv.setUint32(e + 8, dataAt, true); v.forEach(([a, b], k) => { dv.setUint32(dataAt + k * 8, a, true); dv.setUint32(dataAt + k * 8 + 4, b, true); }); dataAt += v.length * 8; return; }
+      dv.setUint32(e + 4, v.length, true); if (v.length <= 4) buf.set(v, e + 8); else { dv.setUint32(e + 8, dataAt, true); buf.set(v, dataAt); dataAt += v.length + (v.length & 1); } }); dv.setUint32(at + 2 + list.length * 12, 0, true); };
+  const a0 = 8, a1 = a0 + s0, a2 = a1 + s1; write(ifd0, a0, {0x8769: a1, 0x8825: a2}); write(exif, a1, {}); if (gps) write(gps, a2, {});
+  const app1Len = 2 + 6 + tot, head = new Uint8Array(4 + 6); head.set([0xFF, 0xE1, app1Len >> 8, app1Len & 255]); head.set(enc.encode('Exif\0\0'), 4);
+  const src = jpegBytes, out = new Uint8Array(2 + head.length + tot + src.length - 2); out.set([0xFF, 0xD8]); out.set(head, 2); out.set(buf, 2 + head.length); out.set(src.subarray(2), 2 + head.length + tot); return out; }
 async function camxOpen(mode) { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('This browser can\'t open the camera');
-  if ($('.cxov')) return; CX.mode = mode || CX.mode || 'photo'; let raf = 0, gone = false, lastBlob = null, lastName = '', t0 = 0;
+  if ($('.cxov')) return; CX.mode = mode || CX.mode || 'photo'; CX.zoom = 1; CX.look = CX.look || 'natural'; CX.ratio = CX.ratio || '4:3'; CX.loc = !!ST.camLoc; let raf = 0, gone = false, lastBlob = null, lastName = '', t0 = 0, hwZoom = null, pinch = null, gpsNow = null;
   const vid = h('video', {class: 'cxvid', playsinline: true, autoplay: true}); vid.muted = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
-  const flashEl = h('div', {class: 'cxflash'}), cd = h('div', {class: 'tpcd'}), clock = h('span', {class: 'tpclock'}), note = h('div', {class: 'cxnote'}), gridEl = h('div', {class: 'cxgrid'}), thumb = h('button', {class: 'cxthumb', 'aria-label': 'Last photo', onclick: () => lastBlob && camxAfter(lastBlob, lastName)});
-  const shutter = h('button', {class: 'cxshut', 'aria-label': 'Take photo', onclick: () => shoot()});
+  const stage = h('div', {class: 'cxstage'}, vid), mask = h('div', {class: 'cxmask'}), flashEl = h('div', {class: 'cxflash'}), cd = h('div', {class: 'tpcd'}), clock = h('span', {class: 'tpclock'}), note = h('div', {class: 'cxnote'}), gridEl = h('div', {class: 'cxgrid'}), thumb = h('button', {class: 'cxthumb', 'aria-label': 'Last photo', onclick: () => lastBlob && camxAfter(lastBlob, lastName)});
+  const shutter = h('button', {class: 'cxshut', 'aria-label': 'Take photo', onclick: () => shoot()}), zoomBar = h('div', {class: 'cxzoom'}), lookBar = h('div', {class: 'cxlooks'});
   const say = (t, ms = 1800) => { note.textContent = t; note.classList.add('on'); clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), ms); };
-  const torchBtn = h('button', {class: 'ib', 'aria-label': 'Flash', html: ic('flashoff'), onclick: async () => { const tr = CX.stream && CX.stream.getVideoTracks()[0], cap = tr && tr.getCapabilities ? tr.getCapabilities() : {}; if (!cap.torch) return say('This camera has no flash light'); CX.torch = !CX.torch; try { await tr.applyConstraints({advanced: [{torch: CX.torch}]}); } catch (e) { CX.torch = false; } torchBtn.innerHTML = ic(CX.torch ? 'flash' : 'flashoff'); }});
-  const timerBtn = h('button', {class: 'tpbtn sm', onclick: () => { CX.timer = CX.timer === 0 ? 3 : CX.timer === 3 ? 10 : 0; timerBtn.textContent = CX.timer ? CX.timer + 's' : 'Timer'; }}, 'Timer');
+  const track = () => CX.stream && CX.stream.getVideoTracks()[0], caps = () => { const t = track(); try { return t && t.getCapabilities ? t.getCapabilities() : {}; } catch (e) { return {}; } };
+  const torchBtn = h('button', {class: 'ib', 'aria-label': 'Flash', html: ic('flashoff'), onclick: async () => { const tr = track(); if (!caps().torch) return say('This camera has no flash light'); CX.torch = !CX.torch; try { await tr.applyConstraints({advanced: [{torch: CX.torch}]}); } catch (e) { CX.torch = false; } torchBtn.innerHTML = ic(CX.torch ? 'flash' : 'flashoff'); }});
+  const timerBtn = h('button', {class: 'tpbtn sm', onclick: () => { CX.timer = CX.timer === 0 ? 3 : CX.timer === 3 ? 10 : 0; timerBtn.textContent = CX.timer ? CX.timer + 's' : 'Timer'; }}, CX.timer ? CX.timer + 's' : 'Timer');
+  const ratioBtn = h('button', {class: 'tpbtn sm', onclick: () => { CX.ratio = CX.ratio === '4:3' ? '1:1' : CX.ratio === '1:1' ? '16:9' : '4:3'; ratioBtn.textContent = CX.ratio; drawMask(); }}, CX.ratio);
+  const locBtn = h('button', {class: 'ib', 'aria-label': 'Save location in photos', html: ic('pin'), onclick: () => { CX.loc = !CX.loc; ST.camLoc = CX.loc; saveST(); locBtn.classList.toggle('on', CX.loc); if (CX.loc) getGps(true); say(CX.loc ? 'Location on — photos show on your Gallery map' : 'Location off'); }}); locBtn.classList.toggle('on', CX.loc);
+  const getGps = loud => { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(p => { gpsNow = {lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now()}; }, () => { if (loud) say('Allow location to save where photos were taken', 3000); }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}); };
   const modeBar = h('div', {class: 'cxmodes'}); const drawModes = () => modeBar.replaceChildren(...[['scan', 'Scan'], ['photo', 'Photo'], ['video', 'Video']].map(([m, l]) => h('button', {class: m === CX.mode ? 'on' : '', onclick: () => setM(m)}, l)));
-  const cam = async () => { if (CX.stream) CX.stream.getTracks().forEach(t => t.stop()); CX.torch = false; torchBtn.innerHTML = ic('flashoff');
+  const drawLooks = () => lookBar.replaceChildren(...CXLOOK.map(([k, l]) => h('button', {class: k === CX.look ? 'on' : '', onclick: () => { CX.look = k; vid.style.filter = CXLOOK.find(q => q[0] === k)[2]; drawLooks(); }}, l)));
+  const drawMask = () => { const [a, b] = CX.ratio.split(':').map(Number); mask.style.setProperty('--ar', CX.mode === 'video' ? '9/16' : `${b}/${a}`); mask.classList.toggle('on', CX.mode === 'photo' && CX.ratio !== '4:3'); ratioBtn.style.display = CX.mode === 'photo' ? '' : 'none'; lookBar.style.display = CX.mode === 'photo' ? '' : 'none'; };
+  const zoomLevels = () => { const c = caps(); hwZoom = c.zoom && c.zoom.max > 1 ? c.zoom : null; const lo = hwZoom ? hwZoom.min : 1, hi = hwZoom ? Math.min(hwZoom.max, 10) : CX.mode === 'video' ? 1 : 4; return [.5, 1, 2, 3, 5].filter(z => z >= lo - .01 && z <= hi + .01); };
+  const drawZoom = () => { const L = zoomLevels(); zoomBar.replaceChildren(...L.map(z => h('button', {class: Math.abs(z - CX.zoom) < .05 ? 'on' : '', onclick: () => setZoom(z)}, (Math.abs(z - CX.zoom) < .05 ? (CX.zoom % 1 ? CX.zoom.toFixed(1) : CX.zoom) + '×' : (z < 1 ? '.5' : String(z)))))); zoomBar.style.display = L.length > 1 ? '' : 'none'; };
+  const setZoom = async z => { const L = zoomLevels(), lo = L[0] || 1, hi = L[L.length - 1] || 1; CX.zoom = Math.max(lo, Math.min(hi, z)); if (hwZoom) { try { await track().applyConstraints({advanced: [{zoom: CX.zoom}]}); vid.style.transform = CX.face === 'user' ? 'scaleX(-1)' : ''; } catch (e) {} } else vid.style.transform = `${CX.face === 'user' ? 'scaleX(-1) ' : ''}scale(${CX.zoom})`; drawZoom(); };
+  stage.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = {d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), z: CX.zoom}; }, {passive: true});
+  stage.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); setZoom(pinch.z * d / pinch.d); } }, {passive: true});
+  stage.addEventListener('touchend', () => { pinch = null; }, {passive: true});
+  const cam = async () => { if (CX.stream) CX.stream.getTracks().forEach(t => t.stop()); CX.torch = false; torchBtn.innerHTML = ic('flashoff'); CX.zoom = 1;
     const v = CX.mode === 'video' ? {facingMode: CX.face, width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}} : {facingMode: CX.face, width: {ideal: 4032}, height: {ideal: 3024}};
     try { CX.stream = await navigator.mediaDevices.getUserMedia({video: v, audio: CX.mode === 'video'}); } catch (e) { try { CX.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: CX.face}, audio: CX.mode === 'video'}); } catch (e2) { CX.stream = null; say('Allow the camera' + (CX.mode === 'video' ? ' and microphone' : '') + ' to use Scaviar Camera', 4000); return; } }
-    if (gone) { CX.stream.getTracks().forEach(t => t.stop()); return; } vid.srcObject = CX.stream; vid.classList.toggle('mir', CX.face === 'user'); await vid.play().catch(() => {}); };
-  const setM = m => { if (CX.rec && CX.rec.state === 'recording') return say('Stop recording first'); if (m === 'scan') { close(); return startScan('doc'); } CX.mode = m; drawModes(); ov.classList.toggle('vmode', m === 'video'); shutter.setAttribute('aria-label', m === 'video' ? 'Start recording' : 'Take photo'); cam(); };
+    if (gone) { CX.stream.getTracks().forEach(t => t.stop()); return; } vid.srcObject = CX.stream; vid.classList.toggle('mir', CX.face === 'user'); vid.style.transform = ''; await vid.play().catch(() => {}); drawZoom(); };
+  const setM = m => { if (CX.rec && CX.rec.state === 'recording') return say('Stop recording first'); if (m === 'scan') { close(); return startScan('doc'); } CX.mode = m; drawModes(); drawMask(); ov.classList.toggle('vmode', m === 'video'); shutter.setAttribute('aria-label', m === 'video' ? 'Start recording' : 'Take photo'); vid.style.filter = m === 'photo' ? CXLOOK.find(q => q[0] === CX.look)[2] : ''; cam(); };
   const countdown = async () => { for (let n = CX.timer; n > 0; n--) { cd.textContent = n; cd.classList.add('on'); await new Promise(r => setTimeout(r, 1000)); if (gone) return false; } cd.classList.remove('on'); return true; };
   const save = async (blob, name) => { lastBlob = blob; lastName = name; CX.shots++; thumb.replaceChildren(/^image/.test(blob.type) ? h('img', {src: URL.createObjectURL(blob), alt: ''}) : h('i', {html: ic('play')}));
     scvPut(blob, {name: name.replace(/\.[a-z0-9]+$/i, ''), from: 'Camera', kind: /^video/.test(blob.type) ? 'video' : 'image'}).catch(() => {});
     try { const r = await keepAndUpload(blob, name, 'Gallery'); say(r.queued ? 'Kept on your phone — goes to your Gallery when you\'re online' : 'Saving to your Gallery in Drive…'); } catch (e) { say('Could not keep it: ' + e.message, 3500); } };
-  const photo = async () => { if (!CX.stream || CX.busy) return; CX.busy = true; try { if (CX.timer && !await countdown()) return; flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); buzz && buzz(15);
-      let blob = null; const tr = CX.stream.getVideoTracks()[0];
-      if (window.ImageCapture && CX.face !== 'user') { try { blob = await new ImageCapture(tr).takePhoto(); } catch (e) { blob = null; } }
-      if (!blob) { const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; const x = c.getContext('2d'); if (CX.face === 'user') { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(vid, 0, 0); blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); }
-      await save(blob, `IMG_${camStamp()}.jpg`); } finally { CX.busy = false; } };
+  const photo = async () => { if (!CX.stream || CX.busy) return; CX.busy = true; try { if (CX.timer && !await countdown()) return; flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); buzz(15);
+      let src = null; const tr = track();
+      if (window.ImageCapture && CX.face !== 'user') { try { const b = await new ImageCapture(tr).takePhoto(); src = await blobToCanvas(b, 8000); } catch (e) { src = null; } }
+      if (!src) { src = document.createElement('canvas'); src.width = vid.videoWidth; src.height = vid.videoHeight; src.getContext('2d').drawImage(vid, 0, 0); }
+      const z = hwZoom ? 1 : CX.zoom, [ra, rb] = CX.ratio.split(':').map(Number), want = src.width >= src.height ? ra / rb : rb / ra; let cw = src.width / z, ch = src.height / z; if (cw / ch > want) cw = ch * want; else ch = cw / want;
+      const out = document.createElement('canvas'); out.width = Math.round(cw); out.height = Math.round(ch); const x = out.getContext('2d'); if (CX.face === 'user') { x.translate(out.width, 0); x.scale(-1, 1); }
+      x.drawImage(src, (src.width - cw) / 2, (src.height - ch) / 2, cw, ch, 0, 0, out.width, out.height); cxLookPixels(out, CX.look);
+      let blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .93)); try { const g = CX.loc && gpsNow && Date.now() - gpsNow.at < 5 * 60000 ? gpsNow : null; blob = new Blob([exifJpeg(new Uint8Array(await blob.arrayBuffer()), {gps: g})], {type: 'image/jpeg'}); } catch (e) {}
+      await save(blob, `IMG_${camStamp()}.jpg`); if (CX.loc) getGps(); } finally { CX.busy = false; } };
   const video = async () => { if (!CX.stream) return; if (CX.rec && CX.rec.state === 'recording') { CX.rec.stop(); return; } if (CX.timer && !await countdown()) return;
     const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
     try { CX.rec = new MediaRecorder(CX.stream, mime ? {mimeType: mime, videoBitsPerSecond: 10e6} : {}); } catch (e) { return say('This phone can\'t record video here'); }
@@ -6811,12 +6863,12 @@ async function camxOpen(mode) { if (!navigator.mediaDevices || !navigator.mediaD
     CX.rec.start(1000); t0 = Date.now(); ov.classList.add('rec'); shutter.setAttribute('aria-label', 'Stop recording'); };
   const shoot = () => CX.mode === 'video' ? video() : photo();
   const tick = () => { if (gone) return; if (CX.rec && CX.rec.state === 'recording') { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); } raf = requestAnimationFrame(tick); };
-  const close = () => { if (CX.rec && CX.rec.state === 'recording') { CX.rec.onstop && CX.rec.stop(); } gone = true; cancelAnimationFrame(raf); setTimeout(() => { if (CX.stream) CX.stream.getTracks().forEach(t => t.stop()); CX.stream = null; }, CX.rec && CX.rec.state === 'recording' ? 1200 : 0); ov.remove(); if (CX.shots) { CX.shots = 0; if (TAB === 'photos' || TAB === 'home') setTimeout(() => (TAB === 'photos' ? plLoad(true) : loadHome()), 2500); } };
-  const ov = h('div', {class: 'cxov' + (CX.mode === 'video' ? ' vmode' : '')}, vid, gridEl, flashEl, cd, note,
-    h('div', {class: 'tptop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), onclick: close}), clock, h('div', {style: 'display:flex;gap:6px;align-items:center'}, timerBtn, h('button', {class: 'ib', 'aria-label': 'Grid', html: ic('grid'), onclick: () => { CX.grid = !CX.grid; gridEl.classList.toggle('on', CX.grid); }}), torchBtn)),
-    h('div', {class: 'cxbar'}, modeBar, h('div', {class: 'cxrow'}, thumb, shutter, h('button', {class: 'cxflip', 'aria-label': 'Switch camera', html: ic('swap'), onclick: () => { if (CX.rec && CX.rec.state === 'recording') return say('Stop recording first'); CX.face = CX.face === 'user' ? 'environment' : 'user'; cam(); }})),
+  const close = () => { const recOn = CX.rec && CX.rec.state === 'recording'; if (recOn) CX.rec.stop(); gone = true; cancelAnimationFrame(raf); setTimeout(() => { if (CX.stream) CX.stream.getTracks().forEach(t => t.stop()); CX.stream = null; }, recOn ? 1200 : 0); ov.remove(); if (CX.shots) { CX.shots = 0; setTimeout(() => (TAB === 'photos' ? plLoad(true) : TAB === 'home' ? loadHome() : 0), 2500); } };
+  const ov = h('div', {class: 'cxov' + (CX.mode === 'video' ? ' vmode' : '')}, stage, mask, gridEl, flashEl, cd, note,
+    h('div', {class: 'tptop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), onclick: close}), clock, h('div', {style: 'display:flex;gap:6px;align-items:center'}, ratioBtn, timerBtn, h('button', {class: 'ib', 'aria-label': 'Grid', html: ic('grid'), onclick: () => { CX.grid = !CX.grid; gridEl.classList.toggle('on', CX.grid); }}), locBtn, torchBtn)),
+    h('div', {class: 'cxbar'}, zoomBar, lookBar, modeBar, h('div', {class: 'cxrow'}, thumb, shutter, h('button', {class: 'cxflip', 'aria-label': 'Switch camera', html: ic('swap'), onclick: () => { if (CX.rec && CX.rec.state === 'recording') return say('Stop recording first'); CX.face = CX.face === 'user' ? 'environment' : 'user'; cam(); }})),
       h('div', {class: 'cxhint'}, 'Saved to Drive › ' + ((AUTH && AUTH.name) || 'Scaviar') + ' › Gallery')));
-  gridEl.classList.toggle('on', CX.grid); drawModes(); document.body.append(ov); raf = requestAnimationFrame(tick); cam(); return ov; }
+  gridEl.classList.toggle('on', CX.grid); drawModes(); drawLooks(); drawMask(); vid.style.filter = CX.mode === 'photo' ? CXLOOK.find(q => q[0] === CX.look)[2] : ''; document.body.append(ov); raf = requestAnimationFrame(tick); if (CX.loc) getGps(); cam(); return ov; }
 function camxAfter(blob, name) { // the last shot: open it in any tool (Scaviar hub)
   const kind = /^video/.test(blob.type) ? 'video' : 'image', file = new File([blob], name, {type: blob.type});
   const T = scvTargets(kind).filter(([k]) => k !== 'drive'); menu(name, T.map(([k, l, i]) => ({label: l, icon: i, fn: () => { $$('.cxov').forEach(o => o.querySelector('[aria-label=Close]').click()); scvDo(k, file, {name: name.replace(/\.[a-z0-9]+$/i, ''), kind}); }}))); }
