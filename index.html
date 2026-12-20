@@ -1808,14 +1808,15 @@ const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, te
 
 /* ================= settings, auth, server ================= */
 const DEF = {quality:'best',api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
-let ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ms_set') || '{}'));
+function lsJSON(k, d) { try { const v = localStorage.getItem(k); if (v == null || v === 'undefined' || v === 'null' && d !== null) return d; const o = JSON.parse(v); return o == null ? d : o; } catch (e) { try { localStorage.removeItem(k); } catch (e2) {} return d; } } // a damaged saved setting is dropped, never blocks the app from opening
+let ST = Object.assign({}, DEF, lsJSON('ms_set', {}));
 if (!ST.api) ST.api = SERVER_URL;
 if (!ST.qMig) { ST.quality = 'best'; ST.qMig = 1; localStorage.setItem('ms_set', JSON.stringify(ST)); }
 const saveST = () => localStorage.setItem('ms_set', JSON.stringify(ST));
 
-let AUTH = JSON.parse(localStorage.getItem('ms_auth') || 'null');
-let CATS = JSON.parse(localStorage.getItem('ms_cats') || '[]');
-const saveCats = () => localStorage.setItem('ms_cats', JSON.stringify(CATS));
+let AUTH = lsJSON('ms_auth', null);
+let CATS = lsJSON('ms_cats', []); if (!Array.isArray(CATS)) CATS = [];
+const saveCats = () => { if (!Array.isArray(CATS)) CATS = []; localStorage.setItem('ms_cats', JSON.stringify(CATS)); };
 
 function isNetErr(e) { return !!e && /Failed to fetch|Load failed|NetworkError|network ?error|ERR_INTERNET|ERR_NETWORK|The Internet connection appears to be offline|timed out/i.test(String(e.message || e)); } // real connection failures only — code bugs must show their own message
 async function api(action, data = {}) {
@@ -3011,7 +3012,7 @@ async function loadHome() {
   if (!AUTH) return;
   box.innerHTML = skeleton(4);
   renderStats();
-  if (!HQ) api('categories').then(r => { CATS = r.categories; saveCats(); renderStats(); }).catch(() => {});
+  if (!HQ) api('categories').then(r => { CATS = r.categories || CATS; saveCats(); renderStats(); }).catch(() => {});
   try { const r = await api('list', {q: HQ, limit: 60}); if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } renderFiles(box, r.files, HQ ? ['search', 'No matches', 'Try another word from the file name or the text inside.'] : ['scan', 'No scans yet', 'Tap Start scanning to make your first one.'], !HQ); }
   catch (e) { box.innerHTML = isNetErr(e) ? emptyBox('cloud', 'You\'re offline', 'Your scans will show when you\'re back online.') : emptyBox('close', 'Couldn\'t load', e.message); }
 }
@@ -3140,7 +3141,7 @@ async function loadFiles() {
     return;
   }
   FTAG = null; renderCats();
-  try { const r = await api('categories'); CATS = r.categories; saveCats(); if (r.rootUrl && AUTH) { AUTH.rootUrl = r.rootUrl; localStorage.setItem('ms_auth', JSON.stringify(AUTH)); } if (!FCAT) renderCats(); } catch (e) { if (!CATS.length) box.innerHTML = emptyBox('close', 'Couldn\'t load folders', e.message); }
+  try { const r = await api('categories'); CATS = r.categories || CATS; saveCats(); if (r.rootUrl && AUTH) { AUTH.rootUrl = r.rootUrl; localStorage.setItem('ms_auth', JSON.stringify(AUTH)); } if (!FCAT) renderCats(); } catch (e) { if (!CATS.length) box.innerHTML = emptyBox('close', 'Couldn\'t load folders', e.message); }
 }
 function folderArt(c) { // up to three of the newest pages in this folder, fanned like paper
   const ths = LASTFILES.filter(f => f.category === c.name && THUMBS[f.id]).slice(0, 3).map(f => THUMBS[f.id]);
@@ -3169,7 +3170,7 @@ async function newCategory() {
   const n = await ask('New folder', {placeholder: 'e.g. Receipts 2027', ok: 'Create'});
   if (!n || !n.trim()) return null;
   busy('Creating folder…');
-  try { const r = await api('addCategory', {name: n.trim()}); CATS = r.categories; saveCats(); busy(false); toast('Folder created'); if (TAB === 'files' && !FCAT) renderCats(); return n.trim(); }
+  try { const r = await api('addCategory', {name: n.trim()}); CATS = r.categories || CATS; saveCats(); busy(false); toast('Folder created'); if (TAB === 'files' && !FCAT) renderCats(); return n.trim(); }
   catch (e) { busy(false); toast(e.message); return null; }
 }
 function pickCategory(current) {
@@ -9182,7 +9183,7 @@ function addImgItem(src) {
     if (sp) toast('Placed on the signature line — drag to move, pinch the corner to resize', 2600); };
   img.src = src;
 }
-const getSigs = () => JSON.parse(localStorage.getItem('ms_sigs') || '[]');
+const getSigs = () => lsJSON('ms_sigs', []);
 const setSigs = s => localStorage.setItem('ms_sigs', JSON.stringify(s));
 async function pickSignature() {
   const sigs = getSigs();
@@ -9473,7 +9474,7 @@ async function saveTextAs(kind) {
 /* ================= export / save ================= */
 function openExport(pre = {}) {
   if (!DOC.pages.length) { toast('Add a page first'); return; } // never show an empty save screen
-  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, JSON.parse(localStorage.getItem('ms_fmt') || '{}'));
+  const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, lsJSON('ms_fmt', {}));
   let cat = defaultCat(), wmOn = !!pre.wm; // watermark only when chosen for this save — never carried over silently
   const nameIn = h('input', {value: DOC.name || autoName()});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
