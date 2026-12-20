@@ -4,37 +4,30 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.19-1640';
+const SERVER_VERSION = 'v26.12.20-1500';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
-const DEFAULT_CATEGORIES = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
+const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
+const DEFAULT_USER = 'cjpmaranan';  // owner of everything made before accounts existed
+const SEED_USERS = null;            // first-time accounts are created from a private copy only — never put passwords here
+let USER = null;                    // the signed-in person for this request
 const TOKEN_DAYS = 90;
 const MAX_FAILED_LOGINS = 5;      // then locked for 10 minutes
 
 /* ---------------- setup ---------------- */
 
-function setupLogin(username, password) {
-  if (!username || !password) throw new Error('Type a username and password in the loader (SETUP_USERNAME / SETUP_PASSWORD) first.');
-  const props = PropertiesService.getScriptProperties();
-  const salt = Utilities.getUuid();
-  props.setProperty('USERNAME', String(username).trim().toLowerCase());
-  props.setProperty('SALT', salt);
-  props.setProperty('PASS_HASH', hash_(salt + password));
-  // sign out every old session
-  Object.keys(props.getProperties()).forEach(function (k) { if (k.indexOf('tok_') === 0) props.deleteProperty(k); });
-  setup();
-  return 'Login saved for "' + username + '".';
+function setupLogin(username, password) { // optional: add or reset an account from the Apps Script editor
+  if (!username || !password) throw new Error('Type a username and password first.');
+  const U = users_(), u = String(username).trim().toLowerCase(), salt = Utilities.getUuid();
+  U[u] = Object.assign(U[u] || { n: u.charAt(0).toUpperCase() + u.slice(1) }, { s: salt, h: hash_(salt + password) });
+  saveUsers_(U); return 'Login saved for "' + u + '".';
 }
 
 // Prepares the Drive folders. Safe to run any time.
-function setup() {
-  const root = getRoot_();
-  DEFAULT_CATEGORIES.forEach(function (c) { getCategory_(c); });
-  return root.getUrl();
-}
+function setup() { return topRoot_().getUrl(); }
 
 function systemStatus(loaderVersion) {
-  return 'Scaviar server ' + SERVER_VERSION + ' (loader ' + loaderVersion + ') · folder: ' + getRoot_().getUrl();
+  return 'Scaviar server ' + SERVER_VERSION + ' (loader ' + loaderVersion + ') · folder: ' + topRoot_().getUrl();
 }
 
 /* ---------------- web entry points ---------------- */
@@ -60,10 +53,15 @@ function doPost(e) {
       case 'envFinal': return json_(envFinal_(req, false));
       case 'envDecline': return json_(envDecline_(req));
     }
-    if (!checkToken_(req.token)) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
+    USER = checkToken_(req.token);
+    if (!USER) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
+    migrate_();
 
     switch (req.action) {
-      case 'ping':        return json_({ ok: true, version: SERVER_VERSION, rootUrl: getRoot_().getUrl() });
+      case 'ping':        return json_({ ok: true, version: SERVER_VERSION, rootUrl: getRoot_().getUrl(), username: USER, name: (users_()[USER] || {}).n || USER });
+      case 'changePassword': return json_(changePassword_(req));
+      case 'upStart':     return json_(upStart_(req));
+      case 'upChunk':     return json_(upChunk_(req));
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
       case 'addCategory': return json_(addCategory_(req.name));
       case 'uploadFile':  return json_(uploadFile_(req));
@@ -105,36 +103,56 @@ function doPost(e) {
 
 /* ---------------- auth ---------------- */
 
+function users_() { // { username: { n: display name, s: salt, h: hash, f: folder id } }
+  const props = PropertiesService.getScriptProperties(); let U = {};
+  try { U = JSON.parse(props.getProperty('USERS') || '{}') || {}; } catch (e) { U = {}; }
+  if (SEED_USERS) Object.keys(SEED_USERS).forEach(function (u) { if (!U[u]) { const s = Utilities.getUuid(); U[u] = { n: SEED_USERS[u].name, s: s, h: hash_(s + SEED_USERS[u].pass) }; props.setProperty('USERS', JSON.stringify(U)); } });
+  return U;
+}
+function saveUsers_(U) { PropertiesService.getScriptProperties().setProperty('USERS', JSON.stringify(U)); }
+
 function login_(req) {
   const props = PropertiesService.getScriptProperties();
   const cache = CacheService.getScriptCache();
-  const fails = Number(cache.get('fails') || 0);
-  if (fails >= MAX_FAILED_LOGINS) return { ok: false, error: 'Too many tries. Wait 10 minutes and try again.' };
-
   const user = String(req.username || '').trim().toLowerCase();
-  const salt = props.getProperty('SALT');
-  if (!salt) return { ok: false, error: 'Server not set up yet. Run setupLogin in Apps Script first.' };
-
-  if (user !== props.getProperty('USERNAME') || hash_(salt + String(req.password || '')) !== props.getProperty('PASS_HASH')) {
-    cache.put('fails', String(fails + 1), 600);
+  const fk = 'fails_' + user.replace(/[^a-z0-9]/g, '').slice(0, 40), fails = Number(cache.get(fk) || 0);
+  if (fails >= MAX_FAILED_LOGINS) return { ok: false, error: 'Too many tries. Wait 10 minutes and try again.' };
+  const U = users_(), rec = U[user];
+  if (!rec || hash_(rec.s + String(req.password || '')) !== rec.h) {
+    cache.put(fk, String(fails + 1), 600);
     return { ok: false, error: 'Wrong username or password.' };
   }
-  cache.remove('fails');
+  cache.remove(fk);
+  USER = user; migrate_();
 
   // clean expired tokens
   const now = Date.now();
   const all = props.getProperties();
-  Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0 && Number(all[k]) < now) props.deleteProperty(k); });
+  Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0 && tokExp_(all[k]) < now) props.deleteProperty(k); });
 
   const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
-  props.setProperty('tok_' + token, String(now + TOKEN_DAYS * 86400000));
-  return { ok: true, token: token, username: user, rootUrl: getRoot_().getUrl(), categories: listCategories_() };
+  props.setProperty('tok_' + token, JSON.stringify({ e: now + TOKEN_DAYS * 86400000, u: user }));
+  return { ok: true, token: token, username: user, name: rec.n, rootUrl: getRoot_().getUrl(), categories: listCategories_() };
 }
 
-function checkToken_(token) {
-  if (!token) return false;
-  const exp = PropertiesService.getScriptProperties().getProperty('tok_' + token);
-  return !!exp && Number(exp) > Date.now();
+function tokExp_(v) { if (/^\d+$/.test(String(v))) return Number(v); try { return Number(JSON.parse(v).e) || 0; } catch (e) { return 0; } }
+
+function checkToken_(token) { // returns the username, or null
+  if (!token) return null;
+  const v = PropertiesService.getScriptProperties().getProperty('tok_' + token);
+  if (!v || tokExp_(v) < Date.now()) return null;
+  if (/^\d+$/.test(String(v))) return DEFAULT_USER; // sessions from before accounts belong to the first owner
+  try { const u = JSON.parse(v).u; return users_()[u] ? u : null; } catch (e) { return null; }
+}
+
+function changePassword_(req) {
+  const U = users_(), rec = U[USER]; if (!rec) return { ok: false, error: 'Account not found.' };
+  if (hash_(rec.s + String(req.old || '')) !== rec.h) return { ok: false, error: 'Your current password is not right.' };
+  const nw = String(req.password || ''); if (nw.length < 4) return { ok: false, error: 'Use at least 4 characters.' };
+  rec.s = Utilities.getUuid(); rec.h = hash_(rec.s + nw); saveUsers_(U);
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(); // sign out this person's other phones
+  Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0 && k !== 'tok_' + req.token) { try { if ((JSON.parse(all[k]).u || DEFAULT_USER) === USER) props.deleteProperty(k); } catch (e) { if (USER === DEFAULT_USER) props.deleteProperty(k); } } });
+  return { ok: true };
 }
 
 function hash_(s) {
@@ -144,7 +162,7 @@ function hash_(s) {
 
 /* ---------------- folders ---------------- */
 
-function getRoot_() {
+function topRoot_() { // My Drive › Scaviar (holds one folder per person, plus the server and hidden system folders)
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('ROOT_ID');
   if (id) {
@@ -157,6 +175,36 @@ function getRoot_() {
     props.setProperty('ROOT_ID', folder.getId());
     return folder;
   } finally { lock.releaseLock(); }
+}
+
+function getRoot_() { // the signed-in person's own folder: Scaviar › Christian (only they can reach it from the app)
+  if (!USER) throw new Error('Please sign in again.');
+  const U = users_(), rec = U[USER]; if (!rec) throw new Error('Please sign in again.');
+  if (rec.f) { try { const f = DriveApp.getFolderById(rec.f); if (!f.isTrashed()) return f; } catch (e) {} }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const top = topRoot_(), name = cleanName_(rec.n || USER), it = top.getFoldersByName(name);
+    const f = it.hasNext() ? it.next() : top.createFolder(name);
+    USER_FOLDERS.forEach(function (c) { if (!f.getFoldersByName(c).hasNext()) f.createFolder(c); });
+    const U2 = users_(); U2[USER].f = f.getId(); saveUsers_(U2);
+    return f;
+  } finally { lock.releaseLock(); }
+}
+
+function migrate_() { // once: the old shared folders become the first owner's own; empty old default folders go to the trash
+  const props = PropertiesService.getScriptProperties(); if (props.getProperty('MIGRATED_USERS')) return;
+  const keep = USER; USER = users_()[DEFAULT_USER] ? DEFAULT_USER : USER; if (!USER) return;
+  try {
+    const mine = getRoot_(), names = {}, U = users_(); Object.keys(U).forEach(function (u) { names[cleanName_(U[u].n || u)] = 1; });
+    const it = topRoot_().getFolders(), OLD = ['Receipts', 'IDs', 'Work', 'Personal', 'Bills', 'Notes'];
+    while (it.hasNext()) { const f = it.next(), n = f.getName(); if (n.charAt(0) === '.' || names[n] || f.getId() === mine.getId()) continue;
+      const empty = !f.getFiles().hasNext() && !f.getFolders().hasNext();
+      if (empty && OLD.indexOf(n) >= 0) { f.setTrashed(true); continue; }
+      const same = mine.getFoldersByName(n);
+      if (same.hasNext()) { const t = same.next(), fi = f.getFiles(); while (fi.hasNext()) fi.next().moveTo(t); const fo = f.getFolders(); while (fo.hasNext()) fo.next().moveTo(t); f.setTrashed(true); }
+      else f.moveTo(mine); }
+    props.setProperty('MIGRATED_USERS', String(Date.now()));
+  } finally { USER = keep; }
 }
 
 function cleanName_(s) {
@@ -411,7 +459,7 @@ function setTags_(req) {
 /* ---------------- Word / Excel / PowerPoint → PDF (Google Drive converts it, free) ---------------- */
 
 function sysFolder_(name) {
-  const root = getRoot_(), it = root.getFoldersByName(name);
+  const root = topRoot_(), it = root.getFoldersByName(name);
   return it.hasNext() ? it.next() : root.createFolder(name);
 }
 
@@ -482,7 +530,7 @@ function shareCreate_(req) {
   const o = ownFile_(req.id);
   const days = Number(req.days) || 0;
   const tok = newTok_();
-  const rec = { id: o.file.getId(), name: o.file.getName(), mime: o.file.getMimeType(), size: o.file.getSize(), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
+  const rec = { u: USER, id: o.file.getId(), name: o.file.getName(), mime: o.file.getMimeType(), size: o.file.getSize(), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
   if (req.password) { rec.salt = Utilities.getUuid(); rec.ph = hash_(rec.salt + String(req.password)); }
   PropertiesService.getScriptProperties().setProperty('sh_' + tok, JSON.stringify(rec));
   return { ok: true, tok: tok, share: shareOut_(tok, rec) };
@@ -496,13 +544,14 @@ function shareList_() {
     if (k.indexOf('sh_') !== 0) return;
     let r; try { r = JSON.parse(all[k]); } catch (e) { props.deleteProperty(k); return; }
     if (r.exp && r.exp < Date.now() - 30 * 86400000) { props.deleteProperty(k); return; } // forget links expired over a month ago
+    if ((r.u || DEFAULT_USER) !== USER) return; // each person sees only their own links
     out.push(shareOut_(k.slice(3), r));
   });
   out.sort(function (a, b) { return b.created - a.created; });
   return { ok: true, shares: out };
 }
 
-function shareRevoke_(req) { PropertiesService.getScriptProperties().deleteProperty('sh_' + String(req.tok || '')); return { ok: true }; }
+function shareRevoke_(req) { const props = PropertiesService.getScriptProperties(), k = 'sh_' + String(req.tok || ''), raw = props.getProperty(k); if (raw) { let r = {}; try { r = JSON.parse(raw); } catch (e) {} if ((r.u || DEFAULT_USER) !== USER) return { ok: false, error: 'That link is not yours.' }; props.deleteProperty(k); } return { ok: true }; }
 
 function shareGet_(req) {
   const props = PropertiesService.getScriptProperties(), key = 'sh_' + String(req.s || '');
@@ -533,6 +582,8 @@ function envLoad_(id) {
   const m = JSON.parse(meta);
   const env = JSON.parse(DriveApp.getFileById(m.j).getBlob().getDataAsString('UTF-8'));
   env._j = m.j;
+  if (!env.owner) env.owner = DEFAULT_USER;
+  if (USER && USER !== env.owner) throw new Error('This signing request is not yours.'); // signed-in people only reach their own requests
   return env;
 }
 
@@ -540,7 +591,7 @@ function envSave_(env) {
   const j = env._j; delete env._j;
   DriveApp.getFileById(j).setContent(JSON.stringify(env));
   env._j = j;
-  const sum = { j: j, name: env.name, created: env.created, status: env.status, finalId: env.finalId || '', signers: env.signers.map(function (s) { return { name: s.name, status: s.status }; }) };
+  const sum = { j: j, u: env.owner || DEFAULT_USER, name: env.name, created: env.created, status: env.status, finalId: env.finalId || '', signers: env.signers.map(function (s) { return { name: s.name, status: s.status }; }) };
   PropertiesService.getScriptProperties().setProperty(envKey_(env.id), JSON.stringify(sum));
 }
 
@@ -568,7 +619,7 @@ function envCreate_(req) {
   const bytes = Utilities.base64Decode(req.pdf);
   const pdf = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', 'env_' + id + '.pdf'));
   const env = {
-    id: id, name: cleanName_(req.name) || 'Document', sender: cleanName_(req.sender) || PropertiesService.getScriptProperties().getProperty('USERNAME') || 'Scaviar user',
+    id: id, owner: USER, name: cleanName_(req.name) || 'Document', sender: cleanName_(req.sender) || (users_()[USER] || {}).n || 'Scaviar user',
     senderEmail: String(req.senderEmail || '').trim(), message: String(req.message || '').slice(0, 1000), order: !!req.order,
     created: Date.now(), status: 'sent', pdfId: pdf.getId(), pages: Number(req.pages) || 0,
     hashOrig: Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''),
@@ -650,6 +701,7 @@ function envFinal_(req, owner) { // stores the finished, signed PDF (built in th
   try {
     const env = envLoad_(owner ? req.id : req.e);
     if (!owner && !envSigner_(env, req.t)) return { ok: false, error: 'This signing link isn\'t valid.' };
+    USER = env.owner || DEFAULT_USER; // the signed copy goes into the sender's own folder
     if (env.finalId) return { ok: true, already: true, finalId: env.finalId, url: DriveApp.getFileById(env.finalId).getUrl() };
     if (!env.signers.every(function (x) { return x.status === 'signed'; })) return { ok: false, error: 'Not everyone has signed yet.' };
     const bytes = Utilities.base64Decode(req.pdf || '');
@@ -685,7 +737,7 @@ function envDecline_(req) { // a signer says no (with a reason): the request clo
 
 function envList_() {
   const all = PropertiesService.getScriptProperties().getProperties(), out = [];
-  Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers }); } catch (e) {} });
+  Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); if ((m.u || DEFAULT_USER) !== USER) return; out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers }); } catch (e) {} });
   out.sort(function (a, b) { return b.created - a.created; });
   return { ok: true, envelopes: out.slice(0, 200), email: canMail_() };
 }
@@ -712,4 +764,29 @@ function envRemind_(req) {
   env.signers.forEach(function (s, i) { if (s.status !== 'signed' && envTurn_(env, i) && envInvite_(env, s)) n++; });
   if (n) { env.events.push({ t: Date.now(), what: 'Reminder sent', who: '' }); envSave_(env); }
   return { ok: true, emailed: n, email: canMail_() };
+}
+
+/* ---------------- big files in parts (camera videos): Drive resumable upload ---------------- */
+
+function upStart_(req) {
+  const folder = getCategory_(req.category), name = cleanName_(req.name) || 'Video', size = Number(req.size) || 0;
+  if (!size || size > 2 * 1024 * 1024 * 1024) return { ok: false, error: 'File size is not right.' };
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', { method: 'post', contentType: 'application/json; charset=UTF-8',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': req.mime || 'application/octet-stream', 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, parents: [folder.getId()], description: req.description ? String(req.description).slice(0, 4000) : undefined }), muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + r.getResponseCode() };
+  const loc = r.getHeaders()['Location'] || r.getHeaders()['location']; if (!loc) return { ok: false, error: 'Drive did not start the upload.' };
+  const key = Utilities.getUuid().replace(/-/g, ''); CacheService.getScriptCache().put('up_' + key, JSON.stringify({ u: USER, loc: loc, size: size, mime: req.mime, cat: folder.getName() }), 21600);
+  return { ok: true, key: key };
+}
+
+function upChunk_(req) {
+  const raw = CacheService.getScriptCache().get('up_' + String(req.key || '')); if (!raw) return { ok: false, error: 'The upload expired. Please try again.' };
+  const s = JSON.parse(raw); if (s.u !== USER) return { ok: false, error: 'Not your upload.' };
+  const bytes = Utilities.base64Decode(req.data), start = Number(req.start) || 0, end = start + bytes.length - 1;
+  const r = UrlFetchApp.fetch(s.loc, { method: 'put', contentType: s.mime || 'application/octet-stream', payload: bytes, headers: { 'Content-Range': 'bytes ' + start + '-' + end + '/' + s.size }, muteHttpExceptions: true });
+  const code = r.getResponseCode();
+  if (code === 308) return { ok: true, done: false, next: end + 1 };
+  if (code === 200 || code === 201) { const id = JSON.parse(r.getContentText()).id; CacheService.getScriptCache().remove('up_' + req.key); return { ok: true, done: true, file: fileInfo_(DriveApp.getFileById(id), s.cat) }; }
+  return { ok: false, error: 'Drive said ' + code };
 }
