@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.21-0700';
+const SERVER_VERSION = 'v26.12.21-0800';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -52,6 +52,7 @@ function doPost(e) {
       case 'envSign':  return json_(envSign_(req));
       case 'envFinal': return json_(envFinal_(req, false));
       case 'envDecline': return json_(envDecline_(req));
+      case 'pushPeek':   return json_(pushPeek_(req)); // the phone asks what to show after a notification arrives (no sign-in on that path)
     }
     USER = checkToken_(req.token);
     if (!USER) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
@@ -67,6 +68,12 @@ function doPost(e) {
       case 'sendTo':      return json_(sendTo_(req));
       case 'inbox':       return json_(inbox_());
       case 'notesSync':   return json_(notesSync_(req));
+      case 'pushStatus':  return json_(pushStatus_());
+      case 'ai':          return json_(ai_(req));
+      case 'aiImage':     return json_(aiImage_(req));
+      case 'pushSave':    return json_(pushSave_(req));
+      case 'pushRemove':  return json_(pushRemove_(req));
+      case 'pushTest':    return json_(pushTest_(req));
       case 'recSync':     return json_(recSync_(req));
       case 'storage':     return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
@@ -866,7 +873,167 @@ function notesSync_(req) {
     if (txt.length > 45 * 1024 * 1024) return { ok: false, error: 'Notes are too big to sync (over 45 MB). Remove some photos from notes.' };
     if (!file) file = root.createFile('.scaviar-notes.json', txt, 'application/json'); else if (txt !== JSON.stringify(have)) file.setContent(txt);
     // only send back what this phone doesn't have yet: notes others changed since its last sync (everything on the first sync)
+    try { remIndexSet_(out); } catch (e) { console.log('reminders index: ' + e); }
     const back = since ? out.filter(function (n) { return (Number(n.sv) || 0) > since && !acc[n.id]; }) : out;
     return { ok: true, notes: back, at: now, since: since, total: out.length };
   } finally { lock.releaseLock(); }
 }
+
+// ============================================================================
+// PHONE NOTIFICATIONS (Web Push, same method as Club AID — no outside service)
+// • Each phone that turns notifications on gives a private delivery address (kept in Script Properties: PUSH_DEVS).
+// • Every minute (trigger "tick", made once by setupNotifications in Code.gs) due Notes reminders are sent —
+//   even when Scaviar is closed. The push carries no data; the phone asks pushPeek what to show.
+// • Security key: made once here (VAPID_PRIV / VAPID_PUB). The private part never leaves Script Properties.
+// ============================================================================
+const PUSH_SUB = 'https://cjpmaranan.github.io/scaviar/';
+// ---------- P-256 (ES256) — for the VAPID signature; Apps Script has no built-in ECDSA ----------
+var EC_ = null;
+function ec_() {
+  if (EC_) return EC_;
+  const B = BigInt;
+  EC_ = { p: B('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), n: B('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'),
+          gx: B('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), gy: B('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5'),
+          Z: B(0), O: B(1), T: B(2), H: B(3), E: B(8), F: B(4) };
+  return EC_;
+}
+function ecMod_(a, m) { const r = a % m; return r < ec_().Z ? r + m : r; }
+function ecPow_(b, e, m) { const c = ec_(); let r = c.O; b = ecMod_(b, m); while (e > c.Z) { if (e & c.O) r = (r * b) % m; b = (b * b) % m; e >>= c.O; } return r; }
+function ecInv_(a, m) { return ecPow_(a, m - ec_().T, m); }
+function ecDbl_(P) {
+  const c = ec_(), p = c.p; if (P[2] === c.Z) return P;
+  const d = (P[2] * P[2]) % p, g = (P[1] * P[1]) % p, be = (P[0] * g) % p, al = ecMod_(c.H * ecMod_(P[0] - d, p) * ((P[0] + d) % p), p);
+  const x = ecMod_(al * al - c.E * be, p), z = ecMod_((P[1] + P[2]) * (P[1] + P[2]) - g - d, p), y = ecMod_(al * ecMod_(c.F * be - x, p) - c.E * ((g * g) % p), p);
+  return [x, y, z];
+}
+function ecAdd_(P, Q) {
+  const c = ec_(), p = c.p; if (P[2] === c.Z) return Q; if (Q[2] === c.Z) return P;
+  const z1 = (P[2] * P[2]) % p, z2 = (Q[2] * Q[2]) % p, u1 = (P[0] * z2) % p, u2 = (Q[0] * z1) % p, s1 = (P[1] * z2 % p * Q[2]) % p, s2 = (Q[1] * z1 % p * P[2]) % p;
+  if (u1 === u2) return s1 === s2 ? ecDbl_(P) : [c.O, c.O, c.Z];
+  const h = ecMod_(u2 - u1, p), r = ecMod_(s2 - s1, p), h2 = (h * h) % p, h3 = (h2 * h) % p;
+  const x = ecMod_(r * r - h3 - c.T * u1 * h2, p), y = ecMod_(r * ecMod_(u1 * h2 - x, p) - s1 * h3, p), z = (h * P[2] % p * Q[2]) % p;
+  return [x, y, z];
+}
+function ecMul_(k) {
+  const c = ec_(); let R = [c.O, c.O, c.Z], A = [c.gx, c.gy, c.O];
+  while (k > c.Z) { if (k & c.O) R = ecAdd_(R, A); A = ecDbl_(A); k >>= c.O; }
+  if (R[2] === c.Z) return null;
+  const zi = ecInv_(R[2], c.p), zi2 = (zi * zi) % c.p;
+  return [(R[0] * zi2) % c.p, (R[1] * zi2 % c.p * zi) % c.p];
+}
+function ecToBytes_(x) { let h = x.toString(16); while (h.length < 64) h = '0' + h; const out = []; for (let i = 0; i < 64; i += 2) { const b = parseInt(h.substr(i, 2), 16); out.push(b > 127 ? b - 256 : b); } return out; }
+function ecFromBytes_(b) { return BigInt('0x' + (b.map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('') || '0')); }
+function ecHmac_(key, msg) { return Utilities.computeHmacSha256Signature(msg, key); }
+// deterministic k (RFC 6979) — no random number needed, so a weak random source can never leak the key
+function ecSign_(msgBytes, d) {
+  const c = ec_(), h1 = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, msgBytes), e = ecFromBytes_(h1) % c.n;
+  const x = ecToBytes_(d), hb = ecToBytes_(e);
+  let V = [], K = []; for (let i = 0; i < 32; i++) { V.push(1); K.push(0); }
+  K = ecHmac_(K, V.concat([0], x, hb)); V = ecHmac_(K, V); K = ecHmac_(K, V.concat([1], x, hb)); V = ecHmac_(K, V);
+  for (let guard = 0; guard < 50; guard++) {
+    V = ecHmac_(K, V); const k = ecFromBytes_(V);
+    if (k > c.Z && k < c.n) {
+      const R = ecMul_(k); if (R) {
+        const r = R[0] % c.n; let s = (ecInv_(k, c.n) * ((e + r * d) % c.n)) % c.n;
+        if (r !== c.Z && s !== c.Z) { if (s > c.n / c.T) s = c.n - s; return ecToBytes_(r).concat(ecToBytes_(s)); }
+      }
+    }
+    K = ecHmac_(K, V.concat([0])); V = ecHmac_(K, V);
+  }
+  throw new Error('signature failed');
+}
+
+function b64url_(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function hashHex_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)).map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join(''); }
+function pushKeys_() {
+  const props = PropertiesService.getScriptProperties(); let priv = props.getProperty('VAPID_PRIV'), pub = props.getProperty('VAPID_PUB');
+  if (priv && pub) return { d: BigInt('0x' + priv), pub: pub };
+  const c = ec_(), seed = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now() + Math.random());
+  const d = ecFromBytes_(seed) % (c.n - c.O) + c.O, Q = ecMul_(d);
+  pub = b64url_([4].concat(ecToBytes_(Q[0]), ecToBytes_(Q[1]))); props.setProperty('VAPID_PRIV', d.toString(16)); props.setProperty('VAPID_PUB', pub);
+  return { d: d, pub: pub };
+}
+function pushJwt_(aud) {
+  const cache = CacheService.getScriptCache(), k = 'vapid_' + hashHex_(aud).slice(0, 16), hit = cache.get(k); if (hit) return hit;
+  const keys = pushKeys_(), enc = function (o) { return b64url_(Utilities.newBlob(JSON.stringify(o)).getBytes()); };
+  const unsigned = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: PUSH_SUB });
+  const jwt = unsigned + '.' + b64url_(ecSign_(Utilities.newBlob(unsigned).getBytes(), keys.d)); cache.put(k, jwt, 11 * 3600); return jwt;
+}
+function pushEpOk_(u) { return /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//i.test(String(u || '')); }
+function pushDevs_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('PUSH_DEVS') || '[]'); } catch (e) { return []; } }
+function pushDevsSet_(L) { PropertiesService.getScriptProperties().setProperty('PUSH_DEVS', JSON.stringify(L.slice(-12))); }
+function pushSave_(req) { const ep = String((req.sub && req.sub.endpoint) || req.endpoint || '').trim(); if (!pushEpOk_(ep) || ep.length > 900) return { ok: false, error: 'This device can’t receive notifications.' };
+  const L = pushDevs_().filter(function (d) { return d.ep !== ep; }); L.push({ ep: ep, dev: String(req.device || 'Phone').slice(0, 40), added: Date.now(), fails: 0, last: 0 }); pushDevsSet_(L); return { ok: true, devices: L.length }; }
+function pushRemove_(req) { const ep = String((req.sub && req.sub.endpoint) || req.endpoint || '').trim(); pushDevsSet_(pushDevs_().filter(function (d) { return d.ep !== ep; })); return { ok: true }; }
+/* messages wait here (6 h) until the phone asks for them */
+function pushQueue_(ep, msg) { const c = CacheService.getScriptCache(), k = 'pq_' + hashHex_(ep).slice(0, 24); let q = []; try { q = JSON.parse(c.get(k) || '[]'); } catch (e) {} q.push(msg); c.put(k, JSON.stringify(q.slice(-8)), 21600); }
+function pushPeek_(req) { const ep = String(req.endpoint || ''); if (!ep) return { ok: true, msgs: [] }; const c = CacheService.getScriptCache(), k = 'pq_' + hashHex_(ep).slice(0, 24); let q = []; try { q = JSON.parse(c.get(k) || '[]'); } catch (e) {} c.remove(k);
+  if (!pushDevs_().some(function (d) { return d.ep === ep; })) return { ok: true, msgs: [] }; return { ok: true, msgs: q }; }
+/* one empty push per device; the phone then asks pushPeek */
+function pushSend_(devs, msg, urgency) { if (!devs.length) return { devices: 0, ok: 0, fail: 0, removed: 0 }; const pub = pushKeys_().pub, res = { devices: devs.length, ok: 0, fail: 0, removed: 0, codes: [] };
+  devs.forEach(function (d) { pushQueue_(d.ep, msg); });
+  const reqs = devs.map(function (d) { const aud = d.ep.match(/^https:\/\/[^/]+/)[0]; return { url: d.ep, method: 'post', muteHttpExceptions: true, followRedirects: false, payload: '', headers: { TTL: '21600', Urgency: urgency || 'high', Authorization: 'vapid t=' + pushJwt_(aud) + ', k=' + pub } }; });
+  let out = []; try { out = UrlFetchApp.fetchAll(reqs); } catch (e) { console.log('push: ' + e); }
+  const all = pushDevs_(), keep = [];
+  all.forEach(function (d) { const i = devs.findIndex(function (x) { return x.ep === d.ep; }); if (i < 0) { keep.push(d); return; } const code = out[i] ? out[i].getResponseCode() : 0; res.codes.push(code);
+    if (code >= 200 && code < 300) { res.ok++; d.last = Date.now(); d.fails = 0; keep.push(d); } else if (code === 404 || code === 410) res.removed++; else { res.fail++; d.fails = (d.fails || 0) + 1; if (d.fails < 8) keep.push(d); } });
+  pushDevsSet_(keep); return res; }
+function pushTest_(req) { const ep = String(req.endpoint || '').trim(), d = pushDevs_().find(function (x) { return x.ep === ep; }); if (!d) return { ok: false, error: 'This phone isn’t on the notification list yet. Turn notifications off and on again.' };
+  const r = pushSend_([d], { title: 'Notifications are on', body: 'Scaviar will remind you here, even when the app is closed.', tag: 'scv-test', url: './' }), aud = ep.match(/^https:\/\/[^/]+/)[0];
+  return { ok: true, delivered: r.ok === 1, code: r.codes[0], service: /apple\.com/.test(aud) ? 'Apple' : /google/.test(aud) ? 'Google' : /mozilla/.test(aud) ? 'Mozilla' : 'Microsoft', devices: pushDevs_().length }; }
+/* the reminders the server watches (kept small; refreshed on every notes sync) */
+function remIndexSet_(notes) { const L = notes.filter(function (n) { return n && n.rem && n.rem.at && !n.del && !n.trash && !n.rem.fired; }).map(function (n) {
+    const body = n.items ? n.items.filter(function (i) { return !i.d; }).map(function (i) { return '☐ ' + i.x; }).join('\n') : String(n.b || '');
+    return { id: n.id, at: Number(n.rem.at), rep: n.rem.rep || '', t: String(n.t || 'Reminder').slice(0, 60), b: body.slice(0, 110) }; }).sort(function (a, b) { return a.at - b.at; });
+  let txt = JSON.stringify(L.slice(0, 60)); while (txt.length > 8500 && L.length) { L.pop(); txt = JSON.stringify(L.slice(0, 60)); }
+  PropertiesService.getScriptProperties().setProperty('REM_INDEX', txt); }
+function remOcc_(r, now) { if (!r.rep) return r.at <= now ? r.at : 0; if (r.at > now) return 0; const d = new Date(r.at); let last = r.at, guard = 0;
+  while (guard++ < 4000) { if (r.rep === 'daily') d.setDate(d.getDate() + 1); else if (r.rep === 'weekly') d.setDate(d.getDate() + 7); else if (r.rep === 'monthly') d.setMonth(d.getMonth() + 1); else if (r.rep === 'yearly') d.setFullYear(d.getFullYear() + 1); else break; if (d.getTime() > now) break; last = d.getTime(); }
+  return last; }
+/* every minute (trigger): send what's due — at most 6 hours late, never twice */
+function tick() { const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return { busy: true };
+  try { const props = PropertiesService.getScriptProperties(), now = Date.now(); let idx = [], sent = {}; try { idx = JSON.parse(props.getProperty('REM_INDEX') || '[]'); } catch (e) {} try { sent = JSON.parse(props.getProperty('REM_SENT') || '{}'); } catch (e) {}
+    const devs = pushDevs_(), res = { due: 0, sent: 0 }; if (!devs.length) return res;
+    idx.forEach(function (r) { const occ = remOcc_(r, now + 30000); if (!occ || now - occ > 6 * 3600e3) return; const k = r.id + '@' + occ; if (sent[k]) return; res.due++;
+      const o = pushSend_(pushDevs_(), { title: r.t || 'Reminder', body: r.b || '', tag: 'nt-' + r.id, url: './#note=' + r.id }); sent[k] = now; if (o.ok) res.sent++; });
+    Object.keys(sent).forEach(function (k) { if (now - sent[k] > 3 * 864e5) delete sent[k]; }); props.setProperty('REM_SENT', JSON.stringify(sent));
+    props.setProperty('TICK_LAST', String(now)); return res; }
+  finally { lock.releaseLock(); } }
+function pushStatus_() { const last = Number(PropertiesService.getScriptProperties().getProperty('TICK_LAST') || 0); return { ok: true, key: pushKeys_().pub, devices: pushDevs_().map(function (d) { return { dev: d.dev, last: d.last, ep: d.ep.slice(-12) }; }), ticking: Date.now() - last < 10 * 60e3, tickLast: last }; }
+
+// ============================================================================
+// SCAVIAR AI (free). Text: Gemini when Script Property GEMINI_API_KEY is set (the same free key as Club AID works),
+// otherwise Pollinations' free text service. Pictures: Pollinations' free image service (Gemini as a backup when a key is set).
+// Nothing is stored; the key never leaves Script Properties.
+// ============================================================================
+function aiRate_(k, n) { const c = CacheService.getScriptCache(), key = 'airate_' + k + '_' + Math.floor(Date.now() / 60000), v = Number(c.get(key) || 0); if (v >= n) return false; c.put(key, String(v + 1), 120); return true; }
+function aiGemini_(prompt, system, json, temp) { const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'); if (!key) return null;
+  const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: temp, maxOutputTokens: 8192 } };
+  if (system) body.systemInstruction = { parts: [{ text: system }] }; if (json) body.generationConfig.responseMimeType = 'application/json';
+  for (const m of ['gemini-flash-latest', 'gemini-flash-lite-latest']) {
+    try { const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) { console.log('gemini ' + m + ' ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200)); continue; }
+      const j = JSON.parse(r.getContentText()), t = (((j.candidates || [])[0] || {}).content || {}).parts || []; const text = t.map(function (p) { return p.text || ''; }).join(''); if (text) return { text: text, by: 'Gemini' }; } catch (e) { console.log('gemini ' + e); } }
+  return null; }
+function aiPoll_(prompt, system, json, temp) {
+  try { const msgs = []; if (system) msgs.push({ role: 'system', content: system }); msgs.push({ role: 'user', content: prompt });
+    const p = { model: 'openai', messages: msgs, temperature: temp, referrer: 'scaviar', private: true }; if (json) p.response_format = { type: 'json_object' };
+    const r = UrlFetchApp.fetch('https://text.pollinations.ai/openai', { method: 'post', contentType: 'application/json', payload: JSON.stringify(p), muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) { const j = JSON.parse(r.getContentText()), t = (((j.choices || [])[0] || {}).message || {}).content; if (t) return { text: t, by: 'Pollinations' }; } else console.log('poll ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200)); } catch (e) { console.log('poll ' + e); }
+  try { const r = UrlFetchApp.fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt.slice(0, 3500)) + '?referrer=scaviar&private=true' + (system ? '&system=' + encodeURIComponent(system.slice(0, 800)) : '') + (json ? '&json=true' : ''), { muteHttpExceptions: true });
+    if (r.getResponseCode() === 200 && r.getContentText()) return { text: r.getContentText(), by: 'Pollinations' }; } catch (e) { console.log('poll get ' + e); }
+  return null; }
+function ai_(req) { const prompt = String(req.prompt || '').slice(0, 16000), system = String(req.system || '').slice(0, 4000), json = !!req.json, temp = Math.max(0, Math.min(1.2, Number(req.temp) || .7));
+  if (!prompt.trim()) return { ok: false, error: 'Nothing to send to the AI' }; if (!aiRate_('t', 20)) return { ok: false, error: 'That’s a lot of AI at once — wait a minute and try again' };
+  const r = aiGemini_(prompt, system, json, temp) || aiPoll_(prompt, system, json, temp);
+  return r ? { ok: true, text: r.text, by: r.by } : { ok: false, error: 'The free AI is busy right now — please try again in a minute' }; }
+function aiImage_(req) { const prompt = String(req.prompt || '').slice(0, 900), w = Math.max(256, Math.min(1440, Number(req.w) || 1024)), h = Math.max(256, Math.min(1440, Number(req.h) || 1024)), seed = Math.floor(Number(req.seed) || Math.random() * 1e9);
+  if (!prompt.trim()) return { ok: false, error: 'Describe the picture first' }; if (!aiRate_('i', 30)) return { ok: false, error: 'That’s a lot of pictures at once — wait a minute and try again' };
+  try { const r = UrlFetchApp.fetch('https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=' + w + '&height=' + h + '&seed=' + seed + '&nologo=true&model=flux&referrer=scaviar&private=true', { muteHttpExceptions: true, followRedirects: true });
+    const b = r.getBlob(), ct = String(b.getContentType() || ''); if (r.getResponseCode() === 200 && /^image\//.test(ct) && b.getBytes().length > 2000) return { ok: true, src: 'data:' + ct + ';base64,' + Utilities.base64Encode(b.getBytes()), by: 'Pollinations' };
+    console.log('poll img ' + r.getResponseCode() + ' ' + ct); } catch (e) { console.log('poll img ' + e); }
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (key) { try { const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
+        payload: JSON.stringify({ contents: [{ parts: [{ text: prompt + (w > h * 1.2 ? ' (wide landscape picture)' : h > w * 1.2 ? ' (tall portrait picture)' : ' (square picture)') }] }], generationConfig: { responseModalities: ['IMAGE'] } }) });
+      if (r.getResponseCode() === 200) { const parts = ((((JSON.parse(r.getContentText()).candidates || [])[0] || {}).content || {}).parts) || []; const im = parts.find(function (p) { return p.inlineData; }); if (im) return { ok: true, src: 'data:' + im.inlineData.mimeType + ';base64,' + im.inlineData.data, by: 'Gemini' }; } } catch (e) { console.log('gem img ' + e); } }
+  return { ok: false, error: 'The free picture service is busy — try again in a minute' }; }
