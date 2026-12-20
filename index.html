@@ -254,7 +254,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 /* text */
 #ocrText{flex:1;border:0;padding:20px;font-size:16.5px;line-height:1.6;resize:none;background:var(--card)}
 /* sheets & modals */
-.veil{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.veil{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:160;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 .veil.on{opacity:1}
 .sheet{background:var(--card);width:100%;max-width:640px;border-radius:26px 26px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(40px);transition:transform .25s cubic-bezier(.2,.9,.3,1);padding-bottom:var(--sb);position:relative}
 .sheet:before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
@@ -267,7 +267,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 .mi>span:first-child svg{width:22px;height:22px;color:var(--gold)}
 .mi.danger,.mi.danger svg{color:var(--red)!important}
 .mi img{height:46px;max-width:60%;object-fit:contain;background:#FBF8F1;border-radius:8px}
-.modal{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:90;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{position:fixed;inset:0;background:rgba(20,16,8,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:170;display:flex;align-items:center;justify-content:center;padding:24px}
 .dlg{background:var(--card);border-radius:22px;width:100%;max-width:380px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .dlg h4{font:700 22px/1.2 var(--serif);margin-bottom:8px}
 .dlg p{color:var(--ink2);font-size:15px;margin-bottom:16px;white-space:pre-wrap}
@@ -281,13 +281,13 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 .lbl{font-size:12px;color:var(--s);margin:6px 2px 8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sigpad{width:100%;height:220px;background:#fff;border:1.5px dashed #D7C9AC;border-radius:16px;touch-action:none;display:block}
-#busy{position:fixed;inset:0;z-index:80;background:rgba(20,16,8,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center}
+#busy{position:fixed;inset:0;z-index:175;background:rgba(20,16,8,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center}
 #busy.on{display:flex}
 #busy .bx{background:var(--card);border-radius:22px;padding:24px 28px;min-width:230px;max-width:80vw;text-align:center;font-weight:500;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #busy .spin{position:static;display:block;margin:0 auto 14px}
 #busy .bar{height:6px;background:var(--line2);border-radius:3px;margin-top:14px;overflow:hidden;display:none}
 #busy .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E8CB84,#A87B33);transition:width .2s}
-#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%) translateY(20px);background:rgba(23,21,15,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#F7F1E3;padding:11px 20px;border-radius:22px;font-size:14px;font-weight:500;z-index:90;opacity:0;transition:.22s;pointer-events:none;max-width:86vw;text-align:center;border:1px solid rgba(228,195,119,.25)}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%) translateY(20px);background:rgba(23,21,15,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#F7F1E3;padding:11px 20px;border-radius:22px;font-size:14px;font-weight:500;z-index:180;opacity:0;transition:.22s;pointer-events:none;max-width:86vw;text-align:center;border:1px solid rgba(228,195,119,.25)}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .badge{background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:2px 8px;font-weight:600}
 
@@ -1063,6 +1063,26 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .fvacts{display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:#111;scrollbar-width:none}.fvacts::-webkit-scrollbar{display:none}
 .fvbtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:10px 6px;font:600 11.5px/1.2 Onest,sans-serif}.fvbtn i svg{width:22px;height:22px;color:#E4C377}
 .hubin{border-style:solid;background:rgba(91,141,239,.08);border-color:#5B8DEF}.hubin i{color:#5B8DEF}
+.ntov,.nted{position:fixed;inset:0;z-index:130;background:var(--bg,#F6F3EE);display:flex;flex-direction:column}.nted{z-index:135;background:#fff}
+.nttop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px}.nttop b{flex:1;font:700 22px/1 Onest,sans-serif;color:#1D1F24}.nttop .ib{color:#1D1F24}.ntviews .phchip{background:#fff;color:#1D1F24;border:1px solid rgba(0,0,0,.1)}.ntviews .phchip.on{background:#1D1F24;color:#fff;border-color:#1D1F24}.nttop .ib.on{color:#C9A867}
+.ntsearch{padding:0 14px 8px}.ntq{width:100%;padding:12px 16px;border-radius:99px;border:1px solid var(--line,#e3ddd2);background:#fff;font:15px Onest,sans-serif}
+.ntviews{padding:0 14px 6px}.ntscroll{flex:1;min-height:0;overflow:auto;padding:4px 12px 110px;-webkit-overflow-scrolling:touch}
+.nth{margin:12px 4px 6px;font:700 11.5px/1 Onest,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#6b6f76)}
+.ntcols{columns:2;column-gap:10px}@media (min-width:700px){.ntcols{columns:3}}@media (min-width:1100px){.ntcols{columns:4}}
+.ntcard{display:block;width:100%;break-inside:avoid;margin:0 0 10px;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:12px 13px;text-align:left;font:14px/1.4 Onest,sans-serif;color:#1D1F24;position:relative;overflow:hidden}
+.ntcard img{display:block;width:calc(100% + 26px);margin:-12px -13px 10px;max-height:220px;object-fit:cover}.ntcard b{display:block;font-weight:700;margin-bottom:5px;padding-right:18px}.ntcard p{margin:0;white-space:pre-wrap;word-break:break-word}
+.ntpin{position:absolute;right:9px;top:9px;width:16px;height:16px;color:#C9A867}.ntpin svg{width:16px;height:16px}
+.ntli div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntli .done{text-decoration:line-through;opacity:.55}.ntli small{opacity:.6}
+.ntlab{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.ntlab span{font:600 11.5px/1 Onest,sans-serif;background:rgba(0,0,0,.07);border-radius:99px;padding:5px 9px}
+.ntempty{text-align:center;padding:70px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink2,#6b6f76)}.ntempty i svg{width:48px;height:48px;opacity:.45}.ntempty b{color:#1D1F24;font-size:16px}
+.ntnew{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.ntadd{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;font:600 15px Onest,sans-serif;color:var(--ink2,#6b6f76);padding:8px 10px;text-align:left}.ntadd i svg{width:22px;height:22px;color:#C9A867}
+.ntbody{flex:1;min-height:0;overflow:auto;padding:4px 18px 20px}.ntt{width:100%;border:0;background:none;font:700 22px/1.3 Onest,sans-serif;padding:10px 0;outline:none;color:#1D1F24}
+.ntb{width:100%;border:0;background:none;font:16px/1.55 Onest,sans-serif;resize:none;outline:none;min-height:180px;color:#1D1F24}
+.ntrow{display:flex;align-items:center;gap:8px;padding:2px 0}.ntrow input[type=checkbox]{width:20px;height:20px;accent-color:#1D1F24}.ntx{flex:1;border:0;background:none;font:16px/1.4 Onest,sans-serif;padding:8px 0;outline:none;color:#1D1F24}.ntrow.done .ntx{text-decoration:line-through;opacity:.5}
+.ntaddi{border:0;background:none;color:var(--ink2,#6b6f76);font:600 15px Onest,sans-serif;padding:8px 0 8px 28px}.ntdone{display:block;margin:10px 0 2px;color:var(--ink2,#6b6f76);font:600 12px Onest,sans-serif}
+.ntimg{width:100%;border-radius:12px;margin-top:8px}.ntfoot{display:flex;align-items:center;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid rgba(0,0,0,.06)}.ntfoot small{margin-left:auto;color:var(--ink2,#6b6f76);font:500 12px Onest,sans-serif;white-space:nowrap}
+.ntcolors{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ntdot{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1669,6 +1689,8 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 <div id="toast"></div>
 
 <script>
+/* empty parts (null / false) are skipped instead of showing the word "null" on screen */
+['replaceChildren', 'append', 'prepend'].forEach(k => { const f = Element.prototype[k]; if (f) Element.prototype[k] = function (...a) { return f.apply(this, a.filter(x => x != null && x !== false)); }; });
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
@@ -3013,6 +3035,7 @@ const QUICK = [
   ['ID Card', 'id', () => startScan('id')],
   ['Import', 'gallery', () => importImages('doc')],
   ['To Text', 'text', () => startScan('ocr')],
+  ['Notes', 'pen', () => notesOpen()],
   ['All tools', 'apps', () => tab('tools')]
 ];
 function renderQuick() {
@@ -5204,7 +5227,7 @@ async function scvCreate() {
       tile('Camera', 'camera', 'Photos & videos → your Gallery', () => camxOpen('photo'), 'big'), tile('Scan', 'scan', 'Documents to PDF', () => startScan('doc')),
       tile('Photo', 'photo', 'Edit like a pro', () => photoOpen()), tile('Cut-out', 'magic', 'Remove background', bgRemoveTool),
       tile('Design', 'design', 'Posts, posters, cards', designHome), tile('Video', 'play', 'Edit like CapCut', () => veOpen()), tile('Audio', 'music', 'Record, clean, mix', () => auOpen()),
-      tile('Slides', 'slides', 'Animated decks', presNew), tile('Docs', 'doc', 'Write like Word', () => docsOpen()), tile('Sheets', 'table', 'Excel-style', () => sheetsOpen()), tile('Mind map', 'apps', 'Diagrams & charts', () => diagStart()), tile('Teleprompter', 'camera', 'Read while you record', () => tpOpen()), tile('Audio → Video', 'music', 'Bars that move', () => avOpen()), tile('PDF', 'open', 'Open, sign, convert', () => tab('tools')), tile('All tools', 'apps', `${document.querySelectorAll('#toolsBox .trow').length || 40} tools`, () => tab('tools'))),
+      tile('Slides', 'slides', 'Animated decks', presNew), tile('Docs', 'doc', 'Write like Word', () => docsOpen()), tile('Sheets', 'table', 'Excel-style', () => sheetsOpen()), tile('Notes', 'pen', 'Lists & ideas, like Keep', () => notesOpen()), tile('Mind map', 'apps', 'Diagrams & charts', () => diagStart()), tile('Teleprompter', 'camera', 'Read while you record', () => tpOpen()), tile('Audio → Video', 'music', 'Bars that move', () => avOpen()), tile('PDF', 'open', 'Open, sign, convert', () => tab('tools')), tile('All tools', 'apps', `${document.querySelectorAll('#toolsBox .trow').length || 40} tools`, () => tab('tools'))),
     recent.length ? h('h4', {class: 'scvh'}, 'Continue in any tool — everything you make connects') : null,
     recent.length ? h('div', {class: 'phstrip scvrec'}, recent.map(it => h('button', {class: 'scvit sm', onclick: go(() => scvOpenIn(it))}, it.thumb ? h('img', {src: it.thumb, alt: ''}) : h('i', {html: ic(it.kind === 'audio' ? 'music' : it.kind === 'video' ? 'play' : 'doc')}), h('b', {}, it.name)))) : null);
   const close = sheet('Create with Scaviar', body); }
@@ -6991,6 +7014,69 @@ async function sendToPerson(files) { let P; busy('Loading…'); try { P = await 
 async function sendBlobToPerson(blob, name) { busy('Getting it ready…'); try { const ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/;.*/, ''), nm = /\.[a-z0-9]+$/i.test(name) ? name : `${name}.${ext}`; const r = await uploadBlob({blob, name: nm, mime: blob.type, category: defaultCat(/^video/.test(blob.type) ? 'video' : /^audio/.test(blob.type) ? 'audio' : /^image/.test(blob.type) ? 'image' : 'doc')}); busy(false); await sendToPerson([r.file]); } catch (e) { busy(false); toast(e.message, 2800); } }
 async function renderInbox(box) { let L = []; try { L = (await api('inbox')).items || []; } catch (e) { return null; } const seen = +localStorage.getItem('scv_inbox_seen_' + (AUTH && AUTH.username)) || 0, nw = L.filter(x => x.at > seen); if (!nw.length) return null;
   const froms = [...new Set(nw.map(x => x.from))].join(' & '); return h('button', {class: 'hubpend hubin', onclick: async () => { localStorage.setItem('scv_inbox_seen_' + AUTH.username, String(Date.now())); FCAT = 'Shared with me'; tab('files'); }}, h('i', {html: ic('share')}), `${froms} sent you ${nw.length} file${nw.length > 1 ? 's' : ''}`, h('small', {}, nw.slice(0, 3).map(x => x.name).join(', ') + (nw[0].note ? ` — “${nw[0].note}”` : '') + ' · tap to see them')); }
+/* ===== Get ready for offline: keep every tool's helper code on the phone (PDF, Excel, Word, scanner, QR, fonts…) ===== */
+async function offlineReady() { if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return toast('Open Scaviar once more, then try again', 2400);
+  const L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess].filter(u => /^https:\/\/cdn\.jsdelivr\.net\//.test(u || ''));
+  let ok = 0, fail = 0; for (const [i, u] of L.entries()) { busy(`Getting tools ready for offline… ${i + 1} of ${L.length}`, i / L.length); try { const r = await fetch(u, {mode: 'no-cors'}); if (r && (r.ok || r.type === 'opaque')) ok++; else fail++; } catch (e) { fail++; } }
+  try { await dFonts(); } catch (e) {} busy(false); ST.offReady = Date.now(); saveST(); renderMe(); toast(fail ? `${ok} of ${L.length} tools ready — try again on better internet for the rest` : 'All tools are ready to use without internet', 2800); }
+/* ===== Notes (like Google Keep): notes & checklists, colours, pins, labels, photos — works offline, syncs to your own Drive folder ===== */
+const NCOL = [['', 'Default', '#FFFFFF'], ['sand', 'Sand', '#F6EBD9'], ['peach', 'Peach', '#FBDCCF'], ['butter', 'Butter', '#FFF3B8'], ['mint', 'Mint', '#DDF3E4'], ['sky', 'Sky', '#DCEBFB'], ['lilac', 'Lilac', '#ECE2FA'], ['rose', 'Rose', '#FBE0EA'], ['stone', 'Stone', '#E7E5E1']];
+const NT = {all: [], q: '', view: 'notes', label: null, syncT: 0, syncing: false};
+const ntKey = () => 'notes:' + ((AUTH && AUTH.username) || 'me');
+async function ntLoad() { NT.all = (await DB.get(ntKey()).catch(() => null)) || []; }
+async function ntSave(n) { if (n) { n.up = Date.now(); const i = NT.all.findIndex(x => x.id === n.id); if (i < 0) NT.all.unshift(n); else NT.all[i] = n; } await DB.set(ntKey(), NT.all).catch(() => {}); clearTimeout(NT.syncT); NT.syncT = setTimeout(ntSync, 1500); }
+async function ntSync(loud) { if (NT.syncing || !AUTH) return; if (!navigator.onLine) { if (loud) toast('Offline — notes are kept on your phone and sync later', 2200); return; } NT.syncing = true;
+  try { const r = await api('notesSync', {notes: NT.all}); const local = new Map(NT.all.map(n => [n.id, n])); NT.all = r.notes.map(n => { const l = local.get(n.id); return l && (l.up || 0) > (n.up || 0) ? l : n; }); for (const [id, l] of local) if (!NT.all.some(n => n.id === id)) NT.all.push(l); await DB.set(ntKey(), NT.all).catch(() => {}); if (NT.draw) NT.draw(); if (loud) toast('Notes synced with your Drive', 1400); }
+  catch (e) { if (loud) toast(isNetErr(e) ? 'Offline — will sync later' : e.message, 2200); } finally { NT.syncing = false; } }
+function ntText(n) { return [n.t, n.items ? n.items.map(i => (i.d ? '☑ ' : '☐ ') + i.x).join('\n') : n.b].filter(Boolean).join('\n\n'); }
+function ntHtml(n) { const e = s => String(s || '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); return (n.t ? `<h1>${e(n.t)}</h1>` : '') + (n.img ? `<p><img src="${n.img}" style="max-width:100%"></p>` : '') + (n.items ? `<ul>${n.items.map(i => `<li>${i.d ? '☑' : '☐'} ${e(i.x)}</li>`).join('')}</ul>` : String(n.b || '').split('\n').map(l => `<p>${e(l) || '<br>'}</p>`).join('')); }
+async function notesOpen() { $$('.ntov').forEach(o => o.remove()); await ntLoad(); ntSync();
+  const grid = h('div', {class: 'ntgrid'}), q = h('input', {type: 'search', class: 'ntq', placeholder: 'Search your notes', oninput: () => { NT.q = q.value.trim().toLowerCase(); draw(); }}), tabs = h('div', {class: 'phstrip chips ntviews'});
+  const visible = () => NT.all.filter(n => !n.del && (NT.view === 'archive' ? n.arch : !n.arch) && (!NT.label || (n.labels || []).includes(NT.label)) && (!NT.q || ntText(n).toLowerCase().includes(NT.q) || (n.labels || []).join(' ').toLowerCase().includes(NT.q)));
+  const card = n => { const col = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; return h('button', {class: 'ntcard', style: `background:${col}`, onclick: () => ntEdit(n)},
+    n.img ? h('img', {src: n.img, alt: ''}) : null, n.pin ? h('i', {class: 'ntpin', html: ic('pin')}) : null, n.t ? h('b', {}, n.t) : null,
+    n.items ? h('div', {class: 'ntli'}, ...n.items.slice(0, 8).map(i => h('div', {class: i.d ? 'done' : ''}, (i.d ? '☑ ' : '☐ ') + i.x)), n.items.length > 8 ? h('small', {}, `+${n.items.length - 8} more`) : null) : n.b ? h('p', {}, n.b.length > 280 ? n.b.slice(0, 280) + '…' : n.b) : null,
+    (n.labels || []).length ? h('div', {class: 'ntlab'}, ...n.labels.map(l => h('span', {}, l))) : null); };
+  const draw = () => { const L = visible().sort((a, b) => (b.up || 0) - (a.up || 0)), pins = L.filter(n => n.pin), rest = L.filter(n => !n.pin), labels = [...new Set(NT.all.filter(n => !n.del).flatMap(n => n.labels || []))].sort();
+    tabs.replaceChildren(dChip('Notes', () => { NT.view = 'notes'; NT.label = null; draw(); }, {on: NT.view === 'notes' && !NT.label}), ...labels.map(l => dChip('#' + l, () => { NT.view = 'notes'; NT.label = l; draw(); }, {on: NT.label === l})), dChip('Archive', () => { NT.view = 'archive'; NT.label = null; draw(); }, {on: NT.view === 'archive'}));
+    grid.replaceChildren(...(pins.length ? [h('h4', {class: 'nth'}, 'Pinned'), h('div', {class: 'ntcols'}, ...pins.map(card)), rest.length ? h('h4', {class: 'nth'}, 'Others') : null] : []), rest.length ? h('div', {class: 'ntcols'}, ...rest.map(card)) : null,
+      !L.length ? h('div', {class: 'ntempty'}, h('i', {html: ic('pen')}), h('b', {}, NT.q ? 'No notes match' : NT.view === 'archive' ? 'No archived notes' : 'Notes you add appear here'), h('span', {}, NT.q ? 'Try another word.' : 'Lists, ideas, reminders — they stay on your phone and sync to your Drive.')) : null); };
+  NT.draw = draw;
+  const newNote = o => { const n = Object.assign({id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: '', b: '', col: '', pin: false, arch: false, labels: NT.label ? [NT.label] : [], cr: Date.now(), up: Date.now()}, o); ntEdit(n, true); };
+  const ov = h('div', {class: 'ntov'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => { NT.draw = null; ov.remove(); ntSync(); }}), h('b', {}, 'Notes'), h('button', {class: 'ib', 'aria-label': 'Sync now', html: ic('cloud'), onclick: () => ntSync(true)})),
+    h('div', {class: 'ntsearch'}, q), tabs, h('div', {class: 'ntscroll'}, grid),
+    h('div', {class: 'ntnew'}, h('button', {class: 'ntadd', onclick: () => newNote({})}, h('i', {html: ic('plus')}), 'Take a note'), h('button', {class: 'ib', 'aria-label': 'New checklist', html: ic('check'), onclick: () => newNote({items: [{x: '', d: false}]})}), h('button', {class: 'ib', 'aria-label': 'New note with a photo', html: ic('photo'), onclick: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; const c = await blobToCanvas(f, 900); newNote({img: c.toDataURL('image/jpeg', .78)}); }})));
+  document.body.append(ov); draw(); return ov; }
+function ntEdit(n0, isNew) { const n = JSON.parse(JSON.stringify(n0)); let saved = !isNew; $$('.nted').forEach(o => o.remove());
+  const save = () => { const empty = !n.t.trim() && !(n.b || '').trim() && !(n.items && n.items.some(i => i.x.trim())) && !n.img; if (empty && !saved) return; saved = true; ntSave(n); if (NT.draw) NT.draw(); };
+  let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(save, 500); };
+  const title = h('input', {class: 'ntt', placeholder: 'Title', value: n.t, oninput: e => { n.t = e.target.value; soon(); }}), area = h('div', {class: 'ntarea'}), labs = h('div', {class: 'ntlab'});
+  const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+  const drawArea = () => { if (!n.items) { const ta = h('textarea', {class: 'ntb', placeholder: 'Note', rows: 6, oninput: e => { n.b = e.target.value; grow(e.target); soon(); }}); ta.value = n.b || ''; area.replaceChildren(ta); setTimeout(() => grow(ta), 0); return; }
+    const row = (it, i) => h('div', {class: 'ntrow' + (it.d ? ' done' : '')}, h('input', {type: 'checkbox', checked: it.d, onchange: e => { it.d = e.target.checked; drawArea(); soon(); }}), h('input', {class: 'ntx', value: it.x, placeholder: 'List item', oninput: e => { it.x = e.target.value; soon(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); n.items.splice(n.items.indexOf(it) + 1, 0, {x: '', d: false}); drawArea(); const ins = area.querySelectorAll('.ntx'), k = n.items.filter(x => !x.d).indexOf(it) + 1; ins[k] && ins[k].focus(); } else if (e.key === 'Backspace' && !it.x && n.items.length > 1) { e.preventDefault(); n.items.splice(n.items.indexOf(it), 1); drawArea(); soon(); } }}), h('button', {class: 'ib sm', 'aria-label': 'Remove item', html: ic('close'), onclick: () => { n.items.splice(n.items.indexOf(it), 1); if (!n.items.length) n.items.push({x: '', d: false}); drawArea(); soon(); }}));
+    const open = n.items.filter(i => !i.d), done = n.items.filter(i => i.d);
+    area.replaceChildren(...open.map(row), h('button', {class: 'ntaddi', onclick: () => { n.items.push({x: '', d: false}); drawArea(); const ins = area.querySelectorAll('.ntx'); ins[open.length] && ins[open.length].focus(); }}, '+ List item'), done.length ? h('small', {class: 'ntdone'}, `${done.length} ticked`) : null, ...done.map(row)); };
+  const drawLabs = () => labs.replaceChildren(...(n.labels || []).map(l => h('span', {onclick: () => { n.labels = n.labels.filter(x => x !== l); drawLabs(); soon(); }}, l + ' ×')));
+  const paint = () => { ed.style.background = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; pinB.classList.toggle('on', !!n.pin); };
+  const pinB = h('button', {class: 'ib', 'aria-label': 'Pin', html: ic('pin'), onclick: () => { n.pin = !n.pin; paint(); soon(); }});
+  const close = () => { clearTimeout(saveT); save(); ed.remove(); };
+  const more = () => menu('Note', [
+    {label: n.items ? 'Turn into plain text' : 'Turn into a checklist', icon: 'check', fn: () => { if (n.items) { n.b = n.items.map(i => i.x).filter(Boolean).join('\n'); n.items = null; } else { n.items = (n.b || '').split('\n').filter(s => s.trim()).map(x => ({x, d: false})); if (!n.items.length) n.items = [{x: '', d: false}]; } drawArea(); soon(); }},
+    {label: 'Add a label', icon: 'tag', fn: async () => { const l = await ask('Label', {placeholder: 'e.g. Work, Home, Ideas', ok: 'Add'}); if (!l) return; n.labels = [...new Set([...(n.labels || []), l.trim().replace(/^#/, '').slice(0, 24)])]; drawLabs(); soon(); }},
+    {label: n.img ? 'Change photo' : 'Add a photo', icon: 'photo', fn: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; n.img = (await blobToCanvas(f, 900)).toDataURL('image/jpeg', .78); drawImg(); soon(); }},
+    n.img ? {label: 'Remove photo', icon: 'trash', fn: () => { n.img = ''; drawImg(); soon(); }} : null,
+    {label: n.arch ? 'Unarchive' : 'Archive', icon: 'folder', fn: () => { n.arch = !n.arch; save(); ed.remove(); toast(n.arch ? 'Archived' : 'Back in Notes', 1400); }},
+    {label: 'Open in Docs', icon: 'doc', fn: () => { save(); ed.remove(); $$('.ntov').forEach(o => o.remove()); docsOpen({html: ntHtml(n), name: n.t || 'Note'}); }},
+    {label: 'Send to the other account', icon: 'person', fn: () => { save(); sendBlobToPerson(new Blob([ntText(n)], {type: 'text/plain'}), (n.t || 'Note').slice(0, 60) + '.txt'); }},
+    {label: 'Share or copy text', icon: 'share', fn: () => { const t = ntText(n); if (navigator.share) navigator.share({title: n.t || 'Note', text: t}).catch(() => {}); else copyText(t); }},
+    {label: 'Make a copy', icon: 'copy', fn: () => { save(); const c = Object.assign(JSON.parse(JSON.stringify(n)), {id: 'n' + Date.now().toString(36), t: (n.t || 'Note') + ' (copy)', cr: Date.now()}); ntSave(c); ed.remove(); if (NT.draw) NT.draw(); toast('Copied', 1200); }},
+    {label: 'Delete', icon: 'trash', danger: true, fn: async () => { if (!saved) { ed.remove(); return; } if (!await confirmBox('Delete this note?', 'It is removed from all your phones.', 'Delete', true)) return; n.del = 1; n.b = ''; n.items = null; n.img = ''; ntSave(n); ed.remove(); if (NT.draw) NT.draw(); toast('Note deleted', 1400); }}]);
+  const imgBox = h('div', {}); const drawImg = () => imgBox.replaceChildren(...(n.img ? [h('img', {class: 'ntimg', src: n.img, alt: ''})] : []));
+  const cols = h('div', {class: 'ntcolors'}, ...NCOL.map(([k, l, c]) => h('button', {class: 'ntdot', title: l, 'aria-label': l, style: `background:${c}`, onclick: () => { n.col = k; paint(); soon(); }})));
+  const ed = h('div', {class: 'nted'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('span', {style: 'flex:1'}), pinB, h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: more})),
+    h('div', {class: 'ntbody'}, imgBox, title, area, labs), h('div', {class: 'ntfoot'}, cols, h('small', {}, n.cr ? 'Edited ' + fmtShort(n.up || n.cr) : '')));
+  document.body.append(ed); drawArea(); drawLabs(); drawImg(); paint(); if (isNew) setTimeout(() => (n.items ? area.querySelector('.ntx') : area.querySelector('textarea') || title).focus(), 50); }
+window.addEventListener('online', () => { if (NT.all.length) ntSync(); });
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -8914,6 +9000,7 @@ function renderTools() {
       ['Sheets', 'table', 'Spreadsheets with formulas — Excel files', () => sheetsOpen(), 'sheets excel spreadsheet google sheets budget formula table'],
       ['Presentation', 'slides', 'Slides with animations and transitions', () => presNew(), 'slides slideshow powerpoint deck present'],
       ['Video Editor', 'play', 'Trim, split, text, music, transitions, AI captions', () => veOpen(), 'video capcut edit reels tiktok subtitles captions'],
+      ['Notes', 'pen', 'Notes and checklists — synced to your Drive, works offline', () => notesOpen(), 'notes keep checklist list todo memo reminder ideas google keep'],
       ['Mind Map & Diagrams', 'apps', 'Mind maps, org charts, flowcharts, timelines — from a typed outline', () => diagStart(), 'mind map mindmap org chart organization chart flowchart flow chart timeline diagram whiteboard brainstorm'],
       ['Teleprompter', 'camera', 'Read your script while you record yourself', () => tpOpen(), 'teleprompter script record vlog selfie video talking reel'],
       ['Audio to Video', 'music', 'Moving bars or waves for songs and podcasts', () => avOpen(), 'audiogram visualizer visualiser podcast music video spectrum waveform song lyric video'],
@@ -8950,7 +9037,7 @@ async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
   const RI = {'Default filter': ['palette', 'tg'], 'Auto-capture': ['camera', 'tb'], 'Straighten & un-curl pages': ['crop', 'tv'], 'Clean page edges': ['eraser', 'tt'], 'Batch mode (Docs)': ['pages', 'ta'], 'Grid lines': ['grid', 'ta'],
-    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'Drive storage': ['cloud', 'tg'], 'Sign out': ['logout', 'tr']};
+    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'Drive storage': ['cloud', 'tg'], 'Work offline': ['check', 'tb'], 'Sign out': ['logout', 'tr']};
   const ri = label => RI[label] ? h('i', {class:'ri ' + RI[label][1], html: ic(RI[label][0])}) : null;
   const sel = (label, key, opts) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
   const tog = (label, key, defOn) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
@@ -8967,6 +9054,7 @@ async function renderMe() {
     grp('Account', [
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
       act('My signatures', null, openSigs),
+      act('Work offline', ST.offReady ? 'Ready ✓' : 'Get ready', offlineReady),
       act('Drive storage', h('span', {class:'v', id:'meStore'}, '…'), () => window.open('https://one.google.com/storage', '_blank')),
       act('Change password', null, changePassword),
       act('Sign out', null, async () => { if (await confirmBox('Sign out?', 'You\'ll need your username and password to sign back in.', 'Sign out', true)) signOut(); }, true)

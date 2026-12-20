@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.20-1630';
+const SERVER_VERSION = 'v26.12.20-1730';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -66,6 +66,7 @@ function doPost(e) {
       case 'people':      return json_(people_());
       case 'sendTo':      return json_(sendTo_(req));
       case 'inbox':       return json_(inbox_());
+      case 'notesSync':   return json_(notesSync_(req));
       case 'storage':     return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
       case 'addCategory': return json_(addCategory_(req.name));
@@ -824,3 +825,21 @@ function sendTo_(req) {
 }
 
 function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScriptProperties().getProperty('inbox_' + USER) || '[]'); } catch (e) {} return { ok: true, items: L }; }
+
+/* ---------------- Notes (like Google Keep): one private file per person, merged note by note ---------------- */
+
+function notesSync_(req) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const root = getRoot_(), it = root.getFilesByName('.scaviar-notes.json'); let file = null, have = [];
+    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { file = f; break; } }
+    if (file) { try { have = JSON.parse(file.getBlob().getDataAsString('UTF-8')) || []; } catch (e) { have = []; } }
+    const byId = {}; have.forEach(function (n) { if (n && n.id) byId[n.id] = n; });
+    (req.notes || []).slice(0, 5000).forEach(function (n) { if (!n || !n.id) return; const cur = byId[n.id]; if (!cur || (Number(n.up) || 0) >= (Number(cur.up) || 0)) byId[n.id] = n; });
+    const now = Date.now(), out = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (n) { return !(n.del && now - (n.up || 0) > 90 * 86400000); }); // deleted notes are forgotten after 90 days
+    const txt = JSON.stringify(out);
+    if (txt.length > 45 * 1024 * 1024) return { ok: false, error: 'Notes are too big to sync (over 45 MB). Remove some photos from notes.' };
+    if (!file) file = root.createFile('.scaviar-notes.json', txt, 'application/json'); else if (txt !== JSON.stringify(have)) file.setContent(txt);
+    return { ok: true, notes: out, at: now };
+  } finally { lock.releaseLock(); }
+}
