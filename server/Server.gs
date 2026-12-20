@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.20-1945';
+const SERVER_VERSION = 'v26.12.20-2215';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -67,6 +67,7 @@ function doPost(e) {
       case 'sendTo':      return json_(sendTo_(req));
       case 'inbox':       return json_(inbox_());
       case 'notesSync':   return json_(notesSync_(req));
+      case 'recSync':     return json_(recSync_(req));
       case 'storage':     return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
       case 'addCategory': return json_(addCategory_(req.name));
@@ -279,9 +280,13 @@ function saveDoc_(req) {
 
 function fileInfo_(file, category) {
   let tags = [];
-  try { const d = file.getDescription() || ''; const m = d.match(/^Tags: (.*)$/m); if (m) tags = m[1].split(',').map(function (t) { return t.trim(); }).filter(String); } catch (e) {}
+  let taken = 0, created = 0;
+  try { const d = file.getDescription() || ''; const m = d.match(/^Tags: (.*)$/m); if (m) tags = m[1].split(',').map(function (t) { return t.trim(); }).filter(String); const tk = d.match(/^Taken: (\d{10,13})$/m); if (tk) taken = Number(tk[1]); } catch (e) {}
+  try { created = file.getDateCreated().getTime(); } catch (e) {}
   return {
     tags: tags,
+    taken: taken || undefined,
+    created: created || undefined,
     id: file.getId(),
     name: file.getName(),
     url: file.getUrl(),
@@ -830,6 +835,22 @@ function sendTo_(req) {
 function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScriptProperties().getProperty('inbox_' + USER) || '[]'); } catch (e) {} return { ok: true, items: L }; }
 
 /* ---------------- Notes (like Google Keep): one private file per person, merged note by note ---------------- */
+
+function recSync_(req) { // small synced record sets kept in the person's own folder (photo albums, edit versions): merged record by record, newest change wins
+  const key = String(req.key || ''); if (['albums', 'versions'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const name = '.scaviar-' + key + '.json', root = getRoot_(), it = root.getFilesByName(name); let file = null, have = {};
+    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { file = f; break; } }
+    if (file) { try { have = JSON.parse(file.getBlob().getDataAsString('UTF-8')) || {}; } catch (e) { have = {}; } }
+    const inc = req.recs || {}; let changed = false;
+    Object.keys(inc).slice(0, 20000).forEach(function (k) { const n = inc[k], cur = have[k]; if (!n || typeof n !== 'object') return; if (!cur || (Number(n.up) || 0) > (Number(cur.up) || 0)) { have[k] = n; changed = true; } });
+    const now = Date.now(); Object.keys(have).forEach(function (k) { if (have[k] && have[k].del && now - (have[k].up || 0) > 90 * 86400000) { delete have[k]; changed = true; } });
+    const txt = JSON.stringify(have); if (txt.length > 20 * 1024 * 1024) return { ok: false, error: 'This list is too big to sync.' };
+    if (changed || !file) { if (file) file.setContent(txt); else root.createFile(name, txt, 'application/json'); }
+    return { ok: true, recs: have };
+  } finally { lock.releaseLock(); }
+}
 
 function notesSync_(req) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
