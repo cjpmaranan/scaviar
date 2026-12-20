@@ -1169,6 +1169,74 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .shA{font-weight:700;border-bottom:3px solid #C8102E;line-height:1;padding:0 2px}
 .shbdi{display:inline-block;width:14px;height:14px;border:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat;box-sizing:border-box}
 .offb.on{background:#E8F0FD;color:#1A56C4}
+.nttypes{display:none;padding:0 14px 8px}
+.nttypes .phchip{background:#EEF3FD;color:#1A56C4;border:1px solid rgba(26,86,196,.18)}
+.nttypes .phchip.on{background:#1A56C4;color:#fff;border-color:#1A56C4}
+.nttypes.on{display:flex}
+.ntgrid.ntlistv .ntcols{column-count:1!important;columns:1!important;display:flex;flex-direction:column;gap:10px}
+.ntaudc,.ntremc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#3c4043;background:rgba(0,0,0,.06);border-radius:999px;padding:4px 10px;margin:6px 6px 0 0;border:0}
+.ntaudc i,.ntremc i{display:inline-flex;width:15px;height:15px}
+.ntaudc i svg,.ntremc i svg{width:15px;height:15px;fill:currentColor}
+.ntremc.past{text-decoration:line-through;opacity:.7}
+.nted .ntremc{font-size:13.5px;padding:6px 12px;cursor:pointer;margin:10px 0 0}
+.ntdonec{display:block;color:#5f6368;margin-top:4px}
+.nttrashh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 6px 14px;color:#5f6368;font-size:14px;font-style:italic}
+.ntmedia{display:grid;gap:4px;margin:-4px -4px 10px}
+.ntmedia.n0{display:none}
+.ntmedia.n1{grid-template-columns:1fr}
+.ntmedia.n2{grid-template-columns:1fr 1fr}
+.ntmedia.n3{grid-template-columns:1fr 1fr 1fr}
+.ntmi{padding:0;border:0;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:auto}
+.ntmi img{display:block;width:100%;max-height:420px;object-fit:cover}
+.ntmedia.n2 .ntmi img,.ntmedia.n3 .ntmi img{height:150px}
+.ntauds{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ntaud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:rgba(0,0,0,.05);border-radius:12px;padding:8px}
+.ntaud audio{flex:1;min-width:200px;height:38px}
+.ntaud .ntaudm{order:3;flex-basis:100%;padding:0 6px}
+.ntaudm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#3c4043}
+.ntaudm span{white-space:pre-wrap}
+.ntadds{display:flex;gap:2px;margin-right:6px}
+.ntfoot{flex-wrap:wrap}
+.ntgrip{display:inline-flex;width:18px;height:28px;align-items:center;justify-content:center;cursor:grab;touch-action:none;color:#9aa0a6;flex:none}
+.ntgrip svg{width:18px;height:18px;fill:currentColor}
+.ntrow.drag{background:rgba(26,115,232,.08);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.ntdone{border:0;background:none;color:#5f6368;font:600 13px Onest,sans-serif;padding:10px 0 4px;cursor:pointer;text-align:left}
+.ntdraw{position:fixed;inset:0;z-index:240;background:#F4F2ED;display:flex;flex-direction:column}
+.ntdraw .nttop{background:#fff;gap:6px}
+.ntdstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+.ntdcv{max-width:100%;max-height:100%;background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12);touch-action:none;cursor:crosshair}
+.ntdbar{display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e3dc;overflow-x:auto}
+.ntdt{width:42px;height:42px;border:0;border-radius:12px;background:none;color:#3c4043;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.ntdt svg{width:24px;height:24px}
+.ntdt.on{background:#E8F0FD;color:#1A56C4}
+.ntdsz{width:42px;height:42px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.ntdsz i{display:block;border-radius:50%;background:#3c4043;width:8px;height:8px}
+.ntdsz[data-s="2"] i{width:16px;height:16px}
+.ntdsz[data-s="0.5"] i{width:4px;height:4px}
+.ntdcols{display:flex;gap:6px;padding-left:6px;border-left:1px solid #e6e3dc}
+.ntdc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.12);flex:none;cursor:pointer;padding:0}
+.ntdc.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1A73E8}
+.ntrec{position:fixed;inset:0;z-index:240;background:rgba(20,20,22,.55);display:flex;align-items:flex-end;justify-content:center}
+.ntrcard{width:min(520px,100%);background:#fff;border-radius:20px 20px 0 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+.ntrdot{width:14px;height:14px;border-radius:50%;background:#D93025;animation:ntpulse 1.2s infinite}
+@keyframes ntpulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ntrdot{animation:none}}
+.ntrtime{font:700 30px Onest,sans-serif;font-variant-numeric:tabular-nums}
+.ntrlvl{display:flex;align-items:center;gap:3px;height:46px}
+.ntrlvl i{width:4px;height:6px;border-radius:2px;background:#1A73E8;transition:height .08s}
+.ntrtx{width:100%;max-height:120px;overflow:auto;margin:0;color:#3c4043;font-size:15px;line-height:1.4;text-align:center;min-height:21px}
+.ntracts{display:flex;gap:8px;width:100%;align-items:center}
+.ntbanners{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:400;width:min(460px,calc(100% - 20px));display:flex;flex-direction:column;gap:8px}
+.ntbanner{background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:10px;padding:12px 10px 12px 14px}
+.ntbanner>i{display:inline-flex;width:24px;height:24px;color:#B06000;flex:none}
+.ntbanner>i svg{width:24px;height:24px;fill:currentColor}
+.ntbanner div{flex:1;min-width:0;display:flex;flex-direction:column}
+.ntbanner div span{font-size:13px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntview{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+.ntview img{max-width:100%;max-height:100%;border-radius:6px}
+.nttop .ib.on{color:#1A56C4;background:#E8F0FD}
+.ntdragging{user-select:none;-webkit-user-select:none}
+.ntdragging input,.ntdragging button{pointer-events:none}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1813,6 +1881,7 @@ const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
   brush:'M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a.996.996 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z',
   cut:'M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zM19 3l-6 6 2 2 7-7V3z',
   paste:'M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z',
@@ -2028,7 +2097,7 @@ async function doLogin() {
     localStorage.setItem('ms_auth', JSON.stringify(AUTH));
     CATS = r.categories || []; saveCats();
     $('#lgPass').value = '';
-    show('main'); tab('photos'); flushQueue();
+    show('main'); tab('photos'); flushQueue(); setTimeout(() => ntRemBoot(), 2500);
   } catch (e) { $('#lgErr').textContent = isNetErr(e) ? 'Can\'t reach the server. Check your internet.' : e.message; }
   finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Sign in'; }
 }
@@ -7428,63 +7497,204 @@ async function offlineReady() { if (!('serviceWorker' in navigator) || !navigato
   const L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess].filter(u => /^https:\/\/cdn\.jsdelivr\.net\//.test(u || ''));
   let ok = 0, fail = 0; for (const [i, u] of L.entries()) { busy(`Getting tools ready for offline… ${i + 1} of ${L.length}`, i / L.length); try { const r = await fetch(u, {mode: 'no-cors'}); if (r && (r.ok || r.type === 'opaque')) ok++; else fail++; } catch (e) { fail++; } }
   try { await dFonts(); } catch (e) {} busy(false); ST.offReady = Date.now(); saveST(); renderMe(); toast(fail ? `${ok} of ${L.length} tools ready — try again on better internet for the rest` : 'All tools are ready to use without internet', 2800); }
-/* ===== Notes (like Google Keep): notes & checklists, colours, pins, labels, photos — works offline, syncs to your own Drive folder ===== */
+/* ===== Notes (like Google Keep): notes & checklists, colours, pins, labels, photos, drawings, voice notes with transcripts, reminders, trash — works offline, syncs to your own Drive folder ===== */
 const NCOL = [['', 'Default', '#FFFFFF'], ['sand', 'Sand', '#F6EBD9'], ['peach', 'Peach', '#FBDCCF'], ['butter', 'Butter', '#FFF3B8'], ['mint', 'Mint', '#DDF3E4'], ['sky', 'Sky', '#DCEBFB'], ['lilac', 'Lilac', '#ECE2FA'], ['rose', 'Rose', '#FBE0EA'], ['stone', 'Stone', '#E7E5E1']];
-const NT = {all: [], q: '', view: 'notes', label: null, syncT: 0, syncing: false};
+const NT = {all: [], q: '', view: 'notes', label: null, type: null, syncT: 0, syncing: false, list: (() => { try { return localStorage.getItem('ntList') === '1'; } catch (e) { return false; } })()};
 const ntKey = () => 'notes:' + ((AUTH && AUTH.username) || 'me');
-async function ntLoad() { NT.all = (await DB.get(ntKey()).catch(() => null)) || []; }
-async function ntSave(n) { if (n) { n.up = Date.now(); const i = NT.all.findIndex(x => x.id === n.id); if (i < 0) NT.all.unshift(n); else NT.all[i] = n; } await DB.set(ntKey(), NT.all).catch(() => {}); clearTimeout(NT.syncT); NT.syncT = setTimeout(ntSync, 1500); }
+const NT_TRASH_DAYS = 7;
+/* media: photos, drawings, voice — older notes kept one photo in n.img */
+function ntMedia(n) { if (!n.media) n.media = n.img ? [{k: 'img', src: n.img}] : []; return n.media; }
+function ntCover(n) { const m = (n.media || []).find(x => x.k !== 'aud'); return m ? m.src : n.img || ''; }
+function ntFix(n) { ntMedia(n); n.img = ntCover(n); return n; }
+async function ntLoad() { NT.all = (await DB.get(ntKey()).catch(() => null)) || []; const now = Date.now(); let ch = false;
+  for (const n of NT.all) { if (n.trash && !n.del && now - n.trash > NT_TRASH_DAYS * 864e5) { Object.assign(n, {del: 1, b: '', items: null, img: '', media: [], t: '', up: now}); ch = true; } }
+  if (ch) await DB.set(ntKey(), NT.all).catch(() => {}); }
+async function ntSave(n) { if (n) { ntFix(n); n.up = Date.now(); const i = NT.all.findIndex(x => x.id === n.id); if (i < 0) NT.all.unshift(n); else NT.all[i] = n; } await DB.set(ntKey(), NT.all).catch(() => {}); clearTimeout(NT.syncT); NT.syncT = setTimeout(ntSync, 1500); ntRemArm(); }
+/* sync only what changed: send notes edited since the last sync, get back notes others changed since then */
 async function ntSync(loud) { if (NT.syncing || !AUTH) return; if (!navigator.onLine) { if (loud) toast('Offline — notes are kept on your phone and sync later', 2200); return; } NT.syncing = true;
-  try { const r = await api('notesSync', {notes: NT.all}); const local = new Map(NT.all.map(n => [n.id, n])); NT.all = r.notes.map(n => { const l = local.get(n.id); return l && (l.up || 0) > (n.up || 0) ? l : n; }); for (const [id, l] of local) if (!NT.all.some(n => n.id === id)) NT.all.push(l); await DB.set(ntKey(), NT.all).catch(() => {}); if (NT.draw) NT.draw(); if (loud) toast('Notes synced with your Drive', 1400); }
+  try { const mk = ntKey() + ':sync', meta = (await DB.get(mk).catch(() => null)) || {at: 0, sent: 0}; const send = NT.all.filter(n => (n.up || 0) > (meta.sent || 0)), top = send.reduce((m, n) => Math.max(m, n.up || 0), meta.sent || 0);
+    const r = await api('notesSync', {notes: send, since: meta.at || 0}); const byId = new Map(NT.all.map(n => [n.id, n]));
+    for (const s of r.notes || []) { const l = byId.get(s.id); if (!l || (s.up || 0) >= (l.up || 0)) byId.set(s.id, ntFix(s)); }
+    NT.all = [...byId.values()]; await DB.set(ntKey(), NT.all).catch(() => {}); await DB.set(mk, {at: r.at || 0, sent: top}).catch(() => {}); NT.lastSync = {sent: send.length, got: (r.notes || []).length};
+    if (NT.draw) NT.draw(); ntRemArm(); if (loud) toast('Notes synced with your Drive', 1400); }
   catch (e) { if (loud) toast(isNetErr(e) ? 'Offline — will sync later' : e.message, 2200); } finally { NT.syncing = false; } }
-function ntText(n) { return [n.t, n.items ? n.items.map(i => (i.d ? '☑ ' : '☐ ') + i.x).join('\n') : n.b].filter(Boolean).join('\n\n'); }
-function ntHtml(n) { const e = s => String(s || '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); return (n.t ? `<h1>${e(n.t)}</h1>` : '') + (n.img ? `<p><img src="${n.img}" style="max-width:100%"></p>` : '') + (n.items ? `<ul>${n.items.map(i => `<li>${i.d ? '☑' : '☐'} ${e(i.x)}</li>`).join('')}</ul>` : String(n.b || '').split('\n').map(l => `<p>${e(l) || '<br>'}</p>`).join('')); }
-async function notesOpen() { $$('.ntov').forEach(o => o.remove()); await ntLoad(); ntSync();
-  const grid = h('div', {class: 'ntgrid'}), q = h('input', {type: 'search', class: 'ntq', placeholder: 'Search your notes', oninput: () => { NT.q = q.value.trim().toLowerCase(); draw(); }}), tabs = h('div', {class: 'phstrip chips ntviews'});
-  const visible = () => NT.all.filter(n => !n.del && (NT.view === 'archive' ? n.arch : !n.arch) && (!NT.label || (n.labels || []).includes(NT.label)) && (!NT.q || ntText(n).toLowerCase().includes(NT.q) || (n.labels || []).join(' ').toLowerCase().includes(NT.q)));
-  const card = n => { const col = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; return h('button', {class: 'ntcard', style: `background:${col}`, onclick: () => ntEdit(n)},
-    n.img ? h('img', {src: n.img, alt: ''}) : null, n.pin ? h('i', {class: 'ntpin', html: ic('pin')}) : null, n.t ? h('b', {}, n.t) : null,
-    n.items ? h('div', {class: 'ntli'}, ...n.items.slice(0, 8).map(i => h('div', {class: i.d ? 'done' : ''}, (i.d ? '☑ ' : '☐ ') + i.x)), n.items.length > 8 ? h('small', {}, `+${n.items.length - 8} more`) : null) : n.b ? h('p', {}, n.b.length > 280 ? n.b.slice(0, 280) + '…' : n.b) : null,
-    (n.labels || []).length ? h('div', {class: 'ntlab'}, ...n.labels.map(l => h('span', {}, l))) : null); };
-  const draw = () => { const L = visible().sort((a, b) => (b.up || 0) - (a.up || 0)), pins = L.filter(n => n.pin), rest = L.filter(n => !n.pin), labels = [...new Set(NT.all.filter(n => !n.del).flatMap(n => n.labels || []))].sort();
-    tabs.replaceChildren(dChip('Notes', () => { NT.view = 'notes'; NT.label = null; draw(); }, {on: NT.view === 'notes' && !NT.label}), ...labels.map(l => dChip('#' + l, () => { NT.view = 'notes'; NT.label = l; draw(); }, {on: NT.label === l})), dChip('Archive', () => { NT.view = 'archive'; NT.label = null; draw(); }, {on: NT.view === 'archive'}));
-    grid.replaceChildren(...(pins.length ? [h('h4', {class: 'nth'}, 'Pinned'), h('div', {class: 'ntcols'}, ...pins.map(card)), rest.length ? h('h4', {class: 'nth'}, 'Others') : null] : []), rest.length ? h('div', {class: 'ntcols'}, ...rest.map(card)) : null,
-      !L.length ? h('div', {class: 'ntempty'}, h('i', {html: ic('pen')}), h('b', {}, NT.q ? 'No notes match' : NT.view === 'archive' ? 'No archived notes' : 'Notes you add appear here'), h('span', {}, NT.q ? 'Try another word.' : 'Lists, ideas, reminders — they stay on your phone and sync to your Drive.')) : null); };
+function ntText(n) { return [n.t, n.items ? n.items.map(i => (i.d ? '☑ ' : '☐ ') + i.x).join('\n') : n.b, ...(n.media || []).filter(m => m.k === 'aud' && m.txt).map(m => '🎙 ' + m.txt)].filter(Boolean).join('\n\n'); }
+function ntHtml(n) { const e = s => String(s || '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); return (n.t ? `<h1>${e(n.t)}</h1>` : '') + (n.media || []).filter(m => m.k !== 'aud').map(m => `<p><img src="${m.src}" style="max-width:100%"></p>`).join('') + (n.items ? `<ul>${n.items.map(i => `<li>${i.d ? '☑' : '☐'} ${e(i.x)}</li>`).join('')}</ul>` : String(n.b || '').split('\n').map(l => `<p>${e(l) || '<br>'}</p>`).join('')); }
+function ntDl(blob, name) { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+const ntDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+/* ---------- reminders ---------- */
+function ntRemText(r) { if (!r) return ''; const d = new Date(r.at), now = new Date(), tm = d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}), day0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = Math.round((day0(d) - day0(now)) / 864e5);
+  const day = dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : dd === -1 ? 'Yesterday' : dd > 1 && dd < 7 ? d.toLocaleDateString(undefined, {weekday: 'long'}) : d.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined});
+  return `${day}, ${tm}${r.rep ? ' · ' + ({daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly'}[r.rep]) : ''}`; }
+function ntRemNext(r) { const d = new Date(r.at); if (r.rep === 'daily') d.setDate(d.getDate() + 1); else if (r.rep === 'weekly') d.setDate(d.getDate() + 7); else if (r.rep === 'monthly') d.setMonth(d.getMonth() + 1); else if (r.rep === 'yearly') d.setFullYear(d.getFullYear() + 1); return d.getTime(); }
+function ntIcs(n) { const r = n.rem, f = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), esc = s => String(s || '').replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const rr = r.rep ? `RRULE:FREQ=${r.rep.toUpperCase()}\r\n` : '';
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Scaviar//Notes//EN\r\nBEGIN:VEVENT\r\nUID:${n.id}@scaviar\r\nDTSTAMP:${f(Date.now())}\r\nDTSTART:${f(r.at)}\r\nDTEND:${f(r.at + 15 * 60e3)}\r\n${rr}SUMMARY:${esc(n.t || (n.b || '').split('\n')[0] || 'Reminder')}\r\nDESCRIPTION:${esc(ntText(n).slice(0, 900))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:Reminder\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  return new Blob([ics], {type: 'text/calendar'}); }
+async function ntRemPick(n, done) { const at = (h0, m0, addDays = 0, wd = null) => { const d = new Date(); if (wd != null) { const k = (wd - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + k); } else d.setDate(d.getDate() + addDays); d.setHours(h0, m0, 0, 0); return d.getTime(); };
+  const later = at(18, 0); const set = async (t, rep = (n.rem && n.rem.rep) || '') => { if (!t || isNaN(t)) return; n.rem = {at: t, rep}; try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {} done(); toast('Reminder set — ' + ntRemText(n.rem), 1800); };
+  menu('Remind me', [later > Date.now() + 60e3 ? {label: 'Later today · 6:00 PM', icon: 'clock', fn: () => set(later)} : null, {label: 'Tomorrow · 8:00 AM', icon: 'clock', fn: () => set(at(8, 0, 1))}, {label: 'Next week · Mon 8:00 AM', icon: 'clock', fn: () => set(at(8, 0, 0, 1))},
+    {label: 'Pick date & time…', icon: 'event', fn: async () => { const d0 = new Date((n.rem && n.rem.at) || at(9, 0, 1)), p = x => String(x).padStart(2, '0'), v = await dialog({title: 'Pick date & time', input: true, type: 'datetime-local', value: `${d0.getFullYear()}-${p(d0.getMonth() + 1)}-${p(d0.getDate())}T${p(d0.getHours())}:${p(d0.getMinutes())}`, ok: 'Set'}); if (v) set(new Date(v).getTime()); }},
+    n.rem ? {label: 'Repeat: ' + ({'': 'Does not repeat', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly'}[n.rem.rep || '']), icon: 'refresh', fn: () => menu('Repeat', [['', 'Does not repeat'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([k, l]) => ({label: l, icon: 'refresh', fn: () => set(n.rem.at, k)})))} : null,
+    n.rem ? {label: 'Also add to phone calendar (alerts even when Scaviar is closed)', icon: 'event', fn: () => ntDl(ntIcs(n), ((n.t || 'Reminder').replace(/[^\w ]+/g, '').slice(0, 40) || 'Reminder') + '.ics')} : null,
+    n.rem ? {label: 'Remove reminder', icon: 'trash', fn: () => { delete n.rem; done(); toast('Reminder removed', 1200); }} : null].filter(Boolean)); }
+/* fires while Scaviar is open; repeats roll forward */
+function ntRemArm() { clearTimeout(NT.remT); const now = Date.now(), up = NT.all.filter(n => n.rem && !n.del && !n.trash && !n.rem.fired); if (!up.length) return; const next = Math.min(...up.map(n => n.rem.at)); NT.remT = setTimeout(ntRemFire, Math.max(500, Math.min(next - now, 6 * 3600e3))); }
+async function ntRemFire() { if (NT.firing) return; NT.firing = true; const now = Date.now(), due = [];
+  try { /* mark first (done or rolled to the next repeat), then announce — so a second timer can never fire the same one again */
+    for (const n of NT.all) { if (!n.rem || n.del || n.trash || n.rem.fired || n.rem.at > now + 500) continue; due.push(n); if (n.rem.rep) { let t = n.rem.at; while (t <= now + 500) t = ntRemNext({at: t, rep: n.rem.rep}); /* same tolerance as 'due', so an early fire still rolls forward */ n.rem = {at: t, rep: n.rem.rep}; } else n.rem.fired = now; n.up = now; }
+    if (due.length) { await DB.set(ntKey(), NT.all).catch(() => {}); clearTimeout(NT.syncT); NT.syncT = setTimeout(ntSync, 1500); if (NT.draw) NT.draw(); }
+    for (const n of due) { const title = n.t || 'Reminder', body = (n.items ? n.items.filter(i => !i.d).map(i => '☐ ' + i.x).join('\n') : n.b || '').slice(0, 180);
+      try { if (window.Notification && Notification.permission === 'granted') { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) reg.showNotification(title, {body, tag: 'nt-' + n.id, icon: 'icon-192.png'}); else new Notification(title, {body, tag: 'nt-' + n.id}); } } catch (e) {}
+      ntRemBanner(n); }
+    if (due.length) try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  finally { NT.firing = false; ntRemArm(); } }
+function ntRemBanner(n) { let box = $('.ntbanners'); if (!box) { box = h('div', {class: 'ntbanners'}); document.body.append(box); } box.querySelectorAll(`[data-id="${n.id}"]`).forEach(x => x.remove());
+  const b = h('div', {class: 'ntbanner', role: 'alert', 'data-id': n.id}, h('i', {html: ic('bell')}), h('div', {}, h('b', {}, n.t || 'Reminder'), h('span', {}, (n.items ? n.items.filter(i => !i.d).slice(0, 3).map(i => i.x).join(' · ') : n.b || '').slice(0, 90))),
+    h('button', {class: 'btn sm p', onclick: async () => { b.remove(); if (!$('.ntov')) await notesOpen(); ntEdit(NT.all.find(x => x.id === n.id) || n); }}, 'Open'), h('button', {class: 'ib sm', 'aria-label': 'Dismiss', html: ic('close'), onclick: () => b.remove()})); box.append(b); setTimeout(() => b.remove(), 15000); }
+async function ntRemBoot() { if (!AUTH) return; if (!NT.all.length) await ntLoad(); ntRemArm(); }
+/* ---------- drawing (pen, marker, highlighter, eraser; edit again later) ---------- */
+function ntDraw(item) { return new Promise(res => { const dpr = Math.min(2, devicePixelRatio || 1), W0 = item && item.w || Math.min(1400, Math.round(innerWidth * dpr)), H0 = item && item.h || Math.min(1800, Math.round((innerHeight - 140) * dpr));
+  const cv = h('canvas', {class: 'ntdcv', width: W0, height: H0}), x = cv.getContext('2d'); let strokes = item && item.st ? JSON.parse(JSON.stringify(item.st)) : [], redo = [], cur = null, bg = null;
+  const st = {tool: 'pen', col: '#1D1F24', size: 1};
+  const TOOLS = {pen: {w: 3, a: 1}, marker: {w: 9, a: 1}, hl: {w: 22, a: .35}, eraser: {w: 26, a: 1}};
+  const COLS = ['#1D1F24', '#C8102E', '#E8710A', '#F2C200', '#15803D', '#1F6FEB', '#6D28D9', '#DB2777', '#FFFFFF'];
+  const drawStroke = (c, s) => { if (s.p.length < 1) return; c.save(); c.lineCap = c.lineJoin = 'round'; c.globalAlpha = s.a; c.globalCompositeOperation = s.t === 'eraser' ? 'destination-out' : s.t === 'hl' ? 'multiply' : 'source-over'; c.strokeStyle = s.c; c.fillStyle = s.c;
+    const P = s.p.map(q => [q[0] * W0, q[1] * H0, q[2] || .5]); if (P.length === 1) { c.beginPath(); c.arc(P[0][0], P[0][1], s.w / 2, 0, 7); c.fill(); c.restore(); return; }
+    if (s.t === 'hl') { c.lineWidth = s.w; c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); c.lineTo(P[P.length - 1][0], P[P.length - 1][1]); c.stroke(); c.restore(); return; }
+    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m0 = i > 1 ? [(P[i - 2][0] + a[0]) / 2, (P[i - 2][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; c.lineWidth = s.w * (s.t === 'pen' ? .55 + b[2] * .9 : 1); c.beginPath(); c.moveTo(m0[0], m0[1]); c.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); c.stroke(); } c.restore(); };
+  /* strokes live on their own layer so the eraser never rubs out the photo underneath */
+  const ink = document.createElement('canvas'); ink.width = W0; ink.height = H0; const ix = ink.getContext('2d');
+  const repaint = () => { ix.clearRect(0, 0, W0, H0); strokes.forEach(s => drawStroke(ix, s)); if (cur) drawStroke(ix, cur); x.fillStyle = '#fff'; x.fillRect(0, 0, W0, H0); if (bg) { const k = Math.min(W0 / bg.width, H0 / bg.height), w = bg.width * k, hh = bg.height * k; x.drawImage(bg, (W0 - w) / 2, (H0 - hh) / 2, w, hh); } x.drawImage(ink, 0, 0); undoB.disabled = !strokes.length; redoB.disabled = !redo.length; };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.pressure && e.pointerType === 'pen' ? e.pressure : .5]; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const T = TOOLS[st.tool]; cur = {t: st.tool, c: st.tool === 'eraser' ? '#000' : st.col, w: T.w * st.size * (W0 / 1000) * 1.6, a: T.a, p: [pos(e)]}; repaint(); });
+  cv.addEventListener('pointermove', e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const q of evs) cur.p.push(pos(q)); repaint(); });
+  const end = () => { if (!cur) return; cur.p = cur.p.map(q => [Math.round(q[0] * 1e4) / 1e4, Math.round(q[1] * 1e4) / 1e4, Math.round((q[2] || .5) * 100) / 100]); strokes.push(cur); cur = null; redo = []; repaint(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  const tb = (k, label, svg) => h('button', {class: 'ntdt' + (st.tool === k ? ' on' : ''), 'aria-label': label, title: label, 'data-t': k, html: svg, onclick: () => { st.tool = k; ov.querySelectorAll('.ntdt').forEach(b => b.classList.toggle('on', b.dataset.t === k)); }});
+  const pen = '<svg viewBox="0 0 24 24"><path d="M3 21l4-1L19 8l-3-3L4 17zM15 6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>', mk = '<svg viewBox="0 0 24 24"><path d="M5 19l3-1 10-10-2-2L6 16z" fill="currentColor"/><path d="M4 22h16" stroke="currentColor" stroke-width="3"/></svg>', hl = '<svg viewBox="0 0 24 24"><path d="M6 14l7-9 5 4-7 9H6z" fill="currentColor" opacity=".5"/><path d="M3 21h18" stroke="currentColor" stroke-width="3" opacity=".5"/></svg>', er = '<svg viewBox="0 0 24 24"><path d="M15 4l6 6-9 9H6l-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10l6 6" stroke="currentColor" stroke-width="2"/></svg>';
+  const undoB = h('button', {class: 'ib', 'aria-label': 'Undo', html: ic('undo'), onclick: () => { if (strokes.length) { redo.push(strokes.pop()); repaint(); } }}), redoB = h('button', {class: 'ib', 'aria-label': 'Redo', html: ic('undo'), style: 'transform:scaleX(-1)', onclick: () => { if (redo.length) { strokes.push(redo.pop()); repaint(); } }});
+  const sizeB = h('button', {class: 'ntdsz', 'aria-label': 'Brush size', onclick: () => { st.size = st.size === 1 ? 2 : st.size === 2 ? .5 : 1; sizeB.dataset.s = st.size; }, 'data-s': 1}, h('i'));
+  const sw = h('div', {class: 'ntdcols'}, ...COLS.map(c => h('button', {class: 'ntdc' + (c === st.col ? ' on' : ''), 'aria-label': 'Colour ' + c, style: `background:${c}`, onclick: e => { st.col = c; if (st.tool === 'eraser') { st.tool = 'pen'; ov.querySelectorAll('.ntdt').forEach(b => b.classList.toggle('on', b.dataset.t === 'pen')); } sw.querySelectorAll('.ntdc').forEach(b => b.classList.toggle('on', b === e.currentTarget)); }})));
+  const finish = async ok => { ov.remove(); if (!ok) return res(null); if (!strokes.length && !bg) return res(null); const out = document.createElement('canvas'), k = Math.min(1, 1400 / Math.max(W0, H0)); out.width = Math.round(W0 * k); out.height = Math.round(H0 * k); out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+    res({k: 'draw', src: out.toDataURL('image/jpeg', .85), st: strokes, w: W0, h: H0, bg: item && item.bg || null}); };
+  const ov = h('div', {class: 'ntdraw'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Cancel', html: ic('close'), onclick: async () => { if (strokes.length && !await confirmBox('Discard this drawing?', '', 'Discard', true)) return; finish(false); }}), h('b', {}, item && item.st ? 'Edit drawing' : 'Drawing'), h('span', {style: 'flex:1'}), undoB, redoB,
+      h('button', {class: 'ib', 'aria-label': 'Clear page', html: ic('trash'), onclick: () => { if (!strokes.length) return; redo = strokes.reverse(); strokes = []; repaint(); }}), h('button', {class: 'btn sm p', onclick: () => finish(true)}, 'Done')),
+    h('div', {class: 'ntdstage'}, cv), h('div', {class: 'ntdbar'}, tb('pen', 'Pen', pen), tb('marker', 'Marker', mk), tb('hl', 'Highlighter', hl), tb('eraser', 'Eraser', er), sizeB, sw));
+  document.body.append(ov);
+  if (item && item.bg) { const im = new Image(); im.onload = () => { bg = im; repaint(); }; im.src = item.bg; } repaint(); }); }
+/* ---------- voice notes with a live transcript ---------- */
+function ntRecord() { return new Promise(async res => { let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); } catch (e) { toast('Scaviar needs the microphone for voice notes — allow it in your browser settings', 3200); return res(null); }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  let rec; try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : {}); } catch (e) { stream.getTracks().forEach(t => t.stop()); toast('Recording is not supported in this browser', 2600); return res(null); }
+  const chunks = [], t0 = Date.now(), MAX = 5 * 60e3; let txt = '', live = '', sr = null, keep = true, lang = (() => { try { return localStorage.getItem('ntLang') || 'en-US'; } catch (e) { return 'en-US'; } })();
+  const time = h('b', {class: 'ntrtime'}, '0:00'), tx = h('p', {class: 'ntrtx'}, ''), lvl = h('div', {class: 'ntrlvl'}, ...Array.from({length: 28}, () => h('i')));
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const startSR = () => { if (!SR) { tx.textContent = 'Recording… (this browser can’t write down speech, so only the audio is kept)'; return; } try { sr = new SR(); sr.lang = lang; sr.continuous = true; sr.interimResults = true; sr.onresult = e => { live = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) txt += (txt && !/\s$/.test(txt) ? ' ' : '') + t.trim(); else live += t; } tx.textContent = (txt + ' ' + live).trim() || 'Listening…'; tx.scrollTop = 1e6; }; sr.onerror = () => {}; sr.onend = () => { if (keep && rec.state === 'recording') try { sr.start(); } catch (e) {} }; sr.start(); tx.textContent = 'Listening…'; } catch (e) { sr = null; } };
+  const langB = h('button', {class: 'btn sm', onclick: () => { lang = lang === 'en-US' ? 'fil-PH' : 'en-US'; try { localStorage.setItem('ntLang', lang); } catch (e) {} langB.textContent = lang === 'en-US' ? 'English' : 'Filipino'; if (sr) { keep = false; try { sr.stop(); } catch (e) {} keep = true; setTimeout(startSR, 250); } }}, lang === 'en-US' ? 'English' : 'Filipino');
+  let ac, an, raf; try { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 64; ac.createMediaStreamSource(stream).connect(an); } catch (e) { an = null; }
+  const bars = [...lvl.children], buf = new Uint8Array(32); const tick = () => { const s = (Date.now() - t0) / 1000; time.textContent = ntDur(s); if (an) { an.getByteFrequencyData(buf); bars.forEach((b, i) => { b.style.height = (6 + buf[(i % 16) + 1] / 255 * 38) + 'px'; }); } if (Date.now() - t0 > MAX) stop(true); else raf = requestAnimationFrame(tick); };
+  let ended = false; const stop = ok => { if (ended) return; ended = true; keep = false; cancelAnimationFrame(raf); try { sr && sr.stop(); } catch (e) {} rec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); try { ac && ac.close(); } catch (e) {} ov.remove(); if (!ok) return res(null); const blob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/webm'}); if (blob.size < 800) { toast('That was too short to keep', 1600); return res(null); }
+      const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); res({k: 'aud', src, dur: Math.round((Date.now() - t0) / 100) / 10, txt: (txt + ' ' + live).trim(), lang}); }; try { rec.stop(); } catch (e) { rec.onstop(); } };
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const ov = h('div', {class: 'ntrec'}, h('div', {class: 'ntrcard'}, h('div', {class: 'ntrdot'}), time, lvl, tx, h('div', {class: 'ntracts'}, langB, h('span', {style: 'flex:1'}), h('button', {class: 'btn sm', onclick: () => stop(false)}, 'Cancel'), h('button', {class: 'btn sm p', onclick: () => stop(true)}, 'Done'))));
+  document.body.append(ov); rec.start(1000); startSR(); tick(); }); }
+/* ---------- list of notes ---------- */
+async function notesOpen() { $$('.ntov').forEach(o => o.remove()); await ntLoad(); ntSync(); ntRemArm();
+  const grid = h('div', {class: 'ntgrid'}), q = h('input', {type: 'search', class: 'ntq', placeholder: 'Search your notes', oninput: () => { NT.q = q.value.trim().toLowerCase(); draw(); }, onfocus: () => types.classList.add('on')}), tabs = h('div', {class: 'phstrip chips ntviews'}), types = h('div', {class: 'phstrip chips nttypes'});
+  const isType = (n, t) => t === 'list' ? !!n.items : t === 'img' ? (n.media || []).some(m => m.k === 'img') : t === 'draw' ? (n.media || []).some(m => m.k === 'draw') : t === 'aud' ? (n.media || []).some(m => m.k === 'aud') : t === 'rem' ? !!n.rem : true;
+  const visible = () => NT.all.filter(n => !n.del && (NT.view === 'trash' ? !!n.trash : !n.trash) && (NT.view === 'archive' ? n.arch : NT.view === 'trash' || NT.view === 'rem' ? true : !n.arch) && (NT.view !== 'rem' || (n.rem && !n.rem.fired) || (n.rem && n.rem.fired && Date.now() - n.rem.fired < 864e5)) && (!NT.label || (n.labels || []).includes(NT.label)) && (!NT.type || isType(n, NT.type)) && (!NT.q || ntText(n).toLowerCase().includes(NT.q) || (n.labels || []).join(' ').toLowerCase().includes(NT.q)));
+  const card = n => { ntMedia(n); const col = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2], cov = ntCover(n), auds = n.media.filter(m => m.k === 'aud');
+    return h('button', {class: 'ntcard', style: `background:${col}`, onclick: () => NT.view === 'trash' ? trashMenu(n) : ntEdit(n)},
+      cov ? h('img', {src: cov, alt: ''}) : null, n.pin ? h('i', {class: 'ntpin', html: ic('pin')}) : null, n.t ? h('b', {}, n.t) : null,
+      n.items ? h('div', {class: 'ntli'}, ...n.items.filter(i => !i.d).slice(0, 8).map(i => h('div', {}, '☐ ' + i.x)), n.items.filter(i => !i.d).length > 8 ? h('small', {}, `+${n.items.filter(i => !i.d).length - 8} more`) : null, n.items.some(i => i.d) ? h('small', {class: 'ntdonec'}, `+ ${n.items.filter(i => i.d).length} ticked`) : null) : n.b ? h('p', {}, n.b.length > 280 ? n.b.slice(0, 280) + '…' : n.b) : null,
+      auds.length ? h('div', {class: 'ntaudc'}, h('i', {html: ic('mic')}), `${auds.length > 1 ? auds.length + ' voice notes · ' : ''}${ntDur(auds.reduce((s, a) => s + (a.dur || 0), 0))}`) : null,
+      n.rem ? h('div', {class: 'ntremc' + (n.rem.fired ? ' past' : '')}, h('i', {html: ic('bell')}), ntRemText(n.rem)) : null,
+      (n.labels || []).length ? h('div', {class: 'ntlab'}, ...n.labels.map(l => h('span', {}, l))) : null); };
+  const trashMenu = n => menu(n.t || 'Note in Trash', [{label: 'Restore', icon: 'undo', fn: () => { delete n.trash; ntSave(n); draw(); toast('Note restored', 1200); }}, {label: 'Delete forever', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this note forever?', 'This can’t be undone.', 'Delete forever', true)) return; Object.assign(n, {del: 1, b: '', items: null, img: '', media: [], t: ''}); ntSave(n); draw(); }}]);
+  const emptyTrash = async () => { const L = NT.all.filter(n => n.trash && !n.del); if (!L.length) return; if (!await confirmBox(`Empty Trash?`, `${L.length} note${L.length > 1 ? 's' : ''} will be deleted forever.`, 'Empty Trash', true)) return; const now = Date.now(); L.forEach(n => Object.assign(n, {del: 1, b: '', items: null, img: '', media: [], t: '', up: now})); await ntSave(); draw(); toast('Trash emptied', 1200); };
+  const listB = h('button', {class: 'ib', 'aria-label': 'List or grid view', html: ic('grid'), onclick: () => { NT.list = !NT.list; try { localStorage.setItem('ntList', NT.list ? '1' : '0'); } catch (e) {} draw(); }});
+  const draw = () => { const L = visible().sort(NT.view === 'rem' ? (a, b) => (a.rem.fired ? 1 : 0) - (b.rem.fired ? 1 : 0) || a.rem.at - b.rem.at : (a, b) => (b.up || 0) - (a.up || 0)), pins = NT.view === 'notes' ? L.filter(n => n.pin) : [], rest = L.filter(n => !pins.includes(n)), labels = [...new Set(NT.all.filter(n => !n.del && !n.trash).flatMap(n => n.labels || []))].sort();
+    const go = (v, l = null) => () => { NT.view = v; NT.label = l; draw(); };
+    tabs.replaceChildren(dChip('Notes', go('notes'), {on: NT.view === 'notes' && !NT.label}), dChip('Reminders', go('rem'), {on: NT.view === 'rem'}), ...labels.map(l => dChip('#' + l, go('notes', l), {on: NT.label === l})), dChip('Archive', go('archive'), {on: NT.view === 'archive'}), dChip('Trash', go('trash'), {on: NT.view === 'trash'}));
+    types.replaceChildren(...[['list', 'Lists'], ['img', 'Images'], ['draw', 'Drawings'], ['aud', 'Voice'], ['rem', 'Reminders']].map(([k, l]) => dChip(l, () => { NT.type = NT.type === k ? null : k; draw(); }, {on: NT.type === k})));
+    if (NT.type) types.classList.add('on');
+    grid.classList.toggle('ntlistv', NT.list); listB.innerHTML = ic(NT.list ? 'grid' : 'pages');
+    const head = NT.view === 'trash' ? h('div', {class: 'nttrashh'}, h('span', {}, `Notes in Trash are deleted after ${NT_TRASH_DAYS} days.`), L.length ? h('button', {class: 'btn sm', onclick: emptyTrash}, 'Empty Trash') : null) : null;
+    grid.replaceChildren(...[head], ...(pins.length ? [h('h4', {class: 'nth'}, 'Pinned'), h('div', {class: 'ntcols'}, ...pins.map(card)), rest.length ? h('h4', {class: 'nth'}, 'Others') : null] : []), rest.length ? h('div', {class: 'ntcols'}, ...rest.map(card)) : null,
+      !L.length ? h('div', {class: 'ntempty'}, h('i', {html: ic(NT.view === 'rem' ? 'bell' : NT.view === 'trash' ? 'trash' : 'pen')}), h('b', {}, NT.q || NT.type ? 'No notes match' : NT.view === 'archive' ? 'No archived notes' : NT.view === 'trash' ? 'No notes in Trash' : NT.view === 'rem' ? 'Notes with upcoming reminders appear here' : 'Notes you add appear here'), h('span', {}, NT.q || NT.type ? 'Try another word or type.' : NT.view === 'rem' ? 'Open a note and tap the bell.' : 'Lists, ideas, drawings, voice notes — they stay on your phone and sync to your Drive.')) : null); };
   NT.draw = draw;
-  const newNote = o => { const n = Object.assign({id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: '', b: '', col: '', pin: false, arch: false, labels: NT.label ? [NT.label] : [], cr: Date.now(), up: Date.now()}, o); ntEdit(n, true); };
-  const ov = h('div', {class: 'ntov'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => { NT.draw = null; ov.remove(); ntSync(); }}), h('b', {}, 'Notes'), h('button', {class: 'ib', 'aria-label': 'Sync now', html: ic('cloud'), onclick: () => ntSync(true)})),
-    h('div', {class: 'ntsearch'}, q), tabs, h('div', {class: 'ntscroll'}, grid),
-    h('div', {class: 'ntnew'}, h('button', {class: 'ntadd', onclick: () => newNote({})}, h('i', {html: ic('plus')}), 'Take a note'), h('button', {class: 'ib', 'aria-label': 'New checklist', html: ic('check'), onclick: () => newNote({items: [{x: '', d: false}]})}), h('button', {class: 'ib', 'aria-label': 'New note with a photo', html: ic('photo'), onclick: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; const c = await blobToCanvas(f, 900); newNote({img: c.toDataURL('image/jpeg', .78)}); }})));
+  const newNote = o => { const n = Object.assign({id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: '', b: '', col: '', pin: false, arch: false, labels: NT.label ? [NT.label] : [], media: [], cr: Date.now(), up: Date.now()}, o); return ntEdit(n, true); };
+  const ov = h('div', {class: 'ntov'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => { NT.draw = null; ov.remove(); ntSync(); }}), h('b', {}, 'Notes'), h('span', {style: 'flex:1'}), listB, h('button', {class: 'ib', 'aria-label': 'Sync now', html: ic('cloud'), onclick: () => ntSync(true)})),
+    h('div', {class: 'ntsearch'}, q), types, tabs, h('div', {class: 'ntscroll'}, grid),
+    h('div', {class: 'ntnew'}, h('button', {class: 'ntadd', onclick: () => newNote({})}, h('i', {html: ic('plus')}), 'Take a note'),
+      h('button', {class: 'ib', 'aria-label': 'New checklist', html: ic('check'), onclick: () => newNote({items: [{x: '', d: false}]})}),
+      h('button', {class: 'ib', 'aria-label': 'New drawing', html: ic('brush'), onclick: async () => { const d = await ntDraw(); if (d) newNote({media: [d]}); }}),
+      h('button', {class: 'ib', 'aria-label': 'New voice note', html: ic('mic'), onclick: async () => { const a = await ntRecord(); if (a) newNote({media: [a], b: a.txt || ''}); }}),
+      h('button', {class: 'ib', 'aria-label': 'New note with a photo', html: ic('photo'), onclick: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; const c = await blobToCanvas(f, 1200); newNote({media: [{k: 'img', src: c.toDataURL('image/jpeg', .8)}]}); }})));
   document.body.append(ov); draw(); return ov; }
-function ntEdit(n0, isNew) { const n = JSON.parse(JSON.stringify(n0)); let saved = !isNew; $$('.nted').forEach(o => o.remove());
-  const save = () => { const empty = !n.t.trim() && !(n.b || '').trim() && !(n.items && n.items.some(i => i.x.trim())) && !n.img; if (empty && !saved) return; saved = true; ntSave(n); if (NT.draw) NT.draw(); };
+/* ---------- one note ---------- */
+function ntEdit(n0, isNew) { const n = JSON.parse(JSON.stringify(n0)); ntMedia(n); let saved = !isNew; $$('.nted').forEach(o => o.remove());
+  const save = () => { const empty = !n.t.trim() && !(n.b || '').trim() && !(n.items && n.items.some(i => i.x.trim())) && !n.media.length && !n.rem; if (empty && !saved) return; saved = true; ntSave(n); if (NT.draw) NT.draw(); };
   let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(save, 500); };
-  const title = h('input', {class: 'ntt', placeholder: 'Title', value: n.t, oninput: e => { n.t = e.target.value; soon(); }}), area = h('div', {class: 'ntarea'}), labs = h('div', {class: 'ntlab'});
+  const title = h('input', {class: 'ntt', placeholder: 'Title', value: n.t, oninput: e => { n.t = e.target.value; soon(); }}), area = h('div', {class: 'ntarea'}), labs = h('div', {class: 'ntlab'}), remBox = h('div', {}), mediaBox = h('div', {class: 'ntmedia'}), audBox = h('div', {class: 'ntauds'});
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+  /* checklist: drag the handle to reorder, ticked items go to the bottom */
+  let dragIt = null;
   const drawArea = () => { if (!n.items) { const ta = h('textarea', {class: 'ntb', placeholder: 'Note', rows: 6, oninput: e => { n.b = e.target.value; grow(e.target); soon(); }}); ta.value = n.b || ''; area.replaceChildren(ta); setTimeout(() => grow(ta), 0); return; }
-    const row = (it, i) => h('div', {class: 'ntrow' + (it.d ? ' done' : '')}, h('input', {type: 'checkbox', checked: it.d, onchange: e => { it.d = e.target.checked; drawArea(); soon(); }}), h('input', {class: 'ntx', value: it.x, placeholder: 'List item', oninput: e => { it.x = e.target.value; soon(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); n.items.splice(n.items.indexOf(it) + 1, 0, {x: '', d: false}); drawArea(); const ins = area.querySelectorAll('.ntx'), k = n.items.filter(x => !x.d).indexOf(it) + 1; ins[k] && ins[k].focus(); } else if (e.key === 'Backspace' && !it.x && n.items.length > 1) { e.preventDefault(); n.items.splice(n.items.indexOf(it), 1); drawArea(); soon(); } }}), h('button', {class: 'ib sm', 'aria-label': 'Remove item', html: ic('close'), onclick: () => { n.items.splice(n.items.indexOf(it), 1); if (!n.items.length) n.items.push({x: '', d: false}); drawArea(); soon(); }}));
+    const row = (it, i) => { const handle = h('span', {class: 'ntgrip', 'aria-label': 'Drag to reorder', html: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'});
+      const r = h('div', {class: 'ntrow' + (it.d ? ' done' : ''), 'data-i': n.items.indexOf(it)}, it.d ? null : handle, h('input', {type: 'checkbox', checked: it.d, 'aria-label': 'Tick', onchange: e => { it.d = e.target.checked; drawArea(); soon(); }}), h('input', {class: 'ntx', value: it.x, placeholder: 'List item', oninput: e => { it.x = e.target.value; soon(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); n.items.splice(n.items.indexOf(it) + 1, 0, {x: '', d: false}); drawArea(); const ins = area.querySelectorAll('.ntx'), k = n.items.filter(x => !x.d).indexOf(it) + 1; ins[k] && ins[k].focus(); } else if (e.key === 'Backspace' && !it.x && n.items.length > 1) { e.preventDefault(); const k = n.items.filter(x => !x.d).indexOf(it); n.items.splice(n.items.indexOf(it), 1); drawArea(); soon(); const ins = area.querySelectorAll('.ntx'); ins[Math.max(0, k - 1)] && ins[Math.max(0, k - 1)].focus(); } }}), h('button', {class: 'ib sm', 'aria-label': 'Remove item', html: ic('close'), onclick: () => { n.items.splice(n.items.indexOf(it), 1); if (!n.items.length) n.items.push({x: '', d: false}); drawArea(); soon(); }}));
+      /* follow the finger on the whole window: moving the row in the page would make the browser drop a captured pointer */
+      handle.addEventListener('pointerdown', e => { e.preventDefault(); dragIt = it; r.classList.add('drag'); area.classList.add('ntdragging'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        const mv = ev => { if (dragIt !== it) return; ev.preventDefault(); const rows = [...area.querySelectorAll('.ntrow:not(.done)')], y = ev.clientY; let to = rows.findIndex(x => x !== r && (b => y < b.top + b.height / 2)(x.getBoundingClientRect())); const others = rows.filter(x => x !== r); if (to < 0) to = rows.length - 1; else to = others.indexOf(rows[to]);
+          const open = n.items.filter(x => !x.d), from = open.indexOf(it); if (to === from) return; open.splice(from, 1); open.splice(to, 0, it); n.items = [...open, ...n.items.filter(x => x.d)]; if (to >= others.length) others[others.length - 1].after(r); else others[to].before(r); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); area.classList.remove('ntdragging'); if (dragIt !== it) return; dragIt = null; r.classList.remove('drag'); drawArea(); soon(); };
+        addEventListener('pointermove', mv, {passive: false}); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
+      return r; };
     const open = n.items.filter(i => !i.d), done = n.items.filter(i => i.d);
-    area.replaceChildren(...open.map(row), h('button', {class: 'ntaddi', onclick: () => { n.items.push({x: '', d: false}); drawArea(); const ins = area.querySelectorAll('.ntx'); ins[open.length] && ins[open.length].focus(); }}, '+ List item'), done.length ? h('small', {class: 'ntdone'}, `${done.length} ticked`) : null, ...done.map(row)); };
+    area.replaceChildren(...open.map(row), h('button', {class: 'ntaddi', onclick: () => { n.items.push({x: '', d: false}); n.items = [...n.items.filter(x => !x.d), ...n.items.filter(x => x.d)]; drawArea(); const ins = area.querySelectorAll('.ntx'); ins[open.length] && ins[open.length].focus(); }}, '+ List item'),
+      done.length ? h('button', {class: 'ntdone', 'aria-expanded': String(!n.hideDone), onclick: () => { n.hideDone = !n.hideDone; drawArea(); soon(); }}, `${n.hideDone ? '▸' : '▾'} ${done.length} ticked item${done.length > 1 ? 's' : ''}`) : null, ...(n.hideDone ? [] : done.map(row))); };
   const drawLabs = () => labs.replaceChildren(...(n.labels || []).map(l => h('span', {onclick: () => { n.labels = n.labels.filter(x => x !== l); drawLabs(); soon(); }}, l + ' ×')));
-  const paint = () => { ed.style.background = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; pinB.classList.toggle('on', !!n.pin); };
+  const drawRem = () => remBox.replaceChildren(...(n.rem ? [h('button', {class: 'ntremc' + (n.rem.fired ? ' past' : ''), onclick: () => ntRemPick(n, () => { drawRem(); soon(); })}, h('i', {html: ic('bell')}), ntRemText(n.rem))] : []));
+  /* photos & drawings on top, voice notes under the text — like Keep */
+  const drawMedia = () => { const vis = n.media.filter(m => m.k !== 'aud'), aud = n.media.filter(m => m.k === 'aud'); mediaBox.className = 'ntmedia n' + Math.min(vis.length, 3);
+    mediaBox.replaceChildren(...vis.map(m => h('button', {class: 'ntmi', 'aria-label': m.k === 'draw' ? 'Drawing' : 'Photo', onclick: () => mediaMenu(m)}, h('img', {src: m.src, alt: ''}))));
+    audBox.replaceChildren(...aud.map(m => h('div', {class: 'ntaud'}, h('audio', {controls: true, preload: 'none', src: m.src}), h('div', {class: 'ntaudm'}, h('small', {}, ntDur(m.dur || 0)), m.txt ? h('span', {}, m.txt) : null), h('button', {class: 'ib sm', 'aria-label': 'Delete voice note', html: ic('trash'), onclick: async () => { if (!await confirmBox('Delete this voice note?', '', 'Delete', true)) return; n.media = n.media.filter(x => x !== m); drawMedia(); soon(); }})))); n.img = ntCover(n); };
+  const mediaMenu = m => menu(m.k === 'draw' ? 'Drawing' : 'Photo', [
+    {label: m.k === 'draw' ? 'Edit drawing' : 'Draw on this photo', icon: 'brush', fn: async () => { const d = await ntDraw(m.k === 'draw' ? m : {bg: m.src, w: 0, h: 0}); if (!d) return; if (m.k === 'draw') Object.assign(m, d); else n.media.splice(n.media.indexOf(m) + 1, 0, d); drawMedia(); soon(); }},
+    {label: 'Grab image text', icon: 'text', fn: async () => { busy('Reading the text…'); try { const blob = await (await fetch(m.src)).blob(), r = await ocrBlob(blob); busy(false); const t = (r && r.text || '').trim(); if (!t) return toast('No text found in this picture', 1800); if (n.items) n.items.push(...t.split('\n').filter(s => s.trim()).map(x => ({x: x.trim(), d: false}))); else n.b = (n.b ? n.b.replace(/\s+$/, '') + '\n\n' : '') + t; drawArea(); soon(); toast('Text added to the note', 1400); } catch (e) { busy(false); toast('Could not read the text: ' + e.message, 2400); } }},
+    {label: 'Open full size', icon: 'photo', fn: () => { const v = h('div', {class: 'ntview', onclick: () => v.remove()}, h('img', {src: m.src, alt: ''})); document.body.append(v); }},
+    {label: 'Save to Gallery', icon: 'download', fn: async () => { try { const blob = await (await fetch(m.src)).blob(); await api('uploadFile', {name: (n.t || 'Note').replace(/[^\w ]+/g, '').slice(0, 40) + (m.k === 'draw' ? ' drawing' : '') + '.jpg', mime: 'image/jpeg', category: 'Gallery', data: await blobToB64(blob)}); toast('Saved to your Gallery', 1400); } catch (e) { toast(e.message, 2400); } }},
+    {label: 'Remove', icon: 'trash', danger: true, fn: () => { n.media = n.media.filter(x => x !== m); drawMedia(); soon(); }}]);
+  const addPhoto = async () => { const fs = await vePick('image/*', true); if (!fs || !fs.length) return; for (const f of fs) { const c = await blobToCanvas(f, 1200); n.media.push({k: 'img', src: c.toDataURL('image/jpeg', .8)}); } drawMedia(); soon(); };
+  const addDraw = async () => { const d = await ntDraw(); if (d) { n.media.push(d); drawMedia(); soon(); } };
+  const addVoice = async () => { const a = await ntRecord(); if (!a) return; n.media.push(a); if (a.txt) { if (n.items) n.items.push({x: a.txt, d: false}); else n.b = (n.b ? n.b.replace(/\s+$/, '') + '\n' : '') + a.txt; drawArea(); } drawMedia(); soon(); };
+  const paint = () => { ed.style.background = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; pinB.classList.toggle('on', !!n.pin); bellB.classList.toggle('on', !!n.rem); };
   const pinB = h('button', {class: 'ib', 'aria-label': 'Pin', html: ic('pin'), onclick: () => { n.pin = !n.pin; paint(); soon(); }});
+  const bellB = h('button', {class: 'ib', 'aria-label': 'Remind me', html: ic('bell'), onclick: () => ntRemPick(n, () => { drawRem(); paint(); soon(); })});
   const close = () => { clearTimeout(saveT); save(); ed.remove(); };
   const more = () => menu('Note', [
     {label: n.items ? 'Turn into plain text' : 'Turn into a checklist', icon: 'check', fn: () => { if (n.items) { n.b = n.items.map(i => i.x).filter(Boolean).join('\n'); n.items = null; } else { n.items = (n.b || '').split('\n').filter(s => s.trim()).map(x => ({x, d: false})); if (!n.items.length) n.items = [{x: '', d: false}]; } drawArea(); soon(); }},
+    n.items ? {label: 'Tick all items', icon: 'check', fn: () => { n.items.forEach(i => { i.d = true; }); drawArea(); soon(); }} : null,
+    n.items && n.items.some(i => i.d) ? {label: 'Untick all items', icon: 'undo', fn: () => { n.items.forEach(i => { i.d = false; }); drawArea(); soon(); }} : null,
+    n.items && n.items.some(i => i.d) ? {label: 'Delete ticked items', icon: 'trash', fn: () => { n.items = n.items.filter(i => !i.d); if (!n.items.length) n.items.push({x: '', d: false}); drawArea(); soon(); }} : null,
     {label: 'Add a label', icon: 'tag', fn: async () => { const l = await ask('Label', {placeholder: 'e.g. Work, Home, Ideas', ok: 'Add'}); if (!l) return; n.labels = [...new Set([...(n.labels || []), l.trim().replace(/^#/, '').slice(0, 24)])]; drawLabs(); soon(); }},
-    {label: n.img ? 'Change photo' : 'Add a photo', icon: 'photo', fn: async () => { const f = (await vePick('image/*', false))[0]; if (!f) return; n.img = (await blobToCanvas(f, 900)).toDataURL('image/jpeg', .78); drawImg(); soon(); }},
-    n.img ? {label: 'Remove photo', icon: 'trash', fn: () => { n.img = ''; drawImg(); soon(); }} : null,
     {label: n.arch ? 'Unarchive' : 'Archive', icon: 'folder', fn: () => { n.arch = !n.arch; save(); ed.remove(); toast(n.arch ? 'Archived' : 'Back in Notes', 1400); }},
     {label: 'Open in Docs', icon: 'doc', fn: () => { save(); ed.remove(); $$('.ntov').forEach(o => o.remove()); docsOpen({html: ntHtml(n), name: n.t || 'Note'}); }},
     {label: 'Share or copy text', icon: 'share', fn: () => { const t = ntText(n); if (navigator.share) navigator.share({title: n.t || 'Note', text: t}).catch(() => {}); else copyText(t); }},
-    {label: 'Make a copy', icon: 'copy', fn: () => { save(); const c = Object.assign(JSON.parse(JSON.stringify(n)), {id: 'n' + Date.now().toString(36), t: (n.t || 'Note') + ' (copy)', cr: Date.now()}); ntSave(c); ed.remove(); if (NT.draw) NT.draw(); toast('Copied', 1200); }},
-    {label: 'Delete', icon: 'trash', danger: true, fn: async () => { if (!saved) { ed.remove(); return; } if (!await confirmBox('Delete this note?', 'It is removed from all your phones.', 'Delete', true)) return; n.del = 1; n.b = ''; n.items = null; n.img = ''; ntSave(n); ed.remove(); if (NT.draw) NT.draw(); toast('Note deleted', 1400); }}]);
-  const imgBox = h('div', {}); const drawImg = () => imgBox.replaceChildren(...(n.img ? [h('img', {class: 'ntimg', src: n.img, alt: ''})] : []));
+    {label: 'Make a copy', icon: 'copy', fn: () => { save(); const c = Object.assign(JSON.parse(JSON.stringify(n)), {id: 'n' + Date.now().toString(36), t: (n.t || 'Note') + ' (copy)', cr: Date.now()}); delete c.rem; ntSave(c); ed.remove(); if (NT.draw) NT.draw(); toast('Copied', 1200); }},
+    {label: 'Move to Trash', icon: 'trash', danger: true, fn: () => { if (!saved) { ed.remove(); return; } n.trash = Date.now(); n.pin = false; ntSave(n); ed.remove(); if (NT.draw) NT.draw(); toast(`Moved to Trash — restore it from Trash within ${NT_TRASH_DAYS} days`, 2200); }}].filter(Boolean));
   const cols = h('div', {class: 'ntcolors'}, ...NCOL.map(([k, l, c]) => h('button', {class: 'ntdot', title: l, 'aria-label': l, style: `background:${c}`, onclick: () => { n.col = k; paint(); soon(); }})));
-  const ed = h('div', {class: 'nted'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('span', {style: 'flex:1'}), pinB, h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: more})),
-    h('div', {class: 'ntbody'}, imgBox, title, area, labs), h('div', {class: 'ntfoot'}, cols, h('small', {}, n.cr ? 'Edited ' + fmtShort(n.up || n.cr) : '')));
-  document.body.append(ed); drawArea(); drawLabs(); drawImg(); paint(); if (isNew) setTimeout(() => (n.items ? area.querySelector('.ntx') : area.querySelector('textarea') || title).focus(), 50); }
+  const ed = h('div', {class: 'nted'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('span', {style: 'flex:1'}), pinB, bellB, h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: more})),
+    h('div', {class: 'ntbody'}, mediaBox, title, area, audBox, remBox, labs),
+    h('div', {class: 'ntfoot'}, h('div', {class: 'ntadds'}, h('button', {class: 'ib', 'aria-label': 'Add photo', html: ic('photo'), onclick: addPhoto}), h('button', {class: 'ib', 'aria-label': 'Add drawing', html: ic('brush'), onclick: addDraw}), h('button', {class: 'ib', 'aria-label': 'Record voice note', html: ic('mic'), onclick: addVoice})), cols, h('small', {}, n.cr ? 'Edited ' + fmtShort(n.up || n.cr) : '')));
+  document.body.append(ed); drawArea(); drawLabs(); drawMedia(); drawRem(); paint(); if (isNew && !n.media.length) setTimeout(() => (n.items ? area.querySelector('.ntx') : area.querySelector('textarea') || title).focus(), 50); else if (isNew) soon(); return ed; }
 window.addEventListener('online', () => { if (NT.all.length) ntSync(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AUTH && NT.all.length) ntRemFire(); });
+
+
+
+
 /* ===== One Scaviar: one Create screen, one Library of everything you make, one search ===== */
 const KINDS = {design: ['Design', 'design', '#C9A867'], slides: ['Presentation', 'slides', '#E0705A'], doc: ['Document', 'doc', '#5B8DEF'], sheet: ['Spreadsheet', 'table', '#3FA37A'], video: ['Video', 'play', '#9B7EDE'], note: ['Note', 'pen', '#E9A23B'], scan: ['Scan', 'scan', '#3AAFC4']};
 const docPaper = (name, lines, col) => h('div', {class: 'lpaper'}, h('i', {style: `background:${col}`}), h('b', {}, name), ...lines.slice(0, 5).map(l => h('span', {}, l)));
@@ -12250,7 +12460,7 @@ function wire() {
 
 async function init() {
   window.__scvStep = 'setting up buttons'; wire();
-  window.__scvStep = 'opening Home'; if (AUTH) goHome(); else show('login');
+  window.__scvStep = 'opening Home'; if (AUTH) { goHome(); setTimeout(() => ntRemBoot().catch(() => {}), 2500); } else show('login');
   window.__scvBoot = 1; setTimeout(() => $('#splash').classList.add('hide'), 1400);
   // an unfinished scan comes back after the app is open (never holds up opening), and phone storage gets 5 s at most
   (async () => { try { if (localStorage.getItem('scvSafe')) { localStorage.removeItem('scvSafe'); return; } const d = await Promise.race([DB.get('draft'), new Promise(r => setTimeout(() => r(null), 5000))]); if (d && d.pages && d.pages.length && !DOC.pages.length) { await restoreDraft(d); renderDraftBanner(); } } catch (e) {} if (AUTH) flushQueue(); })();

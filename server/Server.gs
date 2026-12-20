@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.20-2215';
+const SERVER_VERSION = 'v26.12.21-0700';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -859,11 +859,14 @@ function notesSync_(req) {
     while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { file = f; break; } }
     if (file) { try { have = JSON.parse(file.getBlob().getDataAsString('UTF-8')) || []; } catch (e) { have = []; } }
     const byId = {}; have.forEach(function (n) { if (n && n.id) byId[n.id] = n; });
-    (req.notes || []).slice(0, 5000).forEach(function (n) { if (!n || !n.id) return; const cur = byId[n.id]; if (!cur || (Number(n.up) || 0) >= (Number(cur.up) || 0)) byId[n.id] = n; });
-    const now = Date.now(), out = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (n) { return !(n.del && now - (n.up || 0) > 90 * 86400000); }); // deleted notes are forgotten after 90 days
+    const now = Date.now(), acc = {}; // notes accepted from this phone are stamped with the server's time (sv) so other phones can ask for 'what changed since'
+    (req.notes || []).slice(0, 5000).forEach(function (n) { if (!n || !n.id) return; const cur = byId[n.id]; if (!cur || (Number(n.up) || 0) >= (Number(cur.up) || 0)) { n.sv = now; byId[n.id] = n; acc[n.id] = 1; } });
+    const out = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (n) { return !(n.del && now - (n.up || 0) > 90 * 86400000); }), since = Number(req.since) || 0; // deleted notes are forgotten after 90 days
     const txt = JSON.stringify(out);
     if (txt.length > 45 * 1024 * 1024) return { ok: false, error: 'Notes are too big to sync (over 45 MB). Remove some photos from notes.' };
     if (!file) file = root.createFile('.scaviar-notes.json', txt, 'application/json'); else if (txt !== JSON.stringify(have)) file.setContent(txt);
-    return { ok: true, notes: out, at: now };
+    // only send back what this phone doesn't have yet: notes others changed since its last sync (everything on the first sync)
+    const back = since ? out.filter(function (n) { return (Number(n.sv) || 0) > since && !acc[n.id]; }) : out;
+    return { ok: true, notes: back, at: now, since: since, total: out.length };
   } finally { lock.releaseLock(); }
 }
