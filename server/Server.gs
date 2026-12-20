@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.20-1730';
+const SERVER_VERSION = 'v26.12.20-1945';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -112,6 +112,9 @@ function doPost(e) {
 function users_() { // { username: { n: display name, s: salt, h: hash, f: folder id } }
   const props = PropertiesService.getScriptProperties(); let U = {};
   try { U = JSON.parse(props.getProperty('USERS') || '{}') || {}; } catch (e) { U = {}; }
+  if (Object.keys(U).some(function (u) { return u !== DEFAULT_USER; })) { // one owner only: other accounts are closed and signed out (their Drive folders are left untouched)
+    const gone = Object.keys(U).filter(function (u) { return u !== DEFAULT_USER; }); gone.forEach(function (u) { delete U[u]; props.deleteProperty('inbox_' + u); }); props.setProperty('USERS', JSON.stringify(U));
+    const all = props.getProperties(); Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0) { try { const t = JSON.parse(all[k]); if (t.u && gone.indexOf(t.u) >= 0) props.deleteProperty(k); } catch (e) {} } }); }
   if (SEED_USERS) Object.keys(SEED_USERS).forEach(function (u) { if (!U[u]) { const s = Utilities.getUuid(); U[u] = { n: SEED_USERS[u].name, s: s, h: hash_(s + SEED_USERS[u].pass) }; props.setProperty('USERS', JSON.stringify(U)); } });
   return U;
 }
@@ -123,7 +126,7 @@ function login_(req) {
   const user = String(req.username || '').trim().toLowerCase();
   const fk = 'fails_' + user.replace(/[^a-z0-9]/g, '').slice(0, 40), fails = Number(cache.get(fk) || 0);
   if (fails >= MAX_FAILED_LOGINS) return { ok: false, error: 'Too many tries. Wait 10 minutes and try again.' };
-  const U = users_(), rec = U[user];
+  const U = users_(), rec = user === DEFAULT_USER ? U[user] : null;
   if (!rec || hash_(rec.s + String(req.password || '')) !== rec.h) {
     cache.put(fk, String(fails + 1), 600);
     return { ok: false, error: 'Wrong username or password.' };
@@ -812,7 +815,7 @@ function fileChunk_(req) {
 
 /* ---------------- sending between the two of you (each folder stays private; this is a copy you choose to give) ---------------- */
 
-function people_() { const U = users_(); return { ok: true, me: USER, people: Object.keys(U).filter(function (u) { return u !== USER; }).map(function (u) { return { u: u, name: U[u].n || u }; }) }; }
+function people_() { return { ok: true, me: USER, people: [] }; }
 
 function sendTo_(req) {
   const U = users_(), to = String(req.to || ''); if (!U[to] || to === USER) return { ok: false, error: 'Pick who to send it to.' };
