@@ -1083,6 +1083,25 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .ntaddi{border:0;background:none;color:var(--ink2,#6b6f76);font:600 15px Onest,sans-serif;padding:8px 0 8px 28px}.ntdone{display:block;margin:10px 0 2px;color:var(--ink2,#6b6f76);font:600 12px Onest,sans-serif}
 .ntimg{width:100%;border-radius:12px;margin-top:8px}.ntfoot{display:flex;align-items:center;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid rgba(0,0,0,.06)}.ntfoot small{margin-left:auto;color:var(--ink2,#6b6f76);font:500 12px Onest,sans-serif;white-space:nowrap}
 .ntcolors{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ntdot{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.crtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;flex:none}.crtabs::-webkit-scrollbar{display:none}
+.crtab{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;padding:9px 4px;border-radius:16px;border:0;background:none;font:600 11.5px/1.15 Onest,sans-serif;color:var(--ink2,#6b6f76)}.crtab i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}.crtab i svg{width:22px;height:22px}
+.crtab.on{color:#1D1F24}.crtab.on i{background:#1D1F24;color:#E4C377}
+#crBody{padding:0 14px 40px}.crsec{margin:10px 0 22px}.crsec h3{font:700 17px/1.2 Onest,sans-serif;margin:0 2px 10px;color:#1D1F24}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ctile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:18px;border:1px solid rgba(0,0,0,.06);background:#fff;text-align:left;min-height:108px}.ctile i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#F1E8D8;color:#1D1F24;margin-bottom:4px}.ctile i svg{width:21px;height:21px}.ctile b{font:700 14.5px/1.2 Onest,sans-serif;color:#1D1F24}.ctile small{font:500 12px/1.3 Onest,sans-serif;color:var(--ink2,#6b6f76)}
+.crdeck{width:220px;flex:none}.crdoc{flex:none;border:0;background:none;padding:0}
+.lpaper{width:128px;height:168px;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:14px 12px;display:flex;flex-direction:column;gap:6px;text-align:left;overflow:hidden;position:relative}.lpaper i{position:absolute;left:0;top:0;right:0;height:5px}.lpaper b{font:700 12px/1.25 Onest,sans-serif;color:#1D1F24;margin-bottom:4px}.lpaper span{font:500 9px/1.2 Onest,sans-serif;color:#9aa0a8;white-space:nowrap;overflow:hidden}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;padding:4px 0 30px}
+.lcard{display:flex;flex-direction:column;gap:6px;min-width:0}.lcard.sm{width:140px;flex:none}.lopen{border:0;padding:0;background:none;display:block}
+.lthumb{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#EFEAE1;display:grid;place-items:center;border:1px solid rgba(0,0,0,.06)}.lthumb img{width:100%;height:100%;object-fit:cover}.lthumb .lpaper{transform:scale(.72);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.lthumb.lic svg{width:40px;height:40px}.lnote{place-items:start;padding:10px;text-align:left;font:500 11px/1.35 Onest,sans-serif;color:#1D1F24;white-space:pre-wrap;overflow:hidden}.lnote b{display:block;font-weight:700;font-size:12px;margin-bottom:3px}
+.lmeta{display:flex;align-items:flex-start;gap:2px}.lmeta>div{flex:1;min-width:0}.lmeta b{display:block;font:650 13px/1.25 Onest,sans-serif;color:#1D1F24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmeta small{font:500 11.5px/1.2 Onest,sans-serif;color:var(--ink2,#6b6f76)}
+.lstrip{gap:12px;padding-bottom:6px}.lchips{padding:2px 0 10px}.lnk{border:0;background:none;color:#9C7A3C;font:650 13px Onest,sans-serif}
+.ldrive{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 4px}.ldcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid rgba(0,0,0,.06);background:#fff;text-align:left}.ldcard i svg{width:22px;height:22px;color:#9C7A3C}.ldcard b{font:700 14px Onest,sans-serif;color:#1D1F24}.ldcard small{font:500 11.5px/1.25 Onest,sans-serif;color:var(--ink2,#6b6f76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gstools{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 6px}.gstool{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.08);background:#fff;border-radius:99px;padding:8px 14px 8px 10px;font:600 13.5px Onest,sans-serif;color:#1D1F24}.gstool span{width:20px;height:20px;display:grid;place-items:center}.gstool svg{width:18px;height:18px}
+#hmWork .lstrip,#hmSearch .lstrip{padding:0 16px 6px}#hmWork .sec-h,#hmSearch .sec-h{display:flex;justify-content:space-between;align-items:center}
+#main #quick.quick{display:flex!important;overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important;scrollbar-width:none;gap:8px!important;grid-template-columns:none!important}#homeScroll.searching .hm,#homeScroll.searching #hmWork,#homeScroll.searching #hmHub,#homeScroll.searching #hmAlerts,#homeScroll.searching #draftBox,#homeScroll.searching .yfh,#homeScroll.searching #stats{display:none}#quick.quick::-webkit-scrollbar{display:none}#main #quick .qt{flex:none!important;min-width:72px;width:auto!important}
+.hmsearch{margin:6px 16px 4px}.lchips .phchip,#crBody .dcat{background:#fff;color:#1D1F24;border:1px solid rgba(0,0,0,.1)}.lchips .phchip.on{background:#1D1F24;color:#fff;border-color:#1D1F24}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1462,16 +1481,15 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
+      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search your work, notes, tools and Drive" enterkeyhint="search"></div><div id="hmSearch"></div>
       <section class="hm">
         <button class="scancard" id="heroScan" aria-label="Open the camera"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Camera</b><small>Photos &amp; videos go straight to your Gallery in Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
       </section>
       <div id="hmAlerts"></div>
       <div id="hmHub"></div>
-      <div class="sec-h hm-sh"><span>Studio</span></div>
-      <div class="studio" id="studio"></div>
-      <div class="sec-h hm-sh"><span>Your files</span></div>
-      <div class="search lift"><span data-ic="search"></span><input id="q" type="search" placeholder="Search names and text in your scans" enterkeyhint="search"></div>
+      <div id="hmWork"></div>
+      <div class="sec-h hm-sh yfh"><span>Your files</span></div>
       <div class="stats" id="stats"></div>
       <div id="draftBox"></div>
       <div id="vaultBox"></div>
@@ -1487,6 +1505,10 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top"><button class="ib" id="fBack" data-ic="back" style="visibility:hidden" aria-label="Back"></button><h1 id="fTitle">Scaviar</h1><button class="ib g" id="fNew" data-ic="plus" aria-label="New folder"></button></div>
     <div class="scroll"><div class="ptr" id="ptrF"><span class="spin"></span></div><h2 class="ltitle" id="fTitleL">Files</h2><div class="lsub" id="fSub"></div><div id="filesBox"></div></div>
   </div>
+  <div class="tabpane lt" data-t="lib">
+    <div class="top"><h1>Library</h1><button class="ib g" id="libNew" data-ic="plus" aria-label="Create"></button></div>
+    <div class="scroll"><h2 class="ltitle">Library</h2><div class="search"><span data-ic="search"></span><input id="libQ" type="search" placeholder="Search everything you made" enterkeyhint="search"></div><div id="libBox"></div></div>
+  </div>
   <div class="tabpane lt" data-t="tools">
     <div class="top"><h1>Tools</h1></div>
     <div class="scroll"><h2 class="ltitle">Tools</h2><div id="toolsBox"></div></div>
@@ -1499,9 +1521,16 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <button data-t="home"><span data-ic="home"></span>Home</button>
     <button data-t="photos"><span data-ic="photo"></span>Gallery</button>
     <button class="fab" id="fab" aria-label="Create"><span><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#E4C377" stroke-width="13" stroke-linecap="round"><path d="M42 80V60a18 18 0 0 1 18-18h20"/><path d="M120 42h20a18 18 0 0 1 18 18v20"/><path d="M158 120v20a18 18 0 0 1-18 18h-20"/><path d="M80 158H60a18 18 0 0 1-18-18v-20"/></g><circle cx="100" cy="100" r="30" fill="#F3ECDF"/><ellipse cx="90" cy="89" rx="9" ry="7" fill="#fff"/></svg></span></button>
-    <button data-t="files"><span data-ic="folder"></span>Files</button>
+    <button data-t="lib"><span data-ic="folder"></span>Library</button>
     <button data-t="tools"><span data-ic="apps"></span>Tools</button>
   </nav>
+</section>
+
+<!-- CREATE -->
+<section id="create" class="screen">
+  <div class="top"><button class="ib" id="crBack2" data-ic="back" aria-label="Back"></button><h1>Create</h1><span style="width:42px"></span></div>
+  <div class="crtabs" id="crTabs"></div>
+  <div class="scroll" id="crBody"></div>
 </section>
 
 <!-- CAMERA -->
@@ -3020,8 +3049,9 @@ let TAB = 'home';
 function tab(t) {
   TAB = t; requestAnimationFrame(() => { const sc = $(`.tabpane[data-t="${t}"] .scroll`); if (sc) sc.dispatchEvent(new Event('scroll')); });
   $$('.tabpane').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'lib' && t === 'files')));
   if (t === 'home') loadHome();
+  if (t === 'lib') renderLib();
   if (t === 'files') loadFiles();
   if (t === 'tools') renderTools();
   if (t === 'me') renderMe();
@@ -3047,7 +3077,7 @@ const STUDIO = [
   ['Design', 'design', 'Posts, invites, posters', 'st-design', () => designHome()],
   ['Photo', 'photo', 'Looks, light & healing', 'st-photo', () => photoOpen()],
   ['Vault', 'shield', 'IDs & expiry reminders', 'st-vault', () => vaultOpen()]];
-function renderStudio() {
+function renderStudio() { if (!$('#studio')) return;
   $('#studio').replaceChildren(...STUDIO.map(([l, i, d, c, fn]) => h('button', {class: 'stile ' + c, onclick: fn}, h('span', {class: 'st-art', html: ic(i)}), h('i', {html: ic(i)}), h('b', {}, l), h('small', {}, d))));
 }
 async function renderAlerts() { // things that need you: signatures waiting (Vault expiries & unsaved scans show in their own banners)
@@ -3081,7 +3111,7 @@ function renderStats() {
   $('#stats').replaceChildren(h('b', {}, plural(total, 'file')), ` in ${plural(CATS.length, 'folder')}`, WEEKN ? `, ${WEEKN} added this week` : '');
 }
 async function loadHome() {
-  renderQuick(); renderDraftBanner(); renderAlerts(); renderHub();
+  renderQuick(); renderDraftBanner(); renderAlerts(); renderHub(); renderWork();
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? `Results for “${HQ}”` : 'Recent';
   if (!AUTH) return;
@@ -4431,7 +4461,7 @@ const PDECKS = [ // name, category, theme, slides
   ['Portfolio', 'Personal', 15, [['title', ['Your name', 'Portfolio', 'Designer · Photographer']], ['image', ['Project one', 'What it was and what you did.']], ['image', ['Project two', 'What it was and what you did.']], ['quote', ['Great to work with — creative and always on time.', '— Client']], ['end', ['Let\'s work together', 'email · website']]]],
   ['Event proposal', 'Events', 9, [['title', ['Event proposal', 'Event name', 'Organizer']], ['bullets', ['Event idea', ['What it is', 'Who it is for', 'Why now']]], ['timeline', ['Plan', ['Week 1 — Venue', 'Week 2 — Sponsors', 'Week 3 — Promotion', 'Week 4 — Event day']]], ['stats', ['Budget', ['PHP 80K — total', '200 — guests', '5 — sponsors']]], ['end', ['Let\'s make it happen', '']]]],
   ['Simple minimal deck', 'Business', 15, [['title', ['Presentation title', 'Subtitle', 'Your name']], ['bullets', ['Main points', ['Point one', 'Point two', 'Point three']]], ['two', ['Compare', ['Option A', 'Pro', 'Con'], ['Option B', 'Pro', 'Con']]], ['end', ['Thank you', '']]]]];
-function presFromDeck(dk) { const [name, , T, slides] = dk, D = dNew('slide'); D.name = name; D.pages = slides.map(([k, d]) => { const s = pSlide(k, d, T); s.els.forEach(e => e.id = did()); return Object.assign(s, {tr: 'fade', anim: 'rise'}); }); D.pi = 0; dLink(D); return D; }
+function presFromDeck(dk) { const [name, , T, slides] = dk, D = dNew('slide'); D.name = name; D.pres = true; D.pages = slides.map(([k, d]) => { const s = pSlide(k, d, T); s.els.forEach(e => e.id = did()); return Object.assign(s, {tr: 'fade', anim: 'rise'}); }); D.pi = 0; dLink(D); return D; }
 const DTBASE = DTEMPLATES.length;
 DTEMPLATES.slice().forEach((t, i) => { for (let k = 1; k <= 3; k++) { const st = DSTYLES[(i * 5 + k * 4) % DSTYLES.length]; DTEMPLATES.push([t[0], t[1], t[2], t[3], st]); } }); // each design in 3 curated colour + font styles
 const dTCats = t => Object.keys(DTCAT).filter(c => DTCAT[c].includes(t[0]));
@@ -4727,7 +4757,7 @@ function dDirty() { clearTimeout(dSaveT); dSaveT = setTimeout(dPersist, 800); }
 async function dPersist() {
   clearTimeout(dSaveT); const D = DS.D; if (!D) return; D.at = Date.now();
   const k = 260 / Math.max(D.W, D.H), c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, 0), k, {final: true});
-  const list = (await DB.get('designs').catch(() => null)) || [], meta = {id: D.id, name: D.name, W: D.W, H: D.H, at: D.at, thumb: c.toDataURL('image/jpeg', .8)};
+  const list = (await DB.get('designs').catch(() => null)) || [], meta = {id: D.id, name: D.name, W: D.W, H: D.H, at: D.at, thumb: c.toDataURL('image/jpeg', .8), pages: D.pages.length, pres: !!D.pres};
   const i = list.findIndex(x => x.id === D.id); if (i >= 0) list[i] = meta; else list.unshift(meta);
   list.sort((a, b) => b.at - a.at);
   await DB.set('design:' + D.id, dJSON(D)).catch(() => {}); await DB.set('designs', list).catch(() => {});
@@ -7077,6 +7107,87 @@ function ntEdit(n0, isNew) { const n = JSON.parse(JSON.stringify(n0)); let saved
     h('div', {class: 'ntbody'}, imgBox, title, area, labs), h('div', {class: 'ntfoot'}, cols, h('small', {}, n.cr ? 'Edited ' + fmtShort(n.up || n.cr) : '')));
   document.body.append(ed); drawArea(); drawLabs(); drawImg(); paint(); if (isNew) setTimeout(() => (n.items ? area.querySelector('.ntx') : area.querySelector('textarea') || title).focus(), 50); }
 window.addEventListener('online', () => { if (NT.all.length) ntSync(); });
+/* ===== One Scaviar: one Create screen, one Library of everything you make, one search ===== */
+const KINDS = {design: ['Design', 'design', '#C9A867'], slides: ['Presentation', 'slides', '#E0705A'], doc: ['Document', 'doc', '#5B8DEF'], sheet: ['Spreadsheet', 'table', '#3FA37A'], video: ['Video', 'play', '#9B7EDE'], note: ['Note', 'pen', '#E9A23B'], scan: ['Scan', 'scan', '#3AAFC4']};
+const docPaper = (name, lines, col) => h('div', {class: 'lpaper'}, h('i', {style: `background:${col}`}), h('b', {}, name), ...lines.slice(0, 5).map(l => h('span', {}, l)));
+async function libItems() { const out = [];
+  const [docs, sheets, designs, vp] = await Promise.all([offList('doc'), offList('sheet'), DB.get('designs').catch(() => null), DB.get('vproj').catch(() => null)]);
+  docs.forEach(d => out.push({kind: 'doc', id: d.id, name: d.name, at: d.at, open: () => docsOpen({id: d.id})}));
+  sheets.forEach(d => out.push({kind: 'sheet', id: d.id, name: d.name, at: d.at, open: () => sheetsOpen({id: d.id})}));
+  (designs || []).forEach(m => out.push({kind: m.pres || (m.pages > 1 && m.W > m.H) ? 'slides' : 'design', id: m.id, name: m.name, at: m.at || 0, thumb: m.thumb, open: async () => { const j = await DB.get('design:' + m.id); if (j) dOpen(JSON.parse(j)); else toast('That design could not be opened'); }}));
+  try { const p = vp && JSON.parse(vp); if (p && p.clips && p.clips.length) out.push({kind: 'video', id: 'vproj', name: p.name || 'My video', at: p.at || 0, sub: `${p.clips.length} clip${p.clips.length > 1 ? 's' : ''}`, open: () => veOpen()}); } catch (e) {}
+  if (!NT.all.length) await ntLoad(); NT.all.filter(n => !n.del && !n.arch).forEach(n => out.push({kind: 'note', id: n.id, name: n.t || (n.items ? n.items.map(i => i.x).filter(Boolean)[0] : (n.b || '').split('\n')[0]) || 'Note', at: n.up || 0, note: n, open: async () => { await notesOpen(); ntEdit(n); }}));
+  if (DOC.pages.length) out.push({kind: 'scan', id: 'draft', name: DOC.name || 'Unsaved scan', at: Date.now(), sub: `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''} — not saved yet`, thumb: DOC.pages[0].url, open: () => { show('doc'); renderDoc(); }});
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0)); }
+function libThumb(it) { const [, icon, col] = KINDS[it.kind];
+  if (it.thumb) return h('div', {class: 'lthumb'}, h('img', {src: it.thumb, alt: ''}));
+  if (it.kind === 'note') { const n = it.note, bg = (NCOL.find(c => c[0] === n.col) || NCOL[0])[2]; return h('div', {class: 'lthumb lnote', style: `background:${bg}`}, h('b', {}, n.t || ''), h('span', {}, n.items ? n.items.slice(0, 4).map(i => (i.d ? '☑ ' : '☐ ') + i.x).join('\n') : (n.b || '').slice(0, 120))); }
+  if (it.kind === 'doc' || it.kind === 'sheet') return h('div', {class: 'lthumb'}, docPaper(it.name, it.kind === 'sheet' ? ['▦ ▦ ▦ ▦', '▦ ▦ ▦ ▦', '▦ ▦ ▦ ▦'] : ['━━━━━━━━', '━━━━━━', '━━━━━━━━', '━━━━'], col));
+  return h('div', {class: 'lthumb lic', style: `background:${col}22;color:${col}`, html: ic(icon)}); }
+function libCard(it, small) { const [label] = KINDS[it.kind]; return h('div', {class: 'lcard' + (small ? ' sm' : '')}, h('button', {class: 'lopen', onclick: it.open, 'aria-label': 'Open ' + it.name}, libThumb(it)),
+  h('div', {class: 'lmeta'}, h('div', {}, h('b', {}, it.name), h('small', {}, it.sub || `${label} · ${it.at ? fmtShort(it.at) : ''}`)), h('button', {class: 'ib sm', 'aria-label': 'More', html: ic('more'), onclick: () => itemMenu(it)}))); }
+async function itemMenu(it) { const ren = async () => { const n = await ask('Rename', {value: it.name}); if (!n || n === it.name) return; await libRename(it, n.trim()); libRefresh(); }, dup = async () => { await libDuplicate(it); libRefresh(); toast('Copy made', 1400); }, del = async () => { if (!await confirmBox(`Delete “${it.name}”?`, it.kind === 'note' ? 'It is removed from all your phones.' : 'It is removed from this phone. Anything you already saved to Drive stays there.', 'Delete', true)) return; await libDelete(it); libRefresh(); toast('Deleted', 1400); };
+  menu(it.name, [{label: 'Open', icon: 'open', fn: it.open}, ['doc', 'sheet', 'design', 'slides'].includes(it.kind) ? {label: 'Rename', icon: 'edit', fn: ren} : null, ['doc', 'sheet', 'design', 'slides', 'note'].includes(it.kind) ? {label: 'Make a copy', icon: 'copy', fn: dup} : null, it.kind === 'note' ? {label: 'Send to the other account', icon: 'person', fn: () => sendBlobToPerson(new Blob([ntText(it.note)], {type: 'text/plain'}), it.name.slice(0, 60) + '.txt')} : null, ['doc', 'sheet', 'design', 'slides', 'note'].includes(it.kind) ? {label: 'Delete', icon: 'trash', danger: true, fn: del} : null]); }
+async function libRename(it, n) { if (it.kind === 'doc' || it.kind === 'sheet') { const d = await DB.get(it.kind + ':' + it.id); if (d) { d.name = n; await offSave(it.kind, d); } }
+  else { const j = await DB.get('design:' + it.id); if (j) { const D = JSON.parse(j); D.name = n; await DB.set('design:' + it.id, JSON.stringify(D)); } const L = (await DB.get('designs')) || []; const m = L.find(x => x.id === it.id); if (m) { m.name = n; await DB.set('designs', L); } } }
+async function libDuplicate(it) { if (it.kind === 'note') { const c = Object.assign(JSON.parse(JSON.stringify(it.note)), {id: 'n' + Date.now().toString(36), t: (it.note.t || 'Note') + ' (copy)', cr: Date.now()}); return ntSave(c); }
+  if (it.kind === 'doc' || it.kind === 'sheet') { const d = await DB.get(it.kind + ':' + it.id); if (d) { const c = JSON.parse(JSON.stringify(d)); c.id = it.kind[0] + Date.now().toString(36); c.name += ' (copy)'; await offSave(it.kind, c); } return; }
+  const j = await DB.get('design:' + it.id); if (!j) return; const D = JSON.parse(j); D.id = 'd' + Date.now().toString(36); D.name += ' (copy)'; await DB.set('design:' + D.id, JSON.stringify(D)); const L = (await DB.get('designs')) || [], m = Object.assign({}, L.find(x => x.id === it.id) || {}, {id: D.id, name: D.name, at: Date.now()}); L.unshift(m); await DB.set('designs', L); }
+async function libDelete(it) { if (it.kind === 'note') { const n = it.note; n.del = 1; n.b = ''; n.items = null; n.img = ''; return ntSave(n); }
+  if (it.kind === 'doc' || it.kind === 'sheet') { await DB.del(it.kind + ':' + it.id).catch(() => {}); const L = (await offList(it.kind)).filter(x => x.id !== it.id); await DB.set(it.kind + 'list', L); return; }
+  await DB.del('design:' + it.id).catch(() => {}); await DB.set('designs', ((await DB.get('designs')) || []).filter(x => x.id !== it.id)); }
+let LIBF = 'all';
+async function renderLib() { const box = $('#libBox'); if (!box) return; const L = await libItems(), q = ($('#libQ') || {}).value ? $('#libQ').value.trim().toLowerCase() : '';
+  const counts = {}; L.forEach(it => counts[it.kind] = (counts[it.kind] || 0) + 1);
+  const chips = h('div', {class: 'phstrip chips lchips'}, dChip(`All ${L.length}`, () => { LIBF = 'all'; renderLib(); }, {on: LIBF === 'all'}), ...Object.keys(KINDS).filter(k => counts[k]).map(k => dChip(`${KINDS[k][0]}s ${counts[k]}`, () => { LIBF = k; renderLib(); }, {on: LIBF === k})));
+  const V = L.filter(it => (LIBF === 'all' || it.kind === LIBF) && (!q || it.name.toLowerCase().includes(q)));
+  const drive = h('div', {class: 'ldrive'}, h('button', {class: 'ldcard', onclick: () => { FCAT = null; tab('files'); }}, h('i', {html: ic('folder')}), h('b', {}, 'Drive folders'), h('small', {}, CATS.map(c => c.name).slice(0, 4).join(' · ') || 'Your files in Google Drive')),
+    h('button', {class: 'ldcard', onclick: () => { FCAT = 'Shared with me'; tab('files'); }}, h('i', {html: ic('share')}), h('b', {}, 'Shared with me'), h('small', {}, 'Files sent to you')), h('button', {class: 'ldcard', onclick: () => tab('photos')}, h('i', {html: ic('photo')}), h('b', {}, 'Gallery'), h('small', {}, 'Photos & videos')), h('button', {class: 'ldcard', onclick: () => plTrash()}, h('i', {html: ic('trash')}), h('b', {}, 'Recently deleted'), h('small', {}, 'Restore from Drive trash')));
+  box.replaceChildren(drive, h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Made in Scaviar')), chips,
+    V.length ? h('div', {class: 'lgrid'}, ...V.map(it => libCard(it))) : h('div', {class: 'plempty'}, h('i', {html: ic('apps')}), h('b', {}, L.length ? 'Nothing here' : 'Everything you make shows up here'), h('span', {}, 'Designs, slides, documents, sheets, videos, notes and scans — all in one place.'), h('button', {class: 'btn p', onclick: () => createOpen()}, 'Create something'))); }
+function libRefresh() { if (TAB === 'lib') renderLib(); if (TAB === 'home') renderWork(); }
+async function renderWork() { const box = $('#hmWork'); if (!box) return; const L = (await libItems()).slice(0, 12);
+  box.replaceChildren(...(L.length ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work'), h('button', {class: 'lnk', onclick: () => tab('lib')}, 'See all')), h('div', {class: 'phstrip lstrip'}, ...L.map(it => libCard(it, true)))] : [])); }
+/* --- Create: everything you can make, with its templates, in one screen --- */
+const CTYPES = [['for', 'For you', 'magic'], ['design', 'Design', 'design'], ['slides', 'Presentation', 'slides'], ['doc', 'Document', 'doc'], ['sheet', 'Spreadsheet', 'table'], ['video', 'Video', 'play'], ['diagram', 'Mind map', 'apps'], ['note', 'Note', 'pen'], ['photo', 'Photo', 'photo'], ['audio', 'Audio', 'music'], ['scan', 'Scan & PDF', 'scan']];
+let CRT = 'for';
+function createOpen(type) { if (type) CRT = type; show('create'); renderCreate(); }
+const cTile = (title, sub, icon, fn, col) => h('button', {class: 'ctile', onclick: fn}, h('i', {html: ic(icon), style: col ? `color:${col};background:${col}1A` : ''}), h('b', {}, title), sub ? h('small', {}, sub) : null);
+function deckThumb(dk) { const c = document.createElement('canvas'); c.width = 320; c.height = 180; try { const s = pSlide(dk[3][0][0], dk[3][0][1], dk[2]); s.els.forEach(dTextH); dDraw(c.getContext('2d'), {W: 1920, H: 1080, bg: s.bg, els: s.els}, 320 / 1920, {final: true}); } catch (e) {} return c; }
+async function vNewFrom(tpl) { const saved = await DB.get('vproj').catch(() => null); let has = false; try { has = !!(saved && JSON.parse(saved).clips.length); } catch (e) {}
+  if (has && !await confirmBox('Start a new video?', 'Scaviar keeps one video project at a time. Export your current video first if you want to keep it.', 'Start new', true)) return;
+  const fs = await vePick('image/*,video/*', true); if (!fs.length) return; if (has) await DB.del('vproj').catch(() => {}); await veOpen({files: fs}); if (tpl && VE.P && VE.P.clips.length) veApplyTpl(tpl, tpl.title); }
+function renderCreate() { const body = $('#crBody'), tabs = $('#crTabs'); if (!body) return;
+  tabs.replaceChildren(...CTYPES.map(([k, l, i]) => h('button', {class: 'crtab' + (k === CRT ? ' on' : ''), onclick: () => { CRT = k; renderCreate(); body.scrollTop = 0; }}, h('i', {html: ic(i)}), l)));
+  const sec = (t, ...kids) => h('div', {class: 'crsec'}, h('h3', {}, t), ...kids), grid = (...k) => h('div', {class: 'cgrid'}, ...k), out = [];
+  if (CRT === 'for') { out.push(sec('Start something', grid(cTile('Camera', 'Photos & videos', 'camera', () => camxOpen('photo'), '#1D1F24'), cTile('Scan', 'Paper to PDF', 'scan', () => startScan('doc'), '#3AAFC4'), cTile('Design', 'Posts, posters', 'design', () => createOpen('design'), '#C9A867'), cTile('Presentation', `${PDECKS.length} ready decks`, 'slides', () => createOpen('slides'), '#E0705A'), cTile('Document', `${Object.keys(DOCTPL).length} templates`, 'doc', () => createOpen('doc'), '#5B8DEF'), cTile('Spreadsheet', `${Object.keys(SHTPL).length} templates`, 'table', () => createOpen('sheet'), '#3FA37A'), cTile('Video', 'Edit like CapCut', 'play', () => createOpen('video'), '#9B7EDE'), cTile('Note', 'Lists & ideas', 'pen', () => notesOpen(), '#E9A23B'))));
+    out.push(sec('Popular designs', h('div', {class: 'phstrip'}, ...DTEMPLATES.filter((t, i) => i % 9 === 0).slice(0, 14).map(t => dTplCard(t, () => dOpen(dNew(t[1], t)), 130)))));
+    out.push(sec('Ready presentations', h('div', {class: 'phstrip'}, ...PDECKS.slice(0, 10).map(dk => h('button', {class: 'tplcard crdeck', onclick: () => { const D = presFromDeck(dk); dOpen(D); }}, deckThumb(dk), h('span', {}, dk[0]))))));
+    out.push(sec('Quick documents', h('div', {class: 'phstrip'}, ...['Letter', 'Resume', 'Work order', 'Incident report', 'Quotation', 'Meeting notes', 'Excuse letter (school)', 'Travel itinerary'].filter(n => DOCTPL[n]).map(n => h('button', {class: 'crdoc', onclick: () => docsOpen({tpl: n})}, docPaper(n, ['━━━━━━━━', '━━━━━━', '━━━━━━━━'], '#5B8DEF'))))));
+    out.push(sec('More', grid(cTile('Mind map & charts', 'From an outline', 'apps', () => createOpen('diagram')), cTile('Teleprompter', 'Read while recording', 'camera', () => tpOpen()), cTile('Audio → Video', 'Moving bars', 'music', () => avOpen()), cTile('Sign & send', 'E-signatures', 'sign', () => esRequests()), cTile('Edit a photo', 'Looks & retouch', 'photo', () => photoOpen()), cTile('Vault', 'IDs & expiry reminders', 'shield', () => vaultOpen()), cTile('All tools', 'Every tool', 'apps', () => tab('tools'))))); }
+  else if (CRT === 'design') { out.push(sec('Start blank', h('div', {class: 'phstrip dsizes'}, ...Object.entries(DSIZES).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }))), sec('Templates', dTplBrowser(t => dOpen(dNew(t[1], t)), 150))); }
+  else if (CRT === 'slides') { out.push(sec(`${PDECKS.length} ready decks`, h('div', {class: 'tplgrid'}, h('button', {class: 'tplcard', onclick: () => presNew(true)}, (() => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.fillStyle = '#F1E8D8'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#1D1F24'; x.font = '700 22px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('+ Blank deck', 160, 98); return c; })(), h('span', {}, 'Blank deck')), ...PDECKS.map(dk => h('button', {class: 'tplcard', onclick: () => { const D = presFromDeck(dk); dOpen(D); DS.tab = 'pages'; dPanel(); }}, deckThumb(dk), h('span', {}, dk[0]), h('small', {}, `${dk[1]} · ${dk[3].length} slides`)))))); }
+  else if (CRT === 'doc') { out.push(sec('Start', grid(cTile('Blank document', 'Like Word', 'plus', () => docsOpen({tpl: 'Blank document'})), cTile('Open a Word file', '.docx or text', 'open', () => docsOpen({file: true})), cTile('From scanned text', 'Camera to document', 'scan', () => docsOpen({scan: true})))));
+    Object.entries(DOCCAT).forEach(([cat, names]) => out.push(sec(cat === 'Start' ? 'Basics' : cat, h('div', {class: 'phstrip'}, ...names.filter(n => n !== 'Blank document').map(n => h('button', {class: 'crdoc', onclick: () => docsOpen({tpl: n})}, docPaper(n, ['━━━━━━━━', '━━━━━━', '━━━━━━━━', '━━━━'], '#5B8DEF'))))))); }
+  else if (CRT === 'sheet') { out.push(sec('Start', grid(cTile('Blank spreadsheet', 'Like Excel', 'plus', () => sheetsOpen({tpl: 'Blank sheet'})), cTile('Open Excel or CSV', '.xlsx · .csv', 'open', () => sheetsOpen({file: true})), cTile('Receipts to Excel', 'Scan receipts', 'receipt', () => convertMenu('receipts')))));
+    Object.entries(SHCAT).forEach(([cat, names]) => out.push(sec(cat === 'Start' ? 'Basics' : cat, h('div', {class: 'phstrip'}, ...names.filter(n => n !== 'Blank sheet').map(n => h('button', {class: 'crdoc', onclick: () => sheetsOpen({tpl: n})}, docPaper(n, (SHTPL[n] || []).slice(0, 4).map(r => r.slice(0, 3).map(v => String(v).slice(0, 7)).join(' · ')), '#3FA37A'))))))); }
+  else if (CRT === 'video') { out.push(sec('Start', grid(cTile('New video', 'Pick photos & videos', 'plus', () => vNewFrom(null)), cTile('Continue my video', 'Your last project', 'play', () => veOpen()), cTile('Record with teleprompter', 'Read your script', 'camera', () => tpOpen()), cTile('Audio → video', 'Bars that move', 'music', () => avOpen()))),
+      sec(`${VTPL.length} video styles — pick one, then choose your clips`, h('div', {class: 'cgrid'}, ...VTPL.map(t => cTile(t.n, t.d + ' · ' + t.ratio, 'magic', () => vNewFrom(t), '#9B7EDE'))))); }
+  else if (CRT === 'diagram') { out.push(sec('Make one', grid(...DIAGK.map(([k, l, d]) => cTile(l, d, 'apps', () => diagStart(k), '#C9A867')))), sec('Examples', grid(...Object.keys(DIAGEX).filter(k => k.includes(':')).map(k => cTile(k.split(':')[1], DIAGK.find(d => d[0] === k.split(':')[0])[1], 'apps', () => { const D = diagBuild(k.split(':')[0], DIAGEX[k]); if (D) dOpen(D); }))))); }
+  else if (CRT === 'note') { out.push(sec('Notes', grid(cTile('New note', '', 'pen', async () => { await notesOpen(); document.querySelector('.ntadd').click(); }), cTile('New checklist', '', 'check', async () => { await notesOpen(); document.querySelector('.ntnew [aria-label="New checklist"]').click(); }), cTile('All my notes', '', 'apps', () => notesOpen())))); }
+  else if (CRT === 'photo') { out.push(sec('Photo', grid(cTile('Edit a photo', 'Light, colour, looks, retouch', 'photo', () => photoOpen()), cTile('Take a photo to edit', '', 'camera', () => photoOpen(true)), cTile('Remove background', 'AI cut-out', 'magic', () => bgRemoveTool()), cTile('Collage', '2–9 photos', 'collage', () => DOC.pages.length > 1 ? collageMenu() : freshDoc(() => importImages('doc', {then: () => DOC.pages.length > 1 ? collageMenu() : toast('Pick 2 or more photos', 2200)}))), cTile('Back up photos', 'To your Gallery', 'cloud', () => plUpload())))); }
+  else if (CRT === 'audio') { out.push(sec('Audio', grid(cTile('Record or edit audio', 'Cut, clean noise, mix', 'music', () => auOpen()), cTile('AI voice', 'Type text, hear it', 'magic', () => { auOpen(); setTimeout(auTTS, 300); }), cTile('Audio → video', 'Bars that move', 'play', () => avOpen())))); }
+  else if (CRT === 'scan') { out.push(sec('Scan', grid(cTile('Document', 'Auto edges, clean page', 'scan', () => startScan('doc')), cTile('ID card', 'Front & back', 'id', () => startScan('id')), cTile('Book', 'Two pages at once', 'book', () => startScan('book')), cTile('Text from paper', 'Copy the words', 'text', () => startScan('ocr')), cTile('QR code', 'Scan or make', 'qr', () => startScan('qr')), cTile('Import photos', 'Turn into a PDF', 'gallery', () => importImages('doc')))), sec('PDF', grid(cTile('Open a PDF', 'Edit, sign, split', 'open', () => freshDoc(() => importImages('doc', {pdfOnly: true}))), cTile('Sign & send', 'E-signatures', 'sign', () => esRequests()), cTile('All PDF tools', 'Merge, compress, lock…', 'apps', () => tab('tools'))))); }
+  body.replaceChildren(...out); }
+/* --- One search for everything: your work, notes, tools and Drive --- */
+let GST = 0;
+async function globalSearch(q) { const box = $('#hmSearch'); if (!box) return; q = q.trim().toLowerCase(); homeSearching(q); if (!q) { box.replaceChildren(); return; }
+  const L = (await libItems()).filter(it => it.name.toLowerCase().includes(q) || (it.note && ntText(it.note).toLowerCase().includes(q))).slice(0, 8);
+  if (!document.querySelector('#toolsBox .trow')) renderTools();
+  const T = [...document.querySelectorAll('#toolsBox .trow')].map(r => ({el: r, t: r.textContent.toLowerCase() + ' ' + (r.dataset.kw || '')})).filter(x => x.t.includes(q)).slice(0, 6);
+  box.replaceChildren(...[L.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work')) : null, L.length ? h('div', {class: 'phstrip lstrip'}, ...L.map(it => libCard(it, true))) : null,
+    T.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Tools')) : null, T.length ? h('div', {class: 'gstools'}, ...T.map(x => h('button', {class: 'gstool', onclick: () => x.el.click()}, h('span', {html: (x.el.querySelector('i, .ti') || {}).innerHTML || ic('apps')}), (x.el.querySelector('b') || x.el).textContent))) : null]); }
+function homeSearching(on) { const s = $('#homeScroll'); if (s) s.classList.toggle('searching', !!on); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -7265,7 +7376,7 @@ function presNew(direct) { // pick one of the ready decks (or the quick 4-slide 
   const pick = n => DTEMPLATES.find(t => t[0] === n); const t0 = pick('Presentation title'), D = t0 ? dNew(t0[1], t0) : dNew('slide');
   for (const n of ['Section slide', '3 key points']) { const t = pick(n); if (t) { const x = dNew(t[1], t); if (x.W === D.W) D.pages.push(x.pages[0]); } }
   D.pages.push({bg: JSON.parse(JSON.stringify(D.pages[0].bg)), els: [DTX('Thank you', D.W * .1, D.H * .42, D.W * .8, Math.round(D.H * .12), DM8, {weight: 800, color: '#1D1F24'})]});
-  D.pages.forEach((pg, i) => { pg.tr = i ? 'slide' : 'fade'; pg.anim = 'rise'; pg.els.forEach(e => e.id = e.id || did()); }); D.name = 'Presentation'; dLink(D); dOpen(D); DS.tab = 'pages'; dPanel(); toast('A 4-slide deck to start — change any text, then tap Present', 3000); }
+  D.pages.forEach((pg, i) => { pg.tr = i ? 'slide' : 'fade'; pg.anim = 'rise'; pg.els.forEach(e => e.id = e.id || did()); }); D.name = 'Presentation'; D.pres = true; dLink(D); dOpen(D); DS.tab = 'pages'; dPanel(); toast('A 4-slide deck to start — change any text, then tap Present', 3000); }
 /* Copy & resize: keep this design and make resized copies (like Canva's Magic Switch, no AI) */
 async function dCopyResize(keys) {
   if (!keys.length) return toast('Pick at least one size'); await dPersist(); const src = JSON.parse(dJSON(DS.D)); const made = [];
@@ -10783,14 +10894,14 @@ function wire() {
   $('#lgBtn').onclick = doLogin;
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; tab(b.dataset.t); });
-  $('#fab').onclick = () => scvCreate();
+  $('#fab').onclick = () => createOpen(); $('#crBack2').onclick = () => { show('main'); }; $('#libNew').onclick = () => createOpen(); let lq; $('#libQ').addEventListener('input', () => { clearTimeout(lq); lq = setTimeout(renderLib, 250); });
   $('#heroScan').onclick = () => camxOpen('photo');
   $('#hmRefresh').onclick = () => loadHome();
   $('#hmMe').onclick = () => tab('me');
   $('#hmView').onclick = () => { ST.view = ST.view === 'list' ? 'grid' : 'list'; saveST(); setViewIcon(); loadHome(); };
   setViewIcon();
   $('#hmDrive').onclick = () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet');
-  let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { HQ = e.target.value.trim(); loadHome(); }, 500); });
+  let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); clearTimeout(GST); GST = setTimeout(() => globalSearch(e.target.value), 200); qt = setTimeout(() => { HQ = e.target.value.trim(); loadHome(); }, 500); });
   $('#fBack').onclick = () => { FCAT = null; loadFiles(); };
   $('#fNew').onclick = () => newCategory();
   // camera
