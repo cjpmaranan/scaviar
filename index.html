@@ -1369,6 +1369,8 @@ html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
+<script>/* startup guard: if the app can't start (old browser, bad download), offer a reload instead of a frozen logo */
+window.__scvBoot=0;setTimeout(function(){if(window.__scvBoot)return;var s=document.getElementById('splash');if(!s)return;var d=document.createElement('div');d.style.cssText='margin-top:18px;text-align:center;color:#fff;font:15px -apple-system,sans-serif;padding:0 28px';d.innerHTML='Scaviar is taking too long to open.<br><button style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#C9A25A;color:#111;font:600 15px -apple-system,sans-serif">Reload</button>';d.querySelector('button').onclick=function(){try{caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}catch(e){}location.reload()};s.appendChild(d);s.style.pointerEvents='auto';s.removeAttribute('aria-hidden')},12000);</script>
 <div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Make anything. Keep everything.</small></div>
 
 <!-- LOGIN -->
@@ -5696,7 +5698,7 @@ function shRuleMatch(rule, v) { const n = typeof v === 'number' ? v : NaN; switc
 function shInRange(rg, r, c) { const [a, b] = rg.split(':'), A = SHRef(a), B = SHRef(b || a); return A && B && r >= Math.min(A[0], B[0]) && r <= Math.max(A[0], B[0]) && c >= Math.min(A[1], B[1]) && c <= Math.max(A[1], B[1]); }
 /* ===== AI voice (text-to-speech) — free, runs on the phone (Meta MMS English voice) ===== */
 async function aiSpeak(text, {speed = 1, onp} = {}) { if (!AIX.tts) AIX.tts = (async () => { const T = AIX.T || (AIX.T = await import(TJS)); T.env.allowLocalModels = false; return T.pipeline('text-to-speech', 'Xenova/mms-tts-eng', {device: 'wasm', dtype: 'q8'}); })().catch(e => { AIX.tts = null; throw e; });
-  const tts = await AIX.tts, parts = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?;:])\s+/).flatMap(s => s.length > 220 ? s.match(/.{1,200}(\s|$)/g) : [s]).filter(s => s.trim()), out = []; let sr = 16000;
+  const tts = await AIX.tts, parts = text.replace(/\s+/g, ' ').trim().replace(/([.!?;:])\s+/g, '$1\u0001').split('\u0001').flatMap(s => s.length > 220 ? s.match(/.{1,200}(\s|$)/g) : [s]).filter(s => s.trim()), out = []; let sr = 16000;
   for (let i = 0; i < parts.length; i++) { onp && onp(i, parts.length); const r = await tts(parts[i].trim()); sr = r.sampling_rate; out.push(r.audio, new Float32Array(Math.round(sr * .28))); }
   const n = out.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const a of out) { all.set(a, o); o += a.length; } let pk = 0; for (const v of all) pk = Math.max(pk, Math.abs(v)); if (pk > 0) for (let i = 0; i < n; i++) all[i] *= .89 / pk;
   const ab = new AudioBuffer({length: n, numberOfChannels: 1, sampleRate: sr}); ab.copyToChannel(all, 0); return speed !== 1 ? FX.tempo(speed)(ab) : ab; }
@@ -10041,7 +10043,7 @@ async function init() {
   wire();
   try { const d = await DB.get('draft'); if (d && d.pages && d.pages.length) await restoreDraft(d); } catch (e) {}
   if (AUTH) { goHome(); flushQueue(); } else show('login');
-  setTimeout(() => $('#splash').classList.add('hide'), 1400);
+  window.__scvBoot = 1; setTimeout(() => $('#splash').classList.add('hide'), 1400);
   $$('.tabpane .scroll').forEach(sc => sc.addEventListener('scroll', () => sc.parentElement.classList.toggle('scrolled', sc.scrollTop > 28), {passive: true}));
   setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
 }

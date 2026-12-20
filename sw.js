@@ -1,11 +1,21 @@
-// Scaviar service worker: always loads the newest version of the app when online, and shows Vault alerts.
+// Scaviar service worker: loads the newest version of the app when the network is quick,
+// uses the saved copy when the network is slow or offline (so the app never hangs on the logo), and shows Vault alerts.
+const CACHE = 'scaviar-v2';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return; // only our own pages
-  // pages, scripts and the logo: ask GitHub for the latest every time; fall back to the saved copy when offline
-  e.respondWith(fetch(r, {cache: 'no-store'}).catch(() => fetch(r)));
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin) return; // only our own files
+  if (u.pathname.includes('/models/')) return; // AI models have their own storage
+  const key = u.origin + u.pathname; // ?v=… versions share one saved copy
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE), saved = await c.match(key);
+    const net = fetch(r, {cache: 'no-store'}).then(res => { if (res && res.ok) c.put(key, res.clone()).catch(() => {}); return res; });
+    if (!saved) return net.catch(() => fetch(r));
+    // newest version if it arrives within 4 s; otherwise the saved copy now (the new one is still saved for next time)
+    const late = new Promise(ok => setTimeout(() => ok(saved), 4000));
+    try { return await Promise.race([net, late]); } catch (err) { return saved; }
+  })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
