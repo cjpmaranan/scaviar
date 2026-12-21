@@ -1696,7 +1696,7 @@ html,body{overscroll-behavior:none}
 </head>
 <body>
 <script>/* startup guard: if the app can't start (old browser, bad download), offer a reload instead of a frozen logo */
-window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEventListener('error',function(e){window.__scvErr.push((e.message||'error')+(e.lineno?' (line '+e.lineno+')':''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__scvErr.push(String(r&&r.message||r))});setTimeout(function(){if(window.__scvBoot)return;var s=document.getElementById('splash');if(!s)return;var d=document.createElement('div');d.style.cssText='margin-top:18px;text-align:center;color:#fff;font:15px -apple-system,sans-serif;padding:0 28px';d.innerHTML='Scaviar is taking too long to open.<div style="margin-top:10px;font-size:12px;opacity:.6;word-break:break-word"></div><button style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#C9A25A;color:#111;font:600 15px -apple-system,sans-serif">Reload</button>';d.querySelector('div').textContent='Step: '+window.__scvStep+(window.__scvErr.length?' · '+window.__scvErr.slice(0,2).join(' | '):'');try{localStorage.setItem('scvSafe','1')}catch(e){}d.querySelector('button').onclick=function(){try{caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}catch(e){}location.reload()};s.appendChild(d);s.style.pointerEvents='auto';s.removeAttribute('aria-hidden')},12000);</script>
+window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEventListener('error',function(e){window.__scvErr.push((e.message||'error')+(e.lineno?' (line '+e.lineno+')':''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__scvErr.push(String(r&&r.message||r))});setTimeout(function(){if(window.__scvBoot)return;var s=document.getElementById('splash');if(!s)return;var d=document.createElement('div');d.style.cssText='margin-top:18px;text-align:center;color:#fff;font:15px -apple-system,sans-serif;padding:0 28px';d.innerHTML='Scaviar is taking too long to open.<div style="margin-top:10px;font-size:12px;opacity:.6;word-break:break-word"></div><button style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#C9A25A;color:#111;font:600 15px -apple-system,sans-serif">Reload</button>';d.querySelector('div').textContent='Step: '+window.__scvStep+(window.__scvErr.length?' · '+window.__scvErr.slice(0,2).join(' | '):'');try{localStorage.setItem('scvSafe','1')}catch(e){}d.querySelector('button').onclick=function(){var go=function(){location.replace(location.pathname+'?fresh='+Date.now()+location.hash)};try{caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('libs')<0}).map(function(n){return caches.delete(n)}))}).then(go,go)}catch(e){go()}};s.appendChild(d);s.style.pointerEvents='auto';s.removeAttribute('aria-hidden')},12000);</script>
 <div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Make anything. Keep everything.</small></div>
 
 <!-- LOGIN -->
@@ -2247,8 +2247,15 @@ function loadScript(src) {
   }));
 }
 let cvP = null;
+function cvWarmLater() {
+  let last = 0; try { last = +localStorage.getItem('scvCV') || 0; } catch (e) {}
+  if (Date.now() - last > 14 * 864e5) return; // hasn't scanned in two weeks: start it when a scan begins
+  const cn = navigator.connection || {}; if (cn.saveData) return;
+  setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => needCV().catch(() => {}), {timeout: 6000}), 6000);
+}
 function needCV() {
   if (window.cv && window.cv.Mat) return Promise.resolve(true);
+  try { localStorage.setItem('scvCV', Date.now()); } catch (e) {}
   if (cvP) return cvP;
   cvP = loadScript(LIBS.cv).then(() => new Promise((res, rej) => {
     let n = 0;
@@ -7827,7 +7834,9 @@ async function ntPushPanel() { const box = h('div', {class: 'ntpush'}), draw = a
   await draw(); sheet('Phone notifications', box); }
 /* tapping a notification opens that note */
 async function ntOpenFromUrl(url) { if (/#form=/.test(url || location.hash)) return fmOpenFromUrl(url); const m = /#note=([\w-]+)/.exec(url || location.hash); if (!m || !AUTH) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!$('.ntov')) await notesOpen(); const n = NT.all.find(x => x.id === m[1]); if (n) ntEdit(n); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) {} }
-try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'openUrl') ntOpenFromUrl(e.data.url); }); } catch (e) {}
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'openUrl') ntOpenFromUrl(e.data.url); if (e.data && e.data.type === 'updateReady') appUpdateReady(); }); } catch (e) {}
+/* a new version was saved in the background: one tap to use it now, otherwise it's there the next time Scaviar opens */
+function appUpdateReady() { const t = $('#toast'); if (!t || window.__updShown) return; window.__updShown = 1; t.replaceChildren(h('span', {}, 'Scaviar has been updated'), h('button', {class: 'tundo', onclick: () => { t.classList.remove('on', 'act'); location.reload(); }}, 'Reload')); t.classList.add('on', 'act'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on', 'act'), 9000); }
 
 
 
@@ -12941,11 +12950,12 @@ function wire() {
 async function init() {
   window.__scvStep = 'setting up buttons'; wire();
   window.__scvStep = 'opening Home'; if (AUTH) { goHome(); setTimeout(() => ntRemBoot().catch(() => {}), 2500); } else show('login');
-  window.__scvBoot = 1; setTimeout(() => $('#splash').classList.add('hide'), 1400);
+  window.__scvBoot = 1; requestAnimationFrame(() => requestAnimationFrame(() => $('#splash').classList.add('hide'))); // the logo goes as soon as Home is drawn
+  try { if (/[?&]fresh=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   // an unfinished scan comes back after the app is open (never holds up opening), and phone storage gets 5 s at most
   (async () => { try { if (localStorage.getItem('scvSafe')) { localStorage.removeItem('scvSafe'); return; } const d = await Promise.race([DB.get('draft'), new Promise(r => setTimeout(() => r(null), 5000))]); if (d && d.pages && d.pages.length && !DOC.pages.length) { await restoreDraft(d); renderDraftBanner(); } } catch (e) {} if (AUTH) flushQueue(); })();
   $$('.tabpane .scroll').forEach(sc => sc.addEventListener('scroll', () => sc.parentElement.classList.toggle('scrolled', sc.scrollTop > 28), {passive: true}));
-  setTimeout(() => needCV().catch(() => {}), 800); // warm up the scanner engine
+  cvWarmLater(); // the scanner engine (10 MB) starts only for people who scan, and only once the phone is idle
 }
 window.__scvStep = 'starting'; init();
 

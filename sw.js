@@ -1,6 +1,7 @@
-// Scaviar service worker: loads the newest version of the app when the network is quick,
-// uses the saved copy when the network is slow or offline (so the app never hangs on the logo), and shows Vault alerts.
-const CACHE = 'scaviar-v3';
+// Scaviar service worker: opens the app instantly from the saved copy (no waiting on the network),
+// fetches the newest version quietly in the background, and tells the app when an update is ready.
+// A Reload from the start-up guard (?fresh=…) always gets a fresh copy, so a bad download can never get stuck.
+const CACHE = 'scaviar-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBCACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const LIBCACHE = 'scaviar-libs-v1'; // tools' helper code (PDF, Excel, Word, scanner…) and fonts, kept so the tools work offline
@@ -14,16 +15,35 @@ self.addEventListener('fetch', e => {
     return; }
   if (r.method !== 'GET' || u.origin !== location.origin) return; // only our own files
   if (u.pathname.includes('/models/')) return; // AI models have their own storage
-  const key = u.origin + u.pathname; // ?v=… versions share one saved copy
+  const isApp = /\/app\.js$/.test(u.pathname), isPage = r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
+  const key = isApp ? u.origin + u.pathname + u.search : u.origin + u.pathname; // app.js?v=… is one fixed version; other files share one saved copy
   e.respondWith((async () => {
-    const c = await caches.open(CACHE), saved = await c.match(key);
-    const net = fetch(r, {cache: 'no-store'}).then(res => { if (res && res.ok) c.put(key, res.clone()).catch(() => {}); return res; });
-    if (!saved) return net.catch(() => fetch(r));
-    // newest version if it arrives within 4 s; otherwise the saved copy now (the new one is still saved for next time)
-    const late = new Promise(ok => setTimeout(() => ok(saved), 4000));
-    try { return await Promise.race([net, late]); } catch (err) { return saved; }
+    const c = await caches.open(CACHE), saved = await c.match(key), before = saved && isPage ? saved.clone() : null; // own copy for comparing versions
+    const fresh = u.searchParams.has('fresh');
+    const net = fetch(r.url, {cache: 'no-store', credentials: 'same-origin'}).then(async res => {
+      if (res && res.ok && res.type === 'basic') {
+        if (isPage) await pageSaved(c, key, res.clone(), before); else await c.put(key, res.clone()).catch(() => {});
+      }
+      return res;
+    });
+    if (fresh || !saved) return net.catch(() => saved || fetch(r));
+    if (isApp) return saved; // a fixed version never changes
+    e.waitUntil(net.catch(() => {})); // refresh quietly for next time
+    return saved;
   })());
 });
+// a new page version: save the app code it needs first (so the next open works offline too), then let open windows know
+async function pageSaved(c, key, res, old) {
+  const txt = await res.clone().text(), m = txt.match(/src="(app\.js\?v=[\w.-]+)"/);
+  if (m) { const au = new URL(m[1], key).href; if (!(await c.match(au))) { try { const ar = await fetch(au, {cache: 'no-store'}); if (!ar.ok) return; await c.put(au, ar); } catch (err) { return; } } }
+  await c.put(key, res);
+  const oldTxt = old ? await old.clone().text() : '';
+  if (old && oldTxt !== txt) {
+    const keep = m ? new URL(m[1], key).href : '';
+    for (const k of await c.keys()) if (/\/app\.js\?/.test(k.url) && k.url !== keep && !oldTxt.includes(new URL(k.url).pathname.slice(1) + new URL(k.url).search)) c.delete(k); // drop versions older than the last two
+    for (const w of await self.clients.matchAll({type: 'window'})) w.postMessage({type: 'updateReady'});
+  }
+}
 // Phone notifications (Notes reminders): the push itself is empty; ask Scaviar's server what to show — works with the app closed
 const SERVER = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 self.addEventListener('push', e => {
