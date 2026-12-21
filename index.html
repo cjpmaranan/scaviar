@@ -1800,6 +1800,7 @@ html,body{overscroll-behavior:none}
 .fdbar{display:flex;gap:8px;align-items:center;margin:10px 0 6px;flex-wrap:wrap}.fdqw{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:12px;padding:0 12px;height:42px;min-width:0}.fdqw span svg{width:18px;height:18px;color:var(--s)}.fdq{flex:1;border:0;background:none;height:40px;font-size:15px;min-width:0}.fdsort{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:14px;color:var(--ink)}.fdsel{height:42px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:14px;font-weight:550}.fdsel span svg{width:17px;height:17px}.fdcnt{font-size:13px;color:var(--s);margin:2px 4px 6px}.fdcnt:empty{display:none}
 .modal{z-index:177} /* a question (like a PDF password) always shows above the progress box */
 .dstage.zoomed{overflow:auto;place-items:normal}.dstage.zoomed #dWrap{margin:14px}.dstage #dWrap{margin:auto}.dzoom{position:fixed;z-index:60;display:flex;align-items:center;gap:2px;background:rgba(20,20,24,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:3px;color:#F4EEE2}.dzoom button{min-width:34px;height:32px;border-radius:9px;font-size:18px;font-weight:600;color:#F4EEE2}.dzoom .dzp{font-size:13px;min-width:54px;font-variant-numeric:tabular-nums}.dzoom .dzf{font-size:13px;padding:0 8px}.dzoom button:active{background:rgba(255,255,255,.12)}
+.phhisto{position:absolute;right:12px;top:12px;width:188px;padding:6px 7px 5px;border:0;border-radius:10px;background:rgba(14,14,16,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:4;cursor:pointer;text-align:left}.phhisto canvas{display:block;width:100%;height:72px}.phhisto small{display:block;margin-top:3px;font-size:10.5px;color:#d4d4d4;white-space:nowrap}.phhisto.warn small{color:#ffb35c}.phhisto.on{box-shadow:0 0 0 2px #E4C98E}#phCv.picking{cursor:crosshair}.phlook.mine span{color:#E4C98E}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -3832,7 +3833,7 @@ function photoOpen(cam) {
 }
 function photoEdit(full, name) {
   PH.srcId = (typeof PLX !== 'undefined' && PLX.editSrc) || null; if (typeof PLX !== 'undefined') PLX.editSrc = null;
-  Object.assign(PH, {full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], fut: [], view: {z: 1, x: 0, y: 0}, panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb'}); for (const k in PHC) delete PHC[k];
+  Object.assign(PH, {full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], fut: [], view: {z: 1, x: 0, y: 0}, panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb', pick: false, clip: false, myOn: null, csrc: null, coff: null, setSrc: false, lastPick: null}); $('#phCv').classList.remove('picking'); plxLoad().catch(() => {}); for (const k in PHC) delete PHC[k];
   const k = Math.min(1, 1400 / Math.max(full.width, full.height)); // fast preview copy
   PH.prev = document.createElement('canvas'); PH.prev.width = Math.round(full.width * k); PH.prev.height = Math.round(full.height * k); PH.prev.getContext('2d').drawImage(full, 0, 0, PH.prev.width, PH.prev.height);
   const l = 640 / Math.max(PH.prev.width, PH.prev.height); PH.lo = document.createElement('canvas'); PH.lo.width = Math.round(PH.prev.width * Math.min(1, l)); PH.lo.height = Math.round(PH.prev.height * Math.min(1, l)); PH.lo.getContext('2d').drawImage(PH.prev, 0, 0, PH.lo.width, PH.lo.height);
@@ -3855,7 +3856,8 @@ function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT 
     lut[i] = Math.max(0, Math.min(1, v));
   }
   const sat = 1 + P.saturation / 100, vib = P.vibrance / 100, wr = P.warmth / 100 * .12, tn = P.tint / 100 * .08;
-  const LV = s.lv && s.lv.lo ? [0, 1, 2].map(c => { const lo = s.lv.lo[c], hi = s.lv.hi[c], o = new Float32Array(256); for (let i = 0; i < 256; i++) o[i] = lut[Math.max(0, Math.min(255, Math.round((i / 255 - lo) / Math.max(.05, hi - lo) * 255)))]; return o; }) : [lut, lut, lut]; // Auto's per-channel levels: haze and colour casts
+  const WBG = Array.isArray(s.wb) && s.wb.length === 3 ? s.wb : null; // white balance gains from the picker (like a camera's custom white balance)
+  const LV = (s.lv && s.lv.lo) || WBG ? [0, 1, 2].map(c => { const lo = s.lv && s.lv.lo ? s.lv.lo[c] : 0, hi = s.lv && s.lv.lo ? s.lv.hi[c] : 1, k = WBG ? WBG[c] : 1, o = new Float32Array(256); for (let i = 0; i < 256; i++) o[i] = lut[Math.max(0, Math.min(255, Math.round((Math.min(1, i / 255 * k) - lo) / Math.max(.05, hi - lo) * 255)))]; return o; }) : [lut, lut, lut]; // Auto's per-channel levels: haze and colour casts
   const g = P.grade, gs = g ? g[0].map(v => v / 255) : null, gh = g ? g[1].map(v => v / 255) : null, ga = g ? g[2] : 0;
   const vg = P.vignette / 100, cx = W / 2, cy = H / 2, rmax = Math.hypot(cx, cy), gr = P.grain / 100 * .09;
   let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - .5;
@@ -3955,7 +3957,7 @@ function phRender(fast) { // fast = small copy while a slider is moving, full pr
     const base = PH.cmp ? (fast ? PH.lo : PH.prev) : phHealed(fast ? 'lo' : 'prev', PH.s.heal), cv = $('#phCv'), src = PH.cmp ? base : phDevelop(base, PH.s, document.createElement('canvas'));
     const whole = PH.panel === 'heal' || PH.panel === 'local'; // painting tools work on the whole, uncropped photo
     const crop = PH.panel === 'crop' && !PH.cmp, g = whole ? src : phGeometry(src, PH.s, {frame: crop});
-    cv.width = g.width; cv.height = g.height; cv.getContext('2d').drawImage(g, 0, 0); phOverlay(cv); phCropBox(crop);
+    cv.width = g.width; cv.height = g.height; cv.getContext('2d').drawImage(g, 0, 0); phHisto(cv); phOverlay(cv); phCropBox(crop);
   });
 }
 function phPush() { PH.hist.push(JSON.stringify(PH.s)); if (PH.hist.length > 60) PH.hist.shift(); PH.fut = []; }
@@ -3967,20 +3969,20 @@ function phPanel(p) {
   if (p === 'looks') {
     const strip = h('div', {class:'phstrip'});
     { const st = phAuto(), c = phDevelop(PH.tiny, st, document.createElement('canvas')); c.className = 'lk'; // one-tap fix, first in the strip
-      strip.append(h('button', {class: 'phlook' + (PH.autoOn ? ' on' : ''), onclick: () => phDoAuto('looks')}, c, h('span', {}, '✦ Auto'))); }
+      strip.append(h('button', {class: 'phlook' + (PH.autoOn ? ' on' : ''), onclick: () => phDoAuto('looks')}, c, h('span', {}, '✦ Auto'))); strip.append(...phMyLookButtons()); }
     Object.entries(LOOKS).forEach(([k, [label]]) => {
       const c = phDevelop(PH.tiny, Object.assign({}, PDEF, {look: k}), document.createElement('canvas')); c.className = 'lk';
-      const b = h('button', {class:'phlook' + (PH.s.look === k && !(k === 'none' && PH.autoOn) ? ' on' : ''), onclick: () => { phPush(); PH.s.look = k; PH.autoOn = false; phPanel('looks'); phRender(); }}, c, h('span', {}, label));
+      const b = h('button', {class:'phlook' + (PH.s.look === k && !PH.myOn && !(k === 'none' && PH.autoOn) ? ' on' : ''), onclick: () => { phPush(); PH.s.look = k; PH.autoOn = false; PH.myOn = null; phPanel('looks'); phRender(); }}, c, h('span', {}, label));
       strip.append(b);
     });
-    box.append(strip); const on = strip.querySelector('.on'); if (on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2);
+    box.append(strip, phLookTools()); const on = strip.querySelector('.on'); if (on) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2);
   } else if (p === 'adjust') {
     const cur = ADJ.find(a => a[0] === PH.tool), val = h('b', {}, String(PH.s[PH.tool] || 0));
     const sl = h('input', {type:'range', min: cur[2], max: cur[3], value: PH.s[PH.tool] || 0, 'aria-label': cur[1]});
     sl.onpointerdown = () => phPush(); sl.oninput = () => { PH.s[PH.tool] = +sl.value; val.textContent = sl.value; phRender(true); }; sl.onchange = () => phRender();
     sl.ondblclick = () => { phPush(); PH.s[PH.tool] = 0; phPanel('adjust'); phRender(); };
     box.append(h('div', {class:'phsl'}, h('span', {}, cur[1]), sl, val),
-      h('div', {class:'phstrip chips'}, [h('button', {class:'phchip phauto', onclick: () => phDoAuto('adjust')}, '✦ Auto')].concat(ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l)))));
+      h('div', {class:'phstrip chips'}, [h('button', {class:'phchip phauto', onclick: () => phDoAuto('adjust')}, '✦ Auto'), h('button', {class: 'phchip' + (PH.pick ? ' on' : '') + (PH.s.wb ? ' set' : ''), onclick: phPickStart}, '◎ Pick white'), PH.s.wb ? h('button', {class: 'phchip', onclick: () => { phPush(); delete PH.s.wb; phPanel('adjust'); phRender(); }}, 'Reset white balance') : null, h('button', {class: 'phchip' + (PHUI.histo ? ' on' : ''), onclick: phHistoToggle}, 'Histogram')].concat(ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l)))));
   } else if (p === 'color') phColorPanel(box);
   else if (p === 'curves') phCurvesPanel(box);
   else if (p === 'local') phLocalPanel(box);
@@ -4008,9 +4010,10 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
     const rb = band.map(B => B[3] > n * .02 ? (B[0] - B[2]) / Math.max(1, (B[0] + B[1] + B[2]) / 3) : null).filter(v => v != null); // red-minus-blue in the shadows, mid-tones and highlights
     const castAll = rb.length >= 2 && (rb.every(v => v > 0) || rb.every(v => v < 0)) && Math.abs(rb[rb.length - 1]) > .45; // a real tint pushes every band the same way, strongly in the highlights; a scene's own colours (blue sky, warm rocket) do not
     const hazy = loM > .1, tinted = castAll && (spreadHi > .1 || spreadLo > .12);
-    if (hazy || tinted) { const k = AUTOK.lvl; st.lv = {lo: lo.map(v => Math.min(.45, v * k)), hi: hi.map(v => Math.max(.55, 1 - (1 - v) * k))};
+    if (hazy || tinted) { const k = tinted ? AUTOK.lvlT : AUTOK.lvl; st.lv = {lo: lo.map(v => Math.min(.45, v * k)), hi: hi.map(v => Math.max(.55, 1 - (1 - v) * k))};
       if (!tinted) { const m = Math.min(...st.lv.lo), M = Math.max(...st.lv.hi); st.lv.lo = [m, m, m]; st.lv.hi = [M, M, M]; } // haze only: the same stretch on all three, colours stay as they are
-      if (!hazy && tinted) { const m = Math.min(...lo) * k; st.lv.lo = st.lv.lo.map(v => Math.max(m, Math.min(v, m + .08))); } } // a tint: mostly from the white points, shadows only lightly
+      if (!hazy && tinted) { const m = Math.min(...lo) * k; st.lv.lo = st.lv.lo.map(v => Math.max(m, Math.min(v, m + .08)));
+        const Tw = Math.max(.5, .2126 * st.lv.hi[0] + .7152 * st.lv.hi[1] + .0722 * st.lv.hi[2]); st.lv.hi = st.lv.hi.map((h, c) => st.lv.lo[c] + (h - st.lv.lo[c]) / Tw); } } // a tint: mostly from the white points, shadows only lightly; the three channels meet at the photo's own white level, so the cast goes but the brightness stays
   }
   const T = st.lv ? [0, 1, 2].map(ch => v => Math.max(0, Math.min(1, (v - st.lv.lo[ch]) / Math.max(.05, st.lv.hi[ch] - st.lv.lo[ch])))) : null;
   const d = T ? Uint8ClampedArray.from(d0, (v, i) => (i & 3) === 3 ? v : Math.round(T[i & 3](v / 255) * 255)) : d0; // the rest of Auto measures the stretched photo
@@ -4026,7 +4029,8 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
     if (w0 > AUTOK.cast) st.warmth = Math.round(Math.max(-50, Math.min(50, w0 * AUTOK.wb / .12 * 100)));
     if (t0 < -AUTOK.cast) st.tint = Math.round(Math.max(-40, Math.min(40, t0 * AUTOK.wb / .08 * 100))); }
   // exposure: middle tones to mid-grey, only if clearly off
-  const med = q(.5), lo = AUTOK.lo, hi = AUTOK.hi; if (med < lo || med > hi) st.exposure = Math.round(Math.max(-60, Math.min(60, 60 * Math.log2((med < lo ? lo : hi) / Math.max(.02, med)) * .9)));
+  const med = q(.5), lo = AUTOK.lo, hi = AUTOK.hi, lowKey = med < lo && q(.995) > .75 && q(.02) < .1; // night shots, stage lights, dark moody photos: full range already, keep them dark on purpose
+  if ((med < lo && !lowKey) || med > hi) st.exposure = Math.round(Math.max(-60, Math.min(60, 60 * Math.log2((med < lo ? lo : hi) / Math.max(.02, med)) * .9)));
   const ex = Math.pow(2, st.exposure / 60), p01 = Math.min(1, q(.01) * ex), p99 = Math.min(1, q(.99) * ex), rng = p99 - p01;
   if (rng < AUTOK.rng) st.contrast = Math.round(Math.min(45, (AUTOK.rng / Math.max(.1, rng) - 1) * 100 * .55)); // flat photo → more contrast
   const clipHi = Ls.filter(v => v * ex > .97).length / n, clipLo = Ls.filter(v => v * ex < .04).length / n;
@@ -4035,7 +4039,7 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
   if (chroma / n < .07) st.vibrance = 15; // dull colours → a little life
   return st;
 }
-var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06, lvl: .8};
+var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06, lvl: .8, lvlT: .95};
 async function phSave() {
   const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to another tool (design, video, cut-out…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
   if (!choice) return;
@@ -4099,6 +4103,7 @@ function phLocalApply(ctx, W, H, locals) {
   ctx.putImageData(im, 0, 0);
 }
 function healStroke(c, st) { // spot healing: copy the best-matching nearby texture over the spot, then blend its colour into the surroundings
+  if (st.clone) return cloneStroke(c, st);
   const W = c.width, H = c.height, R = Math.max(2, st.r * Math.min(W, H)), m = Math.max(3, R * .6), P = st.pts.map(([u, v]) => [u * W, v * H]);
   const xs = P.map(p => p[0]), ys = P.map(p => p[1]), bx0 = Math.max(0, Math.floor(Math.min(...xs) - R - m)), by0 = Math.max(0, Math.floor(Math.min(...ys) - R - m)), bx1 = Math.min(W, Math.ceil(Math.max(...xs) + R + m)), by1 = Math.min(H, Math.ceil(Math.max(...ys) + R + m));
   const bw = bx1 - bx0, bh = by1 - by0; if (bw < 3 || bh < 3) return;
@@ -4187,10 +4192,12 @@ function phLocalPanel(box) {
 }
 function phHealPanel(box) {
   const v = h('b', {}, String(PH.hsize || 6)), r = h('input', {type: 'range', min: 1, max: 25, value: PH.hsize || 6, 'aria-label': 'Brush size'}); r.oninput = () => { PH.hsize = +r.value; v.textContent = r.value; };
-  box.append(h('p', {class: 'dhint'}, 'Paint over a spot, blemish, dust or a small object. Scaviar fills it with matching texture from nearby.'), h('div', {class: 'phsl'}, h('span', {}, 'Brush size'), r, v),
-    (PH.s.heal || []).length ? h('div', {class: 'phrow'}, h('button', {class: 'phchip', onclick: () => { phPush(); PH.s.heal = []; phRender(); phPanel('heal'); }}, `Undo all healing (${PH.s.heal.length})`)) : null);
+  const cl = PH.hmode === 'clone', mode = h('div', {class: 'phstrip chips'}, h('button', {class: 'phchip' + (cl ? '' : ' on'), onclick: () => { PH.hmode = 'heal'; phRender(); phPanel('heal'); }}, 'Heal'), h('button', {class: 'phchip' + (cl ? ' on' : ''), onclick: () => { PH.hmode = 'clone'; phRender(); phPanel('heal'); }}, 'Clone stamp'), cl && PH.csrc ? h('button', {class: 'phchip', onclick: () => { PH.setSrc = true; toast('Tap the spot to copy from'); }}, 'New source') : null);
+  box.append(mode, h('p', {class: 'dhint'}, cl ? (PH.csrc ? 'Paint where you want the copy. The dashed circle shows what is being copied. Alt-click (or New source) picks another spot.' : 'Tap the spot to copy FROM first, then paint where it should go.') : 'Paint over a spot, blemish, dust or a small object. Scaviar fills it with matching texture from nearby.'), h('div', {class: 'phsl'}, h('span', {}, 'Brush size'), r, v),
+    (PH.s.heal || []).length ? h('div', {class: 'phrow'}, h('button', {class: 'phchip', onclick: () => { phPush(); PH.s.heal = []; phRender(); phPanel('heal'); }}, `Undo all healing and cloning (${PH.s.heal.length})`)) : '');
 }
 function phOverlay(cv) { // outlines for the selective area being edited
+  if (PH.panel === 'heal' && PH.hmode === 'clone' && PH.csrc) { const x = cv.getContext('2d'), W = cv.width, H = cv.height, cx = PH.csrc[0] * W, cy = PH.csrc[1] * H, R = Math.max(8, (PH.hsize || 6) / 400 * Math.min(W, H)); x.save(); x.lineWidth = Math.max(2, W / 400); x.strokeStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 3; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.moveTo(cx - R * .6, cy); x.lineTo(cx + R * .6, cy); x.moveTo(cx, cy - R * .6); x.lineTo(cx, cy + R * .6); x.stroke(); x.restore(); return; }
   if (PH.panel !== 'local') return; const L = (PH.s.local || [])[PH.li ?? -1]; if (!L) return; const x = cv.getContext('2d'), W = cv.width, H = cv.height;
   x.save(); x.lineWidth = Math.max(2, W / 300); x.strokeStyle = '#E4C98E'; x.setLineDash([10, 8]);
   if (L.type === 'radial') { x.beginPath(); x.ellipse(L.cx * W, L.cy * H, L.rx * W, L.ry * H, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); x.fillStyle = '#E4C98E'; x.beginPath(); x.arc(L.cx * W, L.cy * H, Math.max(5, W / 120), 0, Math.PI * 2); x.fill(); }
@@ -4201,7 +4208,10 @@ function initPhotoPro() {
   const cv = $('#phCv'); let st = null;
   const uv = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   cv.addEventListener('pointerdown', e => {
-    if (PH.panel === 'heal') { cv.setPointerCapture(e.pointerId); st = {k: 'heal', pts: [uv(e)], r: (PH.hsize || 6) / 400}; drawStroke(); return; }
+    if (PH.panel === 'heal') { const p = uv(e);
+      if (PH.hmode === 'clone') { if (!PH.csrc || PH.setSrc || e.altKey) { PH.csrc = p; PH.coff = null; PH.setSrc = false; toast('Source set — now paint where you want it copied', 2200); phRender(); phPanel('heal'); return; }
+        if (!PH.coff) PH.coff = [PH.csrc[0] - p[0], PH.csrc[1] - p[1]]; }
+      cv.setPointerCapture(e.pointerId); st = {k: 'heal', pts: [p], r: (PH.hsize || 6) / 400, clone: PH.hmode === 'clone' ? PH.coff.slice() : null}; drawStroke(); return; }
     if (PH.panel !== 'local') return; const L = (PH.s.local || [])[PH.li ?? -1]; if (!L) return; cv.setPointerCapture(e.pointerId); phPush();
     const p = uv(e);
     if (L.type === 'brush') { const nl = PH.s.local.map(x => x); const c = JSON.parse(JSON.stringify(L)); c.strokes.push({pts: [p], r: (PH.bsize || 8) / 200}); nl[PH.li] = c; PH.s.local = nl; st = {k: 'brush'}; phRender(true); return; }
@@ -4217,9 +4227,11 @@ function initPhotoPro() {
     else { L.rx = Math.max(.03, Math.abs(p[0] - L.cx)); L.ry = Math.max(.03, Math.abs(p[1] - L.cy)); }
     PH.s.local = nl; phRender(true);
   });
-  const end = () => { if (!st) return; if (st.k === 'heal') { phPush(); const pts = st.pts.filter((q, i) => !i || Math.hypot(q[0] - st.pts[i - 1][0], q[1] - st.pts[i - 1][1]) > .004); PH.s.heal = (PH.s.heal || []).concat([{pts, r: st.r}]); busy('Healing…'); setTimeout(() => { try { phHealed('prev', PH.s.heal); } catch (er) {} phRender(); busy(false); phPanel('heal'); }, 30); } else phRender(); st = null; };
+  const end = () => { if (!st) return; if (st.k === 'heal') { phPush(); const pts = st.pts.filter((q, i) => !i || Math.hypot(q[0] - st.pts[i - 1][0], q[1] - st.pts[i - 1][1]) > .004); PH.s.heal = (PH.s.heal || []).concat([st.clone ? {pts, r: st.r, clone: st.clone} : {pts, r: st.r}]); busy(st.clone ? 'Cloning…' : 'Healing…'); setTimeout(() => { try { phHealed('prev', PH.s.heal); } catch (er) {} phRender(); busy(false); phPanel('heal'); }, 30); } else phRender(); st = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  function drawStroke() { const x = cv.getContext('2d'), W = cv.width, H = cv.height; x.save(); x.strokeStyle = 'rgba(228,201,142,.55)'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = st.r * 2 * Math.min(W, H); x.beginPath(); st.pts.forEach(([u, v], j) => j ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H)); if (st.pts.length === 1) x.lineTo(st.pts[0][0] * W + .1, st.pts[0][1] * H); x.stroke(); x.restore(); }
+  function drawStroke() { const x = cv.getContext('2d'), W = cv.width, H = cv.height; x.save(); x.strokeStyle = 'rgba(228,201,142,.55)'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = st.r * 2 * Math.min(W, H); x.beginPath(); st.pts.forEach(([u, v], j) => j ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H)); if (st.pts.length === 1) x.lineTo(st.pts[0][0] * W + .1, st.pts[0][1] * H); x.stroke();
+    if (st.clone) { const [u, v] = st.pts[st.pts.length - 1]; x.strokeStyle = '#fff'; x.lineWidth = Math.max(1.5, W / 500); x.setLineDash([5, 4]); x.beginPath(); x.arc((u + st.clone[0]) * W, (v + st.clone[1]) * H, st.r * Math.min(W, H), 0, Math.PI * 2); x.stroke(); } x.restore(); }
+  cv.addEventListener('pointerdown', e => { if (!PH.pick) return; e.stopImmediatePropagation(); e.preventDefault(); const p = uv(e); phPickWB(p[0], p[1]); }, true);
 }
 function phCropBox(on) { // the draggable crop box over the whole frame (crop screen only)
   const bx = $('#phCrop'), cv = $('#phCv'); if (!bx) return; bx.classList.toggle('on', !!on); if (!on) { bx.style.display = 'none'; return; }
@@ -6253,11 +6265,12 @@ function plSelBar() { let b = $('#plSelBar'); const n = PL.sel.size; if (!PL.sel
   const act = (l, i, fn) => h('button', {class: 'plsa', onclick: fn, disabled: !n}, h('i', {html: ic(i)}), h('span', {}, l));
   b.replaceChildren(h('button', {class: 'ib', 'aria-label': 'Cancel', html: ic('close'), onclick: () => { PL.selMode = false; PL.addTo = null; PL.sel.clear(); plRender(); plSelBar(); }}), h('b', {}, n ? `${n} selected` : 'Select items'), h('span', {style: 'flex:1'}),
     ...(PL.addTo && PLX.albums && PLX.albums[PL.addTo] ? [h('button', {class: 'btn p sm', disabled: !n, onclick: () => { const a = PLX.albums[PL.addTo], before = a.ids.length; a.ids = [...new Set([...a.ids, ...PL.sel])]; a.up = Date.now(); plxSave('albums'); toast(`Added ${a.ids.length - before} to “${a.n}”`); const id = PL.addTo; PL.addTo = null; PL.selMode = false; PL.sel.clear(); PL.ualb = id; plChips(); plRender(); plSelBar(); }}, `Add to “${PLX.albums[PL.addTo].n}”`)] : []), act('Share', 'share', () => plMulti('share')), act('Album', 'folder', async () => { const r = await plAlbumAdd([...PL.sel]); if (r === 'move') return plMulti('move'); if (r) { PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); } }), act('Favourite', 'star', () => plMulti('fav')), act('Delete', 'trash', () => plMulti('del')),
-    act('More', 'more', () => menu(`${PL.sel.size} selected`, [{label: 'Make something with them', icon: 'magic', fn: () => plMulti('make')}, PL.ualb ? {label: 'Remove from this album (stays in Gallery)', icon: 'close', fn: () => { const a = PLX.albums[PL.ualb]; a.ids = a.ids.filter(i => !PL.sel.has(i)); a.up = Date.now(); plxSave('albums'); toast(`Removed ${PL.sel.size} from “${a.n}” (still in your Gallery)`); PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); }} : null, {label: PL.filt === 'archive' ? 'Unarchive' : 'Archive', icon: 'folder', fn: () => plMulti('arch')}].filter(Boolean)))); }
+    act('More', 'more', () => menu(`${PL.sel.size} selected`, [{label: 'Make something with them', icon: 'magic', fn: () => plMulti('make')}, {label: 'Paste edits / apply my look', icon: 'tune', fn: () => plMulti('paste')}, PL.ualb ? {label: 'Remove from this album (stays in Gallery)', icon: 'close', fn: () => { const a = PLX.albums[PL.ualb]; a.ids = a.ids.filter(i => !PL.sel.has(i)); a.up = Date.now(); plxSave('albums'); toast(`Removed ${PL.sel.size} from “${a.n}” (still in your Gallery)`); PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); }} : null, {label: PL.filt === 'archive' ? 'Unarchive' : 'Archive', icon: 'folder', fn: () => plMulti('arch')}].filter(Boolean)))); }
 async function plBlob(f, onP) { PL.cache = PL.cache || new Map(); if (PL.cache.has(f.id)) return PL.cache.get(f.id); const r = await api('fileData', {id: f.id}); if (!r.data) throw new Error(r.error || 'Could not open'); const u8 = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), b = new Blob([u8], {type: r.mime || f.mime}); PL.cache.set(f.id, b); if (PL.cache.size > 30) PL.cache.delete(PL.cache.keys().next().value); return b; }
 async function plMulti(k) { const fs = PL.items.filter(f => PL.sel.has(f.id)); if (!fs.length) return; const done = () => { PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); };
   if (k === 'del') { if (!await confirmBox(`Delete ${fs.length} item${fs.length > 1 ? 's' : ''}?`, 'They go to your Google Drive trash for 30 days.', 'Delete', true)) return; busy('Deleting…'); for (const f of fs) { try { await api('trash', {id: f.id}); PL.items = PL.items.filter(x => x.id !== f.id); } catch (e) {} } busy(false); done(); toast('Moved to Drive trash', 1500); return; }
   if (k === 'arch') { const on = PL.filt !== 'archive'; done(); return plArchive(fs, on); }
+  if (k === 'paste') { const imgs = fs.filter(f => /^image\//.test(f.mime)); if (!imgs.length) return toast('Select photos (videos can\'t take photo edits)'); done(); return phBatch(imgs); }
   if (k === 'move') { const c = await pickCategory(fs[0].category); if (!c) return; busy('Moving…'); for (const f of fs) { try { if (f.category !== c) { await api('move', {id: f.id, category: c}); f.category = c; } } catch (e) {} } busy(false); done(); toast('Moved to ' + c, 1500); return; }
   if (k === 'fav') { const on = !fs.every(plFav); busy('Saving…'); for (const f of fs) { try { const tags = new Set(f.tags || []); on ? tags.add('Favourite') : tags.delete('Favourite'); const r = await api('setTags', {id: f.id, tags: [...tags]}); f.tags = r.file ? r.file.tags : [...tags]; } catch (e) {} } busy(false); done(); toast(on ? 'Added to Favourites' : 'Removed from Favourites', 1400); return; }
   const blobs = async () => { const out = []; for (const [i, f] of fs.entries()) { busy(`Getting ${i + 1} of ${fs.length}…`, i / fs.length); try { out.push(new File([await plBlob(f)], f.name, {type: f.mime})); } catch (e) {} } busy(false); return out; };
@@ -8777,8 +8790,8 @@ function shDesign(sh, name) { const cells = sh.cells, keys = Object.keys(cells).
   if (money.length && n >= 3 && n <= 12 && typeof v(hr + 1, 0) === 'string' && !/date/i.test(String(v(hr, 0))) && /budget|expense|sales|income|cost|revenue|bills|savings|spending|inventory|price|project/i.test(name)) { const cols = money.filter(c => !/difference|left|balance|variance/i.test(String(v(hr, c)))).slice(0, 2); sh.charts = [{id: 'c' + Date.now().toString(36), type: cols.length > 1 ? 'column' : n <= 6 ? 'doughnut' : 'bar', title: '', r0: hr, c0: 0, r1: last, c1: Math.max(...cols), cols}]; } }
 
 /* ===== Gallery upgrade (like Google Photos): your own albums (a photo can be in many, nothing moves in Drive), auto-albums, edit versions with "edit again" and revert, true photo dates, iPhone HEIC photos, a date scroll bar and drag-to-select ===== */
-const PLX = {albums: null, versions: null, dirty: {albums: false, versions: false}};
-async function plxLoad() { for (const k of ['albums', 'versions']) if (!PLX[k]) PLX[k] = (await DB.get('pl_' + k).catch(() => null)) || {}; }
+const PLX = {albums: null, versions: null, looks: null, dirty: {albums: false, versions: false, looks: false}};
+async function plxLoad() { for (const k of ['albums', 'versions', 'looks']) if (!PLX[k]) PLX[k] = (await DB.get('pl_' + k).catch(() => null)) || {}; }
 async function plxSync(k) { await plxLoad(); try { const r = await api('recSync', {key: k, recs: PLX[k]}); if (r && r.recs) { PLX[k] = r.recs; PLX.dirty[k] = false; } } catch (e) { PLX.dirty[k] = true; } DB.set('pl_' + k, PLX[k]).catch(() => {}); }
 function plxSave(k) { PLX.dirty[k] = true; DB.set('pl_' + k, PLX[k]).catch(() => {}); clearTimeout(plxSave['t' + k]); plxSave['t' + k] = setTimeout(() => plxSync(k), 800); }
 const plxAlbums = () => Object.entries(PLX.albums || {}).filter(([, a]) => a && !a.del).sort((a, b) => (b[1].up || 0) - (a[1].up || 0));
@@ -9746,6 +9759,82 @@ function dZoomBar() { const st = $('#dStage'); if (!st || CUR !== 'design') { $$
   st.addEventListener('touchend', e => { if (e.touches.length < 2) p0 = null; }, {capture: true}); };
   go(); addEventListener('resize', () => { if (CUR === 'design') dZoomBar(); });
   document.addEventListener('keydown', e => { if (CUR !== 'design' || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '') || (e.target && e.target.isContentEditable)) return; if (e.key === '=' || e.key === '+') { e.preventDefault(); dZoomTo((DS.zoom || 1) * 1.25); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); dZoomTo((DS.zoom || 1) / 1.25); } else if (e.key === '0') { e.preventDefault(); dZoomTo(1); } }); })();
+/* ===== Photo pro kit (like Lightroom / Photoshop): histogram + clipping view, white-balance picker, my looks (synced to Drive), copy / paste edits (also onto many photos), clone stamp ===== */
+const PH_GEOKEYS = ['ratio', 'rot', 'flip', 'straight', 'zoom', 'px', 'py', 'cr', 'kv', 'kh', 'heal', 'local'];
+const PHUI = (() => { try { return JSON.parse(localStorage.getItem('scv_phui') || '{}') || {}; } catch (e) { return {}; } })();
+const phUiSave = () => { try { localStorage.setItem('scv_phui', JSON.stringify(PHUI)); } catch (e) {} };
+function phEditsOf(s) { const o = {}; for (const k in s) if (!PH_GEOKEYS.includes(k)) o[k] = s[k]; return JSON.parse(JSON.stringify(o)); }
+function phEditCount(e) { let n = 0; for (const k in e) { const v = e[k]; if (k === 'look') { if (v && v !== 'none') n++; } else if (k === 'curves') { if (curvesOn(e)) n++; } else if (k === 'hsl') { if (hslOn(e)) n++; } else if (k === 'lv' || k === 'wb') { if (v) n++; } else if (typeof v === 'number' && v && k in PDEF) n++; } return n; }
+function phApplyEdits(e, label) { phPush(); const keep = {}; PH_GEOKEYS.forEach(k => { if (PH.s[k] !== undefined) keep[k] = PH.s[k]; }); PH.s = Object.assign({}, PDEF, JSON.parse(JSON.stringify(e)), keep); PH.autoOn = false; phPanel(PH.panel); phRender(); if (label) toast(label, 1600); }
+let PHCLIP;
+async function phClip() { if (PHCLIP === undefined) PHCLIP = (await DB.get('ph_clip').catch(() => null)) || null; return PHCLIP; }
+function phCopyEdits() { const e = phEditsOf(PH.s), n = phEditCount(e); if (!n) return toast('No edits to copy yet'); PHCLIP = e; DB.set('ph_clip', e).catch(() => {}); toast(`Copied ${n} edit${n > 1 ? 's' : ''}. Open another photo and tap Paste edits, or select photos in Gallery › More › Paste edits`, 3600); }
+async function phPasteEdits() { const e = await phClip(); if (!e) return toast('Copy edits from a photo first'); phApplyEdits(e, 'Edits pasted'); }
+const phMyLooks = () => Object.entries(PLX.looks || {}).filter(([, l]) => l && !l.del && l.s).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+async function phSaveLook() { const e = phEditsOf(PH.s); if (!phEditCount(e)) return toast('Edit the photo first, then save those edits as your own look'); const n = await dialog({title: 'Save as my look', input: true, placeholder: 'e.g. Warm evening', ok: 'Save'}); if (!n || !n.trim()) return; await plxLoad(); const id = 'k' + Date.now().toString(36); PLX.looks[id] = {n: n.trim().slice(0, 40), s: e, at: Date.now(), up: Date.now()}; plxSave('looks'); PH.myOn = id; phPanel('looks'); toast(`Saved “${n.trim()}” — it's in your looks on every device`, 2600); }
+function phLookMenu(id) { const l = PLX.looks[id]; if (!l) return; menu(l.n, [{label: 'Update with the edits on this photo', icon: 'tune', fn: () => { const e = phEditsOf(PH.s); if (!phEditCount(e)) return toast('No edits on this photo'); l.s = e; l.up = Date.now(); plxSave('looks'); phPanel('looks'); toast('Look updated'); }},
+  {label: 'Rename', icon: 'edit', fn: async () => { const n = await dialog({title: 'Rename look', input: true, value: l.n, ok: 'Rename'}); if (!n || !n.trim()) return; l.n = n.trim().slice(0, 40); l.up = Date.now(); plxSave('looks'); phPanel('looks'); }},
+  {label: 'Delete this look', icon: 'trash', fn: () => { PLX.looks[id] = {del: true, up: Date.now()}; plxSave('looks'); if (PH.myOn === id) PH.myOn = null; phPanel('looks'); toast('Look deleted'); }}]); }
+function phMyLookButtons() { return phMyLooks().map(([id, l]) => { const c = phDevelop(PH.tiny, Object.assign({}, PDEF, l.s), document.createElement('canvas')); c.className = 'lk';
+  const b = h('button', {class: 'phlook mine' + (PH.myOn === id ? ' on' : ''), title: 'Your look — tap again to rename, update or delete', onclick: () => { if (PH.myOn === id) return phLookMenu(id); phApplyEdits(l.s); PH.myOn = id; phPanel('looks'); }}, c, h('span', {}, '★ ' + l.n));
+  b.addEventListener('contextmenu', e => { e.preventDefault(); phLookMenu(id); }); return b; }); }
+function phLookTools() { return h('div', {class: 'phstrip chips'}, dChip('Save as my look', phSaveLook, {icon: 'star'}), dChip('Copy edits', phCopyEdits, {icon: 'copy'}), dChip('Paste edits', phPasteEdits, {icon: 'paste'})); }
+/* histogram + clipping (like Lightroom's: the three colour channels and brightness; tap it to see clipped areas — red = pure white, blue = pure black) */
+function phHisto(cv) {
+  let el = $('#phHisto'); if (!PHUI.histo || PH.cmp) { if (el) el.remove(); return; }
+  if (!el) { el = h('button', {class: 'phhisto', id: 'phHisto', 'aria-label': 'Histogram — tap to show clipped areas', onclick: () => { PH.clip = !PH.clip; phRender(); }}, h('canvas', {width: 256, height: 100}), h('small', {})); $('#phStage').append(el); }
+  const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H), D = d.data, n = W * H, step = Math.max(1, Math.floor(n / 150000));
+  const Hs = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)]; let c0 = 0, c1 = 0, m = 0, sum = 0;
+  for (let j = 0; j < n; j += step) { const i = j * 4, r = D[i], g = D[i + 1], b = D[i + 2], L = (r * 54 + g * 183 + b * 19) >> 8; Hs[0][r]++; Hs[1][g]++; Hs[2][b]++; Hs[3][L]++; sum += L; if (r >= 254 || g >= 254 || b >= 254) c1++; else if (r <= 1 && g <= 1 && b <= 1) c0++; m++; }
+  const x = el.firstChild.getContext('2d'); x.clearRect(0, 0, 256, 100); let mx = 1; for (const A of Hs) for (let v = 2; v < 254; v++) mx = Math.max(mx, A[v]); const y = c => 100 - Math.min(100, Math.sqrt(c / mx) * 96);
+  x.globalCompositeOperation = 'lighter'; ['rgba(240,70,70,.7)', 'rgba(70,220,100,.7)', 'rgba(70,130,250,.75)'].forEach((col, k) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 100); for (let v = 0; v < 256; v++) x.lineTo(v, y(Hs[k][v])); x.lineTo(255, 100); x.closePath(); x.fill(); });
+  x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.3; x.beginPath(); for (let v = 0; v < 256; v++) v ? x.lineTo(v, y(Hs[3][v])) : x.moveTo(0, y(Hs[3][0])); x.stroke();
+  const p0 = c0 / m * 100, p1 = c1 / m * 100; el.lastChild.textContent = `Black ${p0 < .05 ? '0' : p0.toFixed(1)}%   White ${p1 < .05 ? '0' : p1.toFixed(1)}%${PH.clip ? '   (showing clipping)' : ''}`;
+  el.classList.toggle('warn', p0 > 1 || p1 > 1); el.classList.toggle('on', !!PH.clip); PH.histoStat = {black: +p0.toFixed(2), white: +p1.toFixed(2), mean: +(sum / m).toFixed(1)};
+  if (PH.clip) { for (let i = 0; i < D.length; i += 4) { const r = D[i], g = D[i + 1], b = D[i + 2]; if (r >= 254 || g >= 254 || b >= 254) { D[i] = 255; D[i + 1] = 40; D[i + 2] = 60; } else if (r <= 1 && g <= 1 && b <= 1) { D[i] = 40; D[i + 1] = 110; D[i + 2] = 255; } } cv.getContext('2d').putImageData(d, 0, 0); }
+}
+function phHistoToggle() { PHUI.histo = !PHUI.histo; if (!PHUI.histo) PH.clip = false; phUiSave(); phPanel(PH.panel); phRender(); }
+/* white-balance picker (Lightroom's eyedropper): tap something that should be white or grey, the warmth and tint that make it neutral are found */
+function phPickStart() { PH.pick = !PH.pick; $('#phCv').classList.toggle('picking', !!PH.pick); if (PH.pick) toast('Tap something in the photo that should be white or grey', 2600); phPanel(PH.panel); }
+function phPickWB(u, v) {
+  PH.pick = false; $('#phCv').classList.remove('picking');
+  const whole = PH.panel === 'heal' || PH.panel === 'local', crop = PH.panel === 'crop', base = phHealed('prev', PH.s.heal), g = whole ? base : phGeometry(base, PH.s, {frame: crop});
+  const W = g.width, H = g.height, R = Math.max(2, Math.round(Math.min(W, H) / 160)), x0 = Math.max(0, Math.min(W - 1, Math.round(u * W) - R)), y0 = Math.max(0, Math.min(H - 1, Math.round(v * H) - R)), w = Math.min(W - x0, 2 * R + 1), hh = Math.min(H - y0, 2 * R + 1);
+  const d = g.getContext('2d').getImageData(x0, y0, w, hh).data; let r = 0, gg = 0, b = 0, k = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; k++; } r /= k; gg /= k; b /= k;
+  const top = Math.max(r, gg, b); if (top > 252 || top < 14) { toast(top > 252 ? 'That spot is pure white (no colour left to read) — tap something light grey instead' : 'That spot is too dark — tap something light grey or white'); return phPanel(PH.panel); }
+  const patch = document.createElement('canvas'); patch.width = patch.height = 3; const px = patch.getContext('2d'), id = px.createImageData(3, 3); for (let i = 0; i < 36; i += 4) { id.data[i] = Math.round(r); id.data[i + 1] = Math.round(gg); id.data[i + 2] = Math.round(b); id.data[i + 3] = 255; } px.putImageData(id, 0, 0);
+  const s0 = Object.assign({}, PH.s, {vignette: 0, grain: 0, clarity: 0, sharpen: 0, denoise: 0, dehaze: 0, local: [], heal: [], warmth: 0, tint: 0}), out = document.createElement('canvas'), t = (r + gg + b) / 3, g0 = [t / r, t / gg, t / b];
+  const err = (fr, fb) => { phDevelop(patch, Object.assign({}, s0, {wb: [g0[0] * fr, g0[1], g0[2] * fb]}), out); const o = out.getContext('2d').getImageData(1, 1, 1, 1).data; return (o[0] - o[1]) ** 2 + (o[2] - o[1]) ** 2 + (o[0] - o[2]) ** 2; };
+  let best = [1, 1], be = err(1, 1); const scan = (cr, cb, span, st) => { for (let fr = cr - span; fr <= cr + span + 1e-9; fr += st) for (let fb = cb - span; fb <= cb + span + 1e-9; fb += st) { const e = err(fr, fb); if (e < be) { be = e; best = [fr, fb]; } } };
+  if (be > 3) { scan(1, 1, .3, .03); scan(best[0], best[1], .03, .005); } // other edits (Auto's levels, a look) can tint it again: fine-tune until the spot is really neutral
+  const wb = [g0[0] * best[0], g0[1], g0[2] * best[1]].map(v => +v.toFixed(4));
+  phPush(); PH.s.wb = wb; PH.s.warmth = 0; PH.s.tint = 0; PH.autoOn = false; PH.tool = 'warmth'; PH.lastPick = {rgb: [r, gg, b].map(Math.round), wb, err: be}; phPanel('adjust'); phRender(); toast('White balance set from that spot — Warmth and Tint still fine-tune it', 2400);
+}
+/* clone stamp (Photoshop): tap where to copy from, then paint — the copy follows the brush, soft edged */
+function cloneStroke(c, st) {
+  const W = c.width, H = c.height, R = Math.max(2, st.r * Math.min(W, H)), dx = st.clone[0] * W, dy = st.clone[1] * H, P = st.pts.map(([u, v]) => [u * W, v * H]);
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs) - R - 2)), y0 = Math.max(0, Math.floor(Math.min(...ys) - R - 2)), x1 = Math.min(W, Math.ceil(Math.max(...xs) + R + 2)), y1 = Math.min(H, Math.ceil(Math.max(...ys) + R + 2)), w = x1 - x0, hh = y1 - y0; if (w < 2 || hh < 2) return;
+  const m = document.createElement('canvas'); m.width = w; m.height = hh; const mx = m.getContext('2d');
+  const stamp = (x, y) => { const g = mx.createRadialGradient(x - x0, y - y0, R * .5, x - x0, y - y0, R); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mx.fillStyle = g; mx.beginPath(); mx.arc(x - x0, y - y0, R, 0, Math.PI * 2); mx.fill(); };
+  stamp(...P[0]); for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / (R * .25))); for (let q = 1; q <= n; q++) stamp(ax + (bx - ax) * q / n, ay + (by - ay) * q / n); }
+  const src = document.createElement('canvas'); src.width = w; src.height = hh; src.getContext('2d').drawImage(c, -(x0 + dx), -(y0 + dy));
+  mx.globalCompositeOperation = 'source-in'; mx.drawImage(src, 0, 0); c.getContext('2d').drawImage(m, x0, y0);
+}
+/* many photos at once (Lightroom's sync settings): the copied edits or one of your looks, saved as new edited copies — the originals stay */
+async function phBatch(fs) {
+  const clip = await phClip(); await plxLoad(); const opts = [];
+  if (clip) opts.push({label: `The edits you copied (${phEditCount(clip)})`, icon: 'paste', fn: () => 'clip'}); phMyLooks().forEach(([id, l]) => opts.push({label: '★ ' + l.n, icon: 'star', id}));
+  if (!opts.length) return toast('Edit a photo and tap Copy edits (or Save as my look) first');
+  const pick = opts.length === 1 ? (opts[0].id || 'clip') : await new Promise(res => menu(`Apply to ${fs.length} photo${fs.length > 1 ? 's' : ''}`, opts.map(o => ({label: o.label, icon: o.icon, fn: () => res(o.id || 'clip')})), () => res(null)));
+  if (!pick) return; const e = pick === 'clip' ? clip : PLX.looks[pick].s, S = Object.assign({}, PDEF, e); let ok = 0;
+  for (const [i, f] of fs.entries()) { busy(`Editing ${i + 1} of ${fs.length}…`, i / fs.length);
+    try { const b = await plBlob(f); let c; try { c = await blobToCanvas(b, 4096); } catch (er) { c = await blobToCanvas(await heicToJpeg(b, f.name), 4096); }
+      const out = phDevelop(c, S, document.createElement('canvas')), blob = await canvasToBlob(out, 'image/jpeg', .93), name = f.name.replace(/\.[a-z0-9]+$/i, '') + ' edited.jpg';
+      const r = await sendOrQueue('uploadFile', {name, mime: 'image/jpeg', category: f.category || 'Gallery', description: 'Taken: ' + Math.round(f.date || Date.now()), data: await blobToB64(blob)});
+      if (r && r.file && r.file.id) { plVerAdd(r.file.id, f.id, S); r.file.taken = Math.round(f.date || Date.now()); PL.items.unshift(r.file); PL._normN = -1; try { THUMBS[r.file.id] = (await blobToCanvas(blob, 260)).toDataURL('image/jpeg', .7); } catch (er) {} } ok++;
+    } catch (er) {} }
+  busy(false); DB.set('thumbs', THUMBS).catch(() => {}); plRender(); toast(`${ok} of ${fs.length} edited — saved as new copies, your originals are untouched`, 3200);
+}
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
