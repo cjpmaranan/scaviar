@@ -1777,6 +1777,11 @@ html,body{overscroll-behavior:none}
 .dboxsel{position:absolute;display:none;border:1.5px solid #E4C377;background:rgba(228,195,119,.12);pointer-events:none;z-index:6}
 .dhov{position:absolute;display:none;outline:2px solid rgba(228,195,119,.75);outline-offset:1px;pointer-events:none;transform-origin:50% 50%;z-index:4}
 .dfpick{display:flex;flex-direction:column;gap:8px}.dfpick input{height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;padding:0 12px;font:inherit;font-size:14px}
+#phCrop{position:absolute;display:none;border:2px solid #fff;outline:9999px solid rgba(0,0,0,.52);touch-action:none;cursor:move;z-index:3}
+#phCrop i{position:absolute;background:rgba(255,255,255,.35);pointer-events:none}#phCrop .g1,#phCrop .g2{top:0;bottom:0;width:1px}#phCrop .g1{left:33.33%}#phCrop .g2{left:66.66%}#phCrop .g3,#phCrop .g4{left:0;right:0;height:1px}#phCrop .g3{top:33.33%}#phCrop .g4{top:66.66%}
+#phCrop .phh{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;touch-action:none}#phCrop .phh::after{content:"";position:absolute;inset:8px;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#phCrop .k-nw{left:0;top:0;cursor:nwse-resize}#phCrop .k-n{left:50%;top:0;cursor:ns-resize}#phCrop .k-ne{left:100%;top:0;cursor:nesw-resize}#phCrop .k-e{left:100%;top:50%;cursor:ew-resize}#phCrop .k-se{left:100%;top:100%;cursor:nwse-resize}#phCrop .k-s{left:50%;top:100%;cursor:ns-resize}#phCrop .k-sw{left:0;top:100%;cursor:nesw-resize}#phCrop .k-w{left:0;top:50%;cursor:ew-resize}
+#photo .phstage{overflow:hidden}#photo .phstage.zoomed #phCv{border-radius:0}#phCv{transition:none}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -1959,7 +1964,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 
 <!-- PHOTO EDITOR -->
 <section id="photo" class="screen ink">
-  <div class="top"><button class="ib" id="phBack" data-ic="back" aria-label="Back"></button><h1>Photo</h1><button class="ib" id="phCmp" data-ic="eye" aria-label="Hold to compare with the original"></button><button class="ib" id="phUndo" data-ic="undo" aria-label="Undo"></button><button class="ib g" id="phSave" data-ic="check" aria-label="Save"></button></div>
+  <div class="top"><button class="ib" id="phBack" data-ic="back" aria-label="Back"></button><h1>Photo</h1><button class="ib" id="phCmp" data-ic="eye" aria-label="Hold to compare with the original"></button><button class="ib" id="phUndo" data-ic="undo" aria-label="Undo"></button><button class="ib" id="phRedo" data-ic="undo" aria-label="Redo" style="transform:scaleX(-1)"></button><button class="ib g" id="phSave" data-ic="check" aria-label="Save"></button></div>
   <div class="phstage" id="phStage"><canvas id="phCv"></canvas><div class="phcrop" id="phCrop"></div></div>
   <div class="phpanel" id="phPanel"></div>
   <div class="tbar" id="phBar">
@@ -3809,7 +3814,7 @@ function photoOpen(cam) {
 }
 function photoEdit(full, name) {
   PH.srcId = (typeof PLX !== 'undefined' && PLX.editSrc) || null; if (typeof PLX !== 'undefined') PLX.editSrc = null;
-  Object.assign(PH, {full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb'}); for (const k in PHC) delete PHC[k];
+  Object.assign(PH, {full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], fut: [], view: {z: 1, x: 0, y: 0}, panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb'}); for (const k in PHC) delete PHC[k];
   const k = Math.min(1, 1400 / Math.max(full.width, full.height)); // fast preview copy
   PH.prev = document.createElement('canvas'); PH.prev.width = Math.round(full.width * k); PH.prev.height = Math.round(full.height * k); PH.prev.getContext('2d').drawImage(full, 0, 0, PH.prev.width, PH.prev.height);
   const l = 640 / Math.max(PH.prev.width, PH.prev.height); PH.lo = document.createElement('canvas'); PH.lo.width = Math.round(PH.prev.width * Math.min(1, l)); PH.lo.height = Math.round(PH.prev.height * Math.min(1, l)); PH.lo.getContext('2d').drawImage(PH.prev, 0, 0, PH.lo.width, PH.lo.height);
@@ -3832,12 +3837,13 @@ function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT 
     lut[i] = Math.max(0, Math.min(1, v));
   }
   const sat = 1 + P.saturation / 100, vib = P.vibrance / 100, wr = P.warmth / 100 * .12, tn = P.tint / 100 * .08;
+  const LV = s.lv && s.lv.lo ? [0, 1, 2].map(c => { const lo = s.lv.lo[c], hi = s.lv.hi[c], o = new Float32Array(256); for (let i = 0; i < 256; i++) o[i] = lut[Math.max(0, Math.min(255, Math.round((i / 255 - lo) / Math.max(.05, hi - lo) * 255)))]; return o; }) : [lut, lut, lut]; // Auto's per-channel levels: haze and colour casts
   const g = P.grade, gs = g ? g[0].map(v => v / 255) : null, gh = g ? g[1].map(v => v / 255) : null, ga = g ? g[2] : 0;
   const vg = P.vignette / 100, cx = W / 2, cy = H / 2, rmax = Math.hypot(cx, cy), gr = P.grain / 100 * .09;
   let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - .5;
   const HS = hslOn(s) ? HSLB.map(([k]) => (s.hsl[k] || [0, 0, 0])) : null, HC = [0, 30, 60, 120, 180, 240, 280, 320, 360];
   for (let y = 0, j = 0; y < H; y++) for (let xx = 0; xx < W; xx++, j += 4) {
-    let r = lut[d[j]], gg = lut[d[j + 1]], b = lut[d[j + 2]];
+    let r = LV[0][d[j]], gg = LV[1][d[j + 1]], b = LV[2][d[j + 2]];
     r *= 1 + wr; b *= 1 - wr; gg *= 1 + tn; r *= 1 - tn * .5; b *= 1 - tn * .5;
     const l = .2126 * r + .7152 * gg + .0722 * b, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), cs = mx - mn;
     const k2 = sat * (1 + vib * (1 - cs) * 1.2) ; r = l + (r - l) * k2; gg = l + (gg - l) * k2; b = l + (b - l) * k2;
@@ -3889,19 +3895,40 @@ function phDehaze(x, W, H, amt) { // dark-channel haze removal (positive) or a s
     for (let c = 0; c < 3; c++) d[i + c] = amt > 0 ? (d[i + c] - A[c]) / t + A[c] : d[i + c] + (A[c] * .92 - d[i + c]) * (1 - t) * .8; }
   x.putImageData(im, 0, 0);
 }
-function phGeometry(src, s) { // rotate / flip / straighten, then crop to the chosen shape
-  const rot = ((s.rot % 360) + 360) % 360, sw = rot % 180 ? src.height : src.width, sh = rot % 180 ? src.width : src.height;
-  const a = s.straight * Math.PI / 180, cosA = Math.abs(Math.cos(a)), sinA = Math.abs(Math.sin(a));
+function phFrameSize(w, hh, s) { const rot = ((s.rot % 360) + 360) % 360; return rot % 180 ? [hh, w] : [w, hh]; }
+function phCropRect(s, sw, sh) { // the crop as a box in the frame (0..1): the dragged box, or what the ratio / zoom / pan sliders give
+  if (s.cr) return s.cr;
+  const R = {orig: sw / sh, free: sw / sh, '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '16:9': 16 / 9, '3:2': 3 / 2, '2:3': 2 / 3}[s.ratio] || sw / sh;
+  let cw = sw, ch = sw / R; if (ch > sh) { ch = sh; cw = sh * R; } cw /= s.zoom || 1; ch /= s.zoom || 1;
+  const cx = sw / 2 + (s.px || 0) * (sw - cw) / 2, cy = sh / 2 + (s.py || 0) * (sh - ch) / 2; return {x: (cx - cw / 2) / sw, y: (cy - ch / 2) / sh, w: cw / sw, h: ch / sh};
+}
+function phHomog(src, dst) { // 3×3 projective map taking the 4 points src onto dst (Gaussian elimination on the 8 unknowns)
+  const A = []; for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]); A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
+  for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c] || 1e-12;
+    for (let k = c; k < 9; k++) A[c][k] /= d; for (let r = 0; r < 8; r++) if (r !== c && A[r][c]) { const f = A[r][c]; for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k]; } }
+  return [A[0][8], A[1][8], A[2][8], A[3][8], A[4][8], A[5][8], A[6][8], A[7][8], 1];
+}
+function phKeystone(c, kv, kh) { // perspective fix (true projective warp: straight lines stay straight) — leaning walls, a page shot from below
+  const W = c.width, H = c.height, x = c.getContext('2d'), si = x.getImageData(0, 0, W, H), sd = si.data, o = x.createImageData(W, H), od = o.data;
+  const av = kv * .38, ah = kh * .38, hw = W / 2, hh = H / 2, ft = av > 0 ? 1 - av : 1, fb = av < 0 ? 1 + av : 1, fl = ah > 0 ? 1 - ah : 1, fr = ah < 0 ? 1 + ah : 1;
+  const q = [[hw - hw * ft, hh - hh * fl], [hw + hw * ft, hh - hh * fr], [hw + hw * fb, hh + hh * fr], [hw - hw * fb, hh + hh * fl]]; // where the output's corners come from in the photo
+  const M = phHomog([[0, 0], [W, 0], [W, H], [0, H]], q);
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const X = M[0] * xx + M[1] * y + M[2], Y = M[3] * xx + M[4] * y + M[5], Z = M[6] * xx + M[7] * y + M[8], sx = X / Z - .5, sy = Y / Z - .5, j = (y * W + xx) * 4;
+    const cx2 = Math.max(0, Math.min(W - 1.001, sx)), cy2 = Math.max(0, Math.min(H - 1.001, sy)), x0 = Math.min(W - 2, Math.floor(cx2)), y0 = Math.min(H - 2, Math.floor(cy2)); // edges: nearest pixel (never a see-through line that turns black in a JPEG)
+    const fx = cx2 - x0, fy = cy2 - y0, i00 = (y0 * W + x0) * 4, i10 = i00 + 4, i01 = i00 + W * 4, i11 = i01 + 4;
+    for (let k = 0; k < 4; k++) od[j + k] = (sd[i00 + k] * (1 - fx) + sd[i10 + k] * fx) * (1 - fy) + (sd[i01 + k] * (1 - fx) + sd[i11 + k] * fx) * fy; }
+  const out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').putImageData(o, 0, 0); return out;
+}
+function phGeometry(src, s, o = {}) { // rotate / flip / straighten → perspective → crop (o.frame: the whole frame, for the crop screen)
+  const rot = ((s.rot % 360) + 360) % 360, [sw, sh] = phFrameSize(src.width, src.height, s);
+  const a = (s.straight || 0) * Math.PI / 180, cosA = Math.abs(Math.cos(a)), sinA = Math.abs(Math.sin(a));
   const zoomFill = (sw * cosA + sh * sinA) / sw > (sh * cosA + sw * sinA) / sh ? (sw * cosA + sh * sinA) / sw : (sh * cosA + sw * sinA) / sh; // no empty corners when straightening
-  const R = {orig: sw / sh, '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '16:9': 16 / 9, '3:2': 3 / 2, '2:3': 2 / 3}[s.ratio] || sw / sh;
-  let cw = sw, ch = sw / R; if (ch > sh) { ch = sh; cw = sh * R; }
-  cw /= s.zoom; ch /= s.zoom;
-  const out = document.createElement('canvas'); out.width = Math.round(cw); out.height = Math.round(ch);
-  const x = out.getContext('2d'); x.imageSmoothingQuality = 'high';
-  const maxX = (sw - cw) / 2, maxY = (sh - ch) / 2;
-  x.translate(out.width / 2 - s.px * maxX, out.height / 2 - s.py * maxY); x.rotate(a); x.scale(zoomFill, zoomFill); x.rotate(rot * Math.PI / 180); if (s.flip) x.scale(-1, 1);
-  x.drawImage(src, -src.width / 2, -src.height / 2);
-  return out;
+  let F = document.createElement('canvas'); F.width = Math.round(sw); F.height = Math.round(sh);
+  const fx = F.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.translate(F.width / 2, F.height / 2); fx.rotate(a); fx.scale(zoomFill, zoomFill); fx.rotate(rot * Math.PI / 180); if (s.flip) fx.scale(-1, 1); fx.drawImage(src, -src.width / 2, -src.height / 2);
+  if (s.kv || s.kh) F = phKeystone(F, s.kv || 0, s.kh || 0);
+  if (o.frame) return F;
+  const r = phCropRect(s, sw, sh), out = document.createElement('canvas'); out.width = Math.max(1, Math.round(r.w * sw)); out.height = Math.max(1, Math.round(r.h * sh));
+  const x = out.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(F, r.x * sw, r.y * sh, r.w * sw, r.h * sh, 0, 0, out.width, out.height); return out;
 }
 let phT = 0;
 function phRender(fast) { // fast = small copy while a slider is moving, full preview when let go
@@ -3909,12 +3936,14 @@ function phRender(fast) { // fast = small copy while a slider is moving, full pr
   phT = requestAnimationFrame(() => {
     const base = PH.cmp ? (fast ? PH.lo : PH.prev) : phHealed(fast ? 'lo' : 'prev', PH.s.heal), cv = $('#phCv'), src = PH.cmp ? base : phDevelop(base, PH.s, document.createElement('canvas'));
     const whole = PH.panel === 'heal' || PH.panel === 'local'; // painting tools work on the whole, uncropped photo
-    const g = whole ? src : phGeometry(src, PH.s);
-    cv.width = g.width; cv.height = g.height; cv.getContext('2d').drawImage(g, 0, 0); phOverlay(cv);
+    const crop = PH.panel === 'crop' && !PH.cmp, g = whole ? src : phGeometry(src, PH.s, {frame: crop});
+    cv.width = g.width; cv.height = g.height; cv.getContext('2d').drawImage(g, 0, 0); phOverlay(cv); phCropBox(crop);
   });
 }
-function phPush() { PH.hist.push(JSON.stringify(PH.s)); if (PH.hist.length > 60) PH.hist.shift(); }
+function phPush() { PH.hist.push(JSON.stringify(PH.s)); if (PH.hist.length > 60) PH.hist.shift(); PH.fut = []; }
+function phRedo() { if (!PH.fut || !PH.fut.length) return; PH.hist.push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.fut.pop()); phPanel(PH.panel); phRender(); }
 function phPanel(p) {
+  if (p === 'crop' && PH.view && PH.view.z > 1 && window.phViewReset) window.phViewReset();
   const was = PH.panel; PH.panel = p; $$('#phBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === p)); if (PH.prev && was && (was === 'heal' || was === 'local' || p === 'heal' || p === 'local') && was !== p) phRender();
   const box = $('#phPanel'); box.innerHTML = '';
   if (p === 'looks') {
@@ -3942,17 +3971,31 @@ function phPanel(p) {
   else if (p === 'retouch') phRetouchPanel(box);
   else if (p === 'layers') { box.append(h('p', {class: 'dhint'}, 'Work in layers like Photoshop: your photo becomes the bottom layer, and you can add text, stickers, shapes, cut-outs and other photos on top — move, reorder, lock, hide, blend each one.'), h('div', {class: 'phstrip chips'}, dChip('Open in layers', phLayers, {icon: 'layers', on: true}))); }
   else {
-    const rs = h('div', {class:'phstrip chips'}, [['orig', 'Original'], ['1:1', 'Square'], ['4:5', '4:5'], ['9:16', 'Story'], ['16:9', 'Wide'], ['3:2', '3:2'], ['2:3', '2:3']].map(([k, l]) => h('button', {class:'phchip' + (PH.s.ratio === k ? ' on' : ''), onclick: () => { phPush(); PH.s.ratio = k; PH.s.px = PH.s.py = 0; phPanel('crop'); phRender(); }}, l)));
-    const mk = (label, key, min, max, step) => { const v = h('b', {}, String(PH.s[key])), r = h('input', {type:'range', min, max, step, value: PH.s[key]}); r.onpointerdown = () => phPush(); r.oninput = () => { PH.s[key] = +r.value; v.textContent = (+r.value).toFixed(key === 'straight' ? 1 : 2).replace(/\.?0+$/, ''); phRender(true); }; r.onchange = () => phRender(); return h('div', {class:'phsl'}, h('span', {}, label), r, v); };
-    box.append(rs, mk('Straighten', 'straight', -15, 15, .1), mk('Zoom', 'zoom', 1, 3, .01), mk('Left / right', 'px', -1, 1, .01), mk('Up / down', 'py', -1, 1, .01),
-      h('div', {class:'phrow'}, h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 270) % 360; phRender(); }}, h('span', {html: ic('rotl')}), 'Left'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 90) % 360; phRender(); }}, h('span', {html: ic('rotr')}), 'Right'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.flip = !PH.s.flip; phRender(); }}, h('span', {html: ic('flip')}), 'Flip'), h('button', {class:'phchip', onclick: () => { phPush(); Object.assign(PH.s, {ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0}); phPanel('crop'); phRender(); }}, 'Reset')));
+    const rs = h('div', {class:'phstrip chips'}, [['free', 'Free'], ['orig', 'Original'], ['1:1', 'Square'], ['4:5', '4:5'], ['9:16', 'Story'], ['16:9', 'Wide'], ['3:2', '3:2'], ['2:3', '2:3']].map(([k, l]) => h('button', {class:'phchip' + ((PH.s.ratio || 'orig') === k ? ' on' : ''), onclick: () => { phPush(); PH.s.ratio = k; PH.s.px = PH.s.py = 0; PH.s.zoom = 1; if (k === 'free') { PH.s.cr = phCropRect(PH.s, ...phFrameSize(PH.prev.width, PH.prev.height, PH.s)); } else PH.s.cr = null; phPanel('crop'); phRender(); }}, l)));
+    const mk = (label, key, min, max, step) => { if (PH.s[key] == null) PH.s[key] = 0; const v = h('b', {}, String(PH.s[key])), r = h('input', {type:'range', min, max, step, value: PH.s[key]}); r.onpointerdown = () => phPush(); r.oninput = () => { PH.s[key] = +r.value; if (/^(zoom|px|py)$/.test(key)) PH.s.cr = null; v.textContent = (+r.value).toFixed(key === 'straight' ? 1 : 2).replace(/\.?0+$/, ''); phRender(true); }; r.onchange = () => phRender(); return h('div', {class:'phsl'}, h('span', {}, label), r, v); };
+    box.append(rs, h('p', {class: 'dhint'}, 'Drag the corners or edges of the box on the photo; drag inside it to move.'), mk('Straighten', 'straight', -15, 15, .1), mk('Vertical perspective', 'kv', -1, 1, .01), mk('Horizontal perspective', 'kh', -1, 1, .01), mk('Zoom', 'zoom', 1, 3, .01), mk('Left / right', 'px', -1, 1, .01), mk('Up / down', 'py', -1, 1, .01),
+      h('div', {class:'phrow'}, h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 270) % 360; phRender(); }}, h('span', {html: ic('rotl')}), 'Left'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 90) % 360; phRender(); }}, h('span', {html: ic('rotr')}), 'Right'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.flip = !PH.s.flip; phRender(); }}, h('span', {html: ic('flip')}), 'Flip'), h('button', {class:'phchip', onclick: () => { phPush(); Object.assign(PH.s, {ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0, kv: 0, kh: 0, cr: null}); phPanel('crop'); phRender(); }}, 'Reset')));
   }
 }
 
 function phDoAuto(panel) { phPush(); PH.s = phAuto(); PH.autoOn = true; phPanel(panel); phRender(); toast('Auto fix applied — tweak any slider in Adjust', 2200); }
 function phAuto() { // one-tap fix, the classic way: measure the photo, correct only what is clearly off (then every slider can still be tweaked)
-  const st = Object.assign({}, PH.s, {look: 'none'}); ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'warmth', 'tint', 'vibrance', 'saturation'].forEach(k => st[k] = 0);
-  const c = PH.lo, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = d.length / 4, Ls = new Float32Array(n);
+  const st = Object.assign({}, PH.s, {look: 'none'}); ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'warmth', 'tint', 'vibrance', 'saturation'].forEach(k => st[k] = 0); delete st.lv;
+  const c = PH.lo, d0 = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = d0.length / 4, Ls = new Float32Array(n);
+  { // per-channel levels (like Photoshop's Auto Color): a grey veil (haze) or one channel squashed (a strong tint) gets stretched back, part-way
+    const H = [0, 1, 2].map(() => new Uint32Array(256)); for (let i = 0; i < d0.length; i += 4) { H[0][d0[i]]++; H[1][d0[i + 1]]++; H[2][d0[i + 2]]++; }
+    const pc = (h, f) => { let a = 0; const t = f * n; for (let i = 0; i < 256; i++) { a += h[i]; if (a >= t) return i / 255; } return 1; };
+    const lo = H.map(h => pc(h, .004)), hi = H.map(h => pc(h, .996)), loM = Math.min(...lo), hiM = Math.max(...hi), spreadHi = hiM - Math.min(...hi), spreadLo = Math.max(...lo) - loM;
+    const band = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; for (let i = 0; i < d0.length; i += 4) { const L = (.2126 * d0[i] + .7152 * d0[i + 1] + .0722 * d0[i + 2]) / 255, k = L < .33 ? 0 : L < .66 ? 1 : 2, B = band[k]; B[0] += d0[i]; B[1] += d0[i + 1]; B[2] += d0[i + 2]; B[3]++; }
+    const rb = band.map(B => B[3] > n * .02 ? (B[0] - B[2]) / Math.max(1, (B[0] + B[1] + B[2]) / 3) : null).filter(v => v != null); // red-minus-blue in the shadows, mid-tones and highlights
+    const castAll = rb.length >= 2 && (rb.every(v => v > 0) || rb.every(v => v < 0)) && Math.abs(rb[rb.length - 1]) > .45; // a real tint pushes every band the same way, strongly in the highlights; a scene's own colours (blue sky, warm rocket) do not
+    const hazy = loM > .1, tinted = castAll && (spreadHi > .1 || spreadLo > .12);
+    if (hazy || tinted) { const k = AUTOK.lvl; st.lv = {lo: lo.map(v => Math.min(.45, v * k)), hi: hi.map(v => Math.max(.55, 1 - (1 - v) * k))};
+      if (!tinted) { const m = Math.min(...st.lv.lo), M = Math.max(...st.lv.hi); st.lv.lo = [m, m, m]; st.lv.hi = [M, M, M]; } // haze only: the same stretch on all three, colours stay as they are
+      if (!hazy && tinted) { const m = Math.min(...lo) * k; st.lv.lo = st.lv.lo.map(v => Math.max(m, Math.min(v, m + .08))); } } // a tint: mostly from the white points, shadows only lightly
+  }
+  const T = st.lv ? [0, 1, 2].map(ch => v => Math.max(0, Math.min(1, (v - st.lv.lo[ch]) / Math.max(.05, st.lv.hi[ch] - st.lv.lo[ch])))) : null;
+  const d = T ? Uint8ClampedArray.from(d0, (v, i) => (i & 3) === 3 ? v : Math.round(T[i & 3](v / 255) * 255)) : d0; // the rest of Auto measures the stretched photo
   let R = 0, G = 0, B = 0, cn = 0, chroma = 0, ws = 0, ws2 = 0;
   for (let i = 0, j = 0; j < n; i += 4, j++) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, L = .2126 * r + .7152 * g + .0722 * b; Ls[j] = L; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); chroma += mx - mn;
   }
@@ -3974,7 +4017,7 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
   if (chroma / n < .07) st.vibrance = 15; // dull colours → a little life
   return st;
 }
-var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06};
+var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06, lvl: .8};
 async function phSave() {
   const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to another tool (design, video, cut-out…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
   if (!choice) return;
@@ -4160,17 +4203,59 @@ function initPhotoPro() {
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   function drawStroke() { const x = cv.getContext('2d'), W = cv.width, H = cv.height; x.save(); x.strokeStyle = 'rgba(228,201,142,.55)'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = st.r * 2 * Math.min(W, H); x.beginPath(); st.pts.forEach(([u, v], j) => j ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H)); if (st.pts.length === 1) x.lineTo(st.pts[0][0] * W + .1, st.pts[0][1] * H); x.stroke(); x.restore(); }
 }
+function phCropBox(on) { // the draggable crop box over the whole frame (crop screen only)
+  const bx = $('#phCrop'), cv = $('#phCv'); if (!bx) return; bx.classList.toggle('on', !!on); if (!on) { bx.style.display = 'none'; return; }
+  const st = $('#phStage').getBoundingClientRect(), r = cv.getBoundingClientRect(), [sw, sh] = phFrameSize(PH.prev.width, PH.prev.height, PH.s), c = phCropRect(PH.s, sw, sh);
+  Object.assign(bx.style, {display: 'block', left: (r.left - st.left + c.x * r.width) + 'px', top: (r.top - st.top + c.y * r.height) + 'px', width: c.w * r.width + 'px', height: c.h * r.height + 'px'});
+}
+function initPhotoCrop() {
+  const bx = $('#phCrop'); bx.innerHTML = '<i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i>' + ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(k => `<b class="phh k-${k}" data-k="${k}"></b>`).join('');
+  let G = null;
+  bx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); bx.setPointerCapture(e.pointerId); phPush(); const [sw, sh] = phFrameSize(PH.prev.width, PH.prev.height, PH.s), r = $('#phCv').getBoundingClientRect();
+    G = {k: (e.target.dataset && e.target.dataset.k) || 'move', x: e.clientX, y: e.clientY, c: Object.assign({}, phCropRect(PH.s, sw, sh)), W: r.width, H: r.height, ar: {'1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '16:9': 16 / 9, '3:2': 3 / 2, '2:3': 2 / 3, orig: sw / sh}[PH.s.ratio || 'orig'] || 0, sw, sh}; });
+  bx.addEventListener('pointermove', e => { if (!G) return; const dx = (e.clientX - G.x) / G.W, dy = (e.clientY - G.y) / G.H, c = Object.assign({}, G.c), k = G.k, mn = .06;
+    if (k === 'move') { c.x = Math.max(0, Math.min(1 - c.w, c.x + dx)); c.y = Math.max(0, Math.min(1 - c.h, c.y + dy)); }
+    else { let L = c.x, T = c.y, R = c.x + c.w, B = c.y + c.h;
+      if (/w/.test(k)) L = Math.max(0, Math.min(R - mn, L + dx)); if (/e/.test(k)) R = Math.min(1, Math.max(L + mn, R + dx)); if (/^n|n[ew]/.test(k)) T = Math.max(0, Math.min(B - mn, T + dy)); if (/^s|s[ew]/.test(k)) B = Math.min(1, Math.max(T + mn, B + dy));
+      if (G.ar && k.length === 2) { const want = G.ar * G.sh / G.sw; let w = R - L, hh = B - T; if (w / hh > want) w = hh * want; else hh = w / want; if (/w/.test(k)) L = R - w; else R = L + w; if (/n/.test(k)) T = B - hh; else B = T + hh; if (L < 0 || T < 0 || R > 1 || B > 1) return; } // a fixed shape keeps its proportions from the corners
+      else if (G.ar && k.length === 1) { PH.s.ratio = 'free'; G.ar = 0; } // pulling one side frees the shape
+      Object.assign(c, {x: L, y: T, w: R - L, h: B - T}); }
+    PH.s.cr = c; PH.s.zoom = 1; PH.s.px = PH.s.py = 0; phCropBox(true); });
+  const end = () => { if (!G) return; G = null; phPanel('crop'); phRender(); };
+  bx.addEventListener('pointerup', end); bx.addEventListener('pointercancel', end);
+  // zoom in to check detail: wheel or pinch, double-tap toggles, drag to look around (not while painting or cropping)
+  const stg = $('#phStage'), cv = $('#phCv'), P = new Map(); let pz = null;
+  const apply = () => { const v = PH.view || (PH.view = {z: 1, x: 0, y: 0}); if (v.z <= 1.001) { v.z = 1; v.x = v.y = 0; } cv.style.transform = v.z > 1 ? `translate(${v.x}px,${v.y}px) scale(${v.z})` : ''; cv.style.transformOrigin = '50% 50%'; stg.classList.toggle('zoomed', v.z > 1); };
+  window.phViewReset = () => { PH.view = {z: 1, x: 0, y: 0}; apply(); };
+  const zoomAt = (f, cx, cy) => { if (PH.panel === 'crop') return; const v = PH.view || (PH.view = {z: 1, x: 0, y: 0}), r = stg.getBoundingClientRect(), z2 = Math.max(1, Math.min(8, v.z * f)), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); v.x = ox - (ox - v.x) * z2 / v.z; v.y = oy - (oy - v.y) * z2 / v.z; v.z = z2; apply(); };
+  stg.addEventListener('wheel', e => { if (CUR !== 'photo') return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, {passive: false});
+  stg.addEventListener('dblclick', e => { if (PH.panel === 'crop') return; const v = PH.view || {z: 1}; if (v.z > 1) window.phViewReset(); else zoomAt(2.5, e.clientX, e.clientY); });
+  let lastTap = 0;
+  stg.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (e.pointerType === 'touch' && P.size === 1) { const t = Date.now(); if (t - lastTap < 300 && PH.panel !== 'crop' && !/heal|local/.test(PH.panel)) { const v = PH.view || {z: 1}; if (v.z > 1) window.phViewReset(); else zoomAt(2.5, e.clientX, e.clientY); lastTap = 0; } else lastTap = t; }
+    if (P.size === 2) { const [a, b] = [...P.values()]; pz = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: (PH.view || {z: 1}).z}; }
+    else if (P.size === 1 && (PH.view || {z: 1}).z > 1 && !/heal|local|crop/.test(PH.panel)) pz = {pan: [e.clientX, e.clientY, PH.view.x, PH.view.y]}; }, true);
+  stg.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]); if (!pz) return;
+    if (pz.pan) { PH.view.x = pz.pan[2] + e.clientX - pz.pan[0]; PH.view.y = pz.pan[3] + e.clientY - pz.pan[1]; apply(); return; }
+    if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), v = PH.view || (PH.view = {z: 1, x: 0, y: 0}); zoomAt(pz.z * d / pz.d / v.z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }, true);
+  const up = e => { P.delete(e.pointerId); if (P.size < 2 && pz && !pz.pan) pz = null; if (!P.size) pz = null; };
+  stg.addEventListener('pointerup', up, true); stg.addEventListener('pointercancel', up, true);
+  addEventListener('resize', () => CUR === 'photo' && PH.panel === 'crop' && phCropBox(true));
+  addEventListener('keydown', e => { if (CUR !== 'photo' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || $('.veil.on,.modal.on')) return; const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (m && k === 'z' && !e.shiftKey) { e.preventDefault(); $('#phUndo').click(); } else if (m && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); phRedo(); }
+    else if (m && (k === '=' || k === '+')) { e.preventDefault(); const r = stg.getBoundingClientRect(); zoomAt(1.25, r.left + r.width / 2, r.top + r.height / 2); } else if (m && k === '-') { e.preventDefault(); const r = stg.getBoundingClientRect(); zoomAt(.8, r.left + r.width / 2, r.top + r.height / 2); } else if (m && k === '0') { e.preventDefault(); window.phViewReset(); } });
+}
 function initPhoto() {
-  initPhotoPro();
+  initPhotoPro(); initPhotoCrop(); $('#phRedo').onclick = phRedo;
   $$('#phBar .tb').forEach(b => b.onclick = () => phPanel(b.dataset.p));
   $('#phBack').onclick = async () => { if ((PH.hist.length || (PH.bakes && PH.bakes.length)) && !await confirmBox('Leave without saving?', 'Your edits to this photo will be lost.', 'Leave', true)) return; goHome(); };
-  $('#phUndo').onclick = () => { if (!PH.hist.length) { const b = PH.bakes && PH.bakes.pop(); if (!b) return; const bakes = PH.bakes, name = PH.name, pn = PH.panel; photoEdit(b.full, name); PH.s = b.s; PH.hist = b.hist; PH.bakes = bakes; phPanel(pn); phRender(); return; } PH.s = JSON.parse(PH.hist.pop()); phPanel(PH.panel); phRender(); };
+  $('#phUndo').onclick = () => { if (!PH.hist.length) { const b = PH.bakes && PH.bakes.pop(); if (!b) return; const bakes = PH.bakes, name = PH.name, pn = PH.panel; photoEdit(b.full, name); PH.s = b.s; PH.hist = b.hist; PH.bakes = bakes; phPanel(pn); phRender(); return; } (PH.fut = PH.fut || []).push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.hist.pop()); phPanel(PH.panel); phRender(); };
   $('#phSave').onclick = phSave;
   const c = $('#phCmp'), on = v => { PH.cmp = v; c.classList.toggle('g', v); phRender(); };
   c.addEventListener('pointerdown', () => on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => c.addEventListener(e, () => PH.cmp && on(false)));
   // drag on the photo to move the crop when zoomed or cropped
   const cv = $('#phCv'); let st = null;
-  cv.addEventListener('pointerdown', e => { if (PH.panel !== 'crop') return; st = [e.clientX, e.clientY, PH.s.px, PH.s.py]; cv.setPointerCapture(e.pointerId); phPush(); });
+  cv.addEventListener('pointerdown', e => { if (PH.panel !== 'crop' || $('#phCrop').classList.contains('on')) return; st = [e.clientX, e.clientY, PH.s.px, PH.s.py]; cv.setPointerCapture(e.pointerId); phPush(); });
   cv.addEventListener('pointermove', e => { if (!st) return; const r = cv.getBoundingClientRect(); PH.s.px = Math.max(-1, Math.min(1, st[2] - (e.clientX - st[0]) / r.width * 2)); PH.s.py = Math.max(-1, Math.min(1, st[3] - (e.clientY - st[1]) / r.height * 2)); phRender(true); });
   cv.addEventListener('pointerup', () => { if (st) { st = null; phPanel('crop'); phRender(); } });
 }
