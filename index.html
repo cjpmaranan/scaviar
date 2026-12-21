@@ -1692,6 +1692,81 @@ html,body{overscroll-behavior:none}
 .scroll,.sheet .sb,.dpanel,#phPanel,#edPanel,.mkopts,.dlayers{overscroll-behavior-y:contain}
 .phstrip,.chips,.dcats,.seg{overscroll-behavior-x:contain;overscroll-behavior-y:auto} /* sideways strips must never block an up/down swipe */
 .phstrip,.chips,.dcats{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+/* ===== Shell 2: launcher Home, colour-coded apps, real desktop layout ===== */
+.app-ic{--c:#26262E;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -6px var(--c);flex:0 0 auto}
+.app-ic svg{width:27px;height:27px}
+.app-ic.lt{color:#1D1F24}
+.hmhello{padding:4px 20px 2px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hmhello h2{margin:0;font:700 26px/1.15 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.hmhello small{color:var(--s);font-size:13px;font-weight:500;white-space:nowrap}
+#hmApps{padding:6px 12px 4px}
+.apgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}
+.apt{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:6px 2px;border-radius:16px;color:var(--ink);font:600 12px/1.2 var(--sans,inherit);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:center}
+.apt:active .app-ic{transform:scale(.93)}
+.apt .app-ic{transition:transform .15s}
+.apt small{display:none}
+.apt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.aphead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 6px}
+.aphead h3{margin:0;font:700 17px/1.2 var(--serif);color:var(--ink)}
+.aphead button{background:none;border:0;color:var(--gold);font:600 14px var(--sans,inherit);cursor:pointer;padding:6px}
+/* Home: the launcher takes the place of the camera banner + chips + stats (the camera is the centre button) */
+#main .tabpane.home .hm,#main .tabpane.home .yfh,#main .tabpane.home #stats{display:none!important}
+/* Tools: visual tiles instead of a long list */
+#toolsBox .tcard{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+#toolsBox .trow{flex-direction:column!important;align-items:flex-start!important;gap:10px!important;min-height:118px;padding:14px!important;border-radius:18px!important;background:var(--card)!important;border:1px solid var(--line)!important;text-align:left;position:relative}
+#toolsBox .trow>i{--c:#26262E;width:38px!important;height:38px!important;border-radius:12px!important;display:grid!important;place-items:center;background:var(--c)!important;color:#fff!important;margin:0!important}
+#toolsBox .trow>i svg{width:20px!important;height:20px!important}
+#toolsBox .trow .tt b{font-size:14.5px}
+#toolsBox .trow .tt small{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#toolsBox .trow .tc{display:none!important}
+#toolsBox .trow.hide{display:none!important}
+#ts-AIfree .trow>i{--c:linear-gradient(135deg,#7B4DFF,#E5484D)}
+#ts-Collect .trow>i{--c:#6E56CF}#ts-Scan .trow>i{--c:#D4891C}#ts-PDF .trow>i{--c:#C2410C}#ts-Security .trow>i{--c:#26262E}
+#ts-SignSend .trow>i{--c:#2F6BED}#ts-Convert .trow>i{--c:#16A05D}#ts-Edit .trow>i{--c:#0E9F9E}#ts-Create .trow>i{--c:#7B4DFF}#ts-VaultDrive .trow>i{--c:#8A6A2F}
+@media (min-width:600px){.apgrid{grid-template-columns:repeat(6,minmax(0,1fr))}#toolsBox .tcard{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Desktop: a real app — full-height sidebar with labels, wide content, app cards */
+@media (min-width:1100px){
+  :root{--cw:1180px}
+  #main .nav{left:0!important;top:0!important;bottom:0!important;width:236px!important;height:auto!important;border-radius:0!important;transform:none!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:2px!important;padding:20px 14px!important;background:var(--card)!important;border:0!important;border-right:1px solid var(--line)!important;box-shadow:none!important}
+  #main .nav::before{order:-2;content:"Scaviar";display:flex;align-items:center;height:44px;padding:0 12px 0 52px;margin-bottom:14px;font:700 21px/1 var(--serif);letter-spacing:-.01em;color:var(--ink);background:url(icon.png?v=4) 12px center/30px 30px no-repeat}
+  #main .nav button[data-t]{flex:0 0 auto!important;height:44px!important;width:100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;line-height:1!important;gap:14px!important;padding:0 14px!important;border-radius:12px!important;font-size:14.5px!important;font-weight:600!important;color:var(--ink2)!important}
+  #main .nav button[data-t] span{width:21px!important;height:21px!important;margin:0!important;display:grid!important;place-items:center;flex:0 0 auto}#main .nav button[data-t] span svg{width:21px;height:21px}
+  #main .nav button[data-t].on{background:var(--goldbg)!important;color:var(--ink)!important}
+  #main .nav button[data-t]:hover{background:var(--bg2)}
+  #main .nav .fab{order:-1!important;height:48px!important;min-height:48px!important;width:100%!important;margin:0 0 18px!important;padding:0 16px!important;border-radius:14px!important;background:var(--btn,#17150F)!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px;overflow:visible!important;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)!important;transform:none!important;position:relative!important;top:0!important}
+  #main .nav .fab>span{position:relative!important;width:28px!important;height:28px!important;min-width:28px;margin:0!important;box-shadow:none!important;transform:none!important;border-width:1px!important}#main .nav .fab>span svg{width:100%;height:100%}
+  #main .nav .fab::after{content:"Create";color:#F7F1E3;font:600 15px var(--sans,inherit)}
+  #main .tabpane{padding-left:236px!important}
+  #main .tabpane.home .top .brand{visibility:hidden}
+  .hmhello{padding:8px 4px 4px}.hmhello h2{font-size:32px}
+  #hmApps{padding:8px 0 4px}
+  .aphead{padding:22px 4px 10px}
+  .apgrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+  .apt{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:border-color .15s,box-shadow .15s}
+  .apt:hover{border-color:var(--gold2);box-shadow:0 10px 24px -16px rgba(0,0,0,.35)}
+  .apt .app-ic{width:46px;height:46px;border-radius:14px}.apt .app-ic svg{width:23px;height:23px}
+  .apt span.apn{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .apt b{font-size:15px}
+  .apt small{display:block;color:var(--s);font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #toolsBox{column-count:1!important}
+  #toolsBox .tcard{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  #toast{left:calc(50% + 118px)!important}
+}
+.tfeat{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.tfeat .tfcol{display:contents!important}
+.tfeat .tf{min-height:104px!important;height:auto!important;padding:14px!important;border-radius:18px!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;box-shadow:none!important;text-align:left}
+.tfeat .tf>i,.tfeat .tf .sc-mark{width:38px!important;height:38px!important;border-radius:12px!important;display:grid!important;place-items:center;color:#fff!important;margin:0!important;position:relative!important}
+.tfeat .tf.dark .sc-mark{background:#D4891C!important}.tfeat .tf.dark .sc-mark .pearl{width:16px!important;height:16px!important}
+.tfeat .tf.tb>i{background:#2F6BED!important}.tfeat .tf.tr>i{background:#C2410C!important}
+.tfeat .tf>i svg{width:20px!important;height:20px!important}
+.tfeat .tf b{font-size:14.5px!important;color:var(--ink)!important}.tfeat .tf small{font-size:12px!important;color:var(--s)!important;line-height:1.35}
+.shthumb{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.12);border:1px solid #E3E6E3}
+.shthumb table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font:500 7.5px/1 Onest,sans-serif;color:#2B2F33}
+.shthumb td{border:1px solid #E6EAE7;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shthumb td.shn{text-align:right;color:#16794A}
+.shthumb tr.shh td{background:#16A05D;color:#fff;font-weight:700;border-color:#16A05D}
+.shthumb>i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#16A05D;color:#fff;z-index:1}.shthumb>i svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
 <body>
@@ -1717,7 +1792,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search your work, notes, tools and Drive" enterkeyhint="search"></div><div id="hmSearch"></div>
+      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search your work, notes, tools and Drive" enterkeyhint="search"></div><div id="hmSearch"></div><div id="hmApps"></div>
       <section class="hm">
         <button class="scancard" id="heroScan" aria-label="Open the camera"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Camera</b><small>Photos &amp; videos go straight to your Gallery in Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
@@ -2199,7 +2274,7 @@ async function doLogin() {
     localStorage.setItem('ms_auth', JSON.stringify(AUTH));
     CATS = r.categories || []; saveCats();
     $('#lgPass').value = '';
-    show('main'); tab('photos'); flushQueue(); setTimeout(() => ntRemBoot(), 2500);
+    show('main'); tab('home'); flushQueue(); setTimeout(() => ntRemBoot(), 2500);
   } catch (e) { $('#lgErr').textContent = isNetErr(e) ? 'Can\'t reach the server. Check your internet.' : e.message; }
   finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Sign in'; }
 }
@@ -3360,7 +3435,7 @@ function renderStats() {
   $('#stats').replaceChildren(h('b', {}, plural(total, 'file')), ` in ${plural(CATS.length, 'folder')}`, WEEKN ? `, ${WEEKN} added this week` : '');
 }
 async function loadHome() {
-  renderQuick(); renderDraftBanner(); renderAlerts(); renderHub(); renderWork();
+  renderLauncher(); renderQuick(); renderDraftBanner(); renderAlerts(); renderHub(); renderWork();
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? `Results for “${HQ}”` : 'Recent';
   if (!AUTH) return;
@@ -6214,6 +6289,11 @@ const DOCSTUDIO = {
   'Excuse letter · Studio': (C = DTH.green) => `<p style="text-align:right">${DT_()}</p>` + dz.box(C, '<p style="margin:0"><b>The Class Adviser</b><br>Grade / Section<br>School name</p>') + `<p><br></p><p>Dear Teacher,</p><p>Please excuse my child, <b>Student name</b> of <b>Grade / Section</b>, for being absent on <b>date</b> because of <b>reason</b>.</p><p>Attached is a medical certificate. Thank you for your kind understanding.</p><p>Respectfully yours,</p><p><br></p><p><b>Parent / Guardian name</b><br>0917 000 0000</p>`};
 Object.entries(DOCSTUDIO).forEach(([n, f]) => { DOCTPL[n] = f(); });
 { const rest = Object.entries(DOCCAT).filter(([k]) => k !== 'Start'); Object.keys(DOCCAT).forEach(k => delete DOCCAT[k]); DOCCAT.Start = ['Blank document', 'Letter', 'Memo', 'Meeting notes', 'Resume', 'Report']; DOCCAT.Studio = Object.keys(DOCSTUDIO); rest.forEach(([k, v]) => DOCCAT[k] = v); }
+/* a real preview of a sheet template: its first rows and columns, like Google Sheets' template gallery */
+function shThumb(n) { const rows = (SHTPL[n] || []).slice(0, 8), cols = Math.min(5, Math.max(4, ...rows.map(r => r.length), 0)), box = h('div', {class: 'shthumb'});
+  const fmt = v => typeof v === 'string' && v[0] === '=' ? 'ƒ' : typeof v === 'number' ? v.toLocaleString() : String(v ?? '');
+  const t = h('table', {}, ...Array.from({length: Math.max(8, rows.length)}, (_, i) => h('tr', {class: i === 0 && rows.length ? 'shh' : ''}, ...Array.from({length: cols}, (_, j) => { const v = rows[i] && rows[i][j]; return h('td', {class: typeof v === 'number' || (typeof v === 'string' && v[0] === '=') ? 'shn' : ''}, fmt(v)); }))));
+  if (!rows.length) box.append(h('i', {html: ic('plus')})); box.append(t); return box; }
 function docThumb(n) { const box = h('div', {class: 'docthumb'}), inner = h('div', {class: 'docthumbin'}); inner.innerHTML = DOCTPL[n] || ''; box.append(inner); return box; }
 
 async function docsOpen(start) {
@@ -6416,7 +6496,7 @@ const SHMORE = {
 Object.values(SHMORE).forEach(g => Object.assign(SHTPL, g));
 const SHCAT = Object.assign({Start: ['Blank sheet', 'Budget', 'Expense tracker', 'To-do list', 'Loan calculator']}, Object.fromEntries(Object.entries(SHMORE).map(([k, v]) => [k, Object.keys(v)])));
 async function sheetsOpen(start) {
-  if (!start) { const L = await offList('sheet'); const pick = await new Promise(res => { const close = sheet('Sheets', h('div', {class: 'offstart'}, h('p', {class: 'dhint'}, 'Start a new spreadsheet'), tplPick(SHCAT, n => { close(); res({tpl: n}); }, n => n === 'Blank sheet' ? 'plus' : 'table'),
+  if (!start) { const L = await offList('sheet'); const pick = await new Promise(res => { const close = sheet('Sheets', h('div', {class: 'offstart'}, h('p', {class: 'dhint'}, 'Start a new spreadsheet'), tplPick(SHCAT, n => { close(); res({tpl: n}); }, n => n === 'Blank sheet' ? 'plus' : 'table', shThumb),
       h('div', {class: 'phstrip chips'}, dChip('Open Excel or CSV file', () => { close(); res({file: true}); }, {icon: 'open'})), L.length ? h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Recent spreadsheets') : null, ...L.slice(0, 12).map(d => h('button', {class: 'frow offrow', onclick: () => { close(); res({id: d.id}); }}, h('i', {html: ic('table')}), h('span', {class: 'tt'}, h('b', {}, d.name), h('small', {}, fmtShort(d.at)))))), () => res(null)); }); if (!pick) return; start = pick; }
   let wb = null; const nid = () => 's' + Date.now().toString(36);
   if (start.id) wb = await DB.get('sheet:' + start.id).catch(() => null);
@@ -9136,6 +9216,37 @@ async function veVoiceCaps() { const txt = await dialog({title: 'Voice-over scri
   VE.P.texts = VE.P.texts.filter(x => !(x.cap && x.vo === mid));
   lines.forEach((l, i) => { const d = (dur - lead * 2) * wt[i] / tot; VE.P.texts.push({id: veId(), text: l.replace(/[,;:]$/, ''), t0: t, t1: Math.max(t + .3, t + d - .02), x: .5, y: .8, size: .058, font: 'Montserrat', weight: 800, color: '#FFFFFF', style: 'caption', anim: 'pop', cap: true, w: .82, wmode: 'hl', vo: mid}); t += d; });
   veChanged(); vePanel(); toast(`Voice (${Math.round(dur)} s) + ${lines.length} caption lines added — each word lights up as it is said`, 2600); }
+/* ===== Shell 2: the app launcher on Home (every app one tap away, colour-coded like a real suite) ===== */
+const APPS = [
+  ['Scan', 'scan', '#D4891C', 'Documents to PDF', () => startScan('doc')],
+  ['Docs', 'doc', '#2F6BED', 'Write like Word', () => docsOpen()],
+  ['Sheets', 'table', '#16A05D', 'Tables & formulas', () => sheetsOpen()],
+  ['Slides', 'slides', '#EF9A1A', 'Presentations', () => presNew()],
+  ['Design', 'design', '#7B4DFF', 'Posts, posters, cards', () => designHome()],
+  ['Video', 'play', '#E5484D', 'Edit like CapCut', () => veOpen()],
+  ['Photo', 'photo', '#0E9F9E', 'Edit like a pro', () => photoOpen()],
+  ['Notes', 'note', '#E8B400', 'Lists & reminders', () => notesOpen()],
+  ['Forms', 'star', '#6E56CF', 'Surveys & sign-ups', () => formsOpen()],
+  ['PDF', 'open', '#C2410C', 'Open, sign, convert', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
+  ['Ask AI', 'magic', 'linear-gradient(135deg,#7B4DFF,#E5484D)', 'Answers from your files', () => askScaviar()],
+  ['Camera', 'camera', '#26262E', 'Photos & videos', () => camxOpen('photo')],
+  ['Audio', 'mic', '#DB2777', 'Record & clean', () => auOpen()],
+  ['Cut-out', 'cut', '#0891B2', 'Remove background', () => bgRemoveTool()],
+  ['Mind map', 'grid', '#65A30D', 'Diagrams & charts', () => diagStart()],
+  ['All tools', 'apps', '#E7E5DF', '', () => tab('tools'), 'lt']
+];
+function appIcon(icon, color, cls = '') { const i = h('i', {class: 'app-ic ' + cls, html: ic(icon)}); i.style.setProperty('--c', color); return i; }
+function renderLauncher() {
+  const box = $('#hmApps'); if (!box) return;
+  const hr = new Date().getHours(), part = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const nm = ((AUTH && AUTH.name) || '').trim(), first = nm && nm.toLowerCase() !== String((AUTH && AUTH.username) || '').toLowerCase() ? nm.split(/\s+/)[0] : ''; const nTools = document.querySelectorAll('#toolsBox .trow').length;
+  const day = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'});
+  box.replaceChildren(
+    h('div', {class: 'hmhello'}, h('h2', {}, first ? `${part}, ${first}` : part), h('small', {}, day)),
+    h('div', {class: 'aphead'}, h('h3', {}, 'Apps'), h('button', {onclick: () => tab('tools')}, 'All tools')),
+    h('div', {class: 'apgrid'}, APPS.map(([n, i, c, d, fn, cls]) => h('button', {class: 'apt', 'data-app': n, onclick: fn},
+      appIcon(i, c, cls || ''), h('span', {class: 'apn'}, h('b', {}, n), h('small', {}, d || (nTools ? `${nTools} tools` : 'Everything else')))))));
+}
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
