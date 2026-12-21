@@ -1782,6 +1782,21 @@ html,body{overscroll-behavior:none}
 #phCrop .phh{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;touch-action:none}#phCrop .phh::after{content:"";position:absolute;inset:8px;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #phCrop .k-nw{left:0;top:0;cursor:nwse-resize}#phCrop .k-n{left:50%;top:0;cursor:ns-resize}#phCrop .k-ne{left:100%;top:0;cursor:nesw-resize}#phCrop .k-e{left:100%;top:50%;cursor:ew-resize}#phCrop .k-se{left:100%;top:100%;cursor:nwse-resize}#phCrop .k-s{left:50%;top:100%;cursor:ns-resize}#phCrop .k-sw{left:0;top:100%;cursor:nesw-resize}#phCrop .k-w{left:0;top:50%;cursor:ew-resize}
 #photo .phstage{overflow:hidden}#photo .phstage.zoomed #phCv{border-radius:0}#phCv{transition:none}
+.vetrb{position:absolute;top:50%;width:20px;height:22px;margin:-11px 0 0 -10px;border-radius:6px;border:0;background:#fff;color:#111;font:700 12px/22px sans-serif;text-align:center;padding:0;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.vetrb.on{background:#E4C377}
+.velift{z-index:6!important;opacity:.85;box-shadow:0 8px 20px rgba(0,0,0,.6)!important;outline:2px solid #E4C377}
+.vemark{position:absolute;top:18px;height:60px;width:3px;margin-left:-1.5px;background:#E4C377;border-radius:2px;z-index:7;box-shadow:0 0 8px #E4C377;pointer-events:none}
+@media (min-width:1000px) and (min-height:560px){
+  .ved .vemain{display:grid!important;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"panel stage" "ctr ctr" "tl tl"}
+  .ved .vebot{display:contents!important}
+  .ved .vestage{grid-area:stage;min-height:0;display:flex!important;align-items:center;justify-content:center}
+  .ved .vestage canvas{max-width:100%!important;max-height:100%!important;width:auto;height:auto;object-fit:contain}
+  .ved .vepanel{grid-area:panel;max-height:none!important;overflow:auto;border-right:1px solid rgba(255,255,255,.07);padding-top:10px}
+  .ved .vectr{grid-area:ctr;border-top:1px solid rgba(255,255,255,.07);background:#16171B}
+  .ved .vetlw{grid-area:tl;background:#16171B;height:min(34vh,300px)}
+  .ved .vetl{height:100%;min-height:0!important}
+  .ved .velane.v{height:64px}
+}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -5814,6 +5829,9 @@ function veBuild() {
 function veRebuildIfRatio() { const [W, H] = VRAT[VE.P.ratio], k = Math.min(1, 720 / Math.max(W, H)); if (VE.cv && (VE.cv.width !== Math.round(W * k) || VE.cv.height !== Math.round(H * k))) { VE.cv.width = Math.round(W * k); VE.cv.height = Math.round(H * k); } }
 async function veClose() { if (VE.playing) vePlay(); if (VE.P.clips.length && !await confirmBox('Leave the video editor?', 'Your edit is kept — open Video Editor again and pick “Continue”.', 'Leave')) return; removeEventListener('keydown', VE.key); Object.values(VE.el).forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); Object.values(VE.ael).forEach(a => a.pause()); VE.el = {}; VE.ael = {}; VE.gn = {}; VE.agn = {}; if (VE.ac) { VE.ac.close().catch(() => {}); VE.ac = null; } VE.ov && VE.ov.remove(); VE.ov = null; VE.cv = null; }
 function veSeek(t) { VE.t = Math.max(0, Math.min(VE.total, t)); if (VE.playing) VE.t0 = performance.now() - VE.t * 1000; veSync(VE.t, VE.playing); veDraw(); if (!VE.playing) veScrollTo(); }
+function veTrBtns(pps) { // a button on every cut between two clips: tap it to pick the transition into the next clip
+  return (VE.L || []).slice(1).map((l, k) => { const c = l.c, on = c.tr && c.tr !== 'none';
+    return h('button', {class: 'vetrb' + (on ? ' on' : ''), 'aria-label': on ? 'Change transition' : 'Add a transition', title: 'Transition', style: `left:${l.st * pps}px`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'clip', id: c.id}; VE.sub = 'tr'; vePanel(); veTimeline(); }}, on ? '⋈' : '|'); }); }
 function veScrollTo() { if (!VE.tl) return; VE.lockScroll = true; VE.tl.scrollLeft = VE.t * VE.pps; requestAnimationFrame(() => VE.lockScroll = false); }
 function vePlay() { if (!VE.L || !VE.L.length) return; veAudioCtx(); Object.entries(VE.el).forEach(([id, v]) => veRoute(v, VE.gn, id)); Object.entries(VE.oel || {}).forEach(([id, v]) => veRoute(v, VE.gn, 'o' + id)); Object.entries(VE.ael).forEach(([id, a]) => veRoute(a, VE.agn, id));
   if (VE.playing) { VE.playing = false; cancelAnimationFrame(VE.raf); veSync(VE.t, false); VE.playB.innerHTML = ic('play'); veTimeline(); return; }
@@ -5823,16 +5841,16 @@ function veTimeline() { const tl = VE.tl; if (!tl) return; const pps = VE.pps, h
   const lane = (cls, kids) => h('div', {class: 'velane ' + cls, style: `width:${w}px`}, ...kids);
   const clipEls = VE.L.map((l, i) => { const c = l.c, m = VE.M[c.mid] || {}, sel = VE.sel && VE.sel.id === c.id, bgimg = m.kind === 'image' && m.img ? `url(${m.url})` : m.thumb ? `url(${m.thumb})` : 'none';
     return veGrips(h('button', {class: 'veclip' + (sel ? ' on' : ''), 'data-kind': 'clip', 'data-id': c.id, style: `left:${l.st * pps}px;width:${Math.max(8, l.d * pps - 2)}px;background-image:${bgimg};background-size:${m.kind === 'video' && m.dur ? (m.dur / (c.speed || 1) * pps) + 'px 100%' : 'auto 100%'};background-position:${m.kind === 'video' ? -(c.in / (c.speed || 1)) * pps + 'px 0' : '0 0'};background-repeat:${m.kind === 'video' ? 'no-repeat' : 'repeat-x'}`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'clip', id: c.id}; VE.sub = null; vePanel(); veTimeline(); }},
-      h('span', {class: 'vecd'}, (c.speed && c.speed !== 1 ? c.speed + '× · ' : '') + l.d.toFixed(1) + 's'), c.tr && c.tr !== 'none' && i ? h('i', {class: 'vetr', title: 'Transition'}, '⋈') : null, c.mute ? h('i', {class: 'vemute'}, '🔇') : null), sel); });
+      h('span', {class: 'vecd'}, (c.speed && c.speed !== 1 ? c.speed + '× · ' : '') + l.d.toFixed(1) + 's'), null, c.mute ? h('i', {class: 'vemute'}, '🔇') : null), sel); });
   const mkT = t => veGrips(h('button', {class: 'vetx' + (VE.sel && VE.sel.id === t.id ? ' on' : '') + (t.cap ? ' cap' : ''), style: `left:${t.t0 * pps}px;width:${Math.max(10, (t.t1 - t.t0) * pps - 2)}px`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'text', id: t.id}; VE.sub = null; vePanel(); veTimeline(); veSeek(Math.max(VE.t, t.t0)); }}, t.text.slice(0, 40)), VE.sel && VE.sel.id === t.id), txtEls = VE.P.texts.filter(t => !t.cap).map(mkT), capEls = VE.P.texts.filter(t => t.cap).map(mkT);
   const auEls = VE.P.audio.map(a => veGrips(h('button', {class: 'veau' + (VE.sel && VE.sel.id === a.id ? ' on' : ''), style: `left:${a.t0 * pps}px;width:${Math.max(10, (a.out - a.in) * pps - 2)}px`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'audio', id: a.id}; VE.sub = null; vePanel(); veTimeline(); }}, (a.rec ? '🎙 ' : '♪ ') + ((VE.M[a.mid] || {}).name || 'Audio').replace(/\.\w+$/, '').slice(0, 30)), VE.sel && VE.sel.id === a.id));
   const ticks = h('div', {class: 'veticks', style: `width:${w}px`}); (VE.beats || []).forEach(b => ticks.append(h('b', {class: 'vebeat', style: `left:${b * pps}px`}))); for (let s = 0; s <= total; s += total > 60 ? 10 : total > 20 ? 5 : 1) ticks.append(h('i', {style: `left:${s * pps}px`}, veFmt(s).replace(/\.0$/, '')));
-  const inner = h('div', {class: 'veinner', style: `padding:0 ${half}px`}, ticks, lane('v', clipEls), ...veLanes(lane, (VE.P.ovl || []).map(o => veGrips(h('button', {class: 'veau veov' + (VE.sel && VE.sel.id === o.id ? ' on' : ''), style: `left:${o.t0 * pps}px;width:${Math.max(10, veOvlDur(o) * pps - 2)}px`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'ovl', id: o.id}; VE.sub = null; vePanel(); veTimeline(); veSeek(Math.max(VE.t, o.t0)); }}, (o.key ? '🟩 ' : '▣ ') + ((VE.M[o.mid] || {}).name || 'Overlay').replace(/\.\w+$/, '').slice(0, 30)), VE.sel && VE.sel.id === o.id)), 'ovl', 't'), ...veLanes(lane, txtEls, 'text', 't', h('span', {class: 'vehint'}, '+ Text')), ...veLanes(lane, capEls, 'cap', 't'), ...veLanes(lane, auEls, 'audio', 'a', h('span', {class: 'vehint'}, '+ Music / voice-over')),
+  const inner = h('div', {class: 'veinner', style: `padding:0 ${half}px`}, ticks, lane('v', clipEls.concat(veTrBtns(pps))), ...veLanes(lane, (VE.P.ovl || []).map(o => veGrips(h('button', {class: 'veau veov' + (VE.sel && VE.sel.id === o.id ? ' on' : ''), style: `left:${o.t0 * pps}px;width:${Math.max(10, veOvlDur(o) * pps - 2)}px`, onclick: ev => { ev.stopPropagation(); VE.sel = {type: 'ovl', id: o.id}; VE.sub = null; vePanel(); veTimeline(); veSeek(Math.max(VE.t, o.t0)); }}, (o.key ? '🟩 ' : '▣ ') + ((VE.M[o.mid] || {}).name || 'Overlay').replace(/\.\w+$/, '').slice(0, 30)), VE.sel && VE.sel.id === o.id)), 'ovl', 't'), ...veLanes(lane, txtEls, 'text', 't', h('span', {class: 'vehint'}, '+ Text')), ...veLanes(lane, capEls, 'cap', 't'), ...veLanes(lane, auEls, 'audio', 'a', h('span', {class: 'vehint'}, '+ Music / voice-over')),
     h('button', {class: 'veadd', 'aria-label': 'Add clips', html: ic('plus'), style: `left:${half + w + 8}px`, onclick: () => veImport(true)}));
   const sl = tl.scrollLeft; tl.replaceChildren(inner); tl.scrollLeft = sl;
   if (!tl._wired) { tl._wired = true; veDragWire(tl); tl.addEventListener('scroll', () => { if (VE.lockScroll || VE.playing || VE.dragging) return; VE.t = Math.max(0, Math.min(VE.total, tl.scrollLeft / VE.pps)); veSync(VE.t, false); veDraw(); });
     tl.addEventListener('click', () => { if (VE.sel) { VE.sel = null; vePanel(); veTimeline(); veDraw(); } });
-    let pz = null; tl.addEventListener('touchstart', e => { if (e.touches.length === 2) pz = {d: Math.abs(e.touches[0].clientX - e.touches[1].clientX), p: VE.pps}; }, {passive: true}); tl.addEventListener('touchmove', e => { if (pz && e.touches.length === 2) { VE.pps = Math.max(10, Math.min(400, pz.p * Math.abs(e.touches[0].clientX - e.touches[1].clientX) / Math.max(10, pz.d))); veTimeline(); veScrollTo(); } }, {passive: true}); tl.addEventListener('touchend', () => pz = null);
+    /* two-finger zoom lives in veDragWire (stretches live, redraws once on release) */
     tl.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); VE.pps = Math.max(10, Math.min(400, VE.pps * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); veTimeline(); veScrollTo(); } }, {passive: false}); }
   if (!VE.playing) veScrollTo(); }
 const veSelObj = () => !VE.sel ? null : VE.sel.type === 'ovl' ? (VE.P.ovl || []).find(o => o.id === VE.sel.id) : VE.sel.type === 'clip' ? VE.P.clips.find(c => c.id === VE.sel.id) : VE.sel.type === 'text' ? VE.P.texts.find(t => t.id === VE.sel.id) : VE.P.audio.find(a => a.id === VE.sel.id);
@@ -8384,10 +8402,29 @@ function veGrips(el, sel) { if (!sel) return el; el.classList.add('vedrag'); el.
 function veSnapList(skip) { const T = [0, VE.t, VE.total]; VE.L.forEach(l => { if (l.c !== skip) T.push(l.st, l.end); }); for (const k of ['ovl', 'text', 'cap', 'audio']) { const K = VEK[k]; K.list().forEach(o => { if (o !== skip) T.push(K.st(o), K.st(o) + K.du(o)); }); } (VE.beats || []).forEach(b => T.push(b)); return T; }
 function veDragWire(tl) { let G = null;
   const objOf = (kind, id) => kind === 'clip' ? VE.P.clips.find(c => c.id === id) : (VEK[kind] ? VEK[kind].list().find(o => o.id === id) : null);
-  tl.addEventListener('pointerdown', e => { const el = e.target.closest('.vedrag'); if (!el || e.button > 0) return; const kind = el.dataset.kind, o = objOf(kind, el.dataset.id); if (!o) return;
-    const g = e.target.dataset.g || (kind === 'clip' ? null : 'm'); if (!g) return; e.stopPropagation(); if (e.pointerType !== 'mouse' || g !== 'm') e.preventDefault();
+  tl.addEventListener('pointerdown', e => { const el = e.target.closest('.vedrag') || (e.target.closest('.vetrb') ? null : e.target.closest('.veclip')); if (!el || e.button > 0) return; const kind = el.dataset.kind, o = objOf(kind, el.dataset.id); if (!o) return;
+    const g = e.target.dataset.g || (kind === 'clip' ? null : 'm');
+    if (!g && kind === 'clip') { const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; // reorder the main track
+      if (e.pointerType === 'mouse') { G = {el, kind, o, g: 'reorder', x0, y0, on: false, id}; try { el.setPointerCapture(id); } catch (er) {} return; }
+      clearTimeout(VE._lp); VE._lp = setTimeout(() => { G = {el, kind, o, g: 'reorder', x0, y0, on: true, id}; vePush(); VE.dragging = true; el.classList.add('velift'); try { el.setPointerCapture(id); } catch (er) {} try { navigator.vibrate && navigator.vibrate(12); } catch (er) {} }, 380);
+      VE._lpAt = [x0, y0]; return; }
+    if (!g) return; e.stopPropagation(); if (e.pointerType !== 'mouse' || g !== 'm') e.preventDefault();
     G = {el, kind, o, g, x0: e.clientX, y0: e.clientY, s: JSON.parse(JSON.stringify(o)), on: false, id: e.pointerId, snaps: veSnapList(o), m: VE.M[o.mid] || {}}; try { el.setPointerCapture(e.pointerId); } catch (er) {} }, true);
-  tl.addEventListener('pointermove', e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0; if (!G.on) { if (Math.abs(dx) < 4 && Math.abs(dy) < 6) return; G.on = true; vePush(); VE.dragging = true; G.el.classList.add('moving'); }
+  tl.addEventListener('pointermove', e => { if (VE._lp && !G && VE._lpAt && Math.hypot(e.clientX - VE._lpAt[0], e.clientY - VE._lpAt[1]) > 8) { clearTimeout(VE._lp); VE._lp = 0; } }, true); // a swipe scrolls; only a press-and-hold picks a clip up
+  tl.addEventListener('pointermove', e => { if (!G || e.pointerId !== G.id || G.g !== 'reorder') return; const dx = e.clientX - G.x0;
+    if (!G.on) { if (Math.abs(dx) < 6) return; G.on = true; vePush(); VE.dragging = true; G.el.classList.add('velift'); }
+    e.preventDefault(); e.stopPropagation(); G.el.style.transform = `translateX(${dx}px)`; const inner = tl.querySelector('.veinner'), r = inner.getBoundingClientRect(), pad = parseFloat(getComputedStyle(inner).paddingLeft) || 0, t = (e.clientX - r.left - pad) / VE.pps;
+    const others = (VE.L || []).filter(l => l.c !== G.o); let idx = 0; while (idx < others.length && others[idx].st + others[idx].d / 2 < t) idx++; G.idx = idx;
+    const at = idx < others.length ? others[idx].st : (others.length ? others[others.length - 1].st + others[others.length - 1].d : 0);
+    let mk = tl.querySelector('.vemark'); if (!mk) { mk = h('b', {class: 'vemark'}); inner.append(mk); } mk.style.left = (pad + at * VE.pps) + 'px';
+    const tr = tl.getBoundingClientRect(); if (e.clientX < tr.left + 40) tl.scrollLeft -= 10; else if (e.clientX > tr.right - 40) tl.scrollLeft += 10; }, true);
+  tl.addEventListener('touchmove', e => { if (G && G.g === 'reorder' && G.on) e.preventDefault(); }, {passive: false}); // while a clip is held, the finger drags it instead of scrolling
+  let pin = null; // two fingers on the timeline: zoom it, like CapCut
+  tl.addEventListener('touchstart', e => { if (e.touches.length === 2) { clearTimeout(VE._lp); VE._lp = 0; const [a, b] = e.touches, r = tl.getBoundingClientRect(); pin = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, pps: VE.pps, t: (tl.scrollLeft + (a.clientX + b.clientX) / 2 - r.left - r.width / 2) / VE.pps, f: 1}; } }, {passive: true});
+  tl.addEventListener('touchmove', e => { if (!pin || e.touches.length !== 2) return; e.preventDefault(); const [a, b] = e.touches, d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), np = Math.max(10, Math.min(400, pin.pps * d / pin.d)); pin.f = np / pin.pps; const inner = tl.querySelector('.veinner'), pad = parseFloat(getComputedStyle(inner).paddingLeft) || 0; inner.style.transformOrigin = (pad + pin.t * pin.pps) + 'px 50%'; inner.style.transform = `scaleX(${pin.f})`; }, {passive: false});
+  const pinEnd = () => { if (!pin) return; const p = pin; pin = null; const inner = tl.querySelector('.veinner'); if (inner) inner.style.transform = ''; VE.pps = Math.max(10, Math.min(400, p.pps * p.f)); veTimeline(); veScrollTo(); };
+  tl.addEventListener('touchend', e => { if (e.touches.length < 2) pinEnd(); }); tl.addEventListener('touchcancel', pinEnd);
+  tl.addEventListener('pointermove', e => { if (!G || e.pointerId !== G.id || G.g === 'reorder') return; const dx = e.clientX - G.x0, dy = e.clientY - G.y0; if (!G.on) { if (Math.abs(dx) < 4 && Math.abs(dy) < 6) return; G.on = true; vePush(); VE.dragging = true; G.el.classList.add('moving'); }
     e.preventDefault(); const pps = VE.pps, th = 9 / pps, o = G.o, s = G.s, k = G.kind, m = G.m; let dt = dx / pps, snapAt = null;
     const snap = v => { let best = th, out = v; for (const t of G.snaps) { const d = Math.abs(t - v); if (d < best) { best = d; out = t; snapAt = t; } } return out; };
     const mdur = m.dur || 1e9;
@@ -8406,7 +8443,10 @@ function veDragWire(tl) { let G = null;
     else { const st = VEK[k].st(o), du = VEK[k].du(o); G.el.style.left = st * pps + 'px'; G.el.style.width = Math.max(10, du * pps - 2) + 'px'; G.el.style.transform = G.g === 'm' ? `translateY(${dy}px)` : ''; }
     let sn = tl.querySelector('.vesnap'); if (snapAt != null) { if (!sn) { sn = h('b', {class: 'vesnap'}); tl.querySelector('.veinner').append(sn); } sn.style.left = (parseFloat(getComputedStyle(tl.querySelector('.veinner')).paddingLeft) + snapAt * pps) + 'px'; } else if (sn) sn.remove();
     veDraw(); }, true);
-  const end = e => { if (!G || (e && e.pointerId !== G.id)) return; const was = G.on; G = null; VE.dragging = false; if (!was) return; e && e.stopPropagation(); VE._dragClick = true; setTimeout(() => VE._dragClick = false, 0); veChanged(); vePanel(); };
+  const end = e => { clearTimeout(VE._lp); VE._lp = 0; if (!G || (e && e.pointerId !== G.id)) return;
+    if (G.g === 'reorder') { const g0 = G; G = null; VE.dragging = false; g0.el.classList.remove('velift'); g0.el.style.transform = ''; const mk = tl.querySelector('.vemark'); if (mk) mk.remove(); if (!g0.on) return;
+      const arr = VE.P.clips, from = arr.indexOf(g0.o); if (from >= 0 && g0.idx != null) { arr.splice(from, 1); arr.splice(g0.idx, 0, g0.o); } VE._dragClick = true; setTimeout(() => VE._dragClick = false, 0); VE.sel = {type: 'clip', id: g0.o.id}; veChanged(); vePanel(); veTimeline(); return; }
+    const was = G.on; G = null; VE.dragging = false; if (!was) return; e && e.stopPropagation(); VE._dragClick = true; setTimeout(() => VE._dragClick = false, 0); veChanged(); vePanel(); };
   tl.addEventListener('pointerup', end, true); tl.addEventListener('pointercancel', end, true);
   tl.addEventListener('click', e => { if (VE._dragClick) { VE._dragClick = false; e.stopPropagation(); e.preventDefault(); } }, true); }
 
