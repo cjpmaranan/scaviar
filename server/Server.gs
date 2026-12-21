@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.21-0800';
+const SERVER_VERSION = 'v26.12.21-0930';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -52,7 +52,9 @@ function doPost(e) {
       case 'envSign':  return json_(envSign_(req));
       case 'envFinal': return json_(envFinal_(req, false));
       case 'envDecline': return json_(envDecline_(req));
-      case 'pushPeek':   return json_(pushPeek_(req)); // the phone asks what to show after a notification arrives (no sign-in on that path)
+      case 'pushPeek':   return json_(pushPeek_(req));
+      case 'formGet':    return json_(formGet_(req));    // the public form page (no sign-in)
+      case 'formSubmit': return json_(formSubmit_(req)); // the phone asks what to show after a notification arrives (no sign-in on that path)
     }
     USER = checkToken_(req.token);
     if (!USER) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
@@ -70,6 +72,12 @@ function doPost(e) {
       case 'notesSync':   return json_(notesSync_(req));
       case 'pushStatus':  return json_(pushStatus_());
       case 'ai':          return json_(ai_(req));
+      case 'formSave':    return json_(formSave_(req));
+      case 'formList':    return json_(formList_());
+      case 'formLoad':    return json_(formLoad_(req));
+      case 'formResponses': return json_(formResponses_(req));
+      case 'formDelete':  return json_(formDelete_(req));
+      case 'formRespDelete': return json_(formRespDelete_(req));
       case 'aiImage':     return json_(aiImage_(req));
       case 'pushSave':    return json_(pushSave_(req));
       case 'pushRemove':  return json_(pushRemove_(req));
@@ -1037,3 +1045,62 @@ function aiImage_(req) { const prompt = String(req.prompt || '').slice(0, 900), 
         payload: JSON.stringify({ contents: [{ parts: [{ text: prompt + (w > h * 1.2 ? ' (wide landscape picture)' : h > w * 1.2 ? ' (tall portrait picture)' : ' (square picture)') }] }], generationConfig: { responseModalities: ['IMAGE'] } }) });
       if (r.getResponseCode() === 200) { const parts = ((((JSON.parse(r.getContentText()).candidates || [])[0] || {}).content || {}).parts) || []; const im = parts.find(function (p) { return p.inlineData; }); if (im) return { ok: true, src: 'data:' + im.inlineData.mimeType + ';base64,' + im.inlineData.data, by: 'Gemini' }; } } catch (e) { console.log('gem img ' + e); } }
   return { ok: false, error: 'The free picture service is busy — try again in a minute' }; }
+
+// ============================================================================
+// FORMS (like Google Forms). The form and its answers are JSON files in Scaviar › <you> › .scaviar-forms.
+// Anyone with the link can answer (formGet / formSubmit — no sign-in). Uploads go to the Forms folder.
+// Each answer can ping your phones (Phone notifications).
+// ============================================================================
+const FORM_TYPES = { short: 1, long: 1, choice: 1, checks: 1, drop: 1, date: 1, time: 1, rating: 1, scale: 1, email: 1, number: 1, phone: 1, file: 1, section: 1 };
+function formsDir_(who) { const root = userRoot_(who || USER || DEFAULT_USER), it = root.getFoldersByName('.scaviar-forms'); return it.hasNext() ? it.next() : root.createFolder('.scaviar-forms'); }
+function formFile_(dir, name) { const it = dir.getFilesByName(name); while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; } return null; }
+function formRead_(dir, name, dflt) { const f = formFile_(dir, name); if (!f) return dflt; try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return dflt; } }
+function formWrite_(dir, name, obj) { const txt = JSON.stringify(obj), f = formFile_(dir, name); if (f) f.setContent(txt); else dir.createFile(name, txt, 'application/json'); }
+function formClean_(f) { const S = function (x, n) { return String(x == null ? '' : x).slice(0, n); };
+  const qs = (f.qs || []).slice(0, 80).filter(function (q) { return q && FORM_TYPES[q.t]; }).map(function (q) { return { id: S(q.id, 20) || Utilities.getUuid().slice(0, 8), t: q.t, q: S(q.q, 300), help: S(q.help, 500), req: !!q.req, opts: (q.opts || []).slice(0, 40).map(function (o) { return S(o, 160); }).filter(String), other: !!q.other, max: Math.max(2, Math.min(10, Number(q.max) || 5)), lo: S(q.lo, 40), hi: S(q.hi, 40) }; });
+  return { id: S(f.id, 30), title: S(f.title, 160) || 'Untitled form', desc: S(f.desc, 2000), color: /^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : '#5B3FD6', qs: qs, open: f.open !== false, thanks: S(f.thanks, 500) || 'Thanks — your answer was sent.', once: !!f.once, notify: f.notify !== false, close: Number(f.close) || 0, up: Date.now() }; }
+function formSave_(req) { const f = req.form || {}; if (!/^f[a-z0-9]{8,24}$/.test(String(f.id || ''))) return { ok: false, error: 'Bad form id' };
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { const dir = formsDir_(), clean = formClean_(f), idx = formRead_(dir, 'index.json', {}); const prev = formRead_(dir, 'form-' + clean.id + '.json', null); clean.cr = prev && prev.cr || Date.now();
+    formWrite_(dir, 'form-' + clean.id + '.json', clean); idx[clean.id] = { title: clean.title, up: clean.up, cr: clean.cr, n: (idx[clean.id] || {}).n || 0, last: (idx[clean.id] || {}).last || 0, open: clean.open, color: clean.color }; formWrite_(dir, 'index.json', idx);
+    return { ok: true, form: clean }; } finally { lock.releaseLock(); } }
+function formList_() { const dir = formsDir_(), idx = formRead_(dir, 'index.json', {}); return { ok: true, forms: Object.keys(idx).map(function (k) { return Object.assign({ id: k }, idx[k]); }).sort(function (a, b) { return b.up - a.up; }) }; }
+function formLoad_(req) { const dir = formsDir_(), f = formRead_(dir, 'form-' + String(req.id) + '.json', null); return f ? { ok: true, form: f } : { ok: false, error: 'Form not found' }; }
+function formResponses_(req) { const dir = formsDir_(), R = formRead_(dir, 'resp-' + String(req.id) + '.json', []); const since = Number(req.since) || 0; return { ok: true, responses: since ? R.filter(function (r) { return r.at > since; }) : R, total: R.length }; }
+function formDelete_(req) { const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { const dir = formsDir_(), id = String(req.id), idx = formRead_(dir, 'index.json', {}); ['form-' + id + '.json', 'resp-' + id + '.json'].forEach(function (n) { const f = formFile_(dir, n); if (f) f.setTrashed(true); }); delete idx[id]; formWrite_(dir, 'index.json', idx); return { ok: true }; } finally { lock.releaseLock(); } }
+function formRespDelete_(req) { const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { const dir = formsDir_(), id = String(req.id), R = formRead_(dir, 'resp-' + id + '.json', []).filter(function (r) { return r.rid !== req.rid; }); formWrite_(dir, 'resp-' + id + '.json', R); const idx = formRead_(dir, 'index.json', {}); if (idx[id]) { idx[id].n = R.length; formWrite_(dir, 'index.json', idx); } return { ok: true, total: R.length }; } finally { lock.releaseLock(); } }
+/* ---- public: anyone with the link ---- */
+function formPublic_(f) { return { id: f.id, title: f.title, desc: f.desc, color: f.color, qs: f.qs, thanks: f.thanks, once: f.once, open: f.open && !(f.close && Date.now() > f.close) }; }
+function formGet_(req) { const id = String(req.f || ''); if (!/^f[a-z0-9]{8,24}$/.test(id)) return { ok: false, error: 'This form link is not right.' };
+  const f = formRead_(formsDir_(DEFAULT_USER), 'form-' + id + '.json', null); if (!f) return { ok: false, error: 'This form doesn’t exist or was deleted.' }; return { ok: true, form: formPublic_(f) }; }
+function formSubmit_(req) { const id = String(req.f || ''); if (!/^f[a-z0-9]{8,24}$/.test(id)) return { ok: false, error: 'This form link is not right.' };
+  if (req.hp) return { ok: true }; // a bot filled the hidden box
+  if (!aiRate_('form' + id, 40)) return { ok: false, error: 'Lots of answers right now — please try again in a minute.' };
+  USER = DEFAULT_USER; const dir = formsDir_(DEFAULT_USER), f = formRead_(dir, 'form-' + id + '.json', null); if (!f) return { ok: false, error: 'This form doesn’t exist or was deleted.' };
+  if (!formPublic_(f).open) return { ok: false, error: 'This form is no longer accepting answers.' };
+  const A = req.answers || {}, out = {}, errs = [], files = req.files || [];
+  f.qs.forEach(function (q) { if (q.t === 'section') return; let v = A[q.id];
+    if (q.t === 'checks') v = (Array.isArray(v) ? v : []).map(function (x) { return String(x).slice(0, 200); }).filter(function (x) { return q.opts.indexOf(x) >= 0 || (q.other && x); });
+    else if (q.t === 'file') v = '';
+    else v = String(v == null ? '' : v).trim().slice(0, q.t === 'long' ? 5000 : 500);
+    if ((q.t === 'choice' || q.t === 'drop') && v && q.opts.indexOf(v) < 0 && !q.other) v = '';
+    if (q.t === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) errs.push('“' + q.q + '” needs a real email address');
+    if (q.t === 'number' && v && isNaN(Number(v.replace(/,/g, '')))) errs.push('“' + q.q + '” needs a number');
+    if ((q.t === 'rating' || q.t === 'scale') && v && !(Number(v) >= (q.t === 'scale' ? 0 : 1) && Number(v) <= q.max)) v = '';
+    out[q.id] = v; });
+  /* uploads (max 3 × 8 MB, photos and PDFs) */
+  const fq = f.qs.filter(function (q) { return q.t === 'file'; });
+  if (fq.length) { let folder = null; files.slice(0, 3).forEach(function (u) { const q = fq.find(function (x) { return x.id === u.q; }); if (!q || !u.data) return; const mime = String(u.mime || ''); if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(mime)) { errs.push('Only photos and PDFs can be uploaded'); return; }
+      const bytes = Utilities.base64Decode(String(u.data).replace(/^data:[^,]+,/, '')); if (bytes.length > 8 * 1024 * 1024) { errs.push('A file is bigger than 8 MB'); return; }
+      if (!folder) { const fo = getCategory_('Forms'), it = fo.getFoldersByName(f.title.slice(0, 80)); folder = it.hasNext() ? it.next() : fo.createFolder(f.title.slice(0, 80)); }
+      const file = folder.createFile(Utilities.newBlob(bytes, mime, String(u.name || 'upload').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 100))); out[q.id] = file.getName() + ' (' + file.getUrl() + ')'; }); }
+  f.qs.forEach(function (q) { if (q.req && q.t !== 'section' && (out[q.id] === '' || (Array.isArray(out[q.id]) && !out[q.id].length))) errs.push('Please answer “' + q.q + '”'); });
+  if (errs.length) return { ok: false, error: errs[0], errors: errs };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000); let n = 0;
+  try { const R = formRead_(dir, 'resp-' + id + '.json', []); if (R.length >= 20000) return { ok: false, error: 'This form is full.' }; const rec = { rid: Utilities.getUuid().slice(0, 12), at: Date.now(), a: out }; R.push(rec); formWrite_(dir, 'resp-' + id + '.json', R); n = R.length;
+    const idx = formRead_(dir, 'index.json', {}); if (idx[id]) { idx[id].n = n; idx[id].last = rec.at; formWrite_(dir, 'index.json', idx); } } finally { lock.releaseLock(); }
+  if (f.notify) { try { const first = f.qs.filter(function (q) { return q.t !== 'section' && q.t !== 'file'; }).slice(0, 2).map(function (q) { const v = out[q.id]; return (Array.isArray(v) ? v.join(', ') : v); }).filter(String).join(' · ');
+      pushSend_(pushDevs_(), { title: 'New answer · ' + f.title, body: (first || 'Someone answered your form') + ' (' + n + ' total)', tag: 'form-' + id, url: './#form=' + id }, 'normal'); } catch (e) { console.log('form push ' + e); } }
+  return { ok: true, thanks: f.thanks, n: n }; }

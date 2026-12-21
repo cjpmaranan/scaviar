@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Form · Scaviar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#5B3FD6;--ink:#1D1F24;--ink2:#5D626B;--bg:#F3F2EF;--line:#E2E0DA;--err:#B3261E;--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:16px 12px calc(var(--sb) + 40px);display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:16px;padding:20px 20px 22px;border:1px solid var(--line)}
+.head{border-top:10px solid var(--c);padding-top:22px}
+.head h1{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.head p{margin-top:10px;color:var(--ink2);white-space:pre-wrap;line-height:1.5}
+.head small{display:block;margin-top:14px;color:var(--err);font-size:13px}
+.q{transition:border-color .2s}
+.q.bad{border-color:var(--err)}
+.q h2{font-size:17px;font-weight:600;line-height:1.35}
+.q h2 i{color:var(--err);font-style:normal;margin-left:2px}
+.q .help{color:var(--ink2);font-size:14px;margin-top:4px;white-space:pre-wrap}
+.q .msg{color:var(--err);font-size:13.5px;margin-top:10px;display:none}
+.q.bad .msg{display:block}
+.in{width:100%;margin-top:14px;border:0;border-bottom:1.5px solid var(--line);padding:9px 2px;font-size:16px;background:transparent;border-radius:0}
+.in:focus{outline:0;border-bottom:2px solid var(--c)}
+textarea.in{resize:vertical;min-height:84px;line-height:1.45}
+select.in{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff}
+.opts{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:10px;cursor:pointer;font-size:16px}
+.opt:hover{background:rgba(0,0,0,.035)}
+.opt input{width:20px;height:20px;accent-color:var(--c);flex:none}
+.opt .in{margin:0;padding:4px 2px;flex:1}
+.stars{display:flex;gap:6px;margin-top:12px}
+.stars button{border:0;background:none;font-size:34px;line-height:1;color:#D6D2C9;cursor:pointer;padding:2px}
+.stars button.on{color:#F2A100}
+.scale{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+.scale button{min-width:42px;height:42px;border-radius:21px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.scale button.on{background:var(--c);border-color:var(--c);color:#fff}
+.scale small{color:var(--ink2);font-size:13px}
+.file{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file label{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:21px;border:1.5px solid var(--c);color:var(--c);font-weight:600;cursor:pointer}
+.file input{display:none}
+.file span{color:var(--ink2);font-size:14px;word-break:break-all}
+.sec{background:var(--c);color:#fff;border:0}
+.sec h2{font-size:19px}.sec .help{color:rgba(255,255,255,.85)}
+.send{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+.go{height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--c);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.6}
+.note{color:var(--ink2);font-size:12.5px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.center{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}
+.center h1{font-size:24px}.center p{color:var(--ink2);max-width:420px;line-height:1.5;white-space:pre-wrap}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.tick svg{width:36px;height:36px}
+.again{height:44px;padding:0 20px;border-radius:22px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #E7E1D3;border-top-color:var(--c);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.brand{text-align:center;color:#9A968C;font-size:12px;padding-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="center"><div class="spin"></div></div></div>
+<script>
+const SERVER = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
+const F = new URLSearchParams(location.search).get('f') || '', app = document.getElementById('app');
+const h = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (v == null || v === false) continue; if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else if (n === 'html') e.innerHTML = v; else e.setAttribute(n, v === true ? '' : v); } for (const c of k.flat()) if (c != null && c !== false) e.append(c); return e; };
+const call = async (o) => { const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(o)}); return r.json(); };
+const center = (...k) => app.replaceChildren(h('div', {class: 'center'}, ...k));
+let FORM = null; const A = {}, FILES = {};
+const doneKey = () => 'scvform_' + F;
+async function shrink(file) { if (!/^image\//.test(file.type) || file.size < 1.5e6) return file; try { const b = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', {type: 'image/jpeg'}); } catch (e) { return file; } }
+const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+function render() { const f = FORM; document.title = f.title + ' · Form'; document.documentElement.style.setProperty('--c', f.color || '#5B3FD6');
+  if (!f.open) return center(h('h1', {}, f.title), h('p', {}, 'This form is no longer accepting answers. Thank you for your interest.'));
+  if (f.once) { try { if (localStorage.getItem(doneKey())) return center(h('div', {class: 'tick', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'}), h('h1', {}, 'You already answered'), h('p', {}, f.thanks)); } catch (e) {} }
+  const cards = [h('div', {class: 'card head'}, h('h1', {}, f.title), f.desc ? h('p', {}, f.desc) : null, f.qs.some(q => q.req) ? h('small', {}, '* Required') : null)];
+  for (const q of f.qs) {
+    if (q.t === 'section') { cards.push(h('div', {class: 'card sec'}, h('h2', {}, q.q), q.help ? h('p', {class: 'help'}, q.help) : null)); continue; }
+    const id = 'q_' + q.id, msg = h('div', {class: 'msg'}, 'This question needs an answer'), body = [];
+    const set = v => { A[q.id] = v; card.classList.remove('bad'); };
+    if (['short', 'email', 'number', 'phone', 'date', 'time'].includes(q.t)) body.push(h('input', {class: 'in', id, type: {short: 'text', email: 'email', number: 'text', phone: 'tel', date: 'date', time: 'time'}[q.t], inputmode: q.t === 'number' ? 'decimal' : q.t === 'phone' ? 'tel' : null, autocomplete: q.t === 'email' ? 'email' : q.t === 'phone' ? 'tel' : null, placeholder: q.t === 'date' || q.t === 'time' ? null : 'Your answer', oninput: e => set(e.target.value)}));
+    else if (q.t === 'long') body.push(h('textarea', {class: 'in', id, placeholder: 'Your answer', oninput: e => set(e.target.value)}));
+    else if (q.t === 'drop') body.push(h('select', {class: 'in', id, onchange: e => set(e.target.value)}, h('option', {value: ''}, 'Choose'), ...q.opts.map(o => h('option', {value: o}, o))));
+    else if (q.t === 'choice' || q.t === 'checks') { const multi = q.t === 'checks', other = q.other ? h('input', {class: 'in', placeholder: 'Other…', oninput: () => upd()}) : null;
+      const upd = () => { const ch = [...card.querySelectorAll('input[name="' + id + '"]:checked')].map(i => i.value === '__other' ? (other.value.trim() || '') : i.value).filter(Boolean); set(multi ? ch : ch[0] || ''); };
+      body.push(h('div', {class: 'opts', role: multi ? 'group' : 'radiogroup'}, ...q.opts.map(o => h('label', {class: 'opt'}, h('input', {type: multi ? 'checkbox' : 'radio', name: id, value: o, onchange: upd}), h('span', {}, o))), other ? h('label', {class: 'opt'}, h('input', {type: multi ? 'checkbox' : 'radio', name: id, value: '__other', onchange: upd}), other) : null)); }
+    else if (q.t === 'rating') { const box = h('div', {class: 'stars', role: 'radiogroup'}); for (let i = 1; i <= q.max; i++) box.append(h('button', {type: 'button', 'aria-label': i + ' star' + (i > 1 ? 's' : ''), onclick: () => { set(String(i)); [...box.children].forEach((b, j) => b.classList.toggle('on', j < i)); }}, '★')); body.push(box); }
+    else if (q.t === 'scale') { const box = h('div', {class: 'scale'}); if (q.lo) box.append(h('small', {}, q.lo)); for (let i = 1; i <= q.max; i++) box.append(h('button', {type: 'button', onclick: e => { set(String(i)); box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); }}, String(i))); if (q.hi) box.append(h('small', {}, q.hi)); body.push(box); }
+    else if (q.t === 'file') { const nm = h('span', {}, 'Photo or PDF, up to 8 MB'); body.push(h('div', {class: 'file'}, h('label', {}, '⬆ Add file', h('input', {type: 'file', accept: 'image/*,application/pdf', onchange: async e => { const f0 = e.target.files[0]; if (!f0) return; const f1 = await shrink(f0); if (f1.size > 8e6) { nm.textContent = 'That file is bigger than 8 MB'; return; } FILES[q.id] = f1; nm.textContent = f1.name; set('file'); }})), nm)); }
+    const card = h('div', {class: 'card q', id: 'c_' + q.id}, h('h2', {}, q.q, q.req ? h('i', {}, '*') : null), q.help ? h('p', {class: 'help'}, q.help) : null, ...body, msg); card._q = q; cards.push(card); }
+  const hp = h('input', {class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', name: 'website'}), go = h('button', {class: 'go', onclick: () => submit(go, hp)}, 'Submit');
+  cards.push(h('div', {class: 'send'}, go, h('span', {class: 'note'}, 'Never submit passwords.')), hp, h('div', {class: 'brand'}, 'Made with Scaviar'));
+  app.replaceChildren(...cards); }
+async function submit(go, hp) { let first = null;
+  for (const c of app.querySelectorAll('.card.q')) { const q = c._q, v = A[q.id]; let bad = q.req && (v == null || v === '' || (Array.isArray(v) && !v.length)), why = 'This question needs an answer';
+    if (!bad && q.t === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { bad = true; why = 'Please enter a real email address'; }
+    if (!bad && q.t === 'number' && v && isNaN(+String(v).replace(/,/g, ''))) { bad = true; why = 'Please enter a number'; }
+    c.classList.toggle('bad', bad); c.querySelector('.msg').textContent = why; if (bad && !first) first = c; }
+  if (first) { first.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  go.disabled = true; go.textContent = 'Sending…';
+  try { const files = []; for (const [q, f] of Object.entries(FILES)) files.push({q, name: f.name, mime: f.type || 'application/octet-stream', data: await b64(f)});
+    const answers = {}; for (const [k, v] of Object.entries(A)) if (v !== 'file') answers[k] = v;
+    const r = await call({action: 'formSubmit', f: F, answers, files, hp: hp.value});
+    if (!r.ok) { go.disabled = false; go.textContent = 'Submit'; alert(r.error || 'Could not send — please try again.'); return; }
+    try { if (FORM.once) localStorage.setItem(doneKey(), '1'); } catch (e) {}
+    center(h('div', {class: 'tick', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'}), h('h1', {}, FORM.title), h('p', {}, r.thanks || 'Thanks — your answer was sent.'), FORM.once ? null : h('button', {class: 'again', onclick: () => location.reload()}, 'Send another answer')); window.scrollTo(0, 0); }
+  catch (e) { go.disabled = false; go.textContent = 'Submit'; alert('No internet connection? Your answers are still here — try again.'); } }
+(async () => { if (!/^f[a-z0-9]{8,24}$/.test(F)) return center(h('h1', {}, 'This form link is not complete'), h('p', {}, 'Ask the person who sent it for the full link.'));
+  try { const r = await call({action: 'formGet', f: F}); if (!r.ok) return center(h('h1', {}, 'Form unavailable'), h('p', {}, r.error)); FORM = r.form; render(); }
+  catch (e) { center(h('h1', {}, 'Can’t load the form'), h('p', {}, 'Check your internet connection and try again.'), h('button', {class: 'again', onclick: () => location.reload()}, 'Try again')); } })();
+</script>
+</body>
+</html>

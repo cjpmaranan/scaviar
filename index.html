@@ -1277,6 +1277,63 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .aiicell.err{background:#F4F2ED}
 .aiiimg{border:0;padding:0;width:100%;height:100%;cursor:pointer;background:none}
 .aiiimg img{width:100%;height:100%;object-fit:cover;display:block}
+.askbtn{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:4px 16px 10px;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(120deg,#2B1E5C,#5B3FD6);color:#fff;text-align:left;cursor:pointer}
+.askbtn i{display:inline-flex;width:28px;height:28px;flex:none}.askbtn i svg{width:28px;height:28px;fill:#FFD66B}
+.askbtn div{display:flex;flex-direction:column;min-width:0}.askbtn span{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aslist{display:flex;flex-direction:column;gap:2px;padding:0 10px 8px}
+.asrow{display:flex;align-items:flex-start;gap:12px;padding:10px 8px;border:0;background:none;border-radius:12px;text-align:left;cursor:pointer;color:inherit;width:100%}
+.asrow:hover{background:rgba(0,0,0,.04)}
+.asrow>img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:#eee}
+.asrow>i{display:inline-flex;width:46px;height:46px;border-radius:10px;background:#F1EEE8;align-items:center;justify-content:center;flex:none}.asrow>i svg{width:22px;height:22px;fill:#5f6368}
+.asrow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.asrow b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asrow small{color:#5f6368}.asrow span{font-size:13px;color:#3c4043;line-height:1.35}
+.asrow mark,.askatext mark{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
+.aswait{display:flex;align-items:center;gap:10px;color:#5f6368;padding:6px 18px 12px;font-size:14px}
+.askbox{display:flex;flex-direction:column;gap:10px;padding:2px 2px 10px}
+.asklog{display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow:auto}
+.asklog:empty{display:none}
+.askq{align-self:flex-end;max-width:85%;background:#1D1F24;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 13px;font-size:15px;white-space:pre-wrap}
+.aska{align-self:flex-start;max-width:95%;background:#F4F2ED;border-radius:16px 16px 16px 4px;padding:10px 13px}
+.askatext{white-space:pre-wrap;font-size:15px;line-height:1.5}
+.askcite{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin:0 2px;border:0;border-radius:10px;background:#5B3FD6;color:#fff;font:700 11px Onest,sans-serif;vertical-align:2px;cursor:pointer}
+.asksrc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.asksrc .phchip{font-size:12.5px}
+.fmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:6px 14px 30px}
+.fmcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:16px;border:1px solid #E2E0DA;border-top:8px solid var(--c);background:#fff;cursor:pointer;color:inherit}
+.fmcard b{font-size:16px}.fmcard span{color:#5f6368;font-size:13.5px}.fmcard small{font-size:12px;font-weight:600}.fmcard small.on{color:#137333}.fmcard small.off{color:#B3261E}
+.fmtabs{padding:4px 14px 8px}
+.fmtabs .phchip{background:#fff;color:#1D1F24;border:1px solid rgba(0,0,0,.1)}.fmtabs .phchip.on{background:#1D1F24;color:#fff;border-color:#1D1F24}
+.fmbody{padding:4px 10px 40px;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto;width:100%;box-sizing:border-box}
+.fmq{background:#fff;border:1px solid #E2E0DA;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fmq.sec{border-left:6px solid #5B3FD6}
+.fmhead{border-top:10px solid var(--c)}
+.fmin{width:100%;box-sizing:border-box;border:0;border-bottom:1.5px solid #E2E0DA;padding:8px 2px;font:15px Onest,sans-serif;background:transparent}
+.fmin:focus{outline:0;border-bottom-color:#5B3FD6}
+.fmtitle{font-size:24px;font-weight:700}.fmqq{font-weight:600;font-size:16px}.fmhelp{font-size:13.5px;color:#5f6368}
+textarea.fmin{resize:vertical}
+.fmqtop{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.fmqtop .fmqq{flex:1;min-width:180px}.fmtsel{max-width:190px}
+.fmopts{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.fmopt{display:flex;align-items:center;gap:10px}.fmopt .fmin{flex:1}
+.fmmark{width:16px;height:16px;border:2px solid #9aa0a6;border-radius:50%;flex:none}.fmmark.checks{border-radius:3px}.fmmark.drop{border:0;width:16px;text-align:center}
+.fmadd{border:0;background:none;color:#5B3FD6;font:600 14px Onest,sans-serif;padding:8px 2px;cursor:pointer}
+.fmrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fmrow .fmin{width:140px}
+.fmqfoot{display:flex;align-items:center;gap:4px;border-top:1px solid #F0EEE9;padding-top:6px;margin-top:4px}
+.fmreq{display:flex;align-items:center;gap:6px;font-size:14px;margin-left:8px}
+.fmaddq{border:2px dashed #CFC9F7;background:#FAF9FF;color:#4B2EC4;border-radius:16px;padding:16px;font:700 15px Onest,sans-serif;cursor:pointer}
+.fmcolors{display:flex;gap:8px;padding-top:6px}.fmcolors .ntdot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1D1F24}
+.fmsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px}
+.fmq h3{font-size:16px;margin:0}
+.fmbars{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fmbar{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.fmbar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#5B3FD6 var(--w),#EEEAFB var(--w))}
+.fmbar b{font-size:12.5px;color:#5f6368;font-weight:600;white-space:nowrap}
+.fmbig{font:800 28px Onest,sans-serif;color:#2B1E5C}
+.fmcols{display:flex;align-items:flex-end;gap:6px;height:90px}.fmcols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.fmcols i{display:block;width:100%;max-width:34px;height:var(--h);min-height:2px;background:#5B3FD6;border-radius:6px 6px 2px 2px}
+.fmtexts{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}.fmtexts p{margin:0;background:#F4F2ED;border-radius:10px;padding:8px 10px;font-size:14px;white-space:pre-wrap}
+.fmone p{margin:2px 0;font-size:14px}
+.fmset{display:flex;align-items:flex-start;gap:12px;padding:10px 2px;cursor:pointer}.fmset input[type=checkbox]{width:20px;height:20px;accent-color:#5B3FD6;margin-top:2px}.fmset div{display:flex;flex-direction:column;gap:2px}.fmset small{color:#5f6368}
+.fmlink{background:#F4F2ED;border-radius:12px;padding:12px;word-break:break-all;font-size:13px}
+.fmqr{display:flex;justify-content:center}.fmqr svg{width:220px;height:220px}
 .bgmain{flex:1;min-height:0;display:flex;flex-direction:column}
 .bgring{position:absolute;display:none;border:2px solid #EF4444;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
 @media (min-width:900px){.bgmain{flex-direction:row}.bgpanel{width:400px;max-height:none!important;border-left:1px solid rgba(255,255,255,.08);padding-top:14px!important}.bgpanel .phstrip.chips{flex-wrap:wrap;overflow:visible}}
@@ -1921,6 +1978,7 @@ const OCR_LANGS = [['eng','English'],['eng+tgl','English + Filipino'],['eng+chi_
 const TRANS_LANGS = [['en','English'],['tl','Filipino'],['zh-CN','Chinese'],['ja','Japanese'],['ko','Korean'],['es','Spanish'],['ar','Arabic'],['fr','French']];
 
 const ICON = {
+  star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
   mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
   brush:'M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a.996.996 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z',
   cut:'M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zM19 3l-6 6 2 2 7-7V3z',
@@ -7593,7 +7651,7 @@ async function ntRemFire() { if (NT.firing) return; NT.firing = true; const now 
 function ntRemBanner(n) { let box = $('.ntbanners'); if (!box) { box = h('div', {class: 'ntbanners'}); document.body.append(box); } box.querySelectorAll(`[data-id="${n.id}"]`).forEach(x => x.remove());
   const b = h('div', {class: 'ntbanner', role: 'alert', 'data-id': n.id}, h('i', {html: ic('bell')}), h('div', {}, h('b', {}, n.t || 'Reminder'), h('span', {}, (n.items ? n.items.filter(i => !i.d).slice(0, 3).map(i => i.x).join(' · ') : n.b || '').slice(0, 90))),
     h('button', {class: 'btn sm p', onclick: async () => { b.remove(); if (!$('.ntov')) await notesOpen(); ntEdit(NT.all.find(x => x.id === n.id) || n); }}, 'Open'), h('button', {class: 'ib sm', 'aria-label': 'Dismiss', html: ic('close'), onclick: () => b.remove()})); box.append(b); setTimeout(() => b.remove(), 15000); }
-async function ntRemBoot() { if (!AUTH) return; if (!NT.all.length) await ntLoad(); ntRemArm(); ntPushRefresh(); if (/#note=/.test(location.hash)) ntOpenFromUrl(location.hash); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) {} }
+async function ntRemBoot() { if (!AUTH) return; if (!NT.all.length) await ntLoad(); ntRemArm(); ntPushRefresh(); if (/#(note|form)=/.test(location.hash)) ntOpenFromUrl(location.hash); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) {} }
 /* ---------- drawing (pen, marker, highlighter, eraser; edit again later) ---------- */
 function ntDraw(item) { return new Promise(res => { const dpr = Math.min(2, devicePixelRatio || 1), W0 = item && item.w || Math.min(1400, Math.round(innerWidth * dpr)), H0 = item && item.h || Math.min(1800, Math.round((innerHeight - 140) * dpr));
   const cv = h('canvas', {class: 'ntdcv', width: W0, height: H0}), x = cv.getContext('2d'); let strokes = item && item.st ? JSON.parse(JSON.stringify(item.st)) : [], redo = [], cur = null, bg = null;
@@ -7764,8 +7822,9 @@ async function ntPushPanel() { const box = h('div', {class: 'ntpush'}), draw = a
         s === 'on' ? h('button', {class: 'btn', onclick: async () => { await ntPushOff(); toast('Notifications are off on this phone', 1400); draw(); }}, 'Turn off') : null)); };
   await draw(); sheet('Phone notifications', box); }
 /* tapping a notification opens that note */
-async function ntOpenFromUrl(url) { const m = /#note=([\w-]+)/.exec(url || location.hash); if (!m || !AUTH) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!$('.ntov')) await notesOpen(); const n = NT.all.find(x => x.id === m[1]); if (n) ntEdit(n); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) {} }
+async function ntOpenFromUrl(url) { if (/#form=/.test(url || location.hash)) return fmOpenFromUrl(url); const m = /#note=([\w-]+)/.exec(url || location.hash); if (!m || !AUTH) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!$('.ntov')) await notesOpen(); const n = NT.all.find(x => x.id === m[1]); if (n) ntEdit(n); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) {} }
 try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'openUrl') ntOpenFromUrl(e.data.url); }); } catch (e) {}
+
 
 
 
@@ -7845,12 +7904,6 @@ function renderCreate() { const body = $('#crBody'), tabs = $('#crTabs'); if (!b
   body.replaceChildren(...out); }
 /* --- One search for everything: your work, notes, tools and Drive --- */
 let GST = 0;
-async function globalSearch(q) { const box = $('#hmSearch'); if (!box) return; q = q.trim().toLowerCase(); homeSearching(q); if (!q) { box.replaceChildren(); return; }
-  const L = (await libItems()).filter(it => it.name.toLowerCase().includes(q) || (it.note && ntText(it.note).toLowerCase().includes(q))).slice(0, 8);
-  if (!document.querySelector('#toolsBox .trow')) renderTools();
-  const T = [...document.querySelectorAll('#toolsBox .trow')].map(r => ({el: r, t: r.textContent.toLowerCase() + ' ' + (r.dataset.kw || '')})).filter(x => x.t.includes(q)).slice(0, 6);
-  box.replaceChildren(...[L.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work')) : null, L.length ? h('div', {class: 'phstrip lstrip'}, ...L.map(it => libCard(it, true))) : null,
-    T.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Tools')) : null, T.length ? h('div', {class: 'gstools'}, ...T.map(x => h('button', {class: 'gstool', onclick: () => x.el.click()}, h('span', {html: (x.el.querySelector('i, .ti') || {}).innerHTML || ic('apps')}), (x.el.querySelector('b') || x.el).textContent))) : null]); }
 function homeSearching(on) { const s = $('#homeScroll'); if (s) s.classList.toggle('searching', !!on); }
 /* ===== Docs, more complete: tables you can edit, line spacing, footnotes, outline, symbols, date, super/subscript, image size, page lines ===== */
 function docsSelBlocks(page) { const s = getSelection(); if (!s.rangeCount) return []; const r = s.getRangeAt(0), blk = n => { while (n && n !== page) { if (n.nodeType === 1 && /^(P|H1|H2|H3|H4|LI|BLOCKQUOTE|PRE|DIV|TD|TH)$/.test(n.tagName)) return n; n = n.parentNode; } return null; };
@@ -8861,6 +8914,138 @@ function dSmartScale(D, k) { const [, nW, nH] = DSIZES[k], W = D.W, H = D.H, sx 
     if (e.size) e.size *= f; if (e.sw) e.sw *= f; if (e.r) e.r *= f; }
   Object.assign(D, {W: nW, H: nH, size: k}); }
 /* ---------- server-side AI status for the hub ---------- */
+/* ===== Ask Scaviar: one search inside everything you made (notes, docs, sheets, designs, slides) + your Drive (scans and PDFs by their text), and an AI that answers from your own files with sources ===== */
+const ASK = {cache: new Map(), driveT: 0, hist: []};
+const askNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const ASK_STOP = new Set('a an the and or of to in on at for with is are was were be been my me i you your our we it its this that these those what when where who how which do does did can could should would will about from by as if not no yes ang ng sa mga na ko ako mo ka si ni kay ba po ano saan kailan sino paano'.split(' '));
+const askTerms = q => [...new Set(askNorm(q).split(/[^a-z0-9₱.@-]+/).map(w => w.replace(/^[.-]+|[.-]+$/g, '')).filter(w => w.length > 1 && !ASK_STOP.has(w)))];
+function askStrip(html) { const d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr)>/gi, '$&\n'); return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); }
+/* the readable text of one item (cached until it changes) */
+async function askText(it) { const k = it.kind + ':' + it.id + '@' + (it.at || 0); if (ASK.cache.has(k)) return ASK.cache.get(k); let t = '';
+  try { if (it.kind === 'note') t = ntText(it.note);
+    else if (it.kind === 'doc') { const d = await DB.get('doc:' + it.id); t = d ? askStrip(d.html || (d.pages || []).join('\n')) : ''; }
+    else if (it.kind === 'sheet') { const wb = await DB.get('sheet:' + it.id); if (wb) t = wb.sheets.map(sh => { const rows = {}; for (const [kk, o] of Object.entries(sh.cells)) { const [r, c] = kk.split(',').map(Number); if (o.v === '' || o.v == null || (typeof o.v === 'string' && o.v[0] === '=')) continue; (rows[r] = rows[r] || [])[c] = o.v; } return `[${sh.name}]\n` + Object.keys(rows).sort((a, b) => a - b).slice(0, 400).map(r => rows[r].filter(v => v !== undefined).join(' | ')).join('\n'); }).join('\n\n'); }
+    else if (it.kind === 'design' || it.kind === 'slides') { const j = await DB.get('design:' + it.id); if (j) { const D = JSON.parse(j); t = D.pages.map((p, i) => (D.pages.length > 1 ? `[Page ${i + 1}] ` : '') + p.els.filter(e => e.t === 'text').map(e => e.text).join(' · ')).join('\n'); } } } catch (e) {}
+  t = String(t || '').slice(0, 40000); ASK.cache.set(k, t); return t; }
+function askSnippet(text, terms, n = 150) { const T = askNorm(text); let at = -1; for (const w of terms) { const i = T.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; } if (at < 0) return ''; const a = Math.max(0, at - 50), s = text.slice(a, a + n).replace(/\s+/g, ' ').trim(); return (a ? '…' : '') + s + (a + n < text.length ? '…' : ''); }
+function askMark(s, terms) { const frag = document.createDocumentFragment(); if (!terms.length) { frag.append(s); return frag; } const re = new RegExp('(' + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig'); let last = 0, m; const N = askNorm(s);
+  while ((m = re.exec(N))) { frag.append(s.slice(last, m.index), h('mark', {}, s.slice(m.index, m.index + m[0].length))); last = m.index + m[0].length; if (m[0].length === 0) re.lastIndex++; } frag.append(s.slice(last)); return frag; }
+const ASK_KIND = {note: ['Note', 'pen'], doc: ['Doc', 'doc'], sheet: ['Sheet', 'table'], design: ['Design', 'design'], slides: ['Slides', 'slides'], video: ['Video', 'play']};
+/* the Home search box: names AND what's inside, plus Drive, plus "Ask Scaviar" */
+async function globalSearch(q) { const box = $('#hmSearch'); if (!box) return; const raw = q.trim(); q = raw.toLowerCase(); homeSearching(q); if (!q) { box.replaceChildren(); return; }
+  const terms = askTerms(raw).length ? askTerms(raw) : [askNorm(raw)], my = ASK.seq = (ASK.seq || 0) + 1;
+  const items = await libItems(), hits = [];
+  for (const it of items) { const nm = askNorm(it.name), inName = terms.every(w => nm.includes(w)); let txt = '', inBody = false; if (!inName) { txt = await askText(it); const T = askNorm(txt); inBody = terms.every(w => T.includes(w)); }
+    if (inName || inBody) hits.push({it, score: (inName ? 100 : 40) + Math.min(30, (it.at || 0) / 1e12), snip: inBody ? askSnippet(txt, terms) : ''}); }
+  if (my !== ASK.seq) return; hits.sort((a, b) => b.score - a.score);
+  if (!document.querySelector('#toolsBox .trow')) renderTools();
+  const T = [...document.querySelectorAll('#toolsBox .trow')].map(r => ({el: r, t: r.textContent.toLowerCase() + ' ' + (r.dataset.kw || '')})).filter(x => x.t.includes(q)).slice(0, 6);
+  const drive = h('div', {class: 'asdrive'}), row = r => { const [kl, icn] = ASK_KIND[r.it.kind] || ['Item', 'doc']; return h('button', {class: 'asrow', onclick: () => r.it.open()}, r.it.thumb ? h('img', {src: r.it.thumb, alt: ''}) : h('i', {html: ic(icn)}), h('div', {}, h('b', {}, askMark(r.it.name, terms)), h('small', {}, kl + (r.it.at ? ' · ' + fmtShort(r.it.at) : '')), r.snip ? h('span', {}, askMark(r.snip, terms)) : null)); };
+  box.replaceChildren(h('button', {class: 'askbtn', onclick: () => askScaviar(raw)}, h('i', {html: ic('magic')}), h('div', {}, h('b', {}, 'Ask Scaviar'), h('span', {}, `“${raw}” — answered from your notes, docs, sheets and Drive`))),
+    hits.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, `Your work · ${hits.length}`)) : null, hits.length ? h('div', {class: 'aslist'}, ...hits.slice(0, 12).map(row)) : null,
+    T.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Tools')) : null, T.length ? h('div', {class: 'gstools'}, ...T.map(x => h('button', {class: 'gstool', onclick: () => x.el.click()}, h('span', {html: (x.el.querySelector('i, .ti') || {}).innerHTML || ic('apps')}), (x.el.querySelector('b') || x.el).textContent))) : null, drive);
+  /* Drive results (names + words inside scans and PDFs) are shown by Home's own “Results for …” list just below */ }
+/* pick the passages most likely to answer (keyword score with rarer words counting more) */
+async function askRetrieve(q, max = 9) { const terms = askTerms(q); const items = await libItems(), chunks = [];
+  for (const it of items) { const t = await askText(it); if (!t && !it.name) continue; const body = (t || '').replace(/\s+\n/g, '\n'); const parts = body.length ? body.match(/[\s\S]{1,900}(?=\s|$)/g) || [body] : [''];
+    parts.slice(0, 40).forEach((p, i) => chunks.push({it, text: (i ? '' : it.name + '\n') + p})); }
+  const df = {}; terms.forEach(w => { df[w] = chunks.filter(c => askNorm(c.text).includes(w)).length; });
+  for (const c of chunks) { const T = askNorm(c.text); let s = 0; for (const w of terms) { const n = T.split(w).length - 1; if (n) s += (1 + Math.log(n)) * Math.log(1 + chunks.length / (1 + df[w])); } if (askNorm(c.it.name).split(/\W+/).some(x => terms.includes(x))) s += 1.5; c.score = s + (c.it.at || 0) / 1e14; }
+  const top = chunks.filter(c => c.score > .5).sort((a, b) => b.score - a.score), seen = new Map(), out = [];
+  for (const c of top) { const k = c.it.kind + c.it.id; if ((seen.get(k) || 0) >= 2) continue; seen.set(k, (seen.get(k) || 0) + 1); out.push(c); if (out.length >= max) break; }
+  return out; }
+async function askScaviar(q0) { ASK.hist = []; /* each Ask starts a fresh chat */ const log = h('div', {class: 'asklog'}), q = h('textarea', {class: 'aiwq', rows: 2, placeholder: 'Ask about anything in your files — e.g. “When does the aircon contract end?”'}, q0 || '');
+  const ask = async () => { const qq = q.value.trim(); if (!qq) return q.focus(); q.value = ''; const me = h('div', {class: 'askq'}, qq), ans = h('div', {class: 'aska'}, h('div', {class: 'aiwload'}, h('i', {class: 'aispin'}), 'Reading your files…')); log.append(me, ans); ans.scrollIntoView({block: 'nearest'});
+    try { const [src, drive] = await Promise.all([askRetrieve(qq + ' ' + ASK.hist.slice(-1).map(x => x.q).join(' ')), navigator.onLine ? api('list', {q: askTerms(qq).slice(0, 3).join(' ').slice(0, 60)}).then(r => (r.files || []).slice(0, 6)).catch(() => []) : []]);
+      const S = src.map((c, i) => `[${i + 1}] ${ASK_KIND[c.it.kind] ? ASK_KIND[c.it.kind][0] : 'Item'} “${c.it.name}” (${c.it.at ? new Date(c.it.at).toLocaleDateString() : ''}):\n${c.text.slice(0, 1100)}`).join('\n\n'), base = src.length;
+      const D = drive.map((f, i) => `[${base + i + 1}] Drive file “${f.name}” in ${f.category || 'Drive'} (${f.date ? new Date(f.date).toLocaleDateString() : ''}) — contains words from the question`).join('\n');
+      const hist = ASK.hist.slice(-3).map(x => `Q: ${x.q}\nA: ${x.a}`).join('\n');
+      const a = await aiAsk(`${hist ? 'EARLIER IN THIS CHAT:\n' + hist + '\n\n' : ''}SOURCES (the user's own files):\n${S || '(no matching passages)'}\n${D}\n\nQUESTION: ${qq}\nToday is ${new Date().toDateString()}.`, {temp: .3, system: 'You are Scaviar, a helpful assistant that answers ONLY from the user\'s own files given as SOURCES. Cite sources inline like [1] or [2][3]. If the answer is not in the sources, say so plainly and suggest what to search for — never invent facts. Be brief and direct (2–6 sentences, or a short list). Reply in the same language as the question (English, Filipino or Taglish).'});
+      ASK.hist.push({q: qq, a: a.slice(0, 600)}); const used = new Set((a.match(/\[(\d+)\]/g) || []).map(x => +x.slice(1, -1)));
+      const all = [...src.map((c, i) => ({n: i + 1, name: c.it.name, kind: ASK_KIND[c.it.kind] ? ASK_KIND[c.it.kind][0] : 'Item', open: () => c.it.open()})), ...drive.map((f, i) => ({n: base + i + 1, name: f.name, kind: 'Drive', open: () => fileView(f)}))].filter(s => used.has(s.n));
+      const body = h('div', {class: 'askatext'}); a.split(/(\[\d+\])/).forEach(part => { const m = /^\[(\d+)\]$/.exec(part); const s = m && all.find(x => x.n === +m[1]); body.append(s ? h('button', {class: 'askcite', title: s.name, onclick: s.open}, m[1]) : part); });
+      ans.replaceChildren(body, all.length ? h('div', {class: 'asksrc'}, ...all.map(s => h('button', {class: 'phchip', onclick: s.open}, `${s.n} · ${s.kind}: ${s.name.slice(0, 40)}`))) : h('small', {class: 'aiwnote'}, src.length || drive.length ? 'Based on your files.' : 'Nothing in your files matched — try other words.')); }
+    catch (e) { ans.replaceChildren(h('div', {class: 'aiwerr'}, e.message)); } };
+  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+  sheet('✨ Ask Scaviar', h('div', {class: 'askbox'}, h('p', {class: 'aiwlead'}, 'Answers come from your own notes, docs, sheets, slides and Drive — with the sources.'), log, h('div', {class: 'aiwaskr'}, q, h('button', {class: 'btn p', onclick: ask}, 'Ask')), h('small', {class: 'aiwnote'}, 'AI can make mistakes — tap a source to check.')));
+  if (q0) ask(); else setTimeout(() => q.focus(), 120); }
+/* ===== Forms (like Google Forms): build a form, share a link, answers come back here (summary charts, each answer, Sheets, CSV) — your phone pings on each answer ===== */
+const FMT = [['short', 'Short answer', 'text'], ['long', 'Paragraph', 'doc'], ['choice', 'Multiple choice', 'check'], ['checks', 'Checkboxes', 'check'], ['drop', 'Dropdown', 'down'], ['date', 'Date', 'event'], ['time', 'Time', 'clock'], ['rating', 'Star rating', 'star'], ['scale', 'Linear scale', 'tune'], ['email', 'Email', 'share'], ['number', 'Number', 'numbers'], ['phone', 'Phone', 'person'], ['file', 'File upload', 'open'], ['section', 'Section title', 'text']];
+const FM = {list: []}; const fmUrl = id => 'https://cjpmaranan.github.io/scaviar/form.html?f=' + id;
+const fmNew = (o = {}) => Object.assign({id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: 'Untitled form', desc: '', color: '#5B3FD6', qs: [{id: 'q' + Math.random().toString(36).slice(2, 7), t: 'short', q: 'Your name', req: true, opts: []}], open: true, thanks: 'Thanks — your answer was sent.', once: false, notify: true, close: 0}, o);
+const fmQ = (t, q, o = {}) => Object.assign({id: 'q' + Math.random().toString(36).slice(2, 7), t, q, req: false, opts: [], max: 5}, o);
+const FM_TPL = {
+  'Event RSVP': () => fmNew({title: 'Event RSVP', desc: 'Kindly let us know if you can come by the date below.', color: '#7A2E3A', qs: [fmQ('short', 'Your name', {req: true}), fmQ('choice', 'Will you attend?', {req: true, opts: ['Yes, I will be there', 'Sorry, I can’t make it']}), fmQ('number', 'How many people (including you)?'), fmQ('checks', 'Meal preference', {opts: ['Beef', 'Chicken', 'Fish', 'Vegetarian']}), fmQ('long', 'A message for the hosts')]}),
+  'Contact form': () => fmNew({title: 'Contact us', color: '#1F6FEB', qs: [fmQ('short', 'Name', {req: true}), fmQ('email', 'Email', {req: true}), fmQ('phone', 'Mobile number'), fmQ('drop', 'Topic', {opts: ['Question', 'Booking', 'Complaint', 'Other']}), fmQ('long', 'Message', {req: true})]}),
+  'Feedback survey': () => fmNew({title: 'How did we do?', desc: 'Two minutes — it helps us a lot.', color: '#15803D', qs: [fmQ('rating', 'Overall, how happy are you?', {req: true}), fmQ('scale', 'How likely are you to recommend us?', {max: 10, lo: 'Not likely', hi: 'Very likely'}), fmQ('checks', 'What did you like?', {opts: ['Speed', 'Friendly staff', 'Price', 'Quality'], other: true}), fmQ('long', 'What can we do better?')]}),
+  'Contractor checklist': () => fmNew({title: 'Aircon service checklist', desc: 'Fill in after each unit is serviced.', color: '#0E7490', qs: [fmQ('short', 'Technician name', {req: true}), fmQ('short', 'Unit / location', {req: true}), fmQ('date', 'Date of service', {req: true}), fmQ('checks', 'Work done', {opts: ['Filter cleaned', 'Coil washed', 'Drain cleared', 'Freon checked', 'Electrical checked']}), fmQ('choice', 'Unit status after service', {req: true, opts: ['Working well', 'Needs parts', 'Not working']}), fmQ('file', 'Photo after service'), fmQ('long', 'Remarks')]}),
+  'Order form': () => fmNew({title: 'Order form', color: '#B45309', qs: [fmQ('short', 'Name', {req: true}), fmQ('phone', 'Mobile number', {req: true}), fmQ('checks', 'Items', {req: true, opts: ['Item A — ₱150', 'Item B — ₱250', 'Item C — ₱399']}), fmQ('number', 'Quantity'), fmQ('choice', 'Delivery or pick-up?', {opts: ['Delivery', 'Pick-up']}), fmQ('long', 'Address / notes')]}),
+  'Sign-up sheet': () => fmNew({title: 'Sign-up sheet', color: '#6D28D9', qs: [fmQ('short', 'Full name', {req: true}), fmQ('email', 'Email'), fmQ('drop', 'Preferred schedule', {opts: ['Saturday morning', 'Saturday afternoon', 'Sunday morning']}), fmQ('choice', 'Have you joined before?', {opts: ['Yes', 'No']})]})};
+async function fmSave(f) { f.up = Date.now(); try { const L = (await DB.get('forms').catch(() => null)) || {}; L[f.id] = f; await DB.set('forms', L); } catch (e) {} if (!navigator.onLine) return; try { await api('formSave', {form: f}); f._synced = true; } catch (e) { f._synced = false; } }
+async function formsOpen() { $$('.fmov').forEach(o => o.remove()); const grid = h('div', {class: 'fmlist'});
+  const draw = async () => { let L = []; try { L = (await api('formList')).forms; } catch (e) { const loc = (await DB.get('forms').catch(() => null)) || {}; L = Object.values(loc).map(f => ({id: f.id, title: f.title, up: f.up, n: 0, open: f.open, color: f.color})); }
+    FM.list = L; grid.replaceChildren(...(L.length ? L.map(f => h('button', {class: 'fmcard', style: `--c:${f.color || '#5B3FD6'}`, onclick: () => fmEdit(f.id)}, h('b', {}, f.title), h('span', {}, `${f.n || 0} answer${f.n === 1 ? '' : 's'}${f.last ? ' · last ' + fmtShort(f.last) : ''}`), h('small', {class: f.open === false ? 'off' : 'on'}, f.open === false ? 'Not accepting answers' : 'Accepting answers'))) : [h('div', {class: 'ntempty'}, h('i', {html: ic('check')}), h('b', {}, 'Make your first form'), h('span', {}, 'RSVPs, surveys, sign-ups, checklists — share a link, answers come back here.'))])); };
+  const start = () => menu('New form', [{label: '✨ Describe it — AI makes the form', icon: 'magic', fn: fmAI}, {label: 'Blank form', icon: 'plus', fn: () => fmEdit(null, fmNew())}, ...Object.keys(FM_TPL).map(k => ({label: k, icon: 'doc', fn: () => fmEdit(null, FM_TPL[k]())}))]);
+  const ov = h('div', {class: 'ntov fmov'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => ov.remove()}), h('b', {}, 'Forms'), h('span', {style: 'flex:1'}), h('button', {class: 'btn sm p', onclick: start}, '+ New form')), h('div', {class: 'ntscroll'}, grid));
+  document.body.append(ov); FM.draw = draw; await draw(); return ov; }
+async function fmAI() { const d = await dialog({title: '✨ Make a form with AI', input: true, multiline: false, placeholder: 'e.g. registration for a basketball league, with team name, players and shirt sizes', ok: 'Make form'}); if (!d) return; busy('Making your form…');
+  try { const r = await aiAsk(`Design a form for: ${d}\nQuestion types: short, long, choice, checks, drop, date, time, rating, scale, email, number, phone, file, section.\nReply JSON only: {"title": "...", "desc": "one friendly sentence", "color": "#hex (a tasteful colour that suits the topic)", "qs": [{"t": type, "q": "question", "req": true/false, "opts": ["..."] (only for choice/checks/drop), "max": 5 (rating) or 10 (scale), "help": "optional hint"}]}. 4–10 questions, clear and short.`, {json: true, temp: .6});
+    busy(false); const f = fmNew({title: r.title || 'New form', desc: r.desc || '', color: /^#[0-9a-f]{6}$/i.test(r.color || '') ? r.color : '#5B3FD6', qs: (r.qs || []).filter(q => FMT.some(t => t[0] === q.t)).slice(0, 30).map(q => fmQ(q.t, String(q.q || '').slice(0, 200), {req: !!q.req, opts: (q.opts || []).map(String).slice(0, 20), max: q.max || (q.t === 'scale' ? 10 : 5), help: q.help || ''}))});
+    if (!f.qs.length) throw new Error('The AI form came back empty — try describing it again'); fmEdit(null, f); toast('✨ Form ready — change anything, then Share', 2200); } catch (e) { busy(false); toast(e.message, 2600); } }
+async function fmEdit(id, fresh) { busy(id ? 'Opening the form…' : false); let f = fresh;
+  if (!f) { try { f = (await api('formLoad', {id})).form; } catch (e) { const loc = (await DB.get('forms').catch(() => null)) || {}; f = loc[id]; } } busy(false); if (!f) return toast('Couldn’t open that form', 1800);
+  $$('.fmed').forEach(o => o.remove()); let tab = 'qs', resp = null, saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(() => fmSave(f), 1000); };
+  const body = h('div', {class: 'ntscroll fmbody'}), tabs = h('div', {class: 'phstrip chips fmtabs'});
+  const tb = (k, l) => dChip(l, () => { tab = k; draw(); }, {on: tab === k});
+  const inp = (v, ph, on, cls = 'fmin', multi) => { const e = h(multi ? 'textarea' : 'input', {class: cls, placeholder: ph, oninput: ev => { on(ev.target.value); soon(); }, rows: multi ? 2 : null}); e.value = v || ''; return e; };
+  const qCard = (q, i) => { const tsel = h('select', {class: 'offsel fmtsel', 'aria-label': 'Question type', onchange: e => { q.t = e.target.value; if (['choice', 'checks', 'drop'].includes(q.t) && !q.opts.length) q.opts = ['Option 1', 'Option 2']; if (q.t === 'scale') q.max = 10; if (q.t === 'rating') q.max = 5; soon(); draw(); }}, ...FMT.map(([k, l]) => h('option', {value: k, selected: q.t === k}, l)));
+    const kids = [h('div', {class: 'fmqtop'}, inp(q.q, q.t === 'section' ? 'Section title' : 'Question', v => { q.q = v; }, 'fmin fmqq'), tsel), q.t !== 'section' ? inp(q.help, 'Hint (optional)', v => { q.help = v; }, 'fmin fmhelp') : inp(q.help, 'Description (optional)', v => { q.help = v; }, 'fmin fmhelp')];
+    if (['choice', 'checks', 'drop'].includes(q.t)) kids.push(h('div', {class: 'fmopts'}, ...q.opts.map((o, j) => h('div', {class: 'fmopt'}, h('i', {class: 'fmmark ' + q.t}), inp(o, 'Option', v => { q.opts[j] = v; }), h('button', {class: 'ib sm', 'aria-label': 'Remove option', html: ic('close'), onclick: () => { q.opts.splice(j, 1); soon(); draw(); }}))),
+      h('div', {class: 'fmopt'}, h('i', {class: 'fmmark ' + q.t}), h('button', {class: 'fmadd', onclick: () => { q.opts.push('Option ' + (q.opts.length + 1)); soon(); draw(); setTimeout(() => { const L = body.querySelectorAll(`[data-q="${q.id}"] .fmopt .fmin`); L[L.length - 1] && L[L.length - 1].select(); }, 30); }}, 'Add option'), q.t !== 'drop' ? h('button', {class: 'fmadd', onclick: () => { q.other = !q.other; soon(); draw(); }}, q.other ? '· remove “Other”' : '· add “Other”') : null)));
+    if (q.t === 'rating' || q.t === 'scale') kids.push(h('div', {class: 'fmrow'}, h('span', {}, q.t === 'rating' ? 'Stars' : 'Scale 1 to'), h('select', {class: 'offsel', onchange: e => { q.max = +e.target.value; soon(); }}, ...(q.t === 'rating' ? [3, 4, 5, 6, 7, 8, 9, 10] : [3, 4, 5, 6, 7, 8, 9, 10]).map(n => h('option', {value: n, selected: q.max === n}, String(n)))), q.t === 'scale' ? inp(q.lo, 'Low label', v => { q.lo = v; }) : null, q.t === 'scale' ? inp(q.hi, 'High label', v => { q.hi = v; }) : null));
+    const mv = d => { const j = i + d; if (j < 0 || j >= f.qs.length) return; [f.qs[i], f.qs[j]] = [f.qs[j], f.qs[i]]; soon(); draw(); };
+    kids.push(h('div', {class: 'fmqfoot'}, h('button', {class: 'ib sm', 'aria-label': 'Move up', html: ic('up'), onclick: () => mv(-1)}), h('button', {class: 'ib sm', 'aria-label': 'Move down', html: ic('down'), onclick: () => mv(1)}), h('span', {style: 'flex:1'}),
+      h('button', {class: 'ib sm', 'aria-label': 'Duplicate', html: ic('copy'), onclick: () => { f.qs.splice(i + 1, 0, Object.assign(JSON.parse(JSON.stringify(q)), {id: 'q' + Math.random().toString(36).slice(2, 7)})); soon(); draw(); }}), h('button', {class: 'ib sm', 'aria-label': 'Delete question', html: ic('trash'), onclick: () => { f.qs.splice(i, 1); soon(); draw(); }}),
+      q.t !== 'section' ? h('label', {class: 'fmreq'}, h('input', {type: 'checkbox', checked: q.req, onchange: e => { q.req = e.target.checked; soon(); }}), ' Required') : null));
+    return h('div', {class: 'fmq' + (q.t === 'section' ? ' sec' : ''), 'data-q': q.id}, ...kids); };
+  const addQ = () => menu('Add a question', FMT.map(([k, l, icn]) => ({label: l, icon: icn, fn: () => { const q = fmQ(k, k === 'section' ? 'New section' : '', {opts: ['choice', 'checks', 'drop'].includes(k) ? ['Option 1', 'Option 2'] : [], max: k === 'scale' ? 10 : 5}); f.qs.push(q); soon(); draw(); setTimeout(() => { const e = body.querySelector(`[data-q="${q.id}"] .fmqq`); if (e) { e.scrollIntoView({block: 'center'}); e.focus(); } }, 40); }})));
+  const COLS = ['#5B3FD6', '#1F6FEB', '#0E7490', '#15803D', '#B45309', '#C8102E', '#7A2E3A', '#DB2777', '#374151'];
+  const loadResp = async () => { try { resp = (await api('formResponses', {id: f.id})).responses; } catch (e) { resp = resp || []; toast(isNetErr(e) ? 'Offline — answers show when you’re online' : e.message, 2200); } };
+  const qs = () => f.qs.filter(q => q.t !== 'section');
+  const val = (r, q) => { const v = r.a[q.id]; return Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v); };
+  const toSheet = async () => { if (!resp) await loadResp(); const Q = qs(), cells = {}; ['Submitted', ...Q.map(q => q.q || 'Question')].forEach((t, c) => { cells['0,' + c] = {v: t, b: 1, bg: '#EEF0FF'}; });
+    resp.forEach((r, i) => { cells[(i + 1) + ',0'] = {v: new Date(r.at).toLocaleString(), f: null}; Q.forEach((q, j) => { const v = val(r, q); cells[(i + 1) + ',' + (j + 1)] = {v: (q.t === 'number' || q.t === 'rating' || q.t === 'scale') && v !== '' && !isNaN(+v) ? +v : v}; }); });
+    const wb = {id: 'fs_' + f.id, name: f.title + ' (answers)', sheets: [{name: 'Answers', cells, cw: {0: 160}, fr: 1}]}; await offSave('sheet', wb); ed.remove(); $$('.fmov').forEach(o => o.remove()); sheetsOpen({id: wb.id}); toast(`${resp.length} answers in Sheets — it updates each time you open it from the form`, 2600); };
+  const csv = async () => { if (!resp) await loadResp(); const Q = qs(), esc = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; const txt = [['Submitted', ...Q.map(q => q.q)], ...resp.map(r => [new Date(r.at).toLocaleString(), ...Q.map(q => val(r, q))])].map(row => row.map(x => esc(String(x))).join(',')).join('\n'); ntDl(new Blob(['\ufeff' + txt], {type: 'text/csv'}), (f.title.replace(/[^\w ]+/g, '') || 'answers') + '.csv'); };
+  const summary = () => { const out = [h('div', {class: 'fmsum'}, h('b', {}, `${resp.length} answer${resp.length === 1 ? '' : 's'}`), h('span', {style: 'flex:1'}), h('button', {class: 'btn sm', onclick: async () => { await loadResp(); draw(); }}, 'Refresh'), h('button', {class: 'btn sm', onclick: toSheet}, 'Open in Sheets'), h('button', {class: 'btn sm', onclick: csv}, 'CSV'))];
+    if (!resp.length) { out.push(h('div', {class: 'ntempty'}, h('i', {html: ic('share')}), h('b', {}, 'No answers yet'), h('span', {}, 'Share the link — each answer shows up here' + (f.notify ? ' and pings your phone.' : '.')))); return out; }
+    for (const q of qs()) { const vals = resp.map(r => r.a[q.id]).filter(v => v !== '' && v != null && !(Array.isArray(v) && !v.length)), card = [h('h3', {}, q.q || 'Question'), h('small', {}, `${vals.length} answer${vals.length === 1 ? '' : 's'}`)];
+      if (['choice', 'checks', 'drop'].includes(q.t)) { const cnt = {}; vals.flat().forEach(v => { cnt[v] = (cnt[v] || 0) + 1; }); const keys = [...new Set([...q.opts, ...Object.keys(cnt)])], mx = Math.max(1, ...Object.values(cnt));
+        card.push(h('div', {class: 'fmbars'}, ...keys.map(k => h('div', {class: 'fmbar'}, h('span', {}, k), h('i', {style: `--w:${(cnt[k] || 0) / mx * 100}%`}), h('b', {}, `${cnt[k] || 0} · ${Math.round((cnt[k] || 0) / resp.length * 100)}%`))))); }
+      else if (q.t === 'rating' || q.t === 'scale' || q.t === 'number') { const nums = vals.map(v => +String(v).replace(/,/g, '')).filter(v => !isNaN(v)), avg = nums.reduce((a, b) => a + b, 0) / (nums.length || 1);
+        card.push(h('div', {class: 'fmbig'}, q.t === 'number' ? `Total ${nums.reduce((a, b) => a + b, 0).toLocaleString()} · average ${(Math.round(avg * 10) / 10).toLocaleString()}` : `${avg.toFixed(1)} / ${q.max}` + (q.t === 'rating' ? ' ★' : '')));
+        if (q.t !== 'number') { const cnt = {}; nums.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }); const mx = Math.max(1, ...Object.values(cnt)); card.push(h('div', {class: 'fmcols'}, ...Array.from({length: q.max}, (_, i) => i + 1).map(n => h('div', {}, h('i', {style: `--h:${(cnt[n] || 0) / mx * 100}%`}), h('small', {}, String(n)))))); } }
+      else card.push(h('div', {class: 'fmtexts'}, ...vals.slice(-30).reverse().map(v => h('p', {}, /\(https?:\/\/[^)]+\)$/.test(String(v)) ? h('a', {href: v.match(/\((https:[^)]+)\)/)[1], target: '_blank', rel: 'noopener'}, v.replace(/\s*\(https:[^)]+\)/, '')) : String(v))), vals.length > 30 ? h('small', {}, `+ ${vals.length - 30} more — see them in Sheets`) : null));
+      out.push(h('div', {class: 'fmq'}, ...card)); }
+    out.push(h('h4', {class: 'nth'}, 'Each answer'), ...resp.slice().reverse().slice(0, 50).map(r => h('div', {class: 'fmq fmone'}, h('div', {class: 'fmqfoot'}, h('small', {}, new Date(r.at).toLocaleString()), h('span', {style: 'flex:1'}), h('button', {class: 'ib sm', 'aria-label': 'Delete this answer', html: ic('trash'), onclick: async () => { if (!await confirmBox('Delete this answer?', 'It can’t be brought back.', 'Delete', true)) return; try { await api('formRespDelete', {id: f.id, rid: r.rid}); resp = resp.filter(x => x !== r); draw(); } catch (e) { toast(e.message, 2200); } }})), ...qs().map(q => h('p', {}, h('b', {}, (q.q || 'Question') + ': '), val(r, q).replace(/\s*\(https:[^)]+\)/, '') || '—')))));
+    return out; };
+  const share = async () => { await fmSave(f); if (!f._synced) return toast('Go online to share — the form needs to be saved to your Drive first', 2600); const url = fmUrl(f.id), qrBox = h('div', {class: 'fmqr'});
+    try { const q = await qrSvg(url); qrBox.innerHTML = q; } catch (e) {}
+    sheet('Share “' + f.title + '”', h('div', {class: 'aii'}, h('p', {class: 'aiwlead'}, 'Anyone with this link can answer — no sign-in needed.'), h('div', {class: 'fmlink'}, h('code', {}, url)), h('div', {class: 'aiwacts'}, h('button', {class: 'btn p', onclick: () => { if (navigator.share) navigator.share({title: f.title, text: f.title, url}).catch(() => {}); else copyText(url); }}, 'Share link'), h('button', {class: 'btn', onclick: () => copyText(url)}, 'Copy link'), h('button', {class: 'btn', onclick: () => window.open(url, '_blank')}, 'Preview')), qrBox, h('small', {class: 'aiwnote'}, 'Print or show the QR code — people scan it to answer.'))); };
+  const draw = () => { tabs.replaceChildren(tb('qs', 'Questions'), tb('resp', `Answers${resp ? ' · ' + resp.length : ''}`), tb('set', 'Settings'));
+    if (tab === 'qs') body.replaceChildren(h('div', {class: 'fmq fmhead', style: `--c:${f.color}`}, inp(f.title, 'Form title', v => { f.title = v; const t = ed.querySelector('.fmttl'); if (t) t.textContent = v || 'Untitled form'; }, 'fmin fmtitle'), inp(f.desc, 'Description (optional)', v => { f.desc = v; }, 'fmin fmhelp', true), h('div', {class: 'fmcolors'}, ...COLS.map(c => h('button', {class: 'ntdot' + (f.color === c ? ' on' : ''), 'aria-label': 'Colour', style: `background:${c}`, onclick: () => { f.color = c; soon(); draw(); }})))),
+      ...f.qs.map(qCard), h('button', {class: 'fmaddq', onclick: addQ}, '+ Add question'));
+    else if (tab === 'resp') { if (!resp) { body.replaceChildren(h('div', {class: 'aiwload'}, h('i', {class: 'aispin'}), 'Loading answers…')); loadResp().then(draw); return; } body.replaceChildren(...summary()); }
+    else body.replaceChildren(h('div', {class: 'fmq'}, h('label', {class: 'fmset'}, h('input', {type: 'checkbox', checked: f.open, onchange: e => { f.open = e.target.checked; soon(); }}), h('div', {}, h('b', {}, 'Accepting answers'), h('small', {}, 'Turn off to close the form.'))),
+        h('label', {class: 'fmset'}, h('input', {type: 'checkbox', checked: f.notify, onchange: e => { f.notify = e.target.checked; soon(); }}), h('div', {}, h('b', {}, 'Notify my phone on each answer'), h('small', {}, 'Uses Phone notifications (Notes › 🔔).'))),
+        h('label', {class: 'fmset'}, h('input', {type: 'checkbox', checked: f.once, onchange: e => { f.once = e.target.checked; soon(); }}), h('div', {}, h('b', {}, 'One answer per phone'), h('small', {}, 'People can’t answer twice from the same phone.'))),
+        h('div', {class: 'fmset'}, h('div', {}, h('b', {}, 'Close automatically on'), h('input', {type: 'date', class: 'fmin', value: f.close ? new Date(f.close).toISOString().slice(0, 10) : '', onchange: e => { f.close = e.target.value ? new Date(e.target.value + 'T23:59:59').getTime() : 0; soon(); }}))),
+        h('div', {class: 'fmset'}, h('div', {style: 'flex:1'}, h('b', {}, 'Thank-you message'), inp(f.thanks, 'Shown after someone answers', v => { f.thanks = v; }, 'fmin', true)))),
+      h('button', {class: 'btn', style: 'margin:14px 16px;color:#B3261E', onclick: async () => { if (!await confirmBox('Delete this form?', 'The form and all its answers are removed. Uploaded files stay in Drive › Forms.', 'Delete', true)) return; try { await api('formDelete', {id: f.id}); } catch (e) {} const L = (await DB.get('forms').catch(() => null)) || {}; delete L[f.id]; await DB.set('forms', L); ed.remove(); FM.draw && FM.draw(); toast('Form deleted', 1400); }}, 'Delete form')); };
+  const ed = h('div', {class: 'nted fmed', style: 'background:#F3F2EF'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { clearTimeout(saveT); await fmSave(f); ed.remove(); FM.draw && FM.draw(); }}), h('b', {class: 'fmttl', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.title), h('button', {class: 'ib', 'aria-label': 'Preview', html: ic('eye'), onclick: async () => { await fmSave(f); window.open(fmUrl(f.id), '_blank'); }}), h('button', {class: 'btn sm p', onclick: share}, 'Share')), tabs, body);
+  document.body.append(ed); draw(); if (fresh) fmSave(f); return ed; }
+async function fmOpenFromUrl(url) { const m = /#form=([\w-]+)/.exec(url || location.hash); if (!m || !AUTH) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} await formsOpen(); const ed = await fmEdit(m[1]); if (ed) { const c = [...ed.querySelectorAll('.fmtabs .phchip')][1]; c && c.click(); } }
+async function qrSvg(text) { await loadScript(LIBS.qrgen); const q = qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make(); return q.createSvgTag(6, 12); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -10742,9 +10927,12 @@ function renderTools() {
   const TM = (t, items) => () => menu(t, items.map(([label, icon, fn]) => ({label, icon, fn})));
   const S = [
     ['AI (free)', [
+      ['Ask Scaviar', 'search', 'Ask anything — answered from your own files', () => askScaviar()],
       ['AI Picture', 'magic', 'Describe it — get 4 pictures', () => aiImageTool()],
       ['Magic Deck', 'slides', 'A whole presentation from a topic', () => aiDeck()],
       ['Magic Write', 'pen', 'Letters, posts, captions — written for you', () => aiWrite({kind: 'doc', title: 'Magic Write', onInsert: t => docsOpen({html: aiMd(t), name: 'AI draft'})})]]],
+    ['Collect', [
+      ['Forms', 'check', 'RSVPs, surveys, sign-ups, checklists — answers come to you', () => formsOpen()]]],
     ['Scan', [
       ['Smart Scan', 'scan', 'Auto edges and clean-up', () => startScan('doc')],
       ['ID Card', 'id', 'Front and back on one page', () => startScan('id')],
