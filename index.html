@@ -2647,6 +2647,67 @@ function refineQuad(F, q) { // nudge each real (non-border) side to the stronges
   });
   return q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]);
 }
+function tiltFix(F, q, dbg) { // a side that runs straight while the real edge is tilted (a slanted receipt, a shadow line nearby): let each end move further and keep it only if the edge it lands on is clearly stronger
+  const D = Math.max(F.w, F.h), R = .06 * D, st = R / 8; q = q.map(p => p.slice());
+  const at = (x, y) => { const xi = Math.min(F.w - 1, Math.max(0, Math.round(x))), yi = Math.min(F.h - 1, Math.max(0, Math.round(y))), j = (yi * F.w + xi) * 3; return [F.d[j], F.d[j + 1], F.d[j + 2]]; };
+  const P0 = []; for (let u = .2; u <= .8; u += .1) for (let v = .2; v <= .8; v += .1) { const t1 = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u], b1 = [q[3][0] + (q[2][0] - q[3][0]) * u, q[3][1] + (q[2][1] - q[3][1]) * u]; P0.push(at(t1[0] + (b1[0] - t1[0]) * v, t1[1] + (b1[1] - t1[1]) * v)); }
+  const paper = [0, 1, 2].map(k => medArr(P0.map(x => x[k]).sort((m, n) => m - n).slice(Math.floor(P0.length * .5)))); // the page's paper colour (brighter half: text excluded)
+  const isPaper = X => Math.abs(X[1] - paper[1]) < 9 && Math.abs(X[2] - paper[2]) < 9 && X[0] > paper[0] * .55; // shadowed paper still counts, coloured cloth or wood does not
+  const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  const inPaper = (A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if ((cx - (A[0] + B[0]) / 2) * nx + (cy - (A[1] + B[1]) / 2) * ny < 0) { nx = -nx; ny = -ny; } let k = 0; for (let t = .04; t <= .961; t += .92 / 23) if (isPaper(at(A[0] + dx * t + nx * .012 * D, A[1] + dy * t + ny * .012 * D))) k++; return k / 24; };
+  ['T', 'R', 'B', 'L'].forEach((sd, i) => {
+    const ia = i, ib = (i + 1) % 4, a = q[ia], b = q[ib]; if (hugs(sd, a, b, F.w, F.h)) return;
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const e0 = edgeStep(F, a, b, .04, .96), p0 = inPaper(a, b), s0 = e0[0] * e0[1] * p0; let best = s0, bo = null, bp = p0;
+    for (let u = -8; u <= 8; u++) for (let v = -8; v <= 8; v++) { if (!u && !v) continue;
+      const A = [a[0] + nx * u * st, a[1] + ny * u * st], B = [b[0] + nx * v * st, b[1] + ny * v * st], e = edgeStep(F, A, B, .04, .96); if (e[1] < .7) continue; const ip = inPaper(A, B), s = e[0] * e[1] * ip;
+      if (s > best) { best = s; bo = [u, v]; bp = ip; } }
+    if (!bo || best < s0 * 1.12 + 2 || bp < .85) return; // clearly better: paper all along the inside of the new line
+    const P = [a[0] + nx * bo[0] * st, a[1] + ny * bo[0] * st], Q = [b[0] + nx * bo[1] * st, b[1] + ny * bo[1] * st], nl = [P, Q];
+    const ca = lineX([q[(ia + 3) % 4], q[ia]], nl), cb = lineX(nl, [q[ib], q[(ib + 1) % 4]]); if (!ca || !cb) return;
+    if ([ca, cb].some(p => p[0] < -.02 * F.w || p[1] < -.02 * F.h || p[0] > 1.02 * F.w || p[1] > 1.02 * F.h)) return;
+    const nq = q.map(p => p.slice()); nq[ia] = ca; nq[ib] = cb;
+    if (paperFrac(F, nq) < paperFrac(F, q) - .02) return; // never trade paper for table
+    q = nq; if (dbg) dbg.push('tilt:' + sd);
+  });
+  return q;
+}
+function growQuad(F, q, dbg) { // the outline stopped at an inner line (an ID card's coloured header, the faint top of a page on a light desk): move a side OUT to the real edge — only when what lies just outside the side is not the table, and what lies beyond the new edge is
+  const D = Math.max(F.w, F.h), at = (x, y) => { const xi = Math.min(F.w - 1, Math.max(0, Math.round(x))), yi = Math.min(F.h - 1, Math.max(0, Math.round(y))), i = (yi * F.w + xi) * 3; return [F.d[i], F.d[i + 1], F.d[i + 2]]; };
+  const dist = (u, v) => Math.hypot(u[0] - v[0], (u[1] - v[1]) * 1.2, (u[2] - v[2]) * 1.2), med3 = L => [0, 1, 2].map(k => medArr(L.map(x => x[k])));
+  const band = (P, Q, n, off) => { const o = []; const dx = Q[0] - P[0], dy = Q[1] - P[1], ln = Math.hypot(dx, dy) || 1; for (let t = .12; t <= .88; t += .76 / 12) o.push(at(P[0] + dx * t + n[0] * off, P[1] + dy * t + n[1] * off)); return med3(o); };
+  const A0 = quadArea(q);
+  for (let pass = 0; pass < 2; pass++) {
+    let bestG = null;
+    for (let s = 0; s < 4; s++) {
+      const a = q[s], b = q[(s + 1) % 4], c = q[(s + 2) % 4], d = q[(s + 3) % 4];
+      if (hugs('TRBL'[s], a, b, F.w, F.h)) continue; // already on the photo border
+      const ln = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / ln, ny = (b[0] - a[0]) / ln; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, cx = (c[0] + d[0]) / 2, cy = (c[1] + d[1]) / 2; if ((cx - mx) * nx + (cy - my) * ny > 0) { nx = -nx; ny = -ny; } // n points away from the page
+      const nOut = [nx, ny], [m0, c0] = edgeStep(F, a, b, .06, .94), base = m0 * c0, near = band(a, b, nOut, .02 * D);
+      let best = null;
+      for (let f1 = .04; f1 <= .55; f1 += .015) for (let df = -.06; df <= .061; df += .02) { const f2 = f1 + df; if (f2 < .03) continue;
+        const A = [a[0] - (d[0] - a[0]) * f1, a[1] - (d[1] - a[1]) * f1], B = [b[0] - (c[0] - b[0]) * f2, b[1] - (c[1] - b[1]) * f2];
+        if ([A, B].some(P => P[0] < -.01 * F.w || P[1] < -.01 * F.h || P[0] > 1.01 * F.w || P[1] > 1.01 * F.h)) continue;
+        const [m, cov] = edgeStep(F, A, B, .06, .94); if (cov < .6 || m * cov < Math.max(6, .25 * base)) continue;
+        const beyond = band(A, B, nOut, .022 * D); if (dist(near, beyond) < 10) continue; // just outside the old side looks like what is beyond the new edge → the old side WAS the page edge
+        const inside = band(A, B, nOut, -.015 * D); if (dist(inside, beyond) < 8) continue; // no real step at the new edge
+        // the whole strip being added must be one surface (paper or a solid band, text allowed) and unlike the table: wood grain, cloth patterns or a gap between two pages fail
+        let unlike = 0, n = 0; const jumps = [];
+        for (let w = .15; w <= .86; w += .7 / 4) { let prevL = null; for (let t = .1; t <= .9; t += .8 / 23) { const P = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], Q = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], X = at(P[0] + (Q[0] - P[0]) * w, P[1] + (Q[1] - P[1]) * w); n++; if (dist(X, beyond) > 10) unlike++; if (prevL != null) jumps.push(Math.abs(X[0] - prevL)); prevL = X[0]; } }
+        if (medArr(jumps) > 6 || unlike < .8 * n) continue; // rough from sample to sample = grain or pattern (a shadow or a light gradient changes smoothly)
+        if (!best || m * cov > best.sc) best = {sc: m * cov, A, B}; }
+      if (!best) continue;
+      const nl = [best.A, best.B], c1 = lineX([q[(s + 3) % 4], q[s]], nl), c2 = lineX(nl, [q[(s + 1) % 4], q[(s + 2) % 4]]); if (!c1 || !c2) continue;
+      const nq = q.map(p => p.slice()); nq[s] = c1; nq[(s + 1) % 4] = c2;
+      if (nq.some(p => p[0] < -.02 * F.w || p[1] < -.02 * F.h || p[0] > 1.02 * F.w || p[1] > 1.02 * F.h) || quadArea(nq) > 2.2 * A0) continue;
+      let sg = 0, ok = true; for (let i = 0; i < 4; i++) { const p1 = nq[i], p2 = nq[(i + 1) % 4], p3 = nq[(i + 2) % 4], cr = Math.sign((p2[0] - p1[0]) * (p3[1] - p2[1]) - (p2[1] - p1[1]) * (p3[0] - p2[0])); if (!cr || (sg && cr !== sg)) { ok = false; break; } sg = cr; } if (!ok) continue;
+      if (!bestG || best.sc > bestG.sc) bestG = {s, q: nq, sc: best.sc};
+    }
+    if (!bestG) break;
+    q = bestG.q.map(p => [Math.min(F.w - 1, Math.max(0, p[0])), Math.min(F.h - 1, Math.max(0, p[1]))]); if (dbg) dbg.push('grow:' + 'TRBL'[bestG.s]);
+  }
+  return q;
+}
 function nestQuad(F, q, dbg) { // a sheet lying on another sheet: if a straight edge runs inside the outline and the strip beyond it is a different, colourless paper, keep only the top sheet
   const D = Math.max(F.w, F.h), at = (x, y) => { const xi = Math.min(F.w - 1, Math.max(0, Math.round(x))), yi = Math.min(F.h - 1, Math.max(0, Math.round(y))), i = (yi * F.w + xi) * 3; return [F.d[i], F.d[i + 1], F.d[i + 2]]; };
   for (let pass = 0; pass < 2; pass++) {
@@ -2797,7 +2858,7 @@ function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighte
     if (!pick) { if (dbg) dbg.push('not a document'); return bent(); }
     if (pick !== R[0]) { R.splice(R.indexOf(pick), 1); R.unshift(pick); }
   }
-  const live = opt.live != null ? opt.live : canvas.width <= 400, rq = refineQuad(F, live ? R[0][2] : nestQuad(F, R[0][2], dbg)); return orderPts(snapQuad(F, rq, live)); // live preview: lighter sub-pixel pass, no stacked-sheet check
+  const live = opt.live != null ? opt.live : canvas.width <= 400, rq = refineQuad(F, live ? R[0][2] : nestQuad(F, growQuad(F, tiltFix(F, R[0][2], dbg), dbg), dbg)); return orderPts(snapQuad(F, rq, live)); // live preview: lighter sub-pixel pass, no stacked-sheet check
 }
 function warpMat(src, q) {
   const cv = window.cv, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -9247,6 +9308,18 @@ function renderLauncher() {
     h('div', {class: 'apgrid'}, APPS.map(([n, i, c, d, fn, cls]) => h('button', {class: 'apt', 'data-app': n, onclick: fn},
       appIcon(i, c, cls || ''), h('span', {class: 'apn'}, h('b', {}, n), h('small', {}, d || (nTools ? `${nTools} tools` : 'Everything else')))))));
 }
+/* ===== Automatic error reports: a crash on the phone is remembered (same error = one entry with a count) and sent to the Scaviar folder in Drive ===== */
+const ERRQ = {k: 'scvErrQ', day: 'scvErrDay', max: 40};
+function errNote(m, s) { try { m = String(m || '').slice(0, 400); if (!m || /ResizeObserver loop|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|The user aborted|cancell?ed/i.test(m)) return;
+    const Q = JSON.parse(localStorage.getItem(ERRQ.k) || '[]'), w = (typeof CUR !== 'undefined' ? CUR : '') + (typeof TAB !== 'undefined' && CUR === 'main' ? '/' + TAB : ''), hit = Q.find(e => e.m === m && e.w === w);
+    if (hit) hit.n = (hit.n || 1) + 1; else { const d = new Date().toISOString().slice(0, 10), day = JSON.parse(localStorage.getItem(ERRQ.day) || '{}'); if (day.d !== d) { day.d = d; day.n = 0; } if (day.n >= ERRQ.max) return; day.n++; localStorage.setItem(ERRQ.day, JSON.stringify(day));
+      Q.push({t: new Date().toISOString(), m, s: String(s || '').split('\n').slice(0, 6).join('\n').slice(0, 800), w, v: document.lastModified, ua: navigator.userAgent.slice(0, 180), n: 1}); }
+    localStorage.setItem(ERRQ.k, JSON.stringify(Q.slice(-30))); clearTimeout(errNote.t); errNote.t = setTimeout(errFlush, 4000); } catch (e) {} }
+async function errFlush() { try { if (!AUTH || !navigator.onLine) return; const Q = JSON.parse(localStorage.getItem(ERRQ.k) || '[]'); if (!Q.length) return;
+    await api('errReport', {errs: Q.slice(0, 20)}); const left = JSON.parse(localStorage.getItem(ERRQ.k) || '[]').filter(e => !Q.slice(0, 20).some(x => x.t === e.t && x.m === e.m)); localStorage.setItem(ERRQ.k, JSON.stringify(left)); } catch (e) {} }
+window.addEventListener('error', e => errNote(e.message || (e.error && e.error.message), e.error && e.error.stack || (e.filename ? e.filename + ':' + e.lineno + ':' + e.colno : '')));
+window.addEventListener('unhandledrejection', e => { const r = e.reason; errNote(r && r.message || r, r && r.stack); });
+setTimeout(errFlush, 8000); window.addEventListener('online', () => setTimeout(errFlush, 2000));
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }

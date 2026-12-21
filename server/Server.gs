@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.21-0930';
+const SERVER_VERSION = 'v26.12.21-1200';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -78,6 +78,7 @@ function doPost(e) {
       case 'formResponses': return json_(formResponses_(req));
       case 'formDelete':  return json_(formDelete_(req));
       case 'formRespDelete': return json_(formRespDelete_(req));
+      case 'errReport':   return json_(errReport_(req));
       case 'aiImage':     return json_(aiImage_(req));
       case 'pushSave':    return json_(pushSave_(req));
       case 'pushRemove':  return json_(pushRemove_(req));
@@ -1104,3 +1105,21 @@ function formSubmit_(req) { const id = String(req.f || ''); if (!/^f[a-z0-9]{8,2
   if (f.notify) { try { const first = f.qs.filter(function (q) { return q.t !== 'section' && q.t !== 'file'; }).slice(0, 2).map(function (q) { const v = out[q.id]; return (Array.isArray(v) ? v.join(', ') : v); }).filter(String).join(' · ');
       pushSend_(pushDevs_(), { title: 'New answer · ' + f.title, body: (first || 'Someone answered your form') + ' (' + n + ' total)', tag: 'form-' + id, url: './#form=' + id }, 'normal'); } catch (e) { console.log('form push ' + e); } }
   return { ok: true, thanks: f.thanks, n: n }; }
+
+/* ===== Automatic error reports: crashes on the phone are written to "scaviar-error-reports.json" in the Scaviar folder (newest 400 kept) ===== */
+function errReport_(req) {
+  const L = (Array.isArray(req.errs) ? req.errs : []).slice(0, 20).map(function (e) { return {
+    t: String(e.t || '').slice(0, 30), m: String(e.m || '').slice(0, 400), s: String(e.s || '').slice(0, 800), w: String(e.w || '').slice(0, 80),
+    v: String(e.v || '').slice(0, 40), ua: String(e.ua || '').slice(0, 180), n: Math.max(1, Math.min(999, +e.n || 1)) }; }).filter(function (e) { return e.m; });
+  if (!L.length) return { ok: true, saved: 0 };
+  const lock = LockService.getScriptLock(); try { lock.tryLock(8000); } catch (err) {}
+  try {
+    const root = userRoot_(USER), it = root.getFilesByName('scaviar-error-reports.json'), f = it.hasNext() ? it.next() : null; let cur = [];
+    if (f) { try { cur = JSON.parse(f.getBlob().getDataAsString()) || []; } catch (err) { cur = []; } }
+    const at = new Date().toISOString();
+    cur = cur.concat(L.map(function (e) { e.at = at; e.user = USER; return e; })).slice(-400);
+    const s = JSON.stringify(cur, null, 1);
+    if (f) f.setContent(s); else root.createFile('scaviar-error-reports.json', s, 'application/json');
+    return { ok: true, saved: L.length };
+  } finally { try { lock.releaseLock(); } catch (err) {} }
+}
