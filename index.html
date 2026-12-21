@@ -1766,6 +1766,17 @@ html,body{overscroll-behavior:none}
 .shthumb td.shn{text-align:right;color:#16794A}
 .shthumb tr.shh td{background:#16A05D;color:#fff;font-weight:700;border-color:#16A05D}
 .shthumb>i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#16A05D;color:#fff;z-index:1}.shthumb>i svg{width:20px;height:20px}
+.dh.nw{left:-11px;top:-11px;width:18px;height:18px}.dh.ne{right:-11px;top:-11px;width:18px;height:18px}.dh.sw{left:-11px;bottom:-11px;width:18px;height:18px}
+.dh.wl{left:-14px;top:50%;margin-top:-13px;width:10px;height:26px;border-radius:6px}
+.dh.ht{top:-14px;left:50%;margin-left:-13px;width:26px;height:10px;border-radius:6px}
+.dh.rot{top:-50px!important}
+.dsel.shorty .wl,.dsel.narrow .ht{display:none}
+.dsel.shorty[data-t=text] .wl,.dsel.shorty[data-t=text] .wr{display:block;height:16px;margin-top:-8px}
+.dsel[data-t=text] .ht,.dsel[data-t=line] .ht,.dsel[data-t=line] .nw,.dsel[data-t=line] .ne,.dsel[data-t=line] .sw{display:none}
+.dsel.multi .nw,.dsel.multi .ne,.dsel.multi .sw,.dsel.multi .wl,.dsel.multi .ht{display:none}
+.dboxsel{position:absolute;display:none;border:1.5px solid #E4C377;background:rgba(228,195,119,.12);pointer-events:none;z-index:6}
+.dhov{position:absolute;display:none;outline:2px solid rgba(228,195,119,.75);outline-offset:1px;pointer-events:none;transform-origin:50% 50%;z-index:4}
+.dfpick{display:flex;flex-direction:column;gap:8px}.dfpick input{height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;padding:0 12px;font:inherit;font-size:14px}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -1973,7 +1984,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 <section id="design" class="screen ink">
   <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="ib g" id="dSave" data-ic="check" aria-label="Save"></button></div>
   <div class="dstage" id="dStage"><div class="dwrap" id="dWrap"><canvas id="dCv"></canvas><div class="dgv" id="dGV"></div><div class="dgh" id="dGH"></div>
-    <div class="dpgnav" id="dPgNav"><button class="pv" aria-label="Previous page">‹</button><span></span><button class="nx" aria-label="Next page">›</button></div><div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh sc" data-h="sc"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
+    <div class="dpgnav" id="dPgNav"><button class="pv" aria-label="Previous page">‹</button><span></span><button class="nx" aria-label="Next page">›</button></div><div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh nw" data-h="nw"></i><i class="dh ne" data-h="ne"></i><i class="dh sw" data-h="sw"></i><i class="dh sc" data-h="sc"></i><i class="dh ht" data-h="ht"></i><i class="dh wl" data-h="wl"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
   <div class="phpanel dpanel" id="dPanel"></div>
   <div class="tbar" id="dBar">
     <button class="tb" data-p="templates"><span data-ic="design"></span>Templates</button>
@@ -4168,6 +4179,39 @@ const DFONTS = ['Onest', 'Montserrat', 'Poppins', 'Bebas Neue', 'Anton', 'Playfa
 const DSIZES = {post: ['Instagram post', 1080, 1080], portrait: ['Portrait post', 1080, 1350], story: ['Story', 1080, 1920], fb: ['Facebook post', 1200, 630], yt: ['YouTube thumbnail', 1280, 720], slide: ['Presentation', 1920, 1080], a4: ['A4 poster / notice', 1240, 1754], invite: ['Invitation 5×7', 1500, 2100], card: ['Business card', 1050, 600], cert: ['Certificate', 1754, 1240], letter: ['Letter / resume', 1275, 1650], cover: ['Facebook cover', 1640, 624], tarp: ['Tarpaulin 6×3 ft', 2160, 1080], pin: ['Pinterest pin', 1000, 1500], ticket: ['Ticket / voucher', 1800, 700], label: ['Product label', 1200, 800]};
 const DCOLORS = ['#FFFFFF', '#F4F4F1', '#FAF6EE', '#1D1F24', '#000000', '#4C5059', '#9C7A3C', '#C9A867', '#E2472F', '#B5172F', '#FF8FAB', '#D94F78', '#FFC75F', '#FFD23F', '#FF7B54', '#8ED1FC', '#2F558A', '#2D6E63', '#1F2A24', '#B8E986', '#5A4A9A', '#7A4B5C'];
 const DGRADS = [['#E2472F', '#B5172F', 135], ['#2A2731', '#0F0F13', 160], ['#FFF1E6', '#FFD6E0', 180], ['#FFD23F', '#FF7B54', 135], ['#8ED1FC', '#2F558A', 160], ['#B8E986', '#2D6E63', 150], ['#F5EFE2', '#C9A867', 180], ['#EEECF7', '#5A4A9A', 160], ['#FAF6EE', '#E9DCC3', 180], ['#1F2A24', '#0E1411', 180]];
+/* ===== Font library (free Google Fonts): ~170 families in 6 groups; each name previews in its own face (tiny subset), the full font loads only when picked ===== */
+const GFONTS = {
+  Sans: ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Poppins', 'Raleway', 'Nunito', 'Work Sans', 'Rubik', 'Manrope', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Figtree', 'Urbanist', 'Lexend', 'Mulish', 'Karla', 'Barlow', 'Josefin Sans', 'Quicksand', 'Kanit', 'Archivo', 'Space Grotesk', 'Sora', 'Onest', 'Red Hat Display', 'Cabin', 'Heebo', 'Hind', 'Exo 2', 'Titillium Web', 'Fira Sans', 'Source Sans 3', 'Noto Sans', 'PT Sans', 'Ubuntu', 'Varela Round', 'Comfortaa', 'Nunito Sans', 'Jost', 'League Spartan', 'Questrial', 'Asap', 'Overpass', 'Mukta', 'Prompt'],
+  Serif: ['Playfair Display', 'Merriweather', 'Lora', 'Libre Baskerville', 'Cormorant Garamond', 'EB Garamond', 'DM Serif Display', 'Crimson Text', 'PT Serif', 'Noto Serif', 'Bitter', 'Arvo', 'Roboto Slab', 'Zilla Slab', 'Spectral', 'Cinzel', 'Prata', 'Abril Fatface', 'Bodoni Moda', 'Libre Caslon Text', 'Frank Ruhl Libre', 'Rozha One', 'Yeseva One', 'Fraunces', 'Young Serif', 'Gloock', 'Marcellus', 'Cardo', 'Old Standard TT', 'Domine', 'Bree Serif', 'Alegreya'],
+  Display: ['Bebas Neue', 'Anton', 'Oswald', 'Alfa Slab One', 'Archivo Black', 'Bungee', 'Righteous', 'Lobster', 'Fredoka', 'Bangers', 'Black Ops One', 'Russo One', 'Staatliches', 'Teko', 'Passion One', 'Paytone One', 'Luckiest Guy', 'Monoton', 'Bowlby One', 'Chewy', 'Titan One', 'Ultra', 'Rubik Mono One', 'Shrikhand', 'Fjalla One', 'Lilita One', 'Bungee Shade', 'Concert One', 'Sigmar One', 'Changa One'],
+  Script: ['Great Vibes', 'Dancing Script', 'Pacifico', 'Satisfy', 'Sacramento', 'Allura', 'Parisienne', 'Alex Brush', 'Tangerine', 'Pinyon Script', 'Kaushan Script', 'Yellowtail', 'Cookie', 'Courgette', 'Mr Dafoe', 'Italianno', 'Marck Script', 'Playball', 'Rouge Script', 'Herr Von Muellerhoff', 'Lobster Two', 'Damion', 'Arizonia', 'Petit Formal Script'],
+  Handwriting: ['Caveat', 'Indie Flower', 'Shadows Into Light', 'Amatic SC', 'Patrick Hand', 'Permanent Marker', 'Gloria Hallelujah', 'Architects Daughter', 'Kalam', 'Handlee', 'Gochi Hand', 'Reenie Beanie', 'Covered By Your Grace', 'Nanum Pen Script', 'Rock Salt', 'Homemade Apple', 'Just Another Hand', 'Sue Ellen Francisco', 'Schoolbell', 'Coming Soon', 'Neucha', 'Short Stack'],
+  Mono: ['JetBrains Mono', 'Fira Code', 'Roboto Mono', 'IBM Plex Mono', 'Space Mono', 'Source Code Pro', 'Courier Prime', 'Inconsolata', 'DM Mono', 'Ubuntu Mono']
+};
+const GFONT_ALL = [...new Set([...DFONTS, ...Object.values(GFONTS).flat()])];
+const FONTL = {}, FPREV = {};
+const gfUrl = (fams, txt) => 'https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + (txt ? '&text=' + encodeURIComponent(txt) : '') + '&display=swap';
+function dFontLoad(f) { // the whole font, once; the design redraws when it lands
+  if (!f) return Promise.resolve(); if (FONTL[f]) return FONTL[f];
+  if (DFONTS.includes(f)) return (FONTL[f] = dFonts());
+  return (FONTL[f] = new Promise(res => { const l = h('link', {rel: 'stylesheet', href: gfUrl([f])}); const done = () => document.fonts.load(`400 40px "${f}"`).catch(() => {}).then(() => document.fonts.load(`700 40px "${f}"`).catch(() => {})).then(res);
+    l.onload = done; l.onerror = () => res(); document.head.append(l); setTimeout(res, 7000); }).then(() => { try { if (CUR === 'design') dRender(); } catch (e) {} }));
+}
+function dFontPrev(list) { // a few KB: just the letters of the names, so a long list shows each name in its own face
+  const need = list.filter(f => !FPREV[f] && !DFONTS.includes(f)); if (!need.length) return; need.forEach(f => FPREV[f] = 1);
+  for (let i = 0; i < need.length; i += 30) { const part = need.slice(i, i + 30), txt = [...new Set(part.join('') + 'Aa')].join(''); document.head.append(h('link', {rel: 'stylesheet', href: gfUrl(part, txt)})); }
+}
+function dFontPicker(cur, onPick) { // search + groups + the list; tap a name to use it
+  let cat = DFONTS.includes(cur) || !cur ? 'Popular' : (Object.keys(GFONTS).find(k => GFONTS[k].includes(cur)) || 'Popular'), q = '';
+  const box = h('div', {class: 'dfpick'}), list = h('div', {class: 'phstrip'}), chips = h('div', {class: 'phstrip chips'});
+  const inp = h('input', {type: 'search', placeholder: `Search ${GFONT_ALL.length} fonts`, 'aria-label': 'Search fonts', oninput: () => { q = inp.value.trim().toLowerCase(); draw(); }});
+  const groups = ['Popular', ...Object.keys(GFONTS)];
+  const draw = () => { const L = q ? GFONT_ALL.filter(f => f.toLowerCase().includes(q)) : cat === 'Popular' ? DFONTS : GFONTS[cat];
+    chips.replaceChildren(...groups.map(g => h('button', {class: 'phchip' + (!q && g === cat ? ' on' : ''), onclick: () => { cat = g; q = ''; inp.value = ''; draw(); }}, g)));
+    dFontPrev(L.slice(0, 60));
+    list.replaceChildren(...(L.length ? L.slice(0, 80).map(f => h('button', {class: 'dfont' + (f === cur ? ' on' : ''), style: `font-family:"${f}"`, 'data-font': f, onclick: () => { cur = f; onPick(f); dFontLoad(f); list.querySelectorAll('.dfont').forEach(b => b.classList.toggle('on', b.dataset.font === f)); }}, h('b', {}, 'Aa'), h('span', {}, f))) : [h('span', {class: 'dhint'}, 'No font matches that name')])); };
+  draw(); box.append(inp, chips, list); return box;
+}
 let fontsP = null;
 function dFonts() {
   if (!fontsP) fontsP = new Promise(res => {
@@ -4175,7 +4219,8 @@ function dFonts() {
     const l = h('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=DM+Serif+Display:ital@0;1&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;800&display=swap'});
     l.onload = done; l.onerror = () => res(); document.head.append(l); setTimeout(res, 8000);
   });
-  return fontsP;
+  let used = []; try { if (typeof DS !== 'undefined' && DS.D) used = [...new Set(DS.D.pages.flatMap(pg => pg.els).filter(e => e.t === 'text' && e.font && !DFONTS.includes(e.font)).map(e => e.font))]; } catch (e) {}
+  return used.length ? Promise.all([fontsP, ...used.map(dFontLoad)]).then(() => {}) : fontsP;
 }
 // element makers
 const DTX = (text, x, y, w, size, font, o = {}) => Object.assign({t: 'text', text, x, y, w, h: 0, size, font, weight: 400, color: '#1D1F24', align: 'center', lh: 1.2, ls: 0, rot: 0, op: 1}, o);
@@ -5753,7 +5798,7 @@ function vePanel() { const P = VE.panel; if (!P) return; P.innerHTML = ''; const
   if (VE.sel.type === 'text') { const t = o;
     P.append(row(back, chip('Edit text', async () => { const v = await dialog({title: 'Text', input: true, value: t.text, ok: 'Done'}); if (v != null && v.trim()) { vePush(); t.text = v; veChanged(); } }, {icon: 'edit'}), chip('Font', () => set('font'), {icon: 'text', on: sub === 'font'}), chip('Style', () => set('sty'), {icon: 'palette', on: sub === 'sty'}), chip('Animation', () => set('anim'), {icon: 'magic', on: sub === 'anim'}), chip('Timing', () => set('time'), {icon: 'clock', on: sub === 'time'}), chip('Keyframes', () => set('kf'), {icon: 'tune', on: sub === 'kf'}), chip('Split', veSplit, {icon: 'split'}), chip('Duplicate', () => { vePush(); VE.P.texts.push(Object.assign({}, t, {id: veId(), y: Math.min(.9, t.y + .08)})); veChanged(); }, {icon: 'copy'}), chip('Delete', veDelSel, {icon: 'trash', danger: true})));
     if (sub === 'kf') P.append(veKfPanel(t, VKTXT, chip, row));
-    if (sub === 'font') P.append(h('div', {class: 'phstrip'}, DFONTS.slice(0, 40).map(f => h('button', {class: 'dfont', style: `font-family:"${f}"`, onclick: () => { vePush(); t.font = f; dFonts().then(() => veDraw()); veChanged(false); }}, f))), S('Size', () => Math.round((t.size || .07) * 1000), v => t.size = v / 1000, 25, 200), row(chip('Bold', () => { vePush(); t.weight = (t.weight || 800) >= 700 ? 400 : 800; veChanged(false); vePanel(); }, {on: (t.weight || 800) >= 700}), chip('Italic', () => { vePush(); t.italic = !t.italic; veChanged(false); vePanel(); }, {on: !!t.italic})));
+    if (sub === 'font') P.append(dFontPicker(t.font, f => { vePush(); t.font = f; dFontLoad(f).then(() => veDraw()); veChanged(false); }), S('Size', () => Math.round((t.size || .07) * 1000), v => t.size = v / 1000, 25, 200), row(chip('Bold', () => { vePush(); t.weight = (t.weight || 800) >= 700 ? 400 : 800; veChanged(false); vePanel(); }, {on: (t.weight || 800) >= 700}), chip('Italic', () => { vePush(); t.italic = !t.italic; veChanged(false); vePanel(); }, {on: !!t.italic})));
     if (sub === 'sty') P.append(row(...VTSTY.map(([k2, l]) => chip(l, () => { vePush(); t.style = k2; veChanged(false); vePanel(); }, {on: (t.style || 'shadow') === k2}))), row(...['#FFFFFF', '#111111', '#FFD23F', '#F43F5E', '#22D3EE', '#4ADE80', '#A78BFA', '#F472B6', '#FB923C', '#E4C377'].map(c => h('button', {class: 'swt' + (t.color === c ? ' on' : ''), style: `background:${c}`, 'aria-label': c, onclick: () => { vePush(); t.color = c; veChanged(false); vePanel(); }}))));
     if (sub === 'anim') P.append(row(...VTANIM.map(([k2, l]) => chip(l, () => { vePush(); t.anim = k2; veChanged(false); vePanel(); VE.t = t.t0; veSync(VE.t, false); if (!VE.playing) vePlay(); }, {on: (t.anim || 'fade') === k2}))));
     if (sub === 'time') P.append(S('Starts', () => +t.t0.toFixed(1), v => t.t0 = Math.min(v, t.t1 - .2), 0, Math.max(.5, +VE.total.toFixed(1)), .1, v => veFmt(v)), S('Ends', () => +t.t1.toFixed(1), v => t.t1 = Math.max(v, t.t0 + .2), 0, Math.max(.5, +VE.total.toFixed(1)), .1, v => veFmt(v)), row(chip('Start at playhead', () => { vePush(); const d = t.t1 - t.t0; t.t0 = VE.t; t.t1 = VE.t + d; veChanged(); }), chip('Whole video', () => { vePush(); t.t0 = 0; t.t1 = VE.total; veChanged(); })));
@@ -9533,7 +9578,7 @@ function dMultiPanel(box) {
     box.append(h('p', {class: 'dhint'}, `${M.length} items selected — edit them together`), tabs);
     if (ms === 'mcol') box.append(dSwatches(() => '', v => { if (v) M.forEach(e => recol(e, v)); }));
     if (ms === 'mop') box.append(dSlider('Opacity', () => Math.round((M[0].op ?? 1) * 100), v => M.forEach(e => e.op = v / 100), 5, 100));
-    if (ms === 'mfont') box.append(h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont', style: `font-family:"${f}"`, onclick: () => { dPush(); M.filter(e => e.t === 'text').forEach(e => { const f0 = e.font; e.font = f; dKeepFit(e, f0); }); dRender(); }}, f))));
+    if (ms === 'mfont') box.append(dFontPicker(null, f => { dPush(); M.filter(e => e.t === 'text').forEach(e => { const f0 = e.font; e.font = f; dKeepFit(e, f0); }); dRender(); dFontLoad(f).then(() => dRender()); }));
     if (ms === 'manim') box.append(h('div', {class: 'phstrip chips'}, [['', 'Page default'], ['fade', 'Fade'], ['rise', 'Rise'], ['pop', 'Pop'], ['drop', 'Drop'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['spin', 'Spin']].map(([k2, l]) => dChip(l, () => { dPush(); M.forEach(e => e.anim = k2); toast('Set — pick "My mix" when you Animate'); }))));
   }
   box.append(h('div', {class: 'phstrip chips'}, al.map(([k, l]) => dChip('Align ' + l.toLowerCase(), () => { if (M.length < 2) return; dPush(); dAlign(M, k, false); dRender(); }))),
@@ -9936,7 +9981,7 @@ function dSelPanel(box, s) {
   const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
   const area = h('div', {class: 'dsub'});
   dDataSubs(area, s, sub);
-  if (sub === 'font') ap(area, h('div', {class: 'phstrip'}, DFONTS.map(f => h('button', {class: 'dfont' + (s.font === f ? ' on' : ''), style: `font-family:"${f}"`, onclick: () => { dPush(); s.font = f; dRender(); dPanel(); }}, h('b', {}, 'Aa'), h('span', {}, f)))));
+  if (sub === 'font') ap(area, dFontPicker(s.font, f => { dPush(); const f0 = s.font; s.font = f; if (typeof dKeepFit === 'function') dKeepFit(s, f0); dRender(); dFontLoad(f).then(() => { if (typeof dKeepFit === 'function') dKeepFit(s, f0); dRender(); }); }));
   if (sub === 'color') ap(area, dSwatches(() => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color : s.fill, v => s.t === 'text' || s.t === 'line' || s.t === 'path' ? s.color = v || '#1D1F24' : s.fill = v || (s.t === 'icon' ? '#1D1F24' : v), s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly'));
   if (sub === 'outline') ap(area, dSwatches(() => s.stroke, v => { s.stroke = v; if (v && !s.sw) s.sw = Math.max(3, Math.min(s.w, s.h) * .02); }, true), dSlider('Width', () => s.sw || 0, v => s.sw = v, 0, Math.max(10, Math.round(Math.min(s.w, s.h) / 4))), h('div', {class: 'phstrip chips'}, [['', 'Solid'], ['dash', 'Dashed'], ['dot', 'Dotted']].map(([k, l]) => dChip(l, () => { dPush(); s.dash = k; if (!s.stroke) { s.stroke = '#1D1F24'; s.sw = s.sw || 6; } dRender(); dPanel(); }, {on: (s.dash || '') === k}))));
   if (sub === 'size') ap(area, dSlider('Size', () => s.size, v => { const cx = s.x + s.w / 2, f = v / s.size; s.size = v; s.w = Math.max(s.w, 0) * f; s.x = cx - s.w / 2; }, 8, Math.round(Math.max(D.W, D.H) * .4)));
@@ -10180,6 +10225,13 @@ function initDesign() {
   addEventListener('resize', () => CUR === 'design' && dRender());
   if (window.ResizeObserver) { new ResizeObserver(() => CUR === 'design' && dRender()).observe($('#dStage')); new ResizeObserver(() => { if (CUR === 'photo' && PH && PH.s && PH.img) try { phRender(); } catch (e) {} }).observe($('#phStage')); } // panels opening/closing resize the canvas area
   const wrap = $('#dWrap'), P = new Map(); let G = null;
+  wrap.append(h('div', {class: 'dboxsel', id: 'dBoxSel'}), h('div', {class: 'dhov', id: 'dHov'}));
+  wrap.addEventListener('pointermove', e => { // computers: outline what the pointer is over, like Canva
+    const hv = $('#dHov'); if (e.pointerType !== 'mouse' || G || !DS.D) { hv.style.display = 'none'; return; }
+    const r = wrap.getBoundingClientRect(), q = [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk], t = hit(q);
+    if (!t || t === DS.sel || DS.multi.includes(t)) { hv.style.display = 'none'; return; } dTextH(t); const vk = DS.vk;
+    Object.assign(hv.style, {display: 'block', left: t.x * vk + 'px', top: t.y * vk + 'px', width: t.w * vk + 'px', height: Math.max(2, t.h * vk) + 'px', transform: `rotate(${t.rot || 0}deg)`}); });
+  wrap.addEventListener('pointerleave', () => { $('#dHov').style.display = 'none'; });
   wrap.addEventListener('contextmenu', dCtxMenu);
   let lp = null; const lpOff = () => { if (lp) { clearTimeout(lp.t); lp = null; } }; // phones & tablets: press and hold an item for the same menu
   wrap.addEventListener('pointerdown', e => { lpOff(); if (e.pointerType !== 'touch' || DS.picking) return; const x = e.clientX, y = e.clientY; lp = {x, y, t: setTimeout(() => { lp = null; if (P.size > 1) return; G = null; dCtxMenu({preventDefault() {}, clientX: x, clientY: y}); try { navigator.vibrate && navigator.vibrate(10); } catch (er) {} }, 550)}; });
@@ -10217,13 +10269,17 @@ function initDesign() {
     const snap = els => els.map(x => ({e: x, x: x.x, y: x.y, w: x.w, h: x.h, size: x.size, sw: x.sw, r: x.r}));
     if (hd && DS.multi.length && hd.dataset.h === 'sc') { dPush(); const b = dBox(DS.multi); G = {k: 'msc', p0: p, c: [b.x + b.w / 2, b.y + b.h / 2], s: snap(DS.multi)}; return; }
     if (hd && s && s.lock) { toast('Locked — unlock it in Layers to change it', 1600); G = null; return; }
-    if (hd && s) { dPush(); G = {k: hd.dataset.h, p0: p, s: {x: s.x, y: s.y, w: s.w, h: s.h, size: s.size, rot: s.rot || 0}}; return; }
+    if (hd && s) { dPush(); G = {k: hd.dataset.h, p0: p, s: {x: s.x, y: s.y, w: s.w, h: s.h, size: s.size, rot: s.rot || 0}}; { const a0 = -(G.s.rot) * Math.PI / 180, vx = p[0] - (s.x + s.w / 2), vy = p[1] - (s.y + s.h / 2), HV = {sc: [1, 1], ne: [1, -1], nw: [-1, -1], sw: [-1, 1], wr: [1, 0], wl: [-1, 0], hb: [0, 1], ht: [0, -1]}[G.k]; if (HV) G.off = [vx * Math.cos(a0) - vy * Math.sin(a0) - HV[0] * s.w / 2, vx * Math.sin(a0) + vy * Math.cos(a0) - HV[1] * (s.h || 1) / 2]; } return; }
     const t = hit(p);
+    if ((e.shiftKey || e.ctrlKey || e.metaKey) && !DS.picking && e.pointerType === 'mouse') { // add / remove from the selection, like Canva on a computer
+      if (t) { const cur = DS.multi.length ? DS.multi.slice() : s ? [s] : [], add = t.gid ? DS.D.els.filter(x => x.gid === t.gid) : [t], has = add.every(x => cur.includes(x));
+        const next = has ? cur.filter(x => !add.includes(x)) : cur.concat(add.filter(x => !cur.includes(x)));
+        if (next.length === 1) dSelect(next[0]); else { DS.sel = null; DS.multi = next; dOverlay(); dPanel(); } }
+      G = null; return; }
     if (DS.picking) { if (t) { const i = DS.multi.indexOf(t); i >= 0 ? DS.multi.splice(i, 1) : DS.multi.push(...(t.gid ? DS.D.els.filter(x => x.gid === t.gid && !DS.multi.includes(x)) : [t])); dOverlay(); dPanel(); } G = null; return; }
     if (DS.multi.length && t && DS.multi.includes(t)) { G = {k: 'mmove', p0: p, s: snap(DS.multi), pushed: false}; return; }
     if (t && t.gid) { const grp = DS.D.els.filter(x => x.gid === t.gid); DS.sel = null; DS.multi = grp; DS.picking = false; dOverlay(); dPanel(); G = {k: 'mmove', p0: p, s: snap(grp), pushed: false}; return; }
-    if (!t && DS.multi.length) { DS.multi = []; dSelect(null); G = null; return; }
-    if (!t) { G = null; if (s) dSelect(null); return; }
+    if (!t) { if (DS.multi.length) { DS.multi = []; dSelect(null); } else if (s) dSelect(null); G = e.pointerType === 'mouse' ? {k: 'box', p0: p} : null; return; } // mouse on empty canvas: drag a box to select
     const now = Date.now();
     if (t === s && now - DS.lastTap < 330) { G = null; DS.lastTap = 0; if (t.t === 'text') dEditText(t); else if (t.t === 'image') dPickImage(src => { dPush(); t.src = src; dRender(); dPanel(); }); return; }
     DS.lastTap = now; if (t !== s) dSelect(t);
@@ -10231,6 +10287,7 @@ function initDesign() {
   });
   wrap.addEventListener('pointermove', e => {
     if (!P.has(e.pointerId) || !G) return; const p = pt(e); P.set(e.pointerId, p);
+    if (G.k === 'box') { const bx = $('#dBoxSel'), vk = DS.vk, x0 = Math.min(p[0], G.p0[0]), y0 = Math.min(p[1], G.p0[1]); G.p1 = p; Object.assign(bx.style, {display: 'block', left: x0 * vk + 'px', top: y0 * vk + 'px', width: Math.abs(p[0] - G.p0[0]) * vk + 'px', height: Math.abs(p[1] - G.p0[1]) * vk + 'px'}); return; }
     if (G.k === 'mmove' || G.k === 'msc') { const D = DS.D, sn = 7 / DS.vk, dx = p[0] - G.p0[0], dy = p[1] - G.p0[1];
       if (G.k === 'mmove') { if (!G.pushed) { if (Math.hypot(dx, dy) < 3 / DS.vk) return; dPush(); G.pushed = true; }
         const b0 = dBox(G.s.map(o => Object.assign({}, o.e, {x: o.x, y: o.y}))), sm = smartSnap(b0, dx, dy, G.s.map(o => o.e));
@@ -10250,16 +10307,30 @@ function initDesign() {
       const b0 = dBox([Object.assign({}, s, {x: G.s.x, y: G.s.y})]), sm = smartSnap(b0, dx, dy, [s]);
       s.x = G.s.x + sm.ox; s.y = G.s.y + sm.oy; guides(sm.gx, sm.gy);
     } else {
-      const cx = G.s.x + G.s.w / 2, cy = G.s.y + G.s.h / 2, a = -(G.s.rot) * Math.PI / 180, vx = p[0] - cx, vy = p[1] - cy, lx = vx * Math.cos(a) - vy * Math.sin(a), ly = vx * Math.sin(a) + vy * Math.cos(a);
-      if (G.k === 'rot') { let r = Math.atan2(vy, vx) * 180 / Math.PI + 90; r = ((r + 540) % 360) - 180; const n = Math.round(r / 45) * 45; if (Math.abs(r - n) < 4) r = n; s.rot = r; }
-      else if (G.k === 'sc') { const f = Math.max(.05, Math.hypot(lx, ly) / Math.hypot(G.s.w / 2, (G.s.h || 1) / 2)); s.w = G.s.w * f; if (s.t === 'text') s.size = G.s.size * f; else if (s.t === 'line') { s.sw = Math.max(1, (G.s.h) * f); s.h = s.sw; } else s.h = G.s.h * f; }
-      else if (G.k === 'wr') s.w = Math.max(20, 2 * Math.abs(lx));
-      else if (G.k === 'hb') s.h = Math.max(10, 2 * Math.abs(ly));
-      s.x = cx - s.w / 2; dTextH(s); s.y = cy - s.h / 2;
+      let cx = G.s.x + G.s.w / 2, cy = G.s.y + G.s.h / 2, a = -(G.s.rot) * Math.PI / 180, vx = p[0] - cx, vy = p[1] - cy, lx = vx * Math.cos(a) - vy * Math.sin(a), ly = vx * Math.sin(a) + vy * Math.cos(a);
+      if (G.k === 'rot') { let r = Math.atan2(vy, vx) * 180 / Math.PI + 90; r = ((r + 540) % 360) - 180; const n = Math.round(r / 45) * 45; if (Math.abs(r - n) < 4) r = n; s.rot = r; s.x = cx - s.w / 2; dTextH(s); s.y = cy - s.h / 2; }
+      else { // Canva-style: the opposite corner / side stays put (hold Alt to resize from the centre)
+        const HV = {sc: [1, 1], ne: [1, -1], nw: [-1, -1], sw: [-1, 1], wr: [1, 0], wl: [-1, 0], hb: [0, 1], ht: [0, -1]}[G.k] || [1, 1], hx = HV[0], hy = HV[1], alt = e.altKey;
+        const w0 = G.s.w, h0 = G.s.h || 1, Ax = alt ? 0 : -hx * w0 / 2, Ay = alt ? 0 : -hy * h0 / 2; let ncx = 0, ncy = 0; if (G.off) { lx -= hx ? G.off[0] : 0; ly -= hy ? G.off[1] : 0; } // the grab point on the handle is not the edge itself
+        if (hx && hy) { // corner: keep the shape's proportions
+          const dxl = lx - Ax, dyl = ly - Ay, gx = hx * w0 * (alt ? .5 : 1), gy = hy * h0 * (alt ? .5 : 1), f = Math.max(.05, (dxl * gx + dyl * gy) / Math.max(1, gx * gx + gy * gy));
+          s.w = w0 * f; if (s.t === 'text') s.size = G.s.size * f; else if (s.t === 'line') { s.sw = Math.max(1, h0 * f); s.h = s.sw; } else s.h = h0 * f;
+          if (!alt) { ncx = Ax + hx * s.w / 2; ncy = Ay + hy * (s.t === 'text' ? h0 * f : s.h) / 2; } }
+        else if (hx) { s.w = Math.max(20, alt ? 2 * Math.abs(lx) : hx * (lx - Ax)); if (!alt) ncx = Ax + hx * s.w / 2; }
+        else { s.h = Math.max(10, alt ? 2 * Math.abs(ly) : hy * (ly - Ay)); if (!alt) ncy = Ay + hy * s.h / 2; }
+        const ca = Math.cos(-a), sa = Math.sin(-a), wx = cx + ncx * ca - ncy * sa, wy = cy + ncx * sa + ncy * ca; // local → page (a was the inverse turn)
+        s.x = wx - s.w / 2; dTextH(s); s.y = wy - s.h / 2;
+        if (s.t === 'text' && hx && !hy && !alt) s.y = G.s.y; // text: the top line stays where it was while the width changes
+      }
     }
     dRender();
   });
-  const up = e => { P.delete(e.pointerId); if (G && G.k === 'pinch' && P.size) return; if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); };
+  const up = e => { P.delete(e.pointerId); if (G && G.k === 'pinch' && P.size) return;
+    if (G && G.k === 'box') { $('#dBoxSel').style.display = 'none'; const a = G.p0, q = G.p1; G = null; if (!q) return;
+      const x0 = Math.min(a[0], q[0]), x1 = Math.max(a[0], q[0]), y0 = Math.min(a[1], q[1]), y1 = Math.max(a[1], q[1]); if (x1 - x0 < 4 / DS.vk && y1 - y0 < 4 / DS.vk) return;
+      let L = DS.D.els.filter(el => { if (el.hide || el.lock) return false; const b = dBox([el]); return b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0; });
+      L = DS.D.els.filter(el => L.includes(el) || (el.gid && L.some(x => x.gid === el.gid)));
+      if (L.length === 1) dSelect(L[0]); else if (L.length) { DS.sel = null; DS.multi = L; dOverlay(); dPanel(); } return; } if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); };
   wrap.addEventListener('pointerup', up);
   $('#dPgNav .pv').onclick = () => DS.D.pi > 0 && dGoPage(DS.D.pi - 1); $('#dPgNav .nx').onclick = () => DS.D.pi < DS.D.pages.length - 1 && dGoPage(DS.D.pi + 1);
   ['pointerdown'].forEach(ev => $('#dPgNav').addEventListener(ev, e => e.stopPropagation())); wrap.addEventListener('pointercancel', up);
