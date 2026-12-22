@@ -29,6 +29,8 @@ button,input{font:inherit;border:0}
 .center .retry{margin-top:8px;height:46px;padding:0 22px;border-radius:14px;border:0;background:#16151B;color:#fff;font:600 15px/1 inherit;cursor:pointer}
 .mtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:#16151B;color:#F7F1E3;padding:11px 18px;border-radius:14px;font-size:14px;transition:.25s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
 .mtoast.on{opacity:1;transform:translateX(-50%)}
+.flist{max-width:760px;margin:0 auto;padding:12px 12px calc(var(--sb) + 30px)}.fgh{font-weight:650;color:var(--ink2);font-size:13px;padding:16px 6px 6px}.frow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:4px 0;border-radius:14px;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left}.frow .fic{font-size:22px}.frow .fnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}.frow small{color:var(--ink2)}
+.back{display:block;margin:12px auto 0;height:38px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
@@ -39,10 +41,25 @@ button,input{font:inherit;border:0}
 const Q = new URLSearchParams(location.search), SERVER = Q.get('a') || 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec', S = Q.get('s');
 const $ = s => document.querySelector(s), main = $('#main');
 const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
-async function get(password) {
-  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password})});
+let PW = '', FOLDER = null;
+async function get(password, file) { if (password) PW = password;
+  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password: password || PW, file})});
   return r.json();
 }
+const fsz = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const ficon = m => /^image\//.test(m) ? '🖼️' : /^video\//.test(m) ? '🎬' : /^audio\//.test(m) ? '🎵' : /pdf/.test(m) ? '📕' : /sheet|excel|csv/.test(m) ? '📗' : /word|document|text/.test(m) ? '📘' : /presentation|powerpoint/.test(m) ? '📙' : '📄';
+function showFolder(r) { FOLDER = r; $('#nm').textContent = r.name; document.title = r.name + ' · Scaviar';
+  const total = r.files.reduce((a, f) => a + (f.size || 0), 0); $('#sub').textContent = `Shared folder · ${r.files.length} file${r.files.length === 1 ? '' : 's'} · ${fsz(total)}${r.exp ? ' · link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
+  $('#dlBox').innerHTML = ''; if (r.download !== false && r.files.length) $('#dlBox').append(h('button', {class: 'dl', onclick: zipAll}, 'Download all'));
+  main.innerHTML = ''; const list = h('div', {class: 'flist'}); main.append(list); if (!r.files.length) list.append(h('p', {class: 'meta'}, 'This folder is empty.'));
+  const groups = {}; r.files.forEach(f => (groups[f.path] = groups[f.path] || []).push(f));
+  Object.keys(groups).sort().forEach(g => { if (g) list.append(h('div', {class: 'fgh'}, '📁 ' + g)); groups[g].sort((a, b) => a.name.localeCompare(b.name)).forEach(f => list.append(h('button', {class: 'frow', 'data-id': f.id, onclick: () => openOne(f)}, h('span', {class: 'fic'}, ficon(f.mime)), h('span', {class: 'fnm'}, f.name), h('small', {}, fsz(f.size || 0))))); }); }
+async function openOne(f) { main.innerHTML = ''; main.append(h('div', {class: 'center'}, h('div', {class: 'spin'}), h('p', {}, 'Opening ' + f.name + '…')));
+  const r = await get('', f.id).catch(() => ({ok: false, error: 'Connection problem'})); if (!r.ok) return msg('Can\'t open this', r.error); show(r, true); }
+async function zipAll() { const r = FOLDER; if (!r) return; const total = r.files.reduce((a, f) => a + (f.size || 0), 0); if (total > 300 * 1048576) return mtoast('Too big to download at once (over 300 MB) — open the files one by one');
+  if (!window.JSZip) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+  const z = new JSZip(), btn = $('#dlBox button'); for (const [i, f] of r.files.entries()) { btn.textContent = `Getting ${i + 1} of ${r.files.length}…`; const g = await get('', f.id); if (!g.ok) continue; z.file((f.path ? f.path + '/' : '') + f.name, Uint8Array.from(atob(g.data), c => c.charCodeAt(0))); }
+  btn.textContent = 'Zipping…'; const blob = await z.generateAsync({type: 'blob'}); window._zip = blob; const a = h('a', {href: URL.createObjectURL(blob), download: r.name + '.zip'}); document.body.append(a); a.click(); a.remove(); btn.textContent = 'Download all'; mtoast('Downloaded ' + r.name + '.zip'); }
 const NETRX = /failed to fetch|networkerror|load failed|network request failed/i;
 const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'currentColor'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
 function errBox(title, text, net) { const m = h('div', {class: 'medal'}); m.append(svgI(net ? 'M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z' : 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z')); const b = h('button', {class: 'retry', onclick: () => location.reload()}, 'Try again'); return h('div', {class: 'center'}, m, h('h2', {}, title), h('p', {style: 'color:var(--ink2);max-width:340px'}, text), net ? b : ''); }
@@ -52,30 +69,33 @@ function ask(name, wrong) {
   $('#nm').textContent = name || 'Protected file';
   main.innerHTML = '';
   const pw = h('input', {class: 'pw', type: 'password', placeholder: 'Password', autocomplete: 'off', 'aria-label': 'Password'}), err = h('p', {class: 'err'}, wrong ? 'Wrong password, try again.' : '');
-  const go = async () => { if (!pw.value) return; err.textContent = 'Checking…'; const r = await get(pw.value).catch(() => ({ok: false, error: 'Connection problem'})); if (r.ok) show(r); else if (r.error === 'PASSWORD') { err.textContent = 'Wrong password, try again.'; pw.select(); } else msg('Can\'t open this', r.error); };
+  const go = async () => { if (!pw.value) return; err.textContent = 'Checking…'; const r = await get(pw.value).catch(() => ({ok: false, error: 'Connection problem'})); if (r.ok) (r.folder ? showFolder(r) : show(r)); else if (r.error === 'PASSWORD') { err.textContent = 'Wrong password, try again.'; pw.select(); } else msg('Can\'t open this', r.error); };
   pw.onkeydown = e => { if (e.key === 'Enter') go(); };
   main.append(h('div', {class: 'center'}, h('div', {class: 'lock', html: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>'}),
     h('h2', {}, 'This file is protected'), h('p', {style: 'color:var(--ink2)'}, 'Type the password the sender gave you.'), pw, err, h('button', {class: 'go', onclick: go}, 'Open')));
   setTimeout(() => pw.focus(), 50);
 }
-async function show(r) {
+async function show(r, inFolder) {
   const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), blob = new Blob([bytes], {type: r.mime}), url = URL.createObjectURL(blob);
   $('#nm').textContent = r.name; document.title = r.name + ' · Scaviar';
   $('#sub').textContent = `${r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB'}${r.exp ? ' · link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
   $('#dlBox').innerHTML = ''; $('#dlBox').append(h('button', {class: 'dl', onclick: () => { const a = h('a', {href: url, download: r.name}); document.body.append(a); a.click(); a.remove(); }}, 'Download'));
-  main.innerHTML = ''; const box = h('div', {class: 'pages'}); main.append(box);
+  main.innerHTML = ''; if (inFolder && FOLDER) main.append(h('button', {class: 'back', onclick: () => showFolder(FOLDER)}, '‹ Back to ' + FOLDER.name)); const box = h('div', {class: 'pages'}); main.append(box);
+  if (r.download === false) $('#dlBox').innerHTML = '';
   if (/pdf/.test(r.mime)) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
     const pdf = await pdfjsLib.getDocument({data: bytes.slice()}).promise, W = Math.min(900, innerWidth - 20) * Math.min(2, devicePixelRatio || 1);
     for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) { const p = await pdf.getPage(i), v0 = p.getViewport({scale: 1}), v = p.getViewport({scale: W / v0.width}), c = h('canvas'); c.width = v.width; c.height = v.height; box.append(c); await p.render({canvasContext: c.getContext('2d'), viewport: v}).promise; }
     if (pdf.numPages > 40) main.append(h('p', {class: 'meta'}, `Showing 40 of ${pdf.numPages} pages. Download to see all.`));
   } else if (/^image\//.test(r.mime)) box.append(h('img', {src: url, alt: r.name}));
+  else if (/^video\//.test(r.mime)) box.append(h('video', {src: url, controls: true, playsinline: true, style: 'width:100%;max-width:900px;border-radius:8px;background:#000'}));
+  else if (/^audio\//.test(r.mime)) box.append(h('audio', {src: url, controls: true, style: 'width:min(600px,92vw);margin-top:40px'}));
   else main.append(h('p', {class: 'meta'}, 'No preview for this kind of file. Tap Download.'));
 }
 (async () => {
   if (!S) return msg('Link incomplete', 'Ask the sender to share it again.');
   let r; try { r = await get(''); } catch (e) { return msg('Can\'t connect', 'Check your internet and try again.'); }
-  if (r.ok) show(r); else if (r.error === 'PASSWORD') ask(r.name); else msg('Can\'t open this', r.error);
+  if (r.ok) (r.folder ? showFolder(r) : show(r)); else if (r.error === 'PASSWORD') ask(r.name); else msg('Can\'t open this', r.error);
 })();
 </script>
 </body>

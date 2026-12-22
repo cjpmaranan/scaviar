@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.22-1300';
+const SERVER_VERSION = 'v26.12.22-1430';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -614,16 +614,23 @@ function mailBox_(title, lines, button, url) {
 function newTok_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 22); }
 
 function shareCreate_(req) {
-  const o = ownFile_(req.id);
   const days = Number(req.days) || 0;
   const tok = newTok_();
-  const rec = { u: USER, id: o.file.getId(), name: o.file.getName(), mime: o.file.getMimeType(), size: o.file.getSize(), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
+  let rec;
+  if (req.folder) { // a whole folder: the link lists what is inside (subfolders too) and opens any file in it
+    const fo = findFolder_(req.folder); if (!fo) return { ok: false, error: 'Folder not found' };
+    const path = cleanPath_(req.folder);
+    rec = { u: USER, fid: fo.getId(), id: fo.getId(), name: path.split('/').pop(), path: path, mime: 'folder', size: 0, created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
+  } else {
+    const o = ownFile_(req.id);
+    rec = { u: USER, id: o.file.getId(), name: o.file.getName(), mime: o.file.getMimeType(), size: o.file.getSize(), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0, views: 0, dl: req.download !== false };
+  }
   if (req.password) { rec.salt = Utilities.getUuid(); rec.ph = hash_(rec.salt + String(req.password)); }
   PropertiesService.getScriptProperties().setProperty('sh_' + tok, JSON.stringify(rec));
   return { ok: true, tok: tok, share: shareOut_(tok, rec) };
 }
 
-function shareOut_(tok, r) { return { tok: tok, id: r.id, name: r.name, exp: r.exp, views: r.views, password: !!r.ph, created: r.created, expired: !!(r.exp && r.exp < Date.now()) }; }
+function shareOut_(tok, r) { return { tok: tok, id: r.id, folder: !!r.fid, path: r.path || '', name: r.name, exp: r.exp, views: r.views, password: !!r.ph, created: r.created, expired: !!(r.exp && r.exp < Date.now()) }; }
 
 function shareList_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), out = [];
@@ -652,11 +659,30 @@ function shareGet_(req) {
     if (!req.password) return { ok: false, error: 'PASSWORD', name: r.name };
     if (hash_(r.salt + String(req.password)) !== r.ph) { cache.put(fk, String(fails + 1), 900); return { ok: false, error: 'PASSWORD', wrong: true, name: r.name }; }
   }
+  if (r.fid) return shareFolderGet_(req, r, props, key);
   let file;
   try { file = DriveApp.getFileById(r.id); if (file.isTrashed()) throw new Error('gone'); } catch (e) { return { ok: false, error: 'The owner deleted this file.' }; }
   if (file.getSize() > 30 * 1024 * 1024) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
   r.views = (r.views || 0) + 1; r.last = Date.now(); props.setProperty(key, JSON.stringify(r));
   return { ok: true, name: file.getName(), mime: file.getMimeType(), size: file.getSize(), exp: r.exp, download: r.dl !== false, data: Utilities.base64Encode(file.getBlob().getBytes()) };
+}
+
+function shareFolderGet_(req, r, props, key) { // shared folder: the list, or one file inside it
+  let fo; try { fo = DriveApp.getFolderById(r.fid); if (!fo || fo.isTrashed()) throw new Error('gone'); } catch (e) { return { ok: false, error: 'The owner deleted this folder.' }; }
+  if (req.file) { // only a file that really sits inside the shared folder (any depth)
+    let f; try { f = DriveApp.getFileById(String(req.file)); } catch (e) { return { ok: false, error: 'File not found' }; }
+    if (!f || f.isTrashed()) return { ok: false, error: 'File not found' };
+    let inside = false, cur = f.getParents(), depth = 0;
+    while (cur.hasNext() && depth < 10 && !inside) { const p = cur.next(); if (p.getId() === r.fid) { inside = true; break; } cur = p.getParents(); depth++; }
+    if (!inside) return { ok: false, error: 'That file is not in this shared folder.' };
+    if (f.getSize() > 30 * 1024 * 1024) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
+    return { ok: true, name: f.getName(), mime: f.getMimeType(), size: f.getSize(), exp: r.exp, download: r.dl !== false, data: Utilities.base64Encode(f.getBlob().getBytes()) };
+  }
+  const out = [], walk = function (folder, rel, depth) { const it = folder.getFiles(); while (it.hasNext() && out.length < 1000) { const f = it.next(); if (f.isTrashed && f.isTrashed()) continue; const n = f.getName(); if (/^\./.test(n)) continue; out.push({ id: f.getId(), name: n, mime: f.getMimeType(), size: f.getSize(), path: rel, date: f.getLastUpdated ? f.getLastUpdated().getTime() : 0 }); }
+    if (depth < 4) { const fi = folder.getFolders(); while (fi.hasNext()) { const sub = fi.next(); const sn = sub.getName(); if (/^[._]/.test(sn)) continue; walk(sub, rel ? rel + '/' + sn : sn, depth + 1); } } };
+  walk(fo, '', 0);
+  r.views = (r.views || 0) + 1; r.last = Date.now(); props.setProperty(key, JSON.stringify(r));
+  return { ok: true, folder: true, name: r.name, exp: r.exp, download: r.dl !== false, files: out };
 }
 
 /* ---------------- send for signature ---------------- */
