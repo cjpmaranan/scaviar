@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.21-1200';
+const SERVER_VERSION = 'v26.12.22-1300';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -85,12 +85,16 @@ function doPost(e) {
       case 'pushTest':    return json_(pushTest_(req));
       case 'recSync':     return json_(recSync_(req));
       case 'storage':     return json_({ ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit() });
+      case 'storageInfo': return json_(storageInfo_(req));
+      case 'folderOp':    return json_(folderOp_(req));
+      case 'folderTree':  return json_({ ok: true, paths: walkFolders_(getRoot_(), '', 6, []).map(function (x) { return x[1]; }).sort() });
       case 'categories':  return json_({ ok: true, categories: listCategories_(), rootUrl: getRoot_().getUrl() });
       case 'addCategory': return json_(addCategory_(req.name));
       case 'uploadFile':  return json_(uploadFile_(req));
       case 'saveDoc':     return json_(saveDoc_(req));
       case 'list':        return json_(listFiles_(req));
       case 'media':       return json_(media_(req));
+      case 'mediaMeta':   return json_(mediaMeta_(req));
       case 'places':      return json_(places_(req));
       case 'previews':    return json_(previews_(req));
       case 'thumbs':      return json_(thumbs_(req));
@@ -240,14 +244,49 @@ function cleanName_(s) {
   return String(s || '').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-function getCategory_(name) {
-  name = cleanName_(name) || 'Personal';
-  const root = getRoot_();
+function cleanPath_(s) { // a folder path like "Work/Receipts 2026" — each level cleaned, at most 8 deep
+  return String(s || '').split('/').map(cleanName_).filter(String).slice(0, 8).join('/');
+}
+function getCategory_(name) { // the folder at this path inside the person's Scaviar folder; any missing level is made
+  const path = cleanPath_(name) || 'Personal', parts = path.split('/');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const it = root.getFoldersByName(name);
-    return it.hasNext() ? it.next() : root.createFolder(name);
+    let f = getRoot_();
+    for (let i = 0; i < parts.length; i++) { const it = f.getFoldersByName(parts[i]); f = it.hasNext() ? it.next() : f.createFolder(parts[i]); }
+    return f;
   } finally { lock.releaseLock(); }
+}
+function findFolder_(path) { // the folder at this path, or null (never creates)
+  path = cleanPath_(path); if (!path) return null; let f = getRoot_();
+  const parts = path.split('/'); for (let i = 0; i < parts.length; i++) { const it = f.getFoldersByName(parts[i]); if (!it.hasNext()) return null; f = it.next(); } return f;
+}
+function walkFolders_(folder, path, depth, out) { // every folder under this one (hidden system folders skipped)
+  const it = folder.getFolders();
+  while (it.hasNext()) { const f = it.next(), n = f.getName(); if (n.charAt(0) === '.') continue; const p = path ? path + '/' + n : n; out.push([f, p]); if (depth > 1) walkFolders_(f, p, depth - 1, out); }
+  return out;
+}
+function subfolders_(folder, path) {
+  const out = [], it = folder.getFolders();
+  while (it.hasNext()) { const f = it.next(), n = f.getName(); if (n.charAt(0) === '.') continue; let count = 0, size = 0; const fi = f.getFiles(); while (fi.hasNext() && count < 999) { const x = fi.next(); count++; try { size += x.getSize(); } catch (e) {} } let subs = 0; const si = f.getFolders(); while (si.hasNext()) { if (si.next().getName().charAt(0) !== '.') subs++; }
+    out.push({ name: n, path: path + '/' + n, id: f.getId(), count: count, size: size, subs: subs }); }
+  out.sort(function (a, b) { return a.name.localeCompare(b.name); }); return out;
+}
+function folderOp_(req) { // rename or delete (to Drive's trash) a folder or subfolder
+  const path = cleanPath_(req.path), f = findFolder_(path); if (!f) return { ok: false, error: 'Folder not found.' };
+  if (req.op === 'rename') { const n = cleanName_(req.name); if (!n) return { ok: false, error: 'Folder name is empty.' }; f.setName(n); const parts = path.split('/'); parts[parts.length - 1] = n; return { ok: true, path: parts.join('/'), categories: listCategories_() }; }
+  if (req.op === 'trash') { f.setTrashed(true); return { ok: true, categories: listCategories_() }; }
+  return { ok: false, error: 'Unknown folder action.' };
+}
+function storageInfo_(req) { // what the Scaviar folder holds, by kind and by top folder — kept for 6 hours (a big Drive takes a while to count)
+  const cache = CacheService.getUserCache(), key = 'scv_store_' + getRoot_().getId(), hit = req && req.fresh ? null : cache.get(key); if (hit) { const o = JSON.parse(hit); o.cached = true; return o; }
+  const kinds = { photos: 0, videos: 0, audio: 0, documents: 0, other: 0 }, counts = { photos: 0, videos: 0, audio: 0, documents: 0, other: 0 }, top = {}, big = [], t0 = Date.now(); let n = 0, partial = false;
+  const all = walkFolders_(getRoot_(), '', 8, []);
+  for (let i = 0; i < all.length && !partial; i++) { const fo = all[i][0], p = all[i][1], tp = p.split('/')[0], it = fo.getFiles();
+    while (it.hasNext()) { if (Date.now() - t0 > 22000) { partial = true; break; } const f = it.next(); let sz = 0, m = ''; try { sz = f.getSize(); m = f.getMimeType(); } catch (e) {} const k = /^image\//.test(m) ? 'photos' : /^video\//.test(m) ? 'videos' : /^audio\//.test(m) ? 'audio' : /pdf|document|sheet|presentation|word|excel|powerpoint|text\/|json/.test(m) ? 'documents' : 'other';
+      kinds[k] += sz; counts[k]++; top[tp] = (top[tp] || 0) + sz; n++; if (sz > 20 * 1048576) big.push({ id: f.getId(), name: f.getName(), size: sz, mime: m, category: p }); } }
+  big.sort(function (a, b) { return b.size - a.size; });
+  const o = { ok: true, used: DriveApp.getStorageUsed(), limit: DriveApp.getStorageLimit(), scaviar: Object.keys(kinds).reduce(function (a, k) { return a + kinds[k]; }, 0), kinds: kinds, counts: counts, folders: Object.keys(top).map(function (k) { return { name: k, size: top[k] }; }).sort(function (a, b) { return b.size - a.size; }), big: big.slice(0, 30), files: n, partial: partial, at: Date.now() };
+  try { if (!partial) cache.put(key, JSON.stringify(o), 21600); } catch (e) {} return o;
 }
 
 function listCategories_() {
@@ -265,7 +304,7 @@ function listCategories_() {
 }
 
 function addCategory_(name) {
-  name = cleanName_(name);
+  name = cleanPath_(name);
   if (!name) return { ok: false, error: 'Folder name is empty.' };
   getCategory_(name);
   return { ok: true, categories: listCategories_() };
@@ -280,7 +319,7 @@ function uploadFile_(req) {
   const blob = Utilities.newBlob(bytes, req.mime || 'application/octet-stream', name);
   const file = folder.createFile(blob);
   if (req.description) file.setDescription(String(req.description).slice(0, 4000));
-  return { ok: true, file: fileInfo_(file, folder.getName()) };
+  return { ok: true, file: fileInfo_(file, cleanPath_(req.category) || 'Personal') };
 }
 
 function saveDoc_(req) {
@@ -291,7 +330,7 @@ function saveDoc_(req) {
   doc.saveAndClose();
   const file = DriveApp.getFileById(doc.getId());
   file.moveTo(folder);
-  return { ok: true, file: fileInfo_(file, folder.getName()) };
+  return { ok: true, file: fileInfo_(file, cleanPath_(req.category) || 'Personal') };
 }
 
 function fileInfo_(file, category) {
@@ -338,38 +377,56 @@ function previews_(req) { // bigger previews (default 1024 px) for face finding 
 function listFiles_(req) {
   const q = String(req.q || '').trim().replace(/\\/g, '').replace(/'/g, "\\'");
   const query = q ? "(title contains '" + q + "' or fullText contains '" + q + "') and trashed = false" : 'trashed = false';
-  const folders = [];
-  if (req.category) folders.push(getCategory_(req.category));
-  else { const it = getRoot_().getFolders(); while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); } }
+  let folders = [], subs = null;
+  if (req.category) { const p = cleanPath_(req.category) || 'Personal', fo = getCategory_(p); folders.push([fo, p]); subs = subfolders_(fo, p); }
+  else folders = walkFolders_(getRoot_(), '', 6, []);
 
   const out = [];
-  folders.forEach(function (folder) {
-    const it = folder.searchFiles(query);
+  folders.forEach(function (pair) {
+    const it = pair[0].searchFiles(query);
     let n = 0;
-    while (it.hasNext() && n < 300) { out.push(fileInfo_(it.next(), folder.getName())); n++; }
+    while (it.hasNext() && n < 300) { out.push(fileInfo_(it.next(), pair[1])); n++; }
   });
   out.sort(function (a, b) { return b.date - a.date; });
-  return { ok: true, files: out.slice(0, Number(req.limit) || 200) };
+  return { ok: true, files: out.slice(0, Number(req.limit) || 200), folders: subs || undefined };
 }
 
 function media_(req) { // every photo and video in the Scaviar folder, page by page (for the Photos tab)
-  const folders = []; const it = getRoot_().getFolders();
-  while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); }
+  const pairs = walkFolders_(getRoot_(), '', 6, []), PATH = {}; pairs.forEach(function (x) { PATH[x[0].getId()] = x[1]; }); const folders = pairs.map(function (x) { return x[0]; }); // photos in subfolders count too
   folders.sort(function (a, b) { return a.getId() < b.getId() ? -1 : 1; });
   const st = req.cont ? JSON.parse(req.cont) : { i: 0, t: null }, out = [], t0 = Date.now(), max = Math.min(600, Number(req.page) || 400);
   const q = "(mimeType contains 'image/' or mimeType contains 'video/') and trashed = false";
   while (st.i < folders.length && out.length < max && Date.now() - t0 < 20000) {
     const fo = folders[st.i], iter = st.t ? DriveApp.continueFileIterator(st.t) : fo.searchFiles(q);
-    while (iter.hasNext() && out.length < max) out.push(fileInfo_(iter.next(), fo.getName()));
+    while (iter.hasNext() && out.length < max) out.push(fileInfo_(iter.next(), PATH[fo.getId()] || fo.getName()));
     if (iter.hasNext()) { st.t = iter.getContinuationToken(); break; }
     st.i++; st.t = null;
   }
   return { ok: true, files: out, next: st.i < folders.length ? JSON.stringify(st) : null };
 }
 
+function mediaMeta_(req) { // what Google Drive read from each photo and video: when it was taken, where, size, camera, and a checksum (for exact duplicates)
+  const folders = walkFolders_(getRoot_(), '', 6, []).map(function (x) { return x[0]; }); // subfolders too
+  folders.sort(function (a, b) { return a.getId() < b.getId() ? -1 : 1; });
+  const st = req.cont ? JSON.parse(req.cont) : { i: 0, tok: null }, out = {}, t0 = Date.now();
+  while (st.i < folders.length && Date.now() - t0 < 20000) {
+    const fo = folders[st.i], q = "'" + fo.getId() + "' in parents and trashed = false and (mimeType contains 'image/' or mimeType contains 'video/')";
+    const url = 'https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=' + encodeURIComponent('nextPageToken,files(id,md5Checksum,imageMediaMetadata(time,location,width,height,cameraMake,cameraModel),videoMediaMetadata(width,height,durationMillis))') + '&q=' + encodeURIComponent(q) + (st.tok ? '&pageToken=' + encodeURIComponent(st.tok) : '');
+    let r; try { r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }); }
+    catch (e) { if (/permission|authoriz|UrlFetchApp/i.test(String(e))) return { ok: false, error: 'NEEDS_UPDATE' }; throw e; }
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + r.getResponseCode() };
+    const j = JSON.parse(r.getContentText());
+    (j.files || []).forEach(function (f) { const m = f.imageMediaMetadata || {}, v = f.videoMediaMetadata || {}, L = m.location, o = {};
+      if (m.time) o.t = m.time; if (L && isFinite(L.latitude) && isFinite(L.longitude) && !(L.latitude === 0 && L.longitude === 0)) { o.lat = Math.round(L.latitude * 1e5) / 1e5; o.lng = Math.round(L.longitude * 1e5) / 1e5; }
+      const w = m.width || v.width, hh = m.height || v.height; if (w && hh) { o.w = w; o.h = hh; } if (m.cameraModel || m.cameraMake) o.cam = String((m.cameraMake && String(m.cameraModel || '').indexOf(m.cameraMake) !== 0 ? m.cameraMake + ' ' : '') + (m.cameraModel || '')).trim();
+      if (v.durationMillis) o.dur = +v.durationMillis; if (f.md5Checksum) o.md5 = f.md5Checksum; out[f.id] = o; });
+    if (j.nextPageToken) st.tok = j.nextPageToken; else { st.i++; st.tok = null; }
+  }
+  return { ok: true, meta: out, next: st.i < folders.length ? JSON.stringify(st) : null };
+}
+
 function places_(req) { // photos that have a GPS location (read by Google Drive from the photo's EXIF), for the map in Photos
-  const folders = []; const it = getRoot_().getFolders();
-  while (it.hasNext()) { const f = it.next(); if (f.getName().charAt(0) !== '.') folders.push(f); }
+  const folders = walkFolders_(getRoot_(), '', 6, []).map(function (x) { return x[0]; }); // subfolders too
   folders.sort(function (a, b) { return a.getId() < b.getId() ? -1 : 1; });
   const st = req.cont ? JSON.parse(req.cont) : { i: 0, tok: null }, out = [], t0 = Date.now(); let scanned = 0;
   while (st.i < folders.length && Date.now() - t0 < 20000) {
@@ -385,14 +442,11 @@ function places_(req) { // photos that have a GPS location (read by Google Drive
   return { ok: true, places: out, scanned: scanned, next: st.i < folders.length ? JSON.stringify(st) : null };
 }
 
-function ownFile_(id) {
-  const file = DriveApp.getFileById(id);
-  const rootId = getRoot_().getId();
-  const parents = file.getParents();
+function ownFile_(id) { // the file must sit somewhere inside the person's Scaviar folder (any depth); returns its folder and that folder's path
+  const file = DriveApp.getFileById(id), rootId = getRoot_().getId(), parents = file.getParents();
   while (parents.hasNext()) {
-    const p = parents.next();
-    const pp = p.getParents();
-    while (pp.hasNext()) if (pp.next().getId() === rootId) return { file: file, folder: p };
+    const p = parents.next(), names = [p.getName()]; let cur = p;
+    for (let d = 0; d < 10; d++) { const pp = cur.getParents(); if (!pp.hasNext()) break; const up = pp.next(); if (up.getId() === rootId) return { file: file, folder: p, path: names.reverse().join('/') }; names.push(up.getName()); cur = up; }
   }
   throw new Error('That file is not in your Scaviar folder.');
 }
@@ -402,14 +456,14 @@ function renameFile_(req) {
   const name = cleanName_(req.name);
   if (!name) return { ok: false, error: 'Name is empty.' };
   o.file.setName(name);
-  return { ok: true, file: fileInfo_(o.file, o.folder.getName()) };
+  return { ok: true, file: fileInfo_(o.file, o.path) };
 }
 
 function moveFile_(req) {
   const o = ownFile_(req.id);
   const folder = getCategory_(req.category);
   o.file.moveTo(folder);
-  return { ok: true, file: fileInfo_(o.file, folder.getName()) };
+  return { ok: true, file: fileInfo_(o.file, cleanPath_(req.category) || 'Personal') };
 }
 
 function stockSearch_(req) { // free photos with no attribution needed (CC0 / public domain) from Openverse — used when the phone can't reach it directly
@@ -444,8 +498,8 @@ function trashFile_(req) {
 }
 
 function trashList_(req) { // files in Drive's trash that came from the Scaviar folder ("Recently deleted")
-  const out = [], it = getRoot_().getFolders(), t0 = Date.now();
-  while (it.hasNext() && Date.now() - t0 < 20000) { const fo = it.next(); if (fo.getName().charAt(0) === '.') continue; const fi = fo.searchFiles('trashed = true'); while (fi.hasNext() && out.length < 500) { const f = fi.next(); if (f.isTrashed()) { const o = fileInfo_(f, fo.getName()); o.trashedAt = f.getLastUpdated().getTime(); out.push(o); } } }
+  const out = [], all = walkFolders_(getRoot_(), '', 6, []), t0 = Date.now(); // subfolders too
+  for (let i = 0; i < all.length && Date.now() - t0 < 20000; i++) { const fo = all[i][0]; const fi = fo.searchFiles('trashed = true'); while (fi.hasNext() && out.length < 500) { const f = fi.next(); if (f.isTrashed()) { const o = fileInfo_(f, all[i][1]); o.trashedAt = f.getLastUpdated().getTime(); out.push(o); } } }
   out.sort(function (a, b) { return b.trashedAt - a.trashedAt; }); return { ok: true, files: out };
 }
 
@@ -486,7 +540,7 @@ function setTags_(req) {
   let d = (o.file.getDescription() || '').replace(/^Tags: .*\n?/m, '');
   if (tags.length) d = 'Tags: ' + tags.join(', ') + '\n' + d;
   o.file.setDescription(d.slice(0, 4000));
-  return { ok: true, file: fileInfo_(o.file, o.folder.getName()) };
+  return { ok: true, file: fileInfo_(o.file, o.path) };
 }
 
 /* ---------------- Word / Excel / PowerPoint → PDF (Google Drive converts it, free) ---------------- */
@@ -853,7 +907,7 @@ function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScript
 /* ---------------- Notes (like Google Keep): one private file per person, merged note by note ---------------- */
 
 function recSync_(req) { // small synced record sets kept in the person's own folder (photo albums, edit versions): merged record by record, newest change wins
-  const key = String(req.key || ''); if (['albums', 'versions'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
+  const key = String(req.key || ''); if (['albums', 'versions', 'looks', 'ocr'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const name = '.scaviar-' + key + '.json', root = getRoot_(), it = root.getFilesByName(name); let file = null, have = {};
