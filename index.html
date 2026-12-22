@@ -1806,6 +1806,13 @@ html,body{overscroll-behavior:none}
 .autx{max-height:34vh;overflow:auto;padding:12px 14px;margin:6px 0 10px;border-radius:12px;background:rgba(255,255,255,.05);font:500 16px/1.9 Onest,sans-serif;color:#E9E1D2;user-select:none;-webkit-user-select:none}.auw{padding:2px 3px;border-radius:5px;cursor:pointer;touch-action:none}.auw.fill{color:#F0A35E;text-decoration:underline dotted;text-underline-offset:4px}.auw.on{background:#E4C377;color:#1A140A;text-decoration:line-through}
 .fdcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 18px 0;font-size:13.5px;color:var(--s)}.fdcrumbs button{color:var(--gold);font-weight:600;padding:4px 2px}.fdcrumbs b{color:var(--ink)}.fdsep{opacity:.6}.fdsubs{padding-bottom:4px}.fdsubadd{padding:8px 16px 0}.stview h4{font:650 15px/1.3 Onest,sans-serif;margin:18px 0 8px}.stdrive b{display:block;font:650 20px/1.2 Onest,sans-serif;margin-bottom:8px}.stmeter{height:12px;border-radius:6px;background:var(--bg2);overflow:hidden}.stmeter i{display:block;height:100%;background:var(--ink);border-radius:6px}.stmeter.warn i{background:#E9A23B}.stmeter.full i{background:var(--red)}.stdrive small{display:block;color:var(--s);margin-top:6px}.stbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:8px}.stbar i{display:block;height:100%}.strow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;border-bottom:1px solid var(--line2);text-align:left}.strow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strow small{color:var(--s);font-size:12px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strow b{font-weight:600;font-size:13.5px}.stdot{width:10px;height:10px;border-radius:5px;flex:0 0 10px}
 .pefld{position:absolute;border:1.5px dashed #2563eb;background:rgba(37,99,235,.08);border-radius:3px;cursor:text}.pefld.ck{cursor:pointer}.pefld.done{border-style:solid;border-color:#16a34a;background:rgba(22,163,74,.05)}
+.drul{position:absolute;z-index:6;background-color:#24252B;color:#9a9ca6;font:500 9px/1 Onest,sans-serif;cursor:copy;user-select:none;touch-action:none}
+.drul.rt{left:0;right:0;top:-24px;height:20px;background-image:linear-gradient(90deg,#55575f 1px,transparent 1px);background-repeat:repeat-x;background-position:0 14px;background-size:10px 6px}
+.drul.rl{top:0;bottom:0;left:-24px;width:20px;background-image:linear-gradient(180deg,#55575f 1px,transparent 1px);background-repeat:repeat-y;background-position:14px 0}
+.drul span{position:absolute;white-space:nowrap}.drul.rt span{top:2px;padding-left:3px;border-left:1px solid #8a8c96;height:18px}.drul.rl span{left:2px;padding-top:2px;border-top:1px solid #8a8c96;width:18px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.dguide{position:absolute;z-index:5;background:#22D3EE}.dguide.v{top:-24px;bottom:0;width:1px;cursor:ew-resize}.dguide.h{left:-24px;right:0;height:1px;cursor:ns-resize}
+.dguide:before{content:'';position:absolute;inset:-6px}.dguide b{position:absolute;font:600 10px Onest,sans-serif;color:#0E7490;background:#CFFAFE;border-radius:4px;padding:1px 4px;opacity:0;pointer-events:none}.dguide:hover b,.dguide:active b{opacity:1}.dguide.v b{top:-22px;left:4px}.dguide.h b{left:-22px;top:4px}
+.dzoom .dzr.on{background:#E4C377;color:#1D1F24}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -5300,7 +5307,7 @@ function dPolyPath(c, kind, w, hh) { // shapes drawn inside a w×hh box centred 
   else if (kind === 'ribbon') pts([[-1, -.6], [1, -.6], [.8, 0], [1, .6], [-1, .6], [-.8, 0]]);
   else if (kind === 'bubble') { const r = Math.min(w, hh) * .18, bw = w, bh = hh * .78, x = -w / 2, y = -hh / 2; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + bw, y, x + bw, y + bh, r); c.arcTo(x + bw, y + bh, x, y + bh, r); c.lineTo(x + bw * .36, y + bh); c.lineTo(x + bw * .2, hh / 2); c.lineTo(x + bw * .22, y + bh); c.arcTo(x, y + bh, x, y, r); c.arcTo(x, y, x + bw, y, r); c.closePath(); }
 }
-const DS = {D: null, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null, vk: 1, lastTap: 0};
+const DS = {D: null, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null, vk: 1, lastTap: 0, rulers: (() => { try { return !!localStorage.getItem('ds_rulers'); } catch (e) { return false; } })()};
 let duid = 1; const did = () => 'e' + Date.now().toString(36) + (duid++);
 const WMPH = {cake: 'c/c3/Colorful_Cake_%28Unsplash%29.jpg', pizza: '3/3a/Margherita_PIzza_%28Unsplash%29.jpg', urban: 'c/c3/Urban_Fashion_Shot_%28Unsplash%29.jpg', shoes: '6/6e/Footwear_fashion_shot_%28Unsplash%29.jpg', gym: '6/66/Gym_Life_%28Unsplash%29.jpg', balloon: '5/5c/Hot_air_balloon_in_mountains_%28Unsplash%29.jpg', icy: '3/37/Icy_Mountains_%28Unsplash_k7XWLQN-f9g%29.jpg', rings: 'd/db/Wedding_rings_%28Unsplash%29.jpg', aisle: '0/0c/Aisle_for_a_Wedding_%28Unsplash%29.jpg', office: '6/60/Clean_minimalist_office_%28Unsplash%29.jpg', work: '0/00/Working_at_office_%28Unsplash%29.jpg', taipei: 'a/ac/Sunset_over_Taipei_City_%28Unsplash%29.jpg', pinkfl: 'b/bb/Pink_flowers_on_branches_%28Unsplash%29.jpg', cappu: '1/18/Cappuccinos_and_cake_%28Unsplash%29.jpg', house: '0/0f/White_house_%28Unsplash%29.jpg', house2: 'b/b4/White-house-spring_%28Unsplash%29.jpg', living: 'b/b3/Furnished_living_room._%28Unsplash%29.jpg', sofa: '0/02/Cozy_interior_with_a_sofa_%28Unsplash%29.jpg', minimal: '1/1f/White_minimal_interior_%28Unsplash%29.jpg', beach: 'b/bd/Sunset_over_beach_%28Unsplash%29.jpg', coffee: '7/71/Coffee_%28Unsplash%29.jpg', blackcoffee: '1/1b/Black_coffee_cup_%28Unsplash%29.jpg', morningcoffee: '6/6c/Morning_coffee_%28Unsplash%29.jpg', tea: 'c/c7/Tea_cup_%28Unsplash%29.jpg', meal: '9/9c/Adam_Jaime_2016-08-04_%28Unsplash%29.jpg', salad: '3/3a/Brooke_Lark_2017-03-27_%28Unsplash%29.jpg', pasta: 'e/e8/Food_cutlery_and_beer_%28Unsplash%29.jpg', friends: '4/40/Coffee_and_Friends_%28Unsplash%29.jpg', road: 'b/b6/Roadtrip_%28Unsplash%29.jpg', laptop: '7/73/Woman_with_a_MacBook_on_a_sofa_%28Unsplash%29.jpg', man: '9/91/Portrait_of_a_man_%28Unsplash%29.jpg', woman: '1/16/Brunette_woman_portrait_%28Unsplash%29.jpg', roses: 'c/c4/Roses_Portrait_%28Unsplash%29.jpg', flowers: '2/2e/Flowers_%28Unsplash%29.jpg'};
 const wmPh = (k, w) => WMPH[k] ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${WMPH[k]}/${w}px-${WMPH[k].split('/')[2]}` : ''; // free CC0 photos (Wikimedia Commons, from Unsplash)
@@ -5511,8 +5518,8 @@ function dRender() {
   cancelAnimationFrame(dT);
   dT = requestAnimationFrame(() => {
     const D = DS.D, st = $('#dStage'), cv = $('#dCv');
-    const fit = Math.min((st.clientWidth - 28) / D.W, (st.clientHeight - 28) / D.H), vk = fit * (DS.zoom || 1); DS.vk = vk; DS.fit = fit;
-    const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk), dpr = Math.min(3, devicePixelRatio || 1, 8192 / Math.max(cw, chh, 1)); st.classList.toggle('zoomed', (DS.zoom || 1) > 1.001); try { dZoomBar(); } catch (e) {}
+    const mg = DS.rulers ? 64 : 28, fit = Math.min((st.clientWidth - mg) / D.W, (st.clientHeight - mg) / D.H), vk = fit * (DS.zoom || 1); DS.vk = vk; DS.fit = fit;
+    const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk), dpr = Math.min(3, devicePixelRatio || 1, 8192 / Math.max(cw, chh, 1)); st.classList.toggle('zoomed', (DS.zoom || 1) > 1.001); try { dZoomBar(); } catch (e) {} try { dRulers(); } catch (e) {}
     $('#dWrap').style.width = cw + 'px'; $('#dWrap').style.height = chh + 'px';
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
     dDraw(cv.getContext('2d'), D, vk * dpr);
@@ -9837,8 +9844,8 @@ function dZoomTo(z, cx, cy) { const st = $('#dStage'), wr = $('#dWrap'); if (!st
   const fit = DS.fit || DS.vk, vk = fit * DS.zoom; DS.vk = vk; st.classList.toggle('zoomed', DS.zoom > 1.001); wr.style.width = Math.round(DS.D.W * vk) + 'px'; wr.style.height = Math.round(DS.D.H * vk) + 'px'; // size now, so the scroll below lands right
   const r2 = wr.getBoundingClientRect(); st.scrollLeft += r2.left + px * vk - cx; st.scrollTop += r2.top + py * vk - cy; dRender(); dZoomBar(); }
 function dZoomBar() { const st = $('#dStage'); if (!st || CUR !== 'design') { $$('.dzoom').forEach(e => e.remove()); return; } let b = $('.dzoom');
-  if (!b) { const pct = h('button', {class: 'dzp', title: 'Zoom — tap to fit', onclick: () => dZoomTo(1)}); b = h('div', {class: 'dzoom', role: 'group', 'aria-label': 'Zoom'}, h('button', {'aria-label': 'Zoom out', onclick: () => dZoomTo((DS.zoom || 1) / 1.25), html: '−'}), pct, h('button', {'aria-label': 'Zoom in', onclick: () => dZoomTo((DS.zoom || 1) * 1.25), html: '+'}), h('button', {class: 'dzf', onclick: () => dZoomTo(1)}, 'Fit')); document.body.append(b); }
-  const r = st.getBoundingClientRect(); Object.assign(b.style, {right: Math.max(8, innerWidth - r.right + 10) + 'px', bottom: Math.max(8, innerHeight - r.bottom + 10) + 'px', display: r.width > 0 ? 'flex' : 'none'}); b.querySelector('.dzp').textContent = Math.round((DS.vk || 1) * 100) + '%'; b.querySelector('.dzf').style.display = (DS.zoom || 1) === 1 ? 'none' : ''; }
+  if (!b) { const pct = h('button', {class: 'dzp', title: 'Zoom — tap to fit', onclick: () => dZoomTo(1)}); b = h('div', {class: 'dzoom', role: 'group', 'aria-label': 'Zoom'}, h('button', {'aria-label': 'Zoom out', onclick: () => dZoomTo((DS.zoom || 1) / 1.25), html: '−'}), pct, h('button', {'aria-label': 'Zoom in', onclick: () => dZoomTo((DS.zoom || 1) * 1.25), html: '+'}), h('button', {class: 'dzf', onclick: () => dZoomTo(1)}, 'Fit'), h('button', {class: 'dzr', title: 'Rulers & guides (Shift+R)', 'aria-label': 'Rulers and guides', onclick: () => dRulerToggle(), html: '📏'})); document.body.append(b); }
+  const r = st.getBoundingClientRect(); Object.assign(b.style, {right: Math.max(8, innerWidth - r.right + 10) + 'px', bottom: Math.max(8, innerHeight - r.bottom + 10) + 'px', display: r.width > 0 ? 'flex' : 'none'}); b.querySelector('.dzp').textContent = Math.round((DS.vk || 1) * 100) + '%'; b.querySelector('.dzf').style.display = (DS.zoom || 1) === 1 ? 'none' : ''; const zr = b.querySelector('.dzr'); if (zr) zr.classList.toggle('on', !!DS.rulers); }
 (function dZoomWire() { const go = () => { const st = $('#dStage'); if (!st) return setTimeout(go, 500);
   st.addEventListener('wheel', e => { if (CUR !== 'design' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); dZoomTo((DS.zoom || 1) * Math.exp(-e.deltaY * .0025), e.clientX, e.clientY); }, {passive: false});
   let p0 = null; st.addEventListener('touchstart', e => { if (CUR !== 'design' || e.touches.length !== 2 || DS.sel || (DS.multi || []).length) { p0 = null; return; } const [a, b] = e.touches; p0 = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: DS.zoom || 1}; e.preventDefault(); }, {passive: false, capture: true});
@@ -10216,6 +10223,87 @@ async function pdfRedactPage(doc, page, boxes, fills) { // boxes: [x, y, w, h] a
   const check = await rdxItems(doc, idx, null), leak = check.filter(it => { const bb = bbox(it); return bb && hitR(bb[0] + 1, bb[1] + 1, bb[2] - 1, bb[3] - 1) && targets.some(t => t.s.includes(it.s.trim()) && it.s.trim().length > 2); }); // read the result again: nothing that was under a bar may still be there
   const words = s => s.join(' ').split(/\s+/).filter(Boolean).length; if (leak.length || words(check.map(i => i.s)) < words(all.filter(it => !targets.includes(it)).map(i => i.s)) * .9) return (pdfRedactPage.why = 5, false);
   return true; }
+/* ===== Design R14: links on items, SVG export, rulers + guides, Magic Grab (like Canva) ===== */
+function dLinkFix(v) { v = String(v || '').trim(); if (!v) return ''; if (/^#\d+$/.test(v)) return v; if (/^(https?:|mailto:|tel:)/i.test(v)) return v; if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'mailto:' + v; if (/^\+?[\d\s()-]{7,}$/.test(v)) return 'tel:' + v.replace(/[^\d+]/g, ''); return /\./.test(v) ? 'https://' + v.replace(/^\/+/, '') : ''; }
+function dLinkLabel(l) { return !l ? '' : /^#\d+$/.test(l) ? 'Page ' + l.slice(1) : l.replace(/^(https?:\/\/|mailto:|tel:)/i, '').replace(/\/$/, ''); }
+async function dLinkMenu(els) { els = (els || []).filter(Boolean); if (!els.length) return; const D = DS.D, cur = els[0].link || '';
+  const set = v => { dPush(); els.forEach(e => { if (v) e.link = v; else delete e.link; }); dRender(); dPanel(); toast(v ? `Linked to ${dLinkLabel(v)} — it opens when the PDF or Present is clicked` : 'Link removed', 2400); };
+  menu(cur ? 'Link: ' + dLinkLabel(cur) : 'Add a link', [
+    {label: 'Website, email or phone…', icon: 'link', fn: async () => { const v = await ask('Link', {placeholder: 'e.g. scaviar.app, name@mail.com, 0917 123 4567', value: /^#/.test(cur) ? '' : cur, ok: 'Link'}); if (v == null) return; const f = dLinkFix(v); if (!f) return toast('That doesn’t look like a web address, email or phone number', 2600); set(f); }},
+    ...(D.pages.length > 1 ? [{label: 'Another page of this design…', icon: 'doc', fn: () => menu('Go to page', D.pages.map((_, i) => ({label: 'Page ' + (i + 1) + (i === D.pi ? ' (this page)' : ''), fn: () => set('#' + (i + 1))})))}] : []),
+    ...(cur ? [{label: 'Remove link', icon: 'close', fn: () => set('')}] : [])]); }
+function dLinkBoxes(pg) { const out = []; const walk = els => (els || []).forEach(e => { if (!e || e.hide) return; if (e.link) { const b = dBox([e]); out.push({b, link: e.link}); } else if (e.els) walk(e.els); }); walk(pg.els); return out; }
+function dPdfLinks(doc, pg, sx, sy, offX = 0, offY = 0) { for (const {b, link} of dLinkBoxes(pg)) { const r = [offX + b.x * sx, offY + b.y * sy, b.w * sx, b.h * sy]; try { if (/^#\d+$/.test(link)) doc.link(...r, {pageNumber: +link.slice(1)}); else doc.link(...r, {url: link}); } catch (e) {} } }
+function dLinkAt(pg, x, y) { const L = dLinkBoxes(pg).filter(({b}) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); return L.length ? L[L.length - 1].link : null; }
+
+/* --- SVG export: text stays real, editable text in the design's own fonts; every item is its own layer (opens in Figma, Illustrator, Inkscape, browsers) --- */
+const svgEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function dSvgTextOk(e) { return e.t === 'text' && !e.fill2 && !e.timg && !(e.fx && e.fx !== 'none') && !(typeof dCurved === 'function' && dCurved(e)) && !e.warp && !e.refl && !e.blend && !e.shadow && !e.mask; }
+function dSvgRaster(e, D, k) { /* one item alone, cut to its own box */ const b = dBox([e]), pad = Math.max(e.w, e.h, 20) * .25, x0 = Math.max(0, Math.floor(b.x - pad)), y0 = Math.max(0, Math.floor(b.y - pad)), x1 = Math.min(D.W, Math.ceil(b.x + b.w + pad)), y1 = Math.min(D.H, Math.ceil(b.y + b.h + pad)); if (x1 <= x0 || y1 <= y0) return '';
+  const full = mkCv(Math.round(D.W * k), Math.round(D.H * k)); dDraw(full.getContext('2d'), {W: D.W, H: D.H, bg: {type: 'color', c1: '#FFFFFF'}, els: [e]}, k, {final: true, noBg: true}); const c = mkCv(Math.max(1, Math.round((x1 - x0) * k)), Math.max(1, Math.round((y1 - y0) * k))), x = c.getContext('2d'); x.drawImage(full, -x0 * k, -y0 * k);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let any = false; for (let i = 3; i < d.length; i += 4 * 7) if (d[i]) { any = true; break; } if (!any) return '';
+  return `<image x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" href="${c.toDataURL('image/png')}"/>`; }
+function dSvgText(e) { const {lines, meas, lsp} = dLines(e), w = e.w, hh = e.h, S = e.size, out = [];
+  const st = `font:${dFont(e).replace(/"/g, "'")};white-space:pre${lsp ? `;letter-spacing:${(+lsp).toFixed(2)}px` : ''}${e.ul ? ';text-decoration:underline' : ''}`, ow = e.stroke && e.osw ? e.osw * S / 100 : 0;
+  lines.forEach((ln, i) => { if (!ln.length) return; const lw = meas(ln), yy = (i + .5) * S * e.lh + S * .04, just = e.align === 'justify' && i < lines.length - 1 && / /.test(ln.trim());
+    const xx = e.align === 'left' || e.align === 'justify' ? 0 : e.align === 'right' ? w - lw : (w - lw) / 2;
+    out.push(`<text x="${xx.toFixed(2)}" y="${yy.toFixed(2)}" dominant-baseline="middle" fill="${svgEsc(e.color || '#000')}"${ow ? ` stroke="${svgEsc(e.stroke)}" stroke-width="${(ow * 2).toFixed(2)}" stroke-linejoin="round" paint-order="stroke"` : ''}${just ? ` textLength="${w.toFixed(2)}" lengthAdjust="spacing"` : ''} style="${st}">${svgEsc(ln)}</text>`); });
+  return `<g transform="translate(${(e.x + w / 2).toFixed(2)} ${(e.y + hh / 2).toFixed(2)}) rotate(${(e.rot || 0).toFixed(2)}) translate(${(-w / 2).toFixed(2)} ${(-hh / 2).toFixed(2)})"${(e.op ?? 1) < 1 ? ` opacity="${e.op}"` : ''}>${out.join('')}</g>`; }
+async function dSvgPage(D, i) { const pg = dPageView(D, i), W = D.W, H = D.H, parts = [], fams = new Set(), k = Math.min(2, 4096 / Math.max(W, H));
+  const b = pg.bg || {}; if (!b.type || b.type === 'color') parts.push(`<rect width="${W}" height="${H}" fill="${svgEsc(b.c1 || '#FFFFFF')}"/>`);
+  else { const c = mkCv(Math.round(W * Math.min(k, 1.5)), Math.round(H * Math.min(k, 1.5))); dDraw(c.getContext('2d'), {W, H, bg: b, els: []}, c.width / W, {final: true}); parts.push(`<image width="${W}" height="${H}" href="${c.toDataURL('image/jpeg', .9)}"/>`); }
+  for (const e of pg.els) { if (!e || e.hide) continue; dTextH(e); const link = e.link; let g;
+    if (dSvgTextOk(e) && String(e.text || '').trim()) { g = dSvgText(e); if (e.font) fams.add(e.font); } else g = dSvgRaster(e, pg, k);
+    if (!g) continue; const name = svgEsc(e.name || (e.t === 'text' ? String(e.text || '').slice(0, 30) : e.t));
+    parts.push(link && !/^#/.test(link) ? `<a href="${svgEsc(link)}" target="_blank"><g id="${svgEsc('l' + (e.id || parts.length))}" data-name="${name}">${g}</g></a>` : `<g id="${svgEsc('l' + (e.id || parts.length))}" data-name="${name}">${g}</g>`); }
+  const css = [...fams].filter(f => !/^(Onest|Arial|Helvetica|Georgia|Times|Courier)/i.test(f)).map(f => `@import url('${svgEsc(GFONT_BOLD.has(f) ? 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;700&display=swap' : gfUrl([f]))}');`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${css ? `<style>${css}</style>` : ''}<title>${svgEsc(D.name || 'Design')}</title>${parts.join('\n')}</svg>`; }
+async function dSvgExport(D) { const out = []; for (let i = 0; i < D.pages.length; i++) { const s = await dSvgPage(D, i); out.push({blob: new Blob([s], {type: 'image/svg+xml'}), mime: 'image/svg+xml', ext: 'svg', W: D.W, H: D.H, page: D.pages.length > 1 ? i + 1 : 0}); } return out; }
+
+/* --- Rulers + guides (Canva: Shift+R) — drag a guide out of a ruler, drag it back to remove; items snap to guides --- */
+function dRulers() { const wr = $('#dWrap'), D = DS.D; if (!wr) return; wr.querySelectorAll('.drul,.dguide').forEach(n => n.remove()); if (!DS.rulers || !D) return; const vk = DS.vk || 1;
+  const steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000], step = steps.find(s => s * vk >= 64) || 2000, minor = step / 5;
+  const mk = (hz) => { const r = h('div', {class: 'drul ' + (hz ? 'rt' : 'rl'), title: hz ? 'Drag down to add a horizontal guide' : 'Drag right to add a vertical guide'}); r.style.backgroundSize = hz ? `${minor * vk}px 100%` : `100% ${minor * vk}px`;
+    const L = hz ? D.W : D.H; for (let v = 0; v <= L + .1; v += step) r.append(h('span', {style: hz ? `left:${v * vk}px` : `top:${v * vk}px`}, String(Math.round(v))));
+    r.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); const g = (D.guides = D.guides || {v: [], h: []}); dPush(); const arr = hz ? g.h : g.v; arr.push(-9999); dGuideDrag(ev, hz ? 'h' : 'v', arr.length - 1); }); return r; };
+  wr.append(mk(true), mk(false)); const g = D.guides || {v: [], h: []};
+  (g.v || []).forEach((v, i) => wr.append(dGuideEl('v', i, v, vk))); (g.h || []).forEach((v, i) => wr.append(dGuideEl('h', i, v, vk))); }
+function dGuideEl(dir, i, v, vk) { const el = h('div', {class: 'dguide ' + dir, style: dir === 'v' ? `left:${v * vk}px` : `top:${v * vk}px`, title: 'Drag to move · drag onto the ruler to remove'}, h('b', {}, String(Math.round(v))));
+  el.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); dPush(); dGuideDrag(ev, dir, i); }); return el; }
+function dGuideDrag(ev, dir, i) { const D = DS.D, wr = $('#dWrap'), arr = D.guides[dir], tgt = ev.currentTarget || ev.target; try { tgt.setPointerCapture(ev.pointerId); } catch (e) {}
+  const at = e => { const r = wr.getBoundingClientRect(); return dir === 'v' ? (e.clientX - r.left) / DS.vk : (e.clientY - r.top) / DS.vk; };
+  const L = dir === 'v' ? D.W : D.H, snapTo = v => { const c = [0, L / 2, L]; for (const t of c) if (Math.abs(v - t) < 6 / DS.vk) return t; return Math.round(v); };
+  const mv = e => { let v = at(e); arr[i] = v < -4 / DS.vk ? -9999 : snapTo(Math.min(L, v)); dRulers(); };
+  const up = e => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); const v = at(e); if (!(v >= -2 / DS.vk && v <= L + 2 / DS.vk)) arr.splice(i, 1); else arr[i] = snapTo(Math.max(0, Math.min(L, v))); D.guides[dir] = arr.filter(x => x > -9999); dRulers(); dDirty(); };
+  addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); mv(ev); }
+function dRulerToggle(on) { DS.rulers = on == null ? !DS.rulers : !!on; try { localStorage.setItem('ds_rulers', DS.rulers ? '1' : ''); } catch (e) {} dRender(); toast(DS.rulers ? 'Rulers on — drag from a ruler to add a guide (Shift+R hides them)' : 'Rulers off', 2000); }
+
+/* --- Magic Grab (Canva): lift the subject out of a photo into its own layer, and fill the hole it leaves --- */
+async function dFillHole(I, M) { /* I: photo, M: mask (alpha = hole) → filled canvas. AI fill when it can load; otherwise a classic fill that works offline */
+  try { return await aiInpaint(I, M); } catch (e) { console.warn('AI fill unavailable, using the classic fill', e); }
+  const W = I.width, H = I.height, z = Math.min(1, 700 / Math.max(W, H)), w = Math.max(1, Math.round(W * z)), hh = Math.max(1, Math.round(H * z)), a = mkCv(w, hh), m = mkCv(w, hh); a.getContext('2d').drawImage(I, 0, 0, w, hh); m.getContext('2d').drawImage(M, 0, 0, w, hh);
+  const id = a.getContext('2d').getImageData(0, 0, w, hh), md = m.getContext('2d').getImageData(0, 0, w, hh).data; /* push-pull fill: the colours around the hole flow into it from every side, smoothly */
+  const lv = []; let cw = w, ch = hh, C = new Float32Array(cw * ch * 3), Wt = new Float32Array(cw * ch);
+  for (let i = 0; i < cw * ch; i++) { const k = md[i * 4 + 3] > 20 ? 0 : 1; Wt[i] = k; C[i * 3] = id.data[i * 4] * k; C[i * 3 + 1] = id.data[i * 4 + 1] * k; C[i * 3 + 2] = id.data[i * 4 + 2] * k; }
+  lv.push({cw, ch, C, Wt}); while (cw > 1 || ch > 1) { const nw = Math.max(1, cw >> 1), nh = Math.max(1, ch >> 1), nC = new Float32Array(nw * nh * 3), nW = new Float32Array(nw * nh);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x, j = Math.min(nh - 1, y >> 1) * nw + Math.min(nw - 1, x >> 1); nW[j] += Wt[i]; nC[j * 3] += C[i * 3]; nC[j * 3 + 1] += C[i * 3 + 1]; nC[j * 3 + 2] += C[i * 3 + 2]; }
+    for (let j = 0; j < nw * nh; j++) { const t = nW[j]; if (t > 1) { nC[j * 3] /= t; nC[j * 3 + 1] /= t; nC[j * 3 + 2] /= t; nW[j] = 1; } else if (t > 0) { nC[j * 3] /= t; nC[j * 3 + 1] /= t; nC[j * 3 + 2] /= t; nW[j] = t; } }
+    lv.push({cw: nw, ch: nh, C: nC, Wt: nW}); cw = nw; ch = nh; C = nC; Wt = nW; }
+  for (let L = lv.length - 2; L >= 0; L--) { const A = lv[L], B = lv[L + 1]; for (let y = 0; y < A.ch; y++) for (let x = 0; x < A.cw; x++) { const i = y * A.cw + x, wa = Math.min(1, A.Wt[i]); if (wa >= 1) continue;
+      const fx = Math.min(B.cw - 1, (x + .5) / 2 - .5), fy = Math.min(B.ch - 1, (y + .5) / 2 - .5), x0 = Math.max(0, Math.floor(fx)), y0 = Math.max(0, Math.floor(fy)), x1 = Math.min(B.cw - 1, x0 + 1), y1 = Math.min(B.ch - 1, y0 + 1), tx = Math.max(0, fx - x0), ty = Math.max(0, fy - y0);
+      for (let c = 0; c < 3; c++) { const v = (B.C[(y0 * B.cw + x0) * 3 + c] * (1 - tx) + B.C[(y0 * B.cw + x1) * 3 + c] * tx) * (1 - ty) + (B.C[(y1 * B.cw + x0) * 3 + c] * (1 - tx) + B.C[(y1 * B.cw + x1) * 3 + c] * tx) * ty; A.C[i * 3 + c] = A.C[i * 3 + c] * wa + v * (1 - wa); } A.Wt[i] = 1; } }
+  const F = lv[0].C; for (let i = 0; i < w * hh; i++) { if (md[i * 4 + 3] <= 20) continue; const n = ((i * 2654435761) >>> 24) / 255 * 6 - 3; id.data[i * 4] = F[i * 3] + n; id.data[i * 4 + 1] = F[i * 3 + 1] + n; id.data[i * 4 + 2] = F[i * 3 + 2] + n; } /* a touch of grain so the patch doesn't look plastic */
+  const sm = mkCv(w, hh); sm.getContext('2d').putImageData(id, 0, 0);
+  const out = mkCv(W, H), ox = out.getContext('2d'); ox.drawImage(I, 0, 0); const hole = mkCv(W, H), hx = hole.getContext('2d'); hx.drawImage(sm, 0, 0, W, H); hx.globalCompositeOperation = 'destination-in'; hx.filter = `blur(${Math.max(1, W / 600)}px)`; hx.drawImage(M, 0, 0); ox.drawImage(hole, 0, 0); return out; }
+function dGrowMask(O, r) { /* the subject's outline, grown a little so no fringe of it is left in the background */ const W = O.width, H = O.height, M = mkCv(W, H), x = M.getContext('2d'); const a = mkCv(W, H), ax = a.getContext('2d'); ax.drawImage(O, 0, 0); ax.globalCompositeOperation = 'source-in'; ax.fillStyle = '#000'; ax.fillRect(0, 0, W, H);
+  for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; x.drawImage(a, Math.cos(t) * r, Math.sin(t) * r); x.drawImage(a, Math.cos(t) * r / 2, Math.sin(t) * r / 2); } x.drawImage(a, 0, 0); return M; }
+async function dMagicGrab(s) { if (!s || s.t !== 'image' || !s.src) return;
+  await dBgEditor({src: s.src}, {title: 'Magic Grab — keep the subject', onApply: async (O, I) => { busy('Filling the background…'); try {
+      const M = dGrowMask(O, Math.max(3, O.width / 90)), filled = await dFillHole(I, M); busy(false);
+      dPush(); const fg = Object.assign(JSON.parse(JSON.stringify(s)), {id: did(), src: O.toDataURL('image/png'), name: 'Grabbed subject'}); delete fg.orig; delete fg.link;
+      if (!s.orig) s.orig = s.src; s.src = filled.toDataURL('image/jpeg', .92); s.name = s.name || 'Background';
+      const L = DS.D.els, at = L.indexOf(s); L.splice(at + 1, 0, fg); dSelect(fg); dRender(); toast('Subject lifted onto its own layer — drag it, resize it or change what is behind it', 3200);
+    } catch (e) { busy(false); toast('Magic Grab failed: ' + (e.message || e), 3200); } }}); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -10315,7 +10403,7 @@ function dCtxMenu(ev) {
     [M.every(e => e.lock) ? 'Unlock' : 'Lock', kb('Alt+Shift+L', '⌥⇧L'), () => dLockSel()], ['Hide', '', () => { dPush(); M.forEach(e => e.hide = true); DS.sel = null; DS.multi = []; dOverlay(); dRender(); dPanel(); }],
     ['Align to page…', '', () => menu('Align to page', [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => ({label: l, icon: 'align', fn: () => { dPush(); dAlign(M, k, true); dRender(); dOverlay(); }})))],
     M.length === 1 ? ['Rename layer', '', () => dRenameSel(M[0])] : null, ['Show layers', '', () => { const b = $('#dBar .tb[data-p="layers"]'); b && b.click(); }]]
-    : [['Paste', kb('Ctrl+V', '⌘V'), DS.clip ? () => dPasteClip() : null], ['Select all', kb('Ctrl+A', '⌘A'), dSelAll], ['Find & replace', '', dFindReplace], '-', ['Add page', '', () => { const D = DS.D; dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }], ['Change background', '', () => { const b = $('#dBar .tb[data-p="bg"]'); b && b.click(); }], ['Find & replace text', '', dFindReplace], ['Present', '', () => dPresent()], ['Show layers', '', () => { const b = $('#dBar .tb[data-p="layers"]'); b && b.click(); }]];
+    : [['Paste', kb('Ctrl+V', '⌘V'), DS.clip ? () => dPasteClip() : null], ['Select all', kb('Ctrl+A', '⌘A'), dSelAll], ['Find & replace', '', dFindReplace], '-', ['Add page', '', () => { const D = DS.D; dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }], ['Change background', '', () => { const b = $('#dBar .tb[data-p="bg"]'); b && b.click(); }], ['Find & replace text', '', dFindReplace], [DS.rulers ? 'Hide rulers' : 'Show rulers & guides', kb('Shift+R', '⇧R'), () => dRulerToggle()], ...(DS.D.guides && (DS.D.guides.v.length || DS.D.guides.h.length) ? [['Clear guides', '', () => { dPush(); DS.D.guides = {v: [], h: []}; dRulers(); }]] : []), ['Present', '', () => dPresent()], ['Show layers', '', () => { const b = $('#dBar .tb[data-p="layers"]'); b && b.click(); }]];
   const m = h('div', {class: 'dctx', role: 'menu'});
   items.filter(Boolean).forEach(it => { if (it === '-') return m.append(h('i', {class: 'dctxs'})); const [l, k, fn] = it; m.append(h('button', {role: 'menuitem', disabled: !fn, onclick: () => { m.remove(); fn && fn(); }}, h('span', {}, l), h('kbd', {}, k))); });
   document.body.append(m); const mw = m.offsetWidth, mh = m.offsetHeight;
@@ -10359,7 +10447,9 @@ async function dPresent(start) {
   const snap = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; presFrame(c.getContext('2d'), D, i, null, 99, k); return c; };
   const go = d => { const n = i + d; if (n < 0) return; if (n >= D.pages.length) return end(); prev = snap(); i = n; play(); };
   const key = e => { if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); } else if (e.key === 'Escape') end(); else if (e.key === 'Home') { prev = snap(); i = 0; play(); } else if (e.key === 'End') { prev = snap(); i = D.pages.length - 1; play(); } };
-  let x0 = null; ov.addEventListener('pointerdown', e => x0 = e.clientX); ov.addEventListener('pointerup', e => { if (x0 == null || e.target.closest('button')) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else go(e.clientX > innerWidth / 3 ? 1 : -1); });
+  let x0 = null; ov.addEventListener('pointerdown', e => x0 = e.clientX); ov.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); cv.style.cursor = dLinkAt(D.pages[i], (e.clientX - r.left) / r.width * D.W, (e.clientY - r.top) / r.height * D.H) ? 'pointer' : ''; });
+  ov.addEventListener('pointerup', e => { if (x0 == null || e.target.closest('button')) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) <= 40) { const r = cv.getBoundingClientRect(), ln = dLinkAt(D.pages[i], (e.clientX - r.left) / r.width * D.W, (e.clientY - r.top) / r.height * D.H); if (ln) { if (/^#\d+$/.test(ln)) { const n = Math.min(D.pages.length, +ln.slice(1)) - 1; if (n !== i) { prev = snap(); i = n; play(); } } else window.open(ln, '_blank', 'noopener'); return; } } /* clickable links, like Canva's Present */ if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else go(e.clientX > innerWidth / 3 ? 1 : -1); });
   const rs = () => { size(); prev = null; play(); };
   const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('resize', rs); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ov.remove(); };
   addEventListener('keydown', key, true); addEventListener('resize', rs); document.body.append(ov); size(); play();
@@ -10549,7 +10639,7 @@ async function dBgEditor(s, opt = {}) { // opt.onApply: standalone Remove Backgr
     } finally { [src, rgb, mask, bg, fg].forEach(m => m.delete()); } };
   const auto = async () => { msg.textContent = 'Removing the background…'; await new Promise(r => setTimeout(r, 30)); snap(); Hx.clearRect(0, 0, W, H);
     let done = false, pre = []; try { await needCV(); pre = await bgFaces(I); } catch (e) {} M_AI = false; let aiR = null; if (pre.length) { const r = await aiPersonMask(I); if (r) { let n = 0; for (const v of r.prob) n += v > .5; if (n > r.prob.length * .02 && n < r.prob.length * .97) { aiR = r; pre = [1]; } } }
-    if (!pre.length) try { const r = await dCutout(s.orig || s.src); if (r) { const c = await dDecode(r); Mx.clearRect(0, 0, W, H); Mx.drawImage(c, 0, 0, W, H); Mx.globalCompositeOperation = 'source-in'; Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); Mx.globalCompositeOperation = 'source-over'; done = fgShare() < .6; } } catch (e) {} // plain backdrop worked? (kept most of the frame → it didn't)
+    if (!pre.length) try { const r = await dCutout(s.orig || s.src, {noTrim: true}); if (r) { const c = await dDecode(r); Mx.clearRect(0, 0, W, H); Mx.drawImage(c, 0, 0, W, H); Mx.globalCompositeOperation = 'source-in'; Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); Mx.globalCompositeOperation = 'source-over'; done = fgShare() < .6; } } catch (e) {} // plain backdrop worked? (kept most of the frame → it didn't)
     let faces = [];
     if (done) bgRefine(I, Mk, W, H, 0);
     else { Mx.clearRect(0, 0, W, H); try { await needCV(); } catch (e) {} if (!window.cv || !cv.grabCut) { Mx.fillStyle = '#fff'; Mx.fillRect(0, 0, W, H); msg.textContent = 'Brush away the background with Erase.'; draw(); return; }
@@ -10586,11 +10676,11 @@ async function dBgEditor(s, opt = {}) { // opt.onApply: standalone Remove Backgr
     if (opt.onApply) { close(); return opt.onApply(O, I); }
     dPush(); if (!s.orig) s.orig = s.src; s.src = O.toDataURL('image/png'); s.look = 'none'; close(); dRender(); dPanel(); toast('Background removed — Restore original brings the photo back'); };
   const ov = h('div', {class: 'bgedit', style: 'position:fixed;inset:0;z-index:9000;background:#16171B;color:#fff;display:flex;flex-direction:column'},
-    h('div', {style: 'display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px'}, h('button', {class: 'phchip', onclick: close}, 'Cancel'), h('b', {style: 'flex:1;text-align:center;font-size:16px'}, 'Background Remover'), h('button', {class: 'phchip on', onclick: apply}, 'Apply')),
+    h('div', {style: 'display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px'}, h('button', {class: 'phchip', onclick: close}, 'Cancel'), h('b', {style: 'flex:1;text-align:center;font-size:16px'}, opt.title || 'Background Remover'), h('button', {class: 'phchip on', onclick: apply}, 'Apply')),
     h('div', {class: 'bgmain'}, box, h('div', {class: 'bgpanel', style: 'background:#1D1F24;padding:8px 0 calc(10px + env(safe-area-inset-bottom));max-height:46vh;overflow:auto'}, msg, toolRow, opts)));
   document.body.append(ov); paintTools(); requestAnimationFrame(() => paintTools()); addEventListener('resize', fit); requestAnimationFrame(fit); await auto(); window._bgEd = {st, Mk, Hn, W, H, apply, grab, V, wand, islands, draw};
 }
-async function dCutout(src) { // "Remove background" without AI: the plain backdrop is flood-filled from the edges and made see-through, with soft edges
+async function dCutout(src, o = {}) { // "Remove background" without AI: the plain backdrop is flood-filled from the edges and made see-through, with soft edges
   const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const k = Math.min(1, 1600 / Math.max(im.width, im.height)), W = Math.round(im.width * k), H = Math.round(im.height * k), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, W, H); const id = x.getImageData(0, 0, W, H), d = id.data, N = W * H;
@@ -10603,8 +10693,11 @@ async function dCutout(src) { // "Remove background" without AI: the plain backd
   const T = Math.max(18, Math.min(44, sd * 2.2 + 16)), bg = new Uint8Array(N), st = new Int32Array(N); let sp = 0;
   const near = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) < T * .9; // grow across gentle shading
   const mL = mean[0] * .3 + mean[1] * .59 + mean[2] * .11 || 1, mc = mean.map(v => v / (mean[0] + mean[1] + mean[2] + 1));
-  const farMean = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], sum = r + g + b + 1, ch = (Math.abs(r / sum - mc[0]) + Math.abs(g / sum - mc[1]) + Math.abs(b / sum - mc[2])) * 255 * 3, L = lum[i];
-    return ch * 3 + Math.abs(L - mL) * .35 * 3 > T * 3.2 || L < mL * .45; }; // same hue as the backdrop, only darker (a soft shadow) or lighter, still counts as backdrop
+  const farOne = (i, mc, mL) => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], sum = r + g + b + 1, ch = (Math.abs(r / sum - mc[0]) + Math.abs(g / sum - mc[1]) + Math.abs(b / sum - mc[2])) * 255 * 3, L = lum[i];
+    return ch * 3 + Math.abs(L - mL) * .35 * 3 > T * 3.2 || L < mL * .45; };
+  const BG = new Map(); for (const q of bd) if (dist(q) < Math.max(60, sd * 3)) { const r = d[q * 4], g = d[q * 4 + 1], b = d[q * 4 + 2], key = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4); if (!BG.has(key)) BG.set(key, [[r, g, b].map(v => v / (r + g + b + 1)), r * .3 + g * .59 + b * .11 || 1]); }
+  const BGL = [[mc, mL], ...[...BG.values()].slice(0, 40)]; /* the backdrop's colours all round the edge: a sky that fades from deep to pale blue counts as backdrop all the way */
+  const farMean = i => BGL.every(([c, l]) => farOne(i, c, l)); // same hue as the backdrop, only darker (a soft shadow) or lighter, still counts as backdrop
   for (const q of bd) if (!bg[q] && !farMean(q)) { bg[q] = 1; st[sp++] = q; }
   while (sp) { const i = st[--sp], xx = i % W, yy = (i / W) | 0; for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, yy > 0 ? i - W : -1, yy < H - 1 ? i + W : -1]) if (j >= 0 && !bg[j] && near(i, j) && !farMean(j)) { bg[j] = 1; st[sp++] = j; } }
   { // backdrop showing through holes (a mug handle, between arms): enclosed patches of the backdrop colour are cleared too
@@ -10616,7 +10709,7 @@ async function dCutout(src) { // "Remove background" without AI: the plain backd
   const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d'), md = mx.createImageData(W, H); for (let i = 0; i < N; i++) { md.data[i * 4 + 3] = bg[i] ? 0 : 255; } mx.putImageData(md, 0, 0);
   const sm = document.createElement('canvas'); sm.width = W; sm.height = H; const sx = sm.getContext('2d'); sx.filter = `blur(${Math.max(.8, W / 900)}px)`; sx.drawImage(m, 0, 0); const a = sx.getImageData(0, 0, W, H).data;
   for (let i = 0; i < N; i++) d[i * 4 + 3] = a[i * 4 + 3];
-  x.putImageData(id, 0, 0);
+  x.putImageData(id, 0, 0); if (o.noTrim) return c.toDataURL('image/png'); /* the editor lays the mask over the whole photo: keep it full size (a trimmed one was stretched out of place) */
   // trim empty edges so the cut-out sits snugly in its frame
   let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
   const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, -x0, -y0); return t.toDataURL('image/png');
@@ -10929,10 +11022,10 @@ function dSelPanel(box, s) {
   if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' || s.svg.set === 'ic' || s.svg.set === 'dc' ? subChip('svgc', 'Colour', 'palette') : null, subChip('shadow', 'Shadow'), subChip('stk', 'Sticker outline'), dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
   else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.fit !== 'contain' ? subChip('pstyle', 'Photo style', 'photo') : null, s.fit !== 'contain' ? subChip('mock', 'Mockup') : null, subChip('stk', 'Sticker outline'), s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
-    s.src && !s.mock ? dChip('Remove background', () => dBgEditor(s), {icon: 'magic'}) : null, s.orig ? dChip('Restore original', () => { dPush(); s.src = s.orig; delete s.orig; dRender(); dPanel(); }) : null,
+    s.src && !s.mock ? dChip('Remove background', () => dBgEditor(s), {icon: 'magic'}) : null, s.src && !s.mock ? dChip('Magic Grab', () => dMagicGrab(s), {icon: 'magic'}) : null, s.orig ? dChip('Restore original', () => { dPush(); s.src = s.orig; delete s.orig; dRender(); dPanel(); }) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
   const STYK = {text: ['font', 'weight', 'italic', 'upper', 'ul', 'color', 'fill2', 'gang', 'stroke', 'osw', 'fx', 'fxc', 'shadow', 'ls', 'lh', 'align', 'op'], image: ['look', 'adj', 'r', 'mask', 'stroke', 'sw', 'dash', 'dsh', 'op'], shape: ['fill', 'fill2', 'gang', 'stroke', 'sw', 'dash', 'r', 'dsh', 'op'], chart: ['pal', 'ink', 'font', 'legend', 'vals', 'grid', 'op'], table: ['sty', 'cols', 'font', 'size', 'r', 'align', 'head', 'zebra', 'bold1', 'op']}, styT = e => e.t === 'text' ? 'text' : e.t === 'image' ? 'image' : e.t === 'chart' || e.t === 'table' ? e.t : 'shape';
-  chips.push(subChip('pos', 'Position', 'move'), dChip('Copy style', () => { const t = styT(s); DS.styleClip = {t, v: JSON.parse(JSON.stringify(Object.fromEntries(STYK[t].map(k => [k, s[k]]))))}; toast('Style copied — select another item and tap Paste style', 2200); dPanel(); }, {icon: 'copy'}),
+  chips.push(subChip('pos', 'Position', 'move'), dChip(s.link ? '🔗 ' + dLinkLabel(s.link).slice(0, 22) : 'Link', () => dLinkMenu(DS.multi.length ? DS.multi : [s]), {icon: 'link', on: !!s.link}), dChip('Copy style', () => { const t = styT(s); DS.styleClip = {t, v: JSON.parse(JSON.stringify(Object.fromEntries(STYK[t].map(k => [k, s[k]]))))}; toast('Style copied — select another item and tap Paste style', 2200); dPanel(); }, {icon: 'copy'}),
     DS.styleClip && DS.styleClip.t === styT(s) ? dChip('Paste style', () => { dPush(); const v = JSON.parse(JSON.stringify(DS.styleClip.v)); if (s.t === 'text' && v.font !== s.font) { const f0 = s.font; Object.assign(s, v); dKeepFit(s, f0); } else Object.assign(s, v); if (s.t === 'image' && s.mask && Math.abs(s.w - s.h) > 2 && !['arch', 'blob'].includes(s.mask)) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); toast('Style pasted'); }, {icon: 'magic'}) : null,
     subChip('anim', 'Animate', 'play'), subChip('blend', 'Transparency & blend'), s.t !== 'line' && s.t !== 'path' ? subChip('refl', 'Reflection') : null,
     dChip('Forward', () => { if (idx < D.els.length - 1) { dPush(); D.els.splice(idx, 1); D.els.splice(idx + 1, 0, s); dRender(); dPanel(); } }, {icon: 'up'}),
@@ -10997,6 +11090,7 @@ function dPdfText(doc, pg, sx, sy) { // invisible text over the picture, where e
 async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one image per page.
   const D = DS.D; await dFonts();
   const imgs = []; for (const pg of D.pages) { for (const e of pg.els) if (e.t === 'image' && e.src) imgs.push(dImgP(e.src, e.look, e.adj)); if (pg.bg.type === 'image' && pg.bg.src) imgs.push(dImgP(pg.bg.src, pg.bg.look)); } await Promise.all(imgs);
+  if (fmt === 'svg') return dSvgExport(D);
   const k = fmt === 'pdf' || fmt === 'print' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
   if (fmt === 'print') { // print-ready PDF: 3 mm bleed (edges extended) + crop marks, like Canva's "PDF Print"
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4', fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, bl = 8.5, mk = 18, pw = fw + (bl + mk) * 2, ph = fh + (bl + mk) * 2, o = pw > ph ? 'l' : 'p';
@@ -11013,7 +11107,7 @@ async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one ima
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4';
     const fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, o = fw > fh ? 'l' : 'p';
     const doc = new jsPDF({unit: 'pt', format: [fw, fh], orientation: o});
-    cs.forEach((c, i) => { if (i) doc.addPage([fw, fh], o); doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST'); try { dPdfText(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} });
+    cs.forEach((c, i) => { if (i) doc.addPage([fw, fh], o); doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST'); try { dPdfText(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} try { dPdfLinks(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} });
     return [{blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: cs[0].width, H: cs[0].height}];
   }
   const mime = fmt === 'png' || fmt === 'pngt' ? 'image/png' : 'image/jpeg', out = [];
@@ -11029,6 +11123,7 @@ async function dSave() {
     {label: `Save to Drive as JPG${many || ' (smaller file)'}`, icon: 'cloud', fn: () => res('jpg')},
     {label: `Save to Drive as print-ready PDF (bleed + crop marks)`, icon: 'doc', fn: () => res('print')},
     {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
+    {label: `Save to Drive as SVG — real text, every item its own layer${n > 1 ? ` (${n} files)` : ''}`, icon: 'cloud', fn: () => res('svg')},
     {label: 'Animate → video (for stories and reels)', icon: 'magic', fn: () => res('anim')},
     ...(n > 1 ? [{label: `Presentation video — all ${n} pages with transitions`, icon: 'play', fn: () => res('deckvid')}] : []), {label: 'PowerPoint (.pptx)', icon: 'slides', fn: () => res('pptx')},
     {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send this page to another tool (video, photo, slides…)', icon: 'swap', fn: () => res('send')}, {label: 'Show it in a mockup (phone, laptop, poster…)', icon: 'photo', fn: () => res('mock')}], () => res(null)));
@@ -11068,6 +11163,7 @@ function initDesign() {
     const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase(), S = DS.sel, D = DS.D; if (!D) return; const stop = () => ev.preventDefault();
     if (mod && k === 'z') { stop(); (ev.shiftKey ? $('#dRedo') : $('#dUndo')).click(); return; }
     if (mod && k === 'y') { stop(); $('#dRedo').click(); return; }
+    if (!mod && ev.shiftKey && k === 'r') { stop(); dRulerToggle(); return; }
     const sel = DS.multi.length ? DS.multi : S ? [S] : [];
     if (mod && k === 'a') { stop(); dSelAll(); return; }
     if (mod && (k === 'c' || k === 'x') && sel.length) { stop(); DS.clip = JSON.stringify(sel); try { navigator.clipboard.writeText('scaviar:clip').catch(() => {}); } catch (e) {} if (k === 'x') { dDelSel(); toast('Cut', 1000); } else toast(sel.length > 1 ? sel.length + ' items copied' : 'Copied', 1200); return; }
@@ -11119,6 +11215,7 @@ function initDesign() {
   const smartSnap = (b, dx, dy, skip) => { // Canva-style: the moving box's edges/centre snap to the page's edges/centre and to every other item's edges/centre
     const D = DS.D, sn = 7 / DS.vk, X = [0, D.W / 2, D.W], Y = [0, D.H / 2, D.H];
     for (const e of DS.D.els) { if (skip.includes(e)) continue; const o = dBox([e]); X.push(o.x, o.x + o.w / 2, o.x + o.w); Y.push(o.y, o.y + o.h / 2, o.y + o.h); }
+    if (DS.rulers && D.guides) { X.push(...(D.guides.v || [])); Y.push(...(D.guides.h || [])); } /* your own guides */
     let ox = dx, oy = dy, gx = null, gy = null, bx = sn + 1, by = sn + 1;
     for (const m of [b.x, b.x + b.w / 2, b.x + b.w]) for (const t of X) { const d = Math.abs(m + dx - t); if (d < bx) { bx = d; ox = dx + (t - (m + dx)); gx = t; } }
     for (const m of [b.y, b.y + b.h / 2, b.y + b.h]) for (const t of Y) { const d = Math.abs(m + dy - t); if (d < by) { by = d; oy = dy + (t - (m + dy)); gy = t; } }
