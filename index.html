@@ -5535,7 +5535,7 @@ function dDraw(c, D, k, opt = {}) {
       const frame = () => { if (e.mask) dPolyPath(c, e.mask, w, hh); else rrect(c, x, y, w, hh, e.r); };
       if (e.dsh) { const im0 = e.fit === 'contain' ? dImg(e.src, e.look, e.adj) : null; dShadowOnly(c, e.dsh, k, () => { if (im0) c.drawImage(im0, x, y, w, hh); else if (!e.svg) { frame(); c.fillStyle = '#000'; c.fill(); } }); }
       frame(); c.save(); c.clip(); if (e.flipX || e.flipY) c.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1);
-      const im = dImg(e.src, e.look, e.adj);
+      const im = dVidFrame(e) || dImg(e.src, e.look, e.adj);
       if (im) { if (e.fit === 'contain') c.drawImage(im, x, y, w, hh); else if (e.cr || (e.fade && e.fade.dir)) dPhotoFx(c, im, x, y, w, hh, e, k); else dCoverZ(c, im, x, y, w, hh, e); }
       else if (e.svg) {} else { c.fillStyle = '#E4E1DA'; c.fillRect(x, y, w, hh); if (!opt.final) { const s = Math.min(w, hh) * .18; c.fillStyle = '#B5AFA3'; c.beginPath(); c.moveTo(-s, s * .6); c.lineTo(-s * .3, -s * .3); c.lineTo(s * .15, s * .25); c.lineTo(s * .45, -s * .05); c.lineTo(s, s * .6); c.closePath(); c.fill(); c.beginPath(); c.arc(s * .55, -s * .55, s * .2, 0, Math.PI * 2); c.fill(); if (e.src === '' && Math.min(w, hh) > 160) { c.font = `600 ${Math.max(14, Math.min(w, hh) * .055)}px Onest, sans-serif`; c.textAlign = 'center'; c.fillText('Tap to add photo', 0, s * 1.25); c.textAlign = 'start'; } } }
       c.restore();
@@ -5658,7 +5658,7 @@ function dPanel() {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
     box.append(h('div', {class: 'phstrip chips', style: 'padding-bottom:6px'}, dChip('✨ AI picture — describe it', () => aiImageTool({ratio: W > H * 1.3 ? 'wd' : H > W * 1.4 ? 'st' : H > W * 1.1 ? 'pt' : 'sq', onPick: (src, w0, h0) => { const k = Math.min(W * .8 / w0, H * .8 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); dDirty(); }}), {icon: 'magic', on: true})));
     box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps', on: true}),
-      dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
+      dChip('Add a video clip', () => dAddVideo(), {icon: 'film', on: true}), dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
       h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'),
       h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Free stock photos — free for any use, no credit needed'), stockBrowser(it => stockAdd(it)));
   } else if (DS.tab === 'draw') {
@@ -10685,6 +10685,129 @@ async function pdfBookmarksTool(file) { if (!file) { const fs = await vePick('.p
     h('div', {class: 'phstrip chips'}, dChip('Add a bookmark', async () => { const t = await ask('Bookmark name'); if (!t) return; const p = +(await ask('Page number', {value: '1'})) || 1; items.push({title: t, page: Math.max(1, Math.min(r.pages, p)), top: null, lv: 1}); items.sort((a, b) => a.page - b.page); draw(); }, {icon: 'plus'}),
       dChip('Save PDF with bookmarks', async () => { if (!items.length) return toast('Add at least one bookmark'); busy('Adding the bookmarks…'); try { const out = await pdfSetOutline(bytes, items.filter(x => x.title.trim())); busy(false); close(); const f = new File([out], file.name.replace(/\.pdf$/i, '') + ' (bookmarks).pdf', {type: 'application/pdf'}); PDFBM.last = f; scvDo('drive', f, {name: f.name.replace(/\.pdf$/i, '')}); } catch (e) { busy(false); toast('Could not save: ' + e.message); } }, {icon: 'check', on: true})))); }
 const PDFBM = {};
+/* ===== Round 20 — PDF with real text (fonts embedded), video clips inside designs, music for animated videos, Bulk create (like Canva) ===== */
+/* --- PDF with real, sharp text: each plain text box is written as true text in its own font (embedded), not a picture --- */
+const PDFF = {meta: {}, b64: {}};
+const pdfFid = fam => String(fam || '').toLowerCase().trim().replace(/\s+/g, '-');
+function pdfFontMeta(fam) { const id = pdfFid(fam); if (!(id in PDFF.meta)) PDFF.meta[id] = fetch('https://api.fontsource.org/v1/fonts/' + id).then(r => r.ok ? r.json() : null).catch(() => null); return PDFF.meta[id]; }
+function pdfFontB64(url) { if (!PDFF.b64[url]) PDFF.b64[url] = fetch(url).then(r => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); }).then(b => { const u = new Uint8Array(b); if (u.length < 200) return null; let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }).catch(() => null); return PDFF.b64[url]; }
+function pdfRanges(s) { return String(s || '').split(',').map(p => { const m = /U\+([0-9A-F]+)(?:-([0-9A-F]+))?/i.exec(p.trim()); return m ? [parseInt(m[1], 16), parseInt(m[2] || m[1], 16)] : null; }).filter(Boolean); }
+const pdfIn = (R, cp) => R.some(([a, b]) => cp >= a && cp <= b);
+function pdfUsedWeight(fam, italic, want) { /* the weight the browser really drew with (so the PDF matches the screen) */
+  const faces = [...document.fonts].filter(f => f.family.replace(/["']/g, '').trim() === fam && f.status === 'loaded');
+  const sty = faces.filter(f => (f.style !== 'normal') === !!italic); if (!sty.length) return null; /* italic asked but only upright loaded: the browser fakes it, keep that item as a picture */
+  const ws = new Set(); for (const f of sty) { const p = String(f.weight).split(/\s+/).map(Number); if (p.length > 1 && want >= p[0] && want <= p[1]) return want; p.forEach(v => ws.add(v)); }
+  const L = [...ws].filter(v => v > 0).sort((a, b) => a - b); if (L.includes(want)) return want;
+  const up = L.filter(v => v > want), dn = L.filter(v => v < want).reverse();
+  if (want > 500) return up[0] || dn[0]; if (want < 400) return dn[0] || up[0];
+  if (want === 400 && L.includes(500)) return 500; if (want === 500 && L.includes(400)) return 400; return dn[0] || up[0];
+}
+async function pdfFontFor(doc, e, cache) { /* -> {subs:[{key,has}]} or null; letters the font lacks come from Onest, the same fallback the screen uses */
+  const main = await pdfFontFam(doc, String(e.font || '').trim(), e, cache); if (!main) return null; if (/^onest$/i.test(String(e.font).trim())) return main;
+  const fb = await pdfFontFam(doc, 'Onest', e, cache); return fb ? {subs: [...main.subs, ...fb.subs], w: main.w} : main; }
+async function pdfFontFam(doc, fam, e, cache) {
+  if (!fam) return null; const w0 = pdfUsedWeight(fam, e.italic, +(e.weight || 400)); if (!w0) return null;
+  const ck = fam + '|' + w0 + '|' + !!e.italic; if (ck in cache) return cache[ck];
+  return (cache[ck] = (async () => { const M = await pdfFontMeta(fam); if (!M || !M.variants) return null;
+    const ws = Object.keys(M.variants).map(Number).sort((a, b) => Math.abs(a - w0) - Math.abs(b - w0)), w = ws[0], st = e.italic ? 'italic' : 'normal'; if (w == null || Math.abs(w - w0) > 50) return null;
+    const V = M.variants[w] && M.variants[w][st]; if (!V) return null; const subs = [];
+    for (const sub of ['latin', 'latin-ext']) { const u = V[sub] && V[sub].url && V[sub].url.ttf; if (!u) continue; const b64 = await pdfFontB64(u); if (!b64) continue; const key = `${pdfFid(fam)}-${w}-${st}-${sub}`;
+      try { if (!doc.__sf) doc.__sf = new Set(); if (!doc.__sf.has(key)) { doc.addFileToVFS(key + '.ttf', b64); doc.addFont(key + '.ttf', key, 'normal'); doc.__sf.add(key); } const R = pdfRanges((M.unicodeRange || {})[sub]); let fm = null; try { fm = doc.internal.getFont(key, 'normal').metadata; } catch (er) {} subs.push({key, has: cp => { try { if (fm && fm.characterToGlyph) return fm.characterToGlyph(cp) > 0; } catch (er) {} return pdfIn(R, cp); }}); } catch (er) {} }
+    return subs.length && subs[0].key.endsWith('latin') ? {subs, w} : null; })());
+}
+function pdfRuns(str, subs) { /* split a line into pieces that each fit one embedded font file; null if a letter has no font */
+  const out = []; for (const ch of str) { const cp = ch.codePointAt(0); const s = cp === 32 && out.length ? out[out.length - 1].s : subs.find(q => q.has(cp)); if (!s) return null; if (out.length && out[out.length - 1].s === s) out[out.length - 1].t += ch; else out.push({s, t: ch}); } return out; }
+function pdfHex(c) { let m = /^#([0-9a-f]{3})$/i.exec(c || ''); if (m) c = '#' + [...m[1]].map(x => x + x).join(''); m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c || ''); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16), m[2] ? parseInt(m[2], 16) / 255 : 1] : null; }
+async function dPdfPlan(doc, pg, D) { /* which text boxes can go into the PDF as real text */
+  const cache = doc.__fc || (doc.__fc = {}), els = pg.els || [], plan = new Map();
+  for (const [i, e] of els.entries()) { if (!e || e.hide || !dSvgTextOk(e) || !String(e.text || '').trim() || (e.op ?? 1) <= 0.02 || !pdfHex(e.color) || (e.stroke && e.osw && !pdfHex(e.stroke))) continue;
+    const F = await pdfFontFor(doc, e, cache); if (!F) continue; dTextH(e); const {lines} = dLines(e); if (lines.some(l => pdfRuns(l, F.subs) === null)) continue;
+    plan.set(e, F); }
+  /* real text is written on top of the page picture, so it must not sit under an item that stays part of the picture */
+  for (let ch = true, n = 0; ch && n < 20; n++) { ch = false; for (const [e] of [...plan]) { const i = els.indexOf(e), b = dBox([e]); if (els.slice(i + 1).some(o => o && !o.hide && !plan.has(o) && o.t !== 'text' && (() => { /* text over text rarely touches: only shapes and photos count */ const q = dBox([o]); return q.x < b.x + b.w && q.x + q.w > b.x && q.y < b.y + b.h && q.y + q.h > b.y; })())) { plan.delete(e); ch = true; } } }
+  return plan;
+}
+async function dPdfPlans(doc, D, cs, k) { /* plan each page, then redraw its picture without the text that will be real text */
+  const out = []; for (const [i, c] of cs.entries()) { const pv = dPageView(D, i); let P = new Map(); try { P = await dPdfPlan(doc, pv, D); } catch (e) {} out.push(P);
+    if (P.size) { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); dDraw(x, {W: pv.W, H: pv.H, bg: pv.bg, els: pv.els.flatMap(e => !P.has(e) ? [e] : e.stroke && e.osw ? [Object.assign({}, e, {color: e.stroke, op: e.op})] : [])}, k, {final: true}); } } return out; }
+function dPdfVector(doc, plan, sx, sy, offX = 0, offY = 0) { /* write the planned text boxes as real text */
+  for (const [e, F] of plan) { try {
+    const {lines, meas, lsp} = dLines(e, DMC), w = e.w, hh = dTextH(e), cx = e.x + w / 2, cy = e.y + hh / 2, th = (e.rot || 0) * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
+    DMC.font = dFont(e); DMC.textBaseline = 'middle'; const mm = DMC.measureText('Hg'), base = typeof mm.alphabeticBaseline === 'number' ? -mm.alphabeticBaseline : e.size * .3; DMC.textBaseline = 'alphabetic';
+    const P = (px, py) => [offX + (cx + px * co - py * si) * sx, offY + (cy + px * si + py * co) * sy], fsz = e.size * sy, ang = -(e.rot || 0), [r, g, bl] = pdfHex(e.color), op = (e.op ?? 1) * pdfHex(e.color)[3];
+    if (op < .999 && doc.GState) doc.setGState(new doc.GState({opacity: op, 'stroke-opacity': op}));
+    const pass = mode => lines.forEach((ln, i) => { if (!ln.trim()) return; const lw = meas(ln), yy = -hh / 2 + (i + .5) * e.size * e.lh + e.size * .04, x0 = -w / 2;
+      let xx = e.align === 'left' || e.align === 'justify' ? x0 : e.align === 'right' ? x0 + w - lw : x0 + (w - lw) / 2;
+      const jx = e.align === 'justify' && i < lines.length - 1 && / /.test(ln.trim()) ? (w - lw) / (ln.trim().split(/ +/).length - 1) : 0; if (jx) xx = x0;
+      const put = (str, px) => { for (const run of pdfRuns(str, F.subs)) { doc.setFont(run.s.key, 'normal'); doc.setFontSize(fsz); const [X, Y] = P(px, yy + base); doc.text(run.t, X, Y, {angle: ang, charSpace: lsp * sx, renderingMode: mode, baseline: 'alphabetic'}); DMC.font = dFont(e); px += DMC.measureText(run.t).width + lsp * [...run.t].length; } return px; };
+      if (!jx) put(ln, xx); else { const ws = ln.split(' '); DMC.font = dFont(e); const spw = DMC.measureText(' ').width; for (const [k, wd] of ws.entries()) { const px = put(wd, xx); xx = px + (k < ws.length - 1 ? spw + lsp + jx : 0); } }
+      if (mode === 'fill' && e.ul) { const ux = xx, uw = lw + (lsp ? lsp * (ln.length - 1) : 0), t2 = Math.max(2, e.size * .065), y1 = yy + e.size * .5; const pts = [[ux, y1], [ux + uw, y1], [ux + uw, y1 + t2], [ux, y1 + t2]].map(([a, c]) => P(jx ? x0 + a - xx : a, c)); doc.setFillColor(r, g, bl); doc.lines(pts.slice(1).map((p, k) => [p[0] - pts[k][0], p[1] - pts[k][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true); }
+    });
+    doc.setTextColor(r, g, bl); pass('fill');
+    if (op < .999 && doc.GState) doc.setGState(new doc.GState({opacity: 1, 'stroke-opacity': 1}));
+  } catch (er) {} }
+}
+/* --- Video clips inside a design: they play in the editor, in Present, and in Animate / presentation videos --- */
+const DVID = {}, DVPLAY = new Set(), DVF = {redraw: null, raf: 0};
+function dVidEls(els) { const out = []; (els || []).forEach(e => { if (!e) return; if (e.els) out.push(...dVidEls(e.els)); else if (e.t === 'image' && e.vid && !e.hide) out.push(e); }); return out; }
+async function dVidLoad(id, fresh) { if (!fresh && DVID[id]) return DVID[id]; const blob = await DB.get('dvid:' + id).catch(() => null); if (!blob) return null; const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = true; v.src = URL.createObjectURL(blob);
+  const o = {id, blob, v, c: document.createElement('canvas')}; await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 8000); }); if (!fresh) DVID[id] = o; return o; }
+function dVidFrame(e) { if (!e.vid || !DVPLAY.has(e.vid)) return null; const o = DVID[e.vid]; if (!o || o.v.readyState < 2 || !o.v.videoWidth) return null; const v = o.v, c = o.c;
+  if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; o.ft = -1; } if (o.ft !== v.currentTime) { c.getContext('2d').drawImage(v, 0, 0); o.ft = v.currentTime; } return c; }
+function dVidRange(e, v) { const d = isFinite(v.duration) ? v.duration : (e.vdur || 0); const t0 = Math.max(0, Math.min(e.vt0 || 0, Math.max(0, d - .2))), t1 = Math.max(t0 + .2, Math.min(e.vt1 || d || 1e6, d || 1e6)); return [t0, t1]; }
+async function dVidPlay(e, opt = {}) { const o = await dVidLoad(e.vid); if (!o) { toast('This video is not on this phone any more'); return null; } const v = o.v, [t0, t1] = dVidRange(e, v); o.t0 = t0; o.t1 = t1; o.loop = opt.loop !== false; o.onend = opt.onend || null;
+  v.muted = !opt.sound || !!e.vmute; v.volume = Math.max(0, Math.min(1, (e.vvol ?? 100) / 100)); try { v.currentTime = t0; } catch (er) {} await new Promise(r => { v.onseeked = r; setTimeout(r, 900); });
+  DVPLAY.add(e.vid); try { await v.play(); } catch (er) { v.muted = true; try { await v.play(); } catch (er2) {} } dVidTick(); return o; }
+function dVidStop(id) { for (const k of id ? [id] : [...DVPLAY]) { DVPLAY.delete(k); const o = DVID[k]; if (o) try { o.v.pause(); } catch (er) {} } if (!DVPLAY.size) cancelAnimationFrame(DVF.raf); }
+function dVidTick() { cancelAnimationFrame(DVF.raf); const step = () => { for (const k of [...DVPLAY]) { const o = DVID[k]; if (!o) continue; const v = o.v; if (v.ended || v.currentTime >= o.t1 - .02) { if (o.loop) { try { v.currentTime = o.t0; v.play().catch(() => {}); } catch (er) {} } else { DVPLAY.delete(k); try { v.pause(); } catch (er) {} if (o.onend) o.onend(); } } }
+    try { DVF.redraw && DVF.redraw(); } catch (er) {} if (DVPLAY.size) DVF.raf = requestAnimationFrame(step); }; DVF.raf = requestAnimationFrame(step); }
+async function dVidPoster(v, at) { try { v.currentTime = at; } catch (er) {} await new Promise(r => { v.onseeked = r; setTimeout(r, 2500); }); const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight, 1)), c = document.createElement('canvas'); c.width = Math.max(2, Math.round(v.videoWidth * k)); c.height = Math.max(2, Math.round(v.videoHeight * k)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .86); }
+async function dAddVideo(file) { if (!file) { const fs = await vePick('video/*', false); if (!fs.length) return; file = fs[0]; } if (file.size > 300e6) return toast('That video is over 300 MB — trim it in the video editor first', 3200);
+  busy('Adding video…'); try { const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await DB.set('dvid:' + id, file); const o = await dVidLoad(id); if (!o || !o.v.videoWidth) throw new Error('bad'); const v = o.v, dur = isFinite(v.duration) ? v.duration : 0;
+    const src = await dVidPoster(v, Math.min(.5, dur / 3 || 0)); const D = DS.D, k = Math.min(D.W * .8 / v.videoWidth, D.H * .8 / v.videoHeight); busy(false);
+    dAdd(DIM((D.W - v.videoWidth * k) / 2, (D.H - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k, {src, vid: id, vdur: Math.round(dur * 100) / 100, vname: file.name || 'video', anim: 'none'})); toast('Video added — tap ▶ Play to watch it in the design', 2400); return id; }
+  catch (er) { busy(false); toast('Couldn’t open that video — try an MP4 or MOV'); } }
+function dVidChips(s, subChip) { const on = DVPLAY.has(s.vid);
+  return [dChip(on ? 'Pause' : '▶ Play', async () => { if (DVPLAY.has(s.vid)) { dVidStop(s.vid); dRender(); dPanel(); return; } DVF.redraw = dRender; await dVidPlay(s, {sound: true, loop: false, onend: () => { dRender(); if (CUR === 'design') dPanel(); }}); dPanel(); }, {icon: on ? 'close' : 'play', on: true}),
+    dChip(s.vmute ? 'Sound off' : 'Sound on', () => { dPush(); s.vmute = !s.vmute; const o = DVID[s.vid]; if (o) o.v.muted = !!s.vmute; dPanel(); }, {icon: 'mic', on: !s.vmute}),
+    subChip('vtrim', 'Trim'), dChip('Use this frame as cover', async () => { const o = await dVidLoad(s.vid); if (!o) return; const t = DVPLAY.has(s.vid) ? o.v.currentTime : (s.vt0 || 0) + .05; dVidStop(s.vid); dPush(); s.src = await dVidPoster(o.v, t); dRender(); dPanel(); toast('Cover set'); }, {icon: 'photo'})]; }
+function dVidTrimPanel(area, s) { const d = s.vdur || 10; ap(area, h('p', {class: 'dhint'}, `Clip length ${(d).toFixed(1)} s — play only part of it`), dSlider('Start', () => +(s.vt0 || 0).toFixed(1), v => { s.vt0 = Math.min(v, (s.vt1 || d) - .3); }, 0, Math.max(.1, +(d - .3).toFixed(1)), .1, v => (+v).toFixed(1) + ' s'),
+  dSlider('End', () => +(s.vt1 || d).toFixed(1), v => { s.vt1 = Math.max(v, (s.vt0 || 0) + .3); }, .3, +d.toFixed(1), .1, v => (+v).toFixed(1) + ' s'), dSlider('Volume', () => s.vvol ?? 100, v => s.vvol = v, 0, 100)); }
+async function dVidAudioMix(ac, dest, list) { for (const o of list) { try { const src = ac.createMediaElementSource(o.v), g = ac.createGain(); g.gain.value = o.vol; src.connect(g); g.connect(dest); o.v.muted = false; } catch (er) {} } }
+/* page-level videos for recordings: fresh players so the sound can be recorded */
+async function dVidStartRec(els, ac, dest) { const list = []; for (const e of dVidEls(els)) { if (list.some(o => o.id === e.vid)) continue; const o = await dVidLoad(e.vid, true); if (!o) continue; const [t0, t1] = dVidRange(e, o.v); Object.assign(o, {t0, t1, loop: true, vol: e.vmute ? 0 : (e.vvol ?? 100) / 100}); list.push(o); }
+  if (ac && dest) await dVidAudioMix(ac, dest, list); for (const o of list) { try { o.v.currentTime = o.t0; } catch (er) {} } await Promise.all(list.map(o => new Promise(r => { o.v.onseeked = r; setTimeout(r, 900); })));
+  const saved = {}; for (const o of list) { saved[o.id] = DVID[o.id]; DVID[o.id] = o; DVPLAY.add(o.id); } await Promise.all(list.map(o => o.v.play().catch(() => {}))); dVidTick();
+  return {list, longest: list.reduce((a, o) => Math.max(a, o.t1 - o.t0), 0), stop: () => { for (const o of list) { DVPLAY.delete(o.id); try { o.v.pause(); URL.revokeObjectURL(o.v.src); } catch (er) {} if (saved[o.id]) DVID[o.id] = saved[o.id]; else delete DVID[o.id]; } } }; }
+/* --- Background music for animated designs --- */
+async function dMusicPick(secs) { const how = await new Promise(res => menu('Music for the video', [{label: 'No music', icon: 'close', fn: () => res('none')}, {label: 'Scaviar music library (free)', icon: 'note', fn: () => res('lib')}, {label: 'A song or sound from your phone', icon: 'folder', fn: () => res('file')}], () => res(null)));
+  if (!how) return undefined; if (how === 'none') return null;
+  if (how === 'lib') { const r = await musicPick(Math.max(8, secs + 1), 'Music for your video'); return r && r.buf ? {buf: r.buf, name: r.name} : undefined; }
+  const fs = await vePick('audio/*,video/*', false); if (!fs.length) return undefined; busy('Reading the music…'); try { const ac = new (window.AudioContext || window.webkitAudioContext)(), buf = await ac.decodeAudioData(await fs[0].arrayBuffer()); ac.close().catch(() => {}); busy(false); return {buf, name: fs[0].name}; } catch (er) { busy(false); toast('Couldn’t read that sound file'); return undefined; } }
+function dMusicStart(ac, dest, mus, len, vol = .8) { if (!mus || !mus.buf) return null; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = mus.buf; s.loop = mus.buf.duration < len; s.connect(g); g.connect(dest); const t = ac.currentTime + .02, fo = Math.min(1.5, len / 4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .3); g.gain.setValueAtTime(vol, t + Math.max(.4, len - fo)); g.gain.linearRampToValueAtTime(0, t + len); s.start(t); return s; }
+/* --- Bulk create (like Canva): one page per row of a spreadsheet; {{Name}} in text boxes is filled in, photos can come from a column of file names --- */
+const DBULK = {};
+function dBulkFill(t, row) { return String(t).replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => { const key = Object.keys(row).find(q => q.toLowerCase() === k.trim().toLowerCase()); return key == null ? m : row[key]; }); }
+async function dBulkCreate(data, photos) { const D = DS.D; if (!D) return; const pg0 = D.pages[D.pi];
+  if (!data) { const fs = await vePick('.xlsx,.xls,.csv,text/csv', false); if (!fs.length) return; busy('Reading the list…'); try { data = await mmReadRows(fs[0]); } catch (e) { busy(false); return toast(e.message, 3000); } busy(false); }
+  DBULK.data = data; const texts = pg0.els.filter(e => e.t === 'text'), used = [...new Set(texts.flatMap(e => [...String(e.text).matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m => m[1].trim())))], imgs = pg0.els.filter(e => e.t === 'image' && !e.svg && !e.vid);
+  const sel = DS.sel && DS.sel.t === 'text' ? DS.sel : null, ins = data.head.map(k => dChip('{{' + k + '}}', () => { dPush(); if (sel) sel.text = (String(sel.text).trim() ? sel.text + ' ' : '') + '{{' + k + '}}'; else dAdd({t: 'text', x: D.W * .1, y: D.H * .45, w: D.W * .8, h: 60, text: '{{' + k + '}}', font: 'Montserrat', weight: 700, size: Math.round(Math.min(D.W, D.H) * .06), color: '#1D1F24', align: 'center', lh: 1.2, rot: 0, op: 1}); if (sel) dTextH(sel); dRender(); close(); dBulkCreate(data, photos); }));
+  const links = imgs.map((e, n) => { const s = h('select', {class: 'in', style: 'width:auto;min-width:140px', onchange: () => { e.bulk = s.value || undefined; }}, h('option', {value: ''}, 'Keep this photo'), ...data.head.map(k => h('option', {value: k, selected: e.bulk === k}, 'Photo from column: ' + k))); return h('div', {class: 'phrow', style: 'gap:8px;align-items:center'}, h('span', {}, `Photo ${n + 1}`), s); });
+  const prevCv = h('canvas', {style: 'width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#eee'}); let i = 0; const lab = h('b', {});
+  const show = () => { const pg = dBulkPage(pg0, data.rows[i], null); const k = Math.min(1, 900 / Math.max(D.W, D.H)); prevCv.width = Math.round(D.W * k); prevCv.height = Math.round(D.H * k); dDraw(prevCv.getContext('2d'), {W: D.W, H: D.H, bg: pg.bg, els: pg.els}, k, {final: true}); lab.textContent = `Page ${i + 1} of ${data.rows.length}`; };
+  const close = sheet('Bulk create', h('div', {}, h('p', {class: 'dhint'}, used.length ? `Fields on this page: ${used.join(', ')} — ${data.rows.length} rows in your list` : 'Tap a column to put it in the selected text box (or a new one), e.g. {{Name}}. Each row of your list becomes its own page.'), h('div', {class: 'phstrip chips'}, ins),
+    imgs.length ? h('div', {}, h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Photos from your list: pick a column with photo file names (like maria.jpg), then pick those photos'), ...links) : null,
+    used.length || imgs.some(e => e.bulk) ? h('div', {}, h('div', {class: 'phstrip chips'}, dChip('‹', () => { i = (i - 1 + data.rows.length) % data.rows.length; show(); }), lab, dChip('›', () => { i = (i + 1) % data.rows.length; show(); })), prevCv,
+      h('div', {class: 'phstrip chips', style: 'margin-top:10px'}, dChip(`Make ${data.rows.length} pages`, async () => { close(); await dBulkMake(data, photos); }, {icon: 'check', on: true}))) : null)); if (used.length) show(); }
+function dBulkPage(pg0, row, pics) { const pg = JSON.parse(JSON.stringify({bg: pg0.bg, els: pg0.els}));
+  pg.els.forEach(e => { if (e.t === 'text' && /\{\{/.test(e.text)) { const h0 = dTextH(e), s0 = e.size; e.text = dBulkFill(e.text, row); dFitWords(e); dTextH(e); for (let n = 0; n < 40 && e.h > h0 * 1.04 && e.size > s0 * .4; n++) { e.size *= .95; dTextH(e); } }
+    if (e.t === 'image' && e.bulk && pics) { const v = String(row[e.bulk] || '').trim().toLowerCase(), base = v.replace(/\.[a-z0-9]+$/, ''); const p = pics.find(q => q.n === v) || pics.find(q => q.b === base); if (p) e.src = p.src; delete e.bulk; } else delete e.bulk; }); return pg; }
+async function dBulkMake(data, photos) { const D = DS.D, pg0 = D.pages[D.pi], need = pg0.els.some(e => e.t === 'image' && e.bulk); let pics = photos || null;
+  if (need && !pics) { toast('Now pick the photos named in your list', 2200); const fs = await vePick('image/*', true); if (fs.length) { pics = []; for (const [n, f] of fs.entries()) { busy(`Photo ${n + 1} of ${fs.length}…`, n / fs.length); try { const c = await blobToCanvas(f, 1600); pics.push({n: f.name.toLowerCase(), b: f.name.toLowerCase().replace(/\.[a-z0-9]+$/, ''), src: c.toDataURL('image/jpeg', .88)}); } catch (er) {} } busy(false); } }
+  await dFonts(); busy('Making the pages…'); const N = JSON.parse(dJSON(D)); N.id = 'd' + Date.now().toString(36); N.name = `${D.name} — bulk (${data.rows.length})`; N.pi = 0; let miss = 0;
+  N.pages = data.rows.map(r => { const pg = dBulkPage(pg0, r, pics); if (need && pics) pg0.els.forEach((e, k) => { if (e.bulk && pg.els[k].src === e.src) miss++; }); return pg; });
+  N.pages.forEach(pg => pg.els.forEach(e => delete e.bulk)); pg0.els.forEach(e => delete e.bulk); busy(false); dPersist();
+  dOpen(N); dGoPage(0); dDirty(); DBULK.last = N; toast(`${N.pages.length} pages made${miss ? ` — ${miss} photo${miss > 1 ? 's' : ''} not found, kept the original` : ''} — Save as PDF or PNGs when ready`, 3600); return N; }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -10724,7 +10847,7 @@ function dLayersPanel(box) {
     any ? dChip(DS.lmulti ? 'Done' : 'Select several', () => { DS.lmulti = !DS.lmulti; dPanel(); }, {on: !!DS.lmulti}) : null,
     D.els.some(e => e.hide) ? dChip('Show all', () => { dPush(); D.els.forEach(e => e.hide = false); dRender(); dPanel(); }, {icon: 'eye'}) : null,
     D.els.some(e => e.lock) ? dChip('Unlock all', () => { dPush(); D.els.forEach(e => e.lock = false); dOverlay(); dPanel(); }, {icon: 'unlock'}) : null,
-    dChip('Find & replace', dFindReplace, {icon: 'search'}), dChip('Translate design', dTranslate, {icon: 'translate'}));
+    dChip('Find & replace', dFindReplace, {icon: 'search'}), dChip('Translate design', dTranslate, {icon: 'translate'}), dChip('Bulk create from a list', () => dBulkCreate(), {icon: 'table'}));
   box.append(bar);
   if (M.length) { // what you can do with the selected layer(s)
     const one = M.length === 1 ? M[0] : null, grouped = M.length > 1 && M.every(e => e.gid && e.gid === M[0].gid);
@@ -10824,7 +10947,7 @@ async function dPresent(start) {
     h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), style: 'position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;color:#fff;opacity:.7;cursor:pointer', onclick: ev => { ev.stopPropagation(); end(); }}));
   let k = 1; const size = () => { const f = Math.min(innerWidth / D.W, innerHeight / D.H); k = f * Math.min(2, devicePixelRatio || 1); cv.width = Math.round(D.W * k); cv.height = Math.round(D.H * k); cv.style.width = D.W * f + 'px'; cv.style.height = D.H * f + 'px'; };
   const x = cv.getContext('2d');
-  const play = () => { cancelAnimationFrame(raf); t0 = performance.now(); num.textContent = `${i + 1} / ${D.pages.length}`; const tick = () => { const t = (performance.now() - t0) / 1000; presFrame(x, D, i, prev, t, k); if (t < 3.4) raf = requestAnimationFrame(tick); }; tick(); };
+  const play = () => { cancelAnimationFrame(raf); dVidStop(); DVF.redraw = null; t0 = performance.now(); num.textContent = `${i + 1} / ${D.pages.length}`; const pv = dVidEls(D.pages[i].els), my = i; pv.forEach(e => dVidPlay(e, {sound: true, loop: true}).then(() => { if (my !== i) dVidStop(e.vid); })); const tick = () => { const t = (performance.now() - t0) / 1000; presFrame(x, D, i, prev, t, k); if (t < 3.4 || (pv.length && ov.isConnected)) raf = requestAnimationFrame(tick); }; tick(); };
   const snap = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; presFrame(c.getContext('2d'), D, i, null, 99, k); return c; };
   const go = d => { const n = i + d; if (n < 0) return; if (n >= D.pages.length) return end(); prev = snap(); i = n; play(); };
   const key = e => { if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); } else if (e.key === 'Escape') end(); else if (e.key === 'Home') { prev = snap(); i = 0; play(); } else if (e.key === 'End') { prev = snap(); i = D.pages.length - 1; play(); } };
@@ -10832,7 +10955,7 @@ async function dPresent(start) {
   ov.addEventListener('pointerup', e => { if (x0 == null || e.target.closest('button')) return; const dx = e.clientX - x0; x0 = null;
     if (Math.abs(dx) <= 40) { const r = cv.getBoundingClientRect(), ln = dLinkAt(D.pages[i], (e.clientX - r.left) / r.width * D.W, (e.clientY - r.top) / r.height * D.H); if (ln) { if (/^#\d+$/.test(ln)) { const n = Math.min(D.pages.length, +ln.slice(1)) - 1; if (n !== i) { prev = snap(); i = n; play(); } } else window.open(ln, '_blank', 'noopener'); return; } } /* clickable links, like Canva's Present */ if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else go(e.clientX > innerWidth / 3 ? 1 : -1); });
   const rs = () => { size(); prev = null; play(); };
-  const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('resize', rs); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ov.remove(); };
+  const end = () => { cancelAnimationFrame(raf); dVidStop(); removeEventListener('keydown', key, true); removeEventListener('resize', rs); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ov.remove(); };
   addEventListener('keydown', key, true); addEventListener('resize', rs); document.body.append(ov); size(); play();
   try { await ov.requestFullscreen?.(); } catch (e) {}
   ov.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ov.isConnected) end(); });
@@ -10840,16 +10963,18 @@ async function dPresent(start) {
 async function presVideo() { // the whole deck as one video, with the transitions and animations
   const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream; if (!RT) return toast('This browser can\'t make videos — try Chrome or Safari 15+');
   const D = DS.D; await presPrep(D); const k = Math.min(1, 1920 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
-  const total = D.pages.reduce((a, pg) => a + (pg.dur || 4), 0), mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+  const pdur = pg => pg.dur || (dVidEls(pg.els).length ? Math.min(60, Math.max(4, ...dVidEls(pg.els).map(dVidLenOf))) : 4), total = D.pages.reduce((a, pg) => a + pdur(pg), 0), mus = await dMusicPick(total); if (mus === undefined) return; const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
   const lab = h('p', {style: 'margin-top:14px'}, 'Making your video…'), ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}, h('div', {}, cv, lab));
   Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '12px'}); document.body.append(ov);
-  const starts = []; D.pages.reduce((a, pg, i) => (starts[i] = a, a + (pg.dur || 4)), 0); let curP = -1, prevC = null;
-  try { const t0 = performance.now(), fast = await fastVideo({W: cv.width, H: cv.height, fps: 30, total, br: 8e6, audio: null,
-      draw: async t => { let i = starts.length - 1; while (i > 0 && t < starts[i]) i--; if (i !== curP) { if (curP >= 0) { prevC = document.createElement('canvas'); prevC.width = cv.width; prevC.height = cv.height; prevC.getContext('2d').drawImage(cv, 0, 0); } curP = i; } presFrame(x, D, i, prevC, t - starts[i], k); return cv; },
+  const starts = []; D.pages.reduce((a, pg, i) => (starts[i] = a, a + pdur(pg)), 0); let curP = -1, prevC = null;
+  try { const t0 = performance.now(), Ps = []; for (const [i, pg] of D.pages.entries()) Ps[i] = dVidEls(pg.els).length ? await dVidSteppers(pg.els) : null; let audio = null;
+    try { audio = await dMixAudio([...Ps.flatMap((P, i) => P ? P.segs(starts[i], pdur(D.pages[i])) : []), ...(mus ? [{buf: mus.buf, at: 0, off: 0, dur: total, vol: .8, loop: true, fade: true}] : [])], total); } catch (e) {}
+    const fast = await fastVideo({W: cv.width, H: cv.height, fps: 30, total, br: 8e6, audio,
+      draw: async t => { let i = starts.length - 1; while (i > 0 && t < starts[i]) i--; if (Ps[i]) await Ps[i].seek(t - starts[i]); if (i !== curP) { if (curP >= 0) { prevC = document.createElement('canvas'); prevC.width = cv.width; prevC.height = cv.height; prevC.getContext('2d').drawImage(cv, 0, 0); } curP = i; } presFrame(x, D, i, prevC, t - starts[i], k); return cv; },
       onp: p => { lab.textContent = `Making your video… ${Math.round(p * 100)}%`; }});
-    if (fast) { window._presExport = {mode: 'fast', ms: Math.round(performance.now() - t0), len: total}; ov.remove(); return vidDeliver(fast, `${D.name}.mp4`); } } catch (e) { window._presExport = {err: String(e && e.message || e)}; }
+    Ps.forEach(P => P && P.stop()); if (fast) { window._presExport = {mode: 'fast', ms: Math.round(performance.now() - t0), len: total, audio: !!audio}; ov.remove(); return vidDeliver(fast, `${D.name}.mp4`); } } catch (e) { window._presExport = {err: String(e && e.message || e)}; }
   const rec = new MediaRecorder(cv.captureStream(30), {mimeType: mime, videoBitsPerSecond: 8e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data); const done = new Promise(r => rec.onstop = r); rec.start(250);
-  let prev = null, el = 0; for (let i = 0; i < D.pages.length; i++) { const dur = D.pages[i].dur || 4, t0 = performance.now();
+  let prev = null, el = 0; for (let i = 0; i < D.pages.length; i++) { const dur = pdur(D.pages[i]), t0 = performance.now();
     await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; presFrame(x, D, i, prev, t, k); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(total - el - t))}s`; if (t < dur) requestAnimationFrame(tick); else r(); }; tick(); });
     el += dur; prev = document.createElement('canvas'); prev.width = cv.width; prev.height = cv.height; prev.getContext('2d').drawImage(cv, 0, 0); }
   rec.stop(); await done; ov.remove(); const blob = new Blob(chunks, {type: mime.split(';')[0]}); return vidDeliver(blob, `${D.name}.${/mp4/.test(mime) ? 'mp4' : 'webm'}`); }
@@ -11169,23 +11294,60 @@ function dDrawMode(on) { // a layer over the design that catches finger strokes 
   L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
 }
 const dPenW = P => Math.min(DS.D.W, DS.D.H) * ({pen: .006, marker: .016, hl: .04}[P.kind] || .006) * P.size;
-async function dAnimate() { // Canva-style animation: the page plays in, recorded as a short video for stories and reels
-  const kind = await new Promise(res => menu('Animate this page', [['mix', 'My mix — each item uses its own animation'], ['rise', 'Rise — items slide up one by one'], ['drop', 'Drop — items fall in and bounce'], ['slide', 'Slide — items glide in from the left'], ['wipe', 'Wipe — items are revealed left to right'], ['spin', 'Spin — items twirl in'], ['fade', 'Fade — soft fade-in'], ['pop', 'Pop — items bounce in'], ['type', 'Typewriter — text types out'], ['zoom', 'Slow zoom — gentle camera push']].map(([k, l]) => ({label: l, icon: 'magic', fn: () => res(k)})), () => res(null)));
-  if (!kind) return; const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream; if (!RT) return toast('This browser can\'t make videos — try Chrome or Safari 15+');
+async function dAnimate() { // Canva-style animation: the page plays in, recorded as a short video for stories and reels — with any video clips in the design playing, and music
+  const D0 = DS.D, vids0 = dVidEls(D0.els);
+  const kind = await new Promise(res => menu('Animate this page', [...(vids0.length ? [['none', 'No animation — just play the video clips']] : []), ['mix', 'My mix — each item uses its own animation'], ['rise', 'Rise — items slide up one by one'], ['drop', 'Drop — items fall in and bounce'], ['slide', 'Slide — items glide in from the left'], ['wipe', 'Wipe — items are revealed left to right'], ['spin', 'Spin — items twirl in'], ['fade', 'Fade — soft fade-in'], ['pop', 'Pop — items bounce in'], ['type', 'Typewriter — text types out'], ['zoom', 'Slow zoom — gentle camera push']].map(([k, l]) => ({label: l, icon: 'magic', fn: () => res(k)})), () => res(null)));
+  if (!kind) return; const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream;
+  let len = kind === 'zoom' ? 6 : 5; const vlen = vids0.reduce((a, e) => Math.max(a, dVidLenOf(e)), 0); if (vids0.length) len = Math.max(len, Math.min(60, vlen));
+  const mus = await dMusicPick(len); if (mus === undefined) return;
+  if (mus && !vids0.length) { const L = await new Promise(res => menu('How long?', [5, 10, 15, 30].map(s => ({label: `${s} seconds`, icon: 'clock', fn: () => res(s)})), () => res(null))); if (!L) return; len = L; }
   await dFonts(); const D = dPageView(DS.D, DS.D.pi), k = Math.min(1, 1080 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
   const imgs = D.els.filter(e => e.t === 'image' && e.src).map(e => dImgP(e.src, e.look, e.adj)); if (D.bg.src) imgs.push(dImgP(D.bg.src, D.bg.look)); await Promise.all(imgs).catch(() => {});
-  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-  const len = kind === 'zoom' ? 6 : 5, ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}), lab = h('p', {style: 'margin-top:14px'}, 'Making your video…');
+  const A = t => kind === 'none' ? {} : {anim: {t, kind, len}}, name0 = `${DS.D.name} (animated)`;
+  const ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}), lab = h('p', {style: 'margin-top:14px'}, 'Making your video…');
   Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '14px', boxShadow: '0 10px 40px rgba(0,0,0,.5)'}); ov.append(h('div', {}, cv, lab)); document.body.append(ov);
-  const rec = new MediaRecorder(cv.captureStream(30), {mimeType: mime, videoBitsPerSecond: 6e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  const done = new Promise(r => rec.onstop = r); rec.start(250); const t0 = performance.now();
-  await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; dDraw(x, D, k, {final: true, anim: {t, kind, len}}); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(len - t))}s`; if (t < len) requestAnimationFrame(tick); else r(); }; tick(); });
-  rec.stop(); await done; ov.remove();
-  const blob = new Blob(chunks, {type: mime.split(';')[0]}), ext = /mp4/.test(mime) ? 'mp4' : 'webm', name = `${DS.D.name} (animated).${ext}`;
+  /* 1) the fast, exact way: frame by frame, the clips stepped to each frame, the sound mixed ahead of time */
+  try { const t0 = performance.now(), P = vids0.length ? await dVidSteppers(D.els) : null; let audio = null;
+    try { audio = await dMixAudio([...(P ? P.segs(0, len) : []), ...(mus ? [{buf: mus.buf, at: 0, off: 0, dur: len, vol: .8, loop: true, fade: true}] : [])], len); } catch (e) {}
+    const fast = await fastVideo({W: cv.width, H: cv.height, fps: 30, total: len, br: 6e6, audio, draw: async t => { if (P) await P.seek(t); dDraw(x, D, k, Object.assign({final: true}, A(t))); return cv; }, onp: p => { lab.textContent = `Making your video… ${Math.round(p * 100)}%`; }});
+    if (P) P.stop();
+    if (fast && fast !== 'cancel') { window._animExport = {mode: 'fast', ms: Math.round(performance.now() - t0), len, audio: !!audio, vids: vids0.length}; ov.remove(); return dAnimDeliver(fast, name0 + '.mp4'); } } catch (e) { window._animExport = {err: String(e && e.message || e)}; }
+  /* 2) fallback: record in real time while the clips and music play */
+  if (!RT) { ov.remove(); return toast('This browser can\'t make videos — try Chrome or Safari 15+'); }
+  let ac = null, dest = null, R = null, ms = null; if (mus || vids0.length) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); dest = ac.createMediaStreamDestination(); } catch (e) { ac = null; } }
+  if (vids0.length) R = await dVidStartRec(D.els, ac, dest);
+  const hasA = !!(ac && dest && dest.stream.getAudioTracks().length), mime = [...(hasA ? ['video/mp4;codecs=avc1,mp4a.40.2'] : []), 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+  const stream = cv.captureStream(30); if (hasA) dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+  const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 6e6}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r); rec.start(250); if (ac && mus) ms = dMusicStart(ac, dest, mus, len); const t0 = performance.now();
+  await new Promise(r => { const tick = () => { const t = (performance.now() - t0) / 1000; dDraw(x, D, k, Object.assign({final: true}, A(t))); lab.textContent = `Making your video… ${Math.max(0, Math.ceil(len - t))}s`; if (t < len) requestAnimationFrame(tick); else r(); }; tick(); });
+  rec.stop(); await done; if (R) R.stop(); try { ms && ms.stop(); } catch (e) {} if (ac) ac.close().catch(() => {}); ov.remove(); window._animExport = {mode: 'live', len, audio: hasA, vids: vids0.length};
+  const blob = new Blob(chunks, {type: mime.split(';')[0]}), ext = /mp4/.test(mime) ? 'mp4' : 'webm'; return dAnimDeliver(blob, `${name0}.${ext}`);
+}
+function dAnimDeliver(blob, name) {
   menu('Your video is ready', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('video')); if (!cat) return; try { const u = await keepAndUpload(blob, name, cat); toast(u.queued ? 'Kept on your phone — uploads when you are back online' : `Uploading to ${cat} — you can keep working`, 2600); } catch (e) { busy(false); toast(e.message); } }},
     {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); } }},
     {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }}]);
   window._lastAnim = blob; return blob;
+}
+const dVidLenOf = e => Math.max(.2, (e.vt1 || e.vdur || 0) - (e.vt0 || 0));
+async function dVidSteppers(els) { /* fresh, silent players that are stepped to the exact frame for each video frame we write */
+  const list = [], saved = {}; for (const e of dVidEls(els)) { if (list.some(o => o.id === e.vid)) continue; const o = await dVidLoad(e.vid, true); if (!o || !o.v.videoWidth) continue; const [t0, t1] = dVidRange(e, o.v); Object.assign(o, {t0, t1, e}); list.push(o); }
+  for (const o of list) { saved[o.id] = DVID[o.id]; DVID[o.id] = o; DVPLAY.add(o.id); }
+  const seekTo = (o, T) => new Promise(r => { const v = o.v; if (Math.abs(v.currentTime - T) < .004 && v.readyState >= 2) return r(); let ok = false; const f = () => { if (ok) return; ok = true; r(); }; v.onseeked = f; setTimeout(f, 2000); try { v.currentTime = T; } catch (er) { f(); } });
+  return {list, seek: async t => { await Promise.all(list.map(o => { const L = Math.max(.05, o.t1 - o.t0); return seekTo(o, o.t0 + (t % L)); })); },
+    segs: (at, total) => { const out = []; for (const o of list) { if (o.e.vmute) continue; const L = Math.max(.05, o.t1 - o.t0); for (let s = 0; s < total - .01; s += L) out.push({blob: o.blob, at: at + s, off: o.t0, dur: Math.min(L, total - s), vol: (o.e.vvol ?? 100) / 100}); } return out; },
+    stop: () => { for (const o of list) { DVPLAY.delete(o.id); try { o.v.pause(); URL.revokeObjectURL(o.v.src); } catch (er) {} if (saved[o.id]) DVID[o.id] = saved[o.id]; else delete DVID[o.id]; } } };
+}
+const DAUD = {};
+async function dMixAudio(segs, total) { /* every sound piece mixed into one stereo track: {SR, L, R} for the video writer */
+  segs = segs.filter(Boolean); if (!segs.length) return null; const SR = 48000, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return null;
+  const oc = new OC(2, Math.max(1, Math.ceil(total * SR)), SR); let any = false;
+  for (const s of segs) { let buf = s.buf; if (!buf && s.blob) { if (!DAUD.__m) DAUD.__m = new Map(); if (!DAUD.__m.has(s.blob)) DAUD.__m.set(s.blob, s.blob.arrayBuffer().then(b => oc.decodeAudioData(b)).catch(() => null)); buf = await DAUD.__m.get(s.blob); } if (!buf) continue;
+    const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = buf; src.loop = !!s.loop; src.connect(g); g.connect(oc.destination); const v = s.vol ?? 1, end = s.at + s.dur;
+    if (s.fade) { const fo = Math.min(1.5, s.dur / 4); g.gain.setValueAtTime(0, s.at); g.gain.linearRampToValueAtTime(v, s.at + .3); g.gain.setValueAtTime(v, Math.max(s.at + .35, end - fo)); g.gain.linearRampToValueAtTime(0, end); } else g.gain.value = v;
+    src.start(s.at, s.loop ? (s.off || 0) % buf.duration : (s.off || 0), s.loop ? undefined : s.dur); if (s.loop) src.stop(end); any = true; }
+  if (!any) return null; const r = await oc.startRendering(); return {SR, L: r.getChannelData(0), R: r.getChannelData(1)};
 }
 /* Graphics library: 1,591 colourful illustrations (Fluent Emoji, MIT), 7,041 line icons (Tabler, MIT), 329 colour icons (Flat Color Icons, MIT) — loaded in parts, only when opened */
 const GFX = {}, GFXSET = {fl: 'Illustrations', tb: 'Line icons', fc: 'Business icons'};
@@ -11336,6 +11498,7 @@ function dSelPanel(box, s) {
   if (sub === 'mock') ap(area, h('p', {class: 'dhint'}, 'Show your photo or screenshot on a device'), h('div', {class: 'phstrip chips'}, dChip('None', () => { dPush(); s.mock = ''; dRender(); dPanel(); }, {on: !s.mock}),
       ...Object.entries(DMOCK).map(([k2, [r, l]]) => dChip(l, () => { dPush(); const A2 = s.w * s.h, cx = s.x + s.w / 2, cy = s.y + s.h / 2; Object.assign(s, {mock: k2, mask: '', r: 0, stroke: '', sw: 0, rot: 0, cz: 1, cpx: 0, cpy: 0}); s.w = Math.sqrt(A2 * r); s.h = s.w / r; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); dOverlay(); dPanel(); }, {on: s.mock === k2}))),
     s.mock ? h('p', {class: 'dhint'}, 'Device colour') : null, s.mock ? h('div', {class: 'phstrip'}, [['#16171B', 'Black'], ['#F4F4F2', 'White'], ['#C9CBCF', 'Silver'], ['#E7CBA9', 'Gold'], ['#2E3A59', 'Navy'], ['#F2C9D0', 'Pink']].map(([col, l]) => h('button', {class: 'swt' + ((s.mockc || '#16171B') === col ? ' on' : ''), style: `background:${col}`, 'aria-label': l, title: l, onclick: () => { dPush(); s.mockc = col; dRender(); dPanel(); }}))) : null);
+  if (sub === 'vtrim' && s.vid) dVidTrimPanel(area, s);
   if (sub === 'stk') ap(area, h('div', {class: 'phstrip chips'}, dChip('Off', () => { dPush(); s.stk = null; dRender(); dPanel(); }, {on: !s.stk}), dChip('Sticker outline', () => { dPush(); s.stk = {c: '#FFFFFF', w: Math.round(Math.min(s.w, s.h) * .035)}; dRender(); dPanel(); }, {on: !!s.stk})),
     s.stk ? dSlider('Thickness', () => s.stk.w, v => s.stk.w = v, 2, 60) : null, s.stk ? dSwatches(() => s.stk.c, v => s.stk.c = v || '#FFFFFF') : null, s.stk ? h('p', {class: 'dhint'}, 'Tip: use Remove background first, then add the outline for a die-cut sticker look.') : null);
   if (sub === 'lstyle') ap(area, h('p', {class: 'dhint'}, 'Line style'), h('div', {class: 'phstrip chips'}, [['', 'Solid'], ['dash', 'Dashed'], ['dot', 'Dotted']].map(([k2, l]) => dChip(l, () => { dPush(); s.dash = k2; dRender(); dPanel(); }, {on: (s.dash || '') === k2}))),
@@ -11401,7 +11564,7 @@ function dSelPanel(box, s) {
   if (s.t === 'rect' || s.t === 'ellipse' || s.t === 'poly') chips.push(subChip('color', 'Colour', 'palette'), subChip('grad', 'Gradient'), subChip('outline', 'Outline'), s.t === 'rect' ? subChip('corner', 'Corners') : null, subChip('shadow', 'Shadow'));
   if (s.t === 'line') chips.push(subChip('color', 'Colour', 'palette'), subChip('lstyle', 'Style & arrows'), dChip('Thicker', () => { dPush(); s.sw = Math.min(80, s.sw * 1.5); s.h = s.sw; dRender(); }), dChip('Thinner', () => { dPush(); s.sw = Math.max(1, s.sw / 1.5); s.h = s.sw; dRender(); }));
   if (s.t === 'image' && s.svg) chips.push(s.svg.set === 'tb' || s.svg.set === 'ic' || s.svg.set === 'dc' ? subChip('svgc', 'Colour', 'palette') : null, subChip('shadow', 'Shadow'), subChip('stk', 'Sticker outline'), dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}));
-  else if (s.t === 'image') chips.push(dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.fit !== 'contain' ? subChip('pstyle', 'Photo style', 'photo') : null, s.fit !== 'contain' ? subChip('mock', 'Mockup') : null, subChip('stk', 'Sticker outline'), s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
+  else if (s.t === 'image') chips.push(...(s.vid ? dVidChips(s, subChip) : []), dChip('Stock photo', () => { DS.photoTarget = s; DS.tab = 'photos'; DS.sel = null; DS.multi = []; dRender(); dPanel(); toast('Pick a photo for the frame', 1800); }, {icon: 'search'}), dChip(s.src ? 'Replace' : 'Add photo', () => dPickImage(src => { dPush(); s.src = src; dRender(); dPanel(); }), {icon: 'photo', on: !s.src}), s.src ? subChip('adjust', 'Adjust', 'tune') : null, s.src ? subChip('look', 'Looks', 'palette') : null, s.src && s.fit !== 'contain' ? subChip('pfx', 'Effects', 'magic') : null, s.fit !== 'contain' ? subChip('pstyle', 'Photo style', 'photo') : null, s.fit !== 'contain' ? subChip('mock', 'Mockup') : null, subChip('stk', 'Sticker outline'), s.src && s.fit !== 'contain' ? subChip('crop', 'Crop') : null, subChip('border', 'Border'), subChip('shadow', 'Shadow'), subChip('frame', 'Frame shape'), subChip('corner', 'Corners'),
     s.src ? dChip('Flip ↔', () => { dPush(); s.flipX = !s.flipX; dRender(); }, {on: !!s.flipX}) : null, s.src ? dChip('Flip ↕', () => { dPush(); s.flipY = !s.flipY; dRender(); }, {on: !!s.flipY}) : null,
     s.src && !s.mock ? dChip('Remove background', () => dBgEditor(s), {icon: 'magic'}) : null, s.src && !s.mock ? dChip('Magic Grab', () => dMagicGrab(s), {icon: 'magic'}) : null, s.orig ? dChip('Restore original', () => { dPush(); s.src = s.orig; delete s.orig; dRender(); dPanel(); }) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
@@ -11462,9 +11625,9 @@ function dPickImage(cb, cam) {
   };
   inp.click();
 }
-function dPdfText(doc, pg, sx, sy) { // invisible text over the picture, where each text box is: the PDF can be searched, selected and copied (like Canva's PDF)
+function dPdfText(doc, pg, sx, sy, skip) { // invisible text over the picture, where each text box is: the PDF can be searched, selected and copied (like Canva's PDF)
   const fix = t => String(t).replace(/[^\x00-\xFF]/g, c => ({'₱': 'P', '—': '-', '–': '-', '“': '"', '”': '"', '‘': "'", '’': "'", '…': '...', '•': '*', '·': '-', '€': 'EUR'})[c] || ' ');
-  const walk = els => (els || []).forEach(e => { if (!e || e.hide) return; if (e.els) return walk(e.els); if (e.t !== 'text' || !String(e.text || '').trim()) return; const fs = Math.max(1, (e.size || 40) * sy), lh = (e.lh || 1.2) * fs, wpt = Math.max(10, (e.w || 100) * sx);
+  const walk = els => (els || []).forEach(e => { if (!e || e.hide) return; if (e.els) return walk(e.els); if (e.t !== 'text' || !String(e.text || '').trim() || (skip && skip.has(e))) return; const fs = Math.max(1, (e.size || 40) * sy), lh = (e.lh || 1.2) * fs, wpt = Math.max(10, (e.w || 100) * sx);
     doc.setFont('helvetica', (e.weight || 400) >= 600 ? 'bold' : 'normal'); doc.setFontSize(fs); let y = (e.y || 0) * sy + fs * .9;
     String(e.upper ? String(e.text).toUpperCase() : e.text).split('\n').forEach(par => { const lines = par.trim() ? doc.splitTextToSize(fix(par), wpt) : ['']; lines.forEach(l => { if (l.trim()) { const x0 = (e.x || 0) * sx, tw = doc.getTextWidth(l), x = e.align === 'center' ? x0 + (wpt - tw) / 2 : e.align === 'right' ? x0 + wpt - tw : x0; doc.text(l, x, y, {renderingMode: 'invisible'}); } y += lh; }); }); });
   walk(pg.els); }
@@ -11475,11 +11638,11 @@ async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one ima
   const k = fmt === 'pdf' || fmt === 'print' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
   if (fmt === 'print') { // print-ready PDF: 3 mm bleed (edges extended) + crop marks, like Canva's "PDF Print"
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4', fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, bl = 8.5, mk = 18, pw = fw + (bl + mk) * 2, ph = fh + (bl + mk) * 2, o = pw > ph ? 'l' : 'p';
-    const doc = new jsPDF({unit: 'pt', format: [pw, ph], orientation: o});
+    const doc = new jsPDF({unit: 'pt', format: [pw, ph], orientation: o}), plans = await dPdfPlans(doc, D, cs, k);
     cs.forEach((c, i) => { if (i) doc.addPage([pw, ph], o);
       const ppt = c.width / fw, B = Math.round(bl * ppt), e = document.createElement('canvas'); e.width = c.width + B * 2; e.height = c.height + B * 2; const x = e.getContext('2d'); // extend the edges outward into the bleed
       x.drawImage(c, B, B); x.drawImage(c, 0, 0, 1, c.height, 0, B, B, c.height); x.drawImage(c, c.width - 1, 0, 1, c.height, B + c.width, B, B, c.height); x.drawImage(e, 0, B, e.width, 1, 0, 0, e.width, B); x.drawImage(e, 0, B + c.height - 1, e.width, 1, 0, B + c.height, e.width, B);
-      doc.addImage(e.toDataURL('image/jpeg', .95), 'JPEG', mk, mk, fw + bl * 2, fh + bl * 2, undefined, 'FAST');
+      doc.addImage(e.toDataURL('image/jpeg', .95), 'JPEG', mk, mk, fw + bl * 2, fh + bl * 2, undefined, 'FAST'); try { dPdfVector(doc, plans[i], fw / D.W, fh / D.H, mk + bl, mk + bl); } catch (er) {}
       doc.setDrawColor(0); doc.setLineWidth(.4); const L = mk + bl, R = L + fw, T = L, Bt = L + fh, g = 3;
       [[L, T], [R, T], [L, Bt], [R, Bt]].forEach(([xx, yy]) => { const sx = xx === L ? -1 : 1, sy = yy === T ? -1 : 1; doc.line(xx, yy + sy * (bl + g), xx, yy + sy * (bl + mk - 2)); doc.line(xx + sx * (bl + g), yy, xx + sx * (bl + mk - 2), yy); }); });
     return [{blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: cs[0].width, H: cs[0].height}];
@@ -11487,8 +11650,8 @@ async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one ima
   if (fmt === 'pdf') {
     await loadScript(LIBS.pdf); const {jsPDF} = window.jspdf, A4 = D.size === 'a4';
     const fw = A4 ? 595.28 : D.W * .75, fh = A4 ? 841.89 : D.H * .75, o = fw > fh ? 'l' : 'p';
-    const doc = new jsPDF({unit: 'pt', format: [fw, fh], orientation: o});
-    cs.forEach((c, i) => { if (i) doc.addPage([fw, fh], o); doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST'); try { dPdfText(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} try { dPdfLinks(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} });
+    const doc = new jsPDF({unit: 'pt', format: [fw, fh], orientation: o}), plans = await dPdfPlans(doc, D, cs, k); let nv = 0;
+    cs.forEach((c, i) => { if (i) doc.addPage([fw, fh], o); doc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, fw, fh, undefined, 'FAST'); const P = plans[i]; nv += P.size; try { dPdfVector(doc, P, fw / D.W, fh / D.H); } catch (e) {} try { dPdfText(doc, dPageView(D, i), fw / D.W, fh / D.H, P); } catch (e) {} try { dPdfLinks(doc, dPageView(D, i), fw / D.W, fh / D.H); } catch (e) {} }); window._pdfVec = nv;
     return [{blob: doc.output('blob'), mime: 'application/pdf', ext: 'pdf', W: cs[0].width, H: cs[0].height}];
   }
   const mime = fmt === 'png' || fmt === 'pngt' ? 'image/png' : 'image/jpeg', out = [];
