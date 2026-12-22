@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.22-1430';
+const SERVER_VERSION = 'v26.12.22-2030';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -55,6 +55,9 @@ function doPost(e) {
       case 'pushPeek':   return json_(pushPeek_(req));
       case 'formGet':    return json_(formGet_(req));    // the public form page (no sign-in)
       case 'formSubmit': return json_(formSubmit_(req)); // the phone asks what to show after a notification arrives (no sign-in on that path)
+      case 'dropGet':    return json_(dropGet_(req));    // upload links: people you invite add files to one folder (no sign-in)
+      case 'dropStart':  return json_(dropStart_(req));
+      case 'dropChunk':  return json_(dropChunk_(req));
     }
     USER = checkToken_(req.token);
     if (!USER) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
@@ -111,6 +114,9 @@ function doPost(e) {
       case 'setTags':     return json_(setTags_(req));
       case 'officePdf':   return json_(officePdf_(req));
       case 'shareCreate': return json_(shareCreate_(req));
+      case 'dropCreate':  return json_(dropCreate_(req));
+      case 'dropList':    return json_(dropList_(req));
+      case 'dropRevoke':  return json_(dropRevoke_(req));
       case 'shareList':   return json_(shareList_());
       case 'shareRevoke': return json_(shareRevoke_(req));
       case 'envCreate':   return json_(envCreate_(req));
@@ -376,7 +382,14 @@ function previews_(req) { // bigger previews (default 1024 px) for face finding 
 
 function listFiles_(req) {
   const q = String(req.q || '').trim().replace(/\\/g, '').replace(/'/g, "\\'");
-  const query = q ? "(title contains '" + q + "' or fullText contains '" + q + "') and trashed = false" : 'trashed = false';
+  let query = q ? "(title contains '" + q + "' or fullText contains '" + q + "') and trashed = false" : 'trashed = false';
+  const A = req.adv || {}, TY = { photo: "mimeType contains 'image/'", video: "mimeType contains 'video/'", audio: "mimeType contains 'audio/'", pdf: "mimeType = 'application/pdf'",
+    doc: "(mimeType contains 'wordprocessing' or mimeType = 'application/msword' or mimeType = 'application/vnd.google-apps.document' or mimeType = 'text/plain' or mimeType = 'application/rtf')",
+    sheet: "(mimeType contains 'spreadsheet' or mimeType = 'application/vnd.ms-excel' or mimeType = 'text/csv' or mimeType = 'application/vnd.google-apps.spreadsheet')",
+    slide: "(mimeType contains 'presentation' or mimeType = 'application/vnd.ms-powerpoint' or mimeType = 'application/vnd.google-apps.presentation')", zip: "(mimeType contains 'zip' or mimeType contains 'compressed')" };
+  if (A.type && TY[A.type]) query += ' and ' + TY[A.type];
+  if (A.after) query += " and modifiedDate > '" + new Date(Number(A.after)).toISOString() + "'";
+  if (A.before) query += " and modifiedDate < '" + new Date(Number(A.before)).toISOString() + "'";
   let folders = [], subs = null;
   if (req.category) { const p = cleanPath_(req.category) || 'Personal', fo = getCategory_(p); folders.push([fo, p]); subs = subfolders_(fo, p); }
   else folders = walkFolders_(getRoot_(), '', 6, []);
@@ -387,8 +400,10 @@ function listFiles_(req) {
     let n = 0;
     while (it.hasNext() && n < 300) { out.push(fileInfo_(it.next(), pair[1])); n++; }
   });
-  out.sort(function (a, b) { return b.date - a.date; });
-  return { ok: true, files: out.slice(0, Number(req.limit) || 200), folders: subs || undefined };
+  let res = out; if (A.minSize) res = res.filter(function (f) { return (f.size || 0) >= Number(A.minSize); }); if (A.maxSize) res = res.filter(function (f) { return (f.size || 0) <= Number(A.maxSize); });
+  res = res.filter(function (f) { return !/^Locked(\/|$)/.test(f.category || '') || req.category; }); /* the Locked folder never shows up in search */
+  res.sort(function (a, b) { return b.date - a.date; });
+  return { ok: true, files: res.slice(0, Number(req.limit) || 200), folders: subs || undefined };
 }
 
 function media_(req) { // every photo and video in the Scaviar folder, page by page (for the Photos tab)
@@ -683,6 +698,54 @@ function shareFolderGet_(req, r, props, key) { // shared folder: the list, or on
   walk(fo, '', 0);
   r.views = (r.views || 0) + 1; r.last = Date.now(); props.setProperty(key, JSON.stringify(r));
   return { ok: true, folder: true, name: r.name, exp: r.exp, download: r.dl !== false, files: out };
+}
+
+/* ---------------- upload links (like Dropbox file requests / Google Photos shared albums): invited people add files to one folder ---------------- */
+
+const DROP_TYPES = { any: '', photo: '^image/', video: '^video/', media: '^(image|video)/', pdf: '^application/pdf$', doc: 'pdf|word|document|text|rtf|sheet|excel|presentation|powerpoint' };
+function dropCreate_(req) {
+  const fo = getCategory_(req.folder || 'Uploads'), path = cleanPath_(req.folder || 'Uploads'), days = Number(req.days) || 0, tok = newTok_();
+  const rec = { u: USER, fid: fo.getId(), path: path, title: String(req.title || 'Send me your files').slice(0, 120), note: String(req.note || '').slice(0, 500), created: Date.now(), exp: days ? Date.now() + days * 86400000 : 0,
+    maxFiles: Math.max(1, Math.min(2000, Number(req.maxFiles) || 200)), maxMB: Math.max(1, Math.min(2048, Number(req.maxMB) || 500)), types: DROP_TYPES.hasOwnProperty(req.types) ? req.types : 'any', count: 0, bytes: 0, who: [] };
+  if (req.password) { rec.salt = Utilities.getUuid(); rec.ph = hash_(rec.salt + String(req.password)); }
+  PropertiesService.getScriptProperties().setProperty('dr_' + tok, JSON.stringify(rec)); return { ok: true, tok: tok, drop: dropOut_(tok, rec) };
+}
+function dropOut_(tok, r) { return { tok: tok, path: r.path, title: r.title, note: r.note, exp: r.exp, expired: !!(r.exp && r.exp < Date.now()), maxFiles: r.maxFiles, maxMB: r.maxMB, types: r.types, count: r.count || 0, bytes: r.bytes || 0, who: (r.who || []).slice(-20), password: !!r.ph, created: r.created }; }
+function dropList_(req) { const props = PropertiesService.getScriptProperties(), all = props.getProperties(), out = []; Object.keys(all).forEach(function (k) { if (k.indexOf('dr_') !== 0) return; let r; try { r = JSON.parse(all[k]); } catch (e) { return; } if (r.u !== USER) return; if (req.folder && r.path !== cleanPath_(req.folder)) return; out.push(dropOut_(k.slice(3), r)); }); out.sort(function (a, b) { return b.created - a.created; }); return { ok: true, drops: out }; }
+function dropRevoke_(req) { const props = PropertiesService.getScriptProperties(), k = 'dr_' + String(req.tok || ''), raw = props.getProperty(k); if (raw) { const r = JSON.parse(raw); if (r.u !== USER) return { ok: false, error: 'That link is not yours.' }; props.deleteProperty(k); } return { ok: true }; }
+function dropLoad_(req) { /* the link's record, after the password and limits are checked */
+  const props = PropertiesService.getScriptProperties(), key = 'dr_' + String(req.s || '').replace(/[^a-z0-9]/gi, ''), raw = props.getProperty(key);
+  if (!raw) return { err: { ok: false, error: 'This upload link doesn\'t exist or was turned off.' } }; const r = JSON.parse(raw);
+  if (r.exp && r.exp < Date.now()) return { err: { ok: false, error: 'This upload link has expired.' } };
+  if (r.ph) { const cache = CacheService.getScriptCache(), fk = 'drf_' + req.s, fails = Number(cache.get(fk) || 0); if (fails >= 8) return { err: { ok: false, error: 'Too many wrong passwords. Try again in 15 minutes.' } };
+    if (!req.password) return { err: { ok: false, error: 'PASSWORD', title: r.title } }; if (hash_(r.salt + String(req.password)) !== r.ph) { cache.put(fk, String(fails + 1), 900); return { err: { ok: false, error: 'PASSWORD', wrong: true, title: r.title } }; } }
+  return { r: r, key: key, props: props };
+}
+function dropGet_(req) { const L = dropLoad_(req); if (L.err) return L.err; const r = L.r, U = users_(); return { ok: true, title: r.title, note: r.note, owner: (U[r.u] || {}).n || r.u, folder: r.path.split('/').pop(), exp: r.exp, maxMB: r.maxMB, types: r.types, left: Math.max(0, r.maxFiles - (r.count || 0)) }; }
+function dropStart_(req) {
+  const L = dropLoad_(req); if (L.err) return L.err; const r = L.r, size = Number(req.size) || 0, mime = String(req.mime || 'application/octet-stream');
+  if ((r.count || 0) >= r.maxFiles) return { ok: false, error: 'This link has reached its limit of ' + r.maxFiles + ' files.' };
+  if (!size || size > r.maxMB * 1024 * 1024) return { ok: false, error: 'Files can be up to ' + r.maxMB + ' MB here.' };
+  if (DROP_TYPES[r.types] && !new RegExp(DROP_TYPES[r.types], 'i').test(mime)) return { ok: false, error: 'This link only takes ' + ({ photo: 'photos', video: 'videos', media: 'photos and videos', pdf: 'PDFs', doc: 'documents' }[r.types] || 'some files') + '.' };
+  const rate = CacheService.getScriptCache(), rk = 'drr_' + req.s, n = Number(rate.get(rk) || 0); if (n > 300) return { ok: false, error: 'Too many uploads right now — try again in a few minutes.' }; rate.put(rk, String(n + 1), 600);
+  const who = cleanName_(String(req.who || '').slice(0, 40)), name = (who ? who + ' — ' : '') + (cleanName_(req.name) || 'File');
+  const resp = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', { method: 'post', contentType: 'application/json; charset=UTF-8',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, parents: [r.fid], description: 'Uploaded with a Scaviar link' + (who ? ' by ' + who : '') }), muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + resp.getResponseCode() };
+  const loc = resp.getHeaders()['Location'] || resp.getHeaders()['location']; if (!loc) return { ok: false, error: 'Drive did not start the upload.' };
+  const key = Utilities.getUuid().replace(/-/g, ''); CacheService.getScriptCache().put('dup_' + key, JSON.stringify({ s: req.s, loc: loc, size: size, mime: mime, who: who }), 21600);
+  return { ok: true, key: key };
+}
+function dropChunk_(req) {
+  const c = CacheService.getScriptCache(), raw = c.get('dup_' + String(req.key || '')); if (!raw) return { ok: false, error: 'The upload expired. Please try again.' };
+  const s = JSON.parse(raw), bytes = Utilities.base64Decode(req.data), start = Number(req.start) || 0, end = start + bytes.length - 1;
+  if (end >= s.size) return { ok: false, error: 'More data than the file size.' };
+  const r = UrlFetchApp.fetch(s.loc, { method: 'put', contentType: s.mime, payload: bytes, headers: { 'Content-Range': 'bytes ' + start + '-' + end + '/' + s.size }, muteHttpExceptions: true }), code = r.getResponseCode();
+  if (code === 308) return { ok: true, done: false, next: end + 1 };
+  if (code === 200 || code === 201) { c.remove('dup_' + req.key); const lock = LockService.getScriptLock(); try { lock.waitLock(10000); const props = PropertiesService.getScriptProperties(), k = 'dr_' + s.s, rr = props.getProperty(k); if (rr) { const d = JSON.parse(rr); d.count = (d.count || 0) + 1; d.bytes = (d.bytes || 0) + s.size; d.last = Date.now(); if (s.who && (d.who || []).indexOf(s.who) < 0) { d.who = (d.who || []).concat([s.who]).slice(-50); } props.setProperty(k, JSON.stringify(d)); } } finally { try { lock.releaseLock(); } catch (e) {} }
+    return { ok: true, done: true }; }
+  return { ok: false, error: 'Drive said ' + code };
 }
 
 /* ---------------- send for signature ---------------- */
