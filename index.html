@@ -2007,6 +2007,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <button class="tb" data-p="heal"><span data-ic="eraser"></span>Heal</button>
     <button class="tb" data-p="fx"><span data-ic="magic"></span>Effects</button>
     <button class="tb" data-p="retouch"><span data-ic="person"></span>Retouch</button>
+    <button class="tb" data-p="liquify"><span data-ic="person"></span>Liquify</button>
     <button class="tb" data-p="layers"><span data-ic="layers"></span>Layers</button>
     <button class="tb" data-p="crop"><span data-ic="crop"></span>Crop</button>
   </div>
@@ -3831,7 +3832,7 @@ async function saveReceipts(withMonth) {
 const PH = {};
 const PDEF = {dehaze: 0, denoise: 0, exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, saturation: 0, vibrance: 0, warmth: 0, tint: 0, sharpen: 0, clarity: 0, vignette: 0, fade: 0, grain: 0, look: 'none', ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0};
 const ADJ = [['exposure', 'Exposure', -100, 100], ['contrast', 'Contrast', -100, 100], ['highlights', 'Highlights', -100, 100], ['shadows', 'Shadows', -100, 100], ['whites', 'Whites', -100, 100], ['blacks', 'Blacks', -100, 100],
-  ['saturation', 'Saturation', -100, 100], ['vibrance', 'Vibrance', -100, 100], ['warmth', 'Warmth', -100, 100], ['tint', 'Tint', -100, 100], ['clarity', 'Clarity', 0, 100], ['dehaze', 'Dehaze', -100, 100], ['sharpen', 'Sharpen', 0, 100], ['denoise', 'Noise reduction', 0, 100], ['vignette', 'Vignette', -100, 100], ['fade', 'Fade', 0, 100], ['grain', 'Grain', 0, 100]];
+  ['saturation', 'Saturation', -100, 100], ['vibrance', 'Vibrance', -100, 100], ['warmth', 'Warmth', -100, 100], ['tint', 'Tint', -100, 100], ['clarity', 'Clarity', 0, 100], ['dehaze', 'Dehaze', -100, 100], ['sharpen', 'Sharpen', 0, 100], ['denoise', 'Noise reduction', 0, 100], ['vignette', 'Vignette', -100, 100], ['fade', 'Fade', 0, 100], ['grain', 'Grain', 0, 100], ['distort', 'Lens distortion', -100, 100], ['vigfix', 'Fix dark corners', 0, 100], ['ca', 'Lens colour edges', -100, 100], ['fringe', 'Remove purple fringes', 0, 100]];
 // looks: a starting point of settings + a colour grade (shadow tint, highlight tint)
 const LOOKS = {none: ['Original', {}], pearl: ['Pearl', {exposure: 8, contrast: -6, shadows: 18, fade: 14, saturation: -10, warmth: 6, grade: [[214, 196, 230], [255, 244, 226], .10]}],
   vivid: ['Vivid', {contrast: 18, vibrance: 35, saturation: 8, clarity: 20}], warm: ['Golden', {warmth: 35, exposure: 6, contrast: 8, vibrance: 12, grade: [[90, 60, 30], [255, 220, 170], .08]}],
@@ -3841,10 +3842,11 @@ const LOOKS = {none: ['Original', {}], pearl: ['Pearl', {exposure: 8, contrast: 
   portrait: ['Portrait', {exposure: 6, contrast: -4, highlights: -12, shadows: 14, warmth: 8, vibrance: 10, clarity: -10}], food: ['Food', {exposure: 6, warmth: 14, vibrance: 28, contrast: 10, sharpen: 25}]};
 function photoOpen(cam) {
   const inp = cam ? $('#fileCam') : $('#fileImp'); inp.multiple = false; inp.accept = 'image/*';
-  inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening photo…'); try { const c = await blobToCanvas(f, 4096); photoEdit(c, f.name); } catch (e) { toast('Couldn\'t open that photo'); } busy(false); };
+  inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; busy('Opening photo…'); try { const c = await blobToCanvas(f, 4096); photoEdit(c, f.name, f); } catch (e) { toast('Couldn\'t open that photo'); } busy(false); };
   inp.click();
 }
-function photoEdit(full, name) {
+function photoEdit(full, name, srcBlob) {
+  PH.srcBytes = null; if (srcBlob && /jpe?g/i.test(srcBlob.type || '')) srcBlob.arrayBuffer().then(b => { PH.srcBytes = new Uint8Array(b); }).catch(() => {}); /* for keeping the date and camera info when saving */
   PH.srcId = (typeof PLX !== 'undefined' && PLX.editSrc) || null; if (typeof PLX !== 'undefined') PLX.editSrc = null;
   Object.assign(PH, {full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], fut: [], view: {z: 1, x: 0, y: 0}, panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb', pick: false, clip: false, myOn: null, csrc: null, coff: null, setSrc: false, lastPick: null}); $('#phCv').classList.remove('picking'); plxLoad().catch(() => {}); for (const k in PHC) delete PHC[k];
   const k = Math.min(1, 1400 / Math.max(full.width, full.height)); // fast preview copy
@@ -3870,12 +3872,13 @@ function phTone(s, P = phParams(s)) { // the tone part of a look (exposure, cont
   const LV = (s.lv && s.lv.lo) || WBG ? [0, 1, 2].map(c => { const lo = s.lv && s.lv.lo ? s.lv.lo[c] : 0, hi = s.lv && s.lv.lo ? s.lv.hi[c] : 1, k = WBG ? WBG[c] : 1, o = new Float32Array(256); for (let i = 0; i < 256; i++) o[i] = lut[Math.max(0, Math.min(255, Math.round((Math.min(1, i / 255 * k) - lo) / Math.max(.05, hi - lo) * 255)))]; return o; }) : [lut, lut, lut];
   return {LV, sat, vib, wr, tn}; }
 function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT + colour + grade + effects
+  { const P0 = phParams(s); if (phWarpOn(s, P0)) src = phWarp(src, s, P0); } /* lens corrections + Liquify first */
   const P = phParams(s), W = src.width, H = src.height, x = out.getContext('2d');
   out.width = W; out.height = H; x.drawImage(src, 0, 0);
   const im = x.getImageData(0, 0, W, H), d = im.data;
   const {LV, sat, vib, wr, tn} = phTone(s, P); // Auto's per-channel levels: haze and colour casts
   const g = P.grade, gs = g ? g[0].map(v => v / 255) : null, gh = g ? g[1].map(v => v / 255) : null, ga = g ? g[2] : 0;
-  const vg = P.vignette / 100, cx = W / 2, cy = H / 2, rmax = Math.hypot(cx, cy), gr = P.grain / 100 * .09;
+  const vg = P.vignette / 100, vfx = (P.vigfix || 0) / 100, cx = W / 2, cy = H / 2, rmax = Math.hypot(cx, cy), gr = P.grain / 100 * .09;
   let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - .5;
   const HS = hslOn(s) ? HSLB.map(([k]) => (s.hsl[k] || [0, 0, 0])) : null, HC = [0, 30, 60, 120, 180, 240, 280, 320, 360];
   for (let y = 0, j = 0; y < H; y++) for (let xx = 0; xx < W; xx++, j += 4) {
@@ -3889,6 +3892,7 @@ function phDevelop(src, s, out) { // the whole look in one pass: tone curve LUT 
         const dh = (A[0] * (1 - t) + B[0] * t) * .3, ds = A[1] * (1 - t) + B[1] * t, dl = A[2] * (1 - t) + B[2] * t;
         if (dh || ds || dl) { const L2 = (M2 + m2) / 2; let S2 = dd / Math.max(1e-6, 1 - Math.abs(2 * L2 - 1)); S2 = Math.max(0, Math.min(1, S2 * (1 + ds / 100))); const L3 = Math.max(0, Math.min(1, L2 + dl / 100 * .25 * Math.min(1, S2 * 2))); [r, gg, b] = hslToRgb((hd + dh + 360) % 360, S2, L3); } } }
     if (g) { const ws = (1 - l) * (1 - l), wh = l * l; r += ((gs[0] - .5) * ws + (gh[0] - .5) * wh) * ga; gg += ((gs[1] - .5) * ws + (gh[1] - .5) * wh) * ga; b += ((gs[2] - .5) * ws + (gh[2] - .5) * wh) * ga; }
+    if (vfx) { const rr = Math.hypot(xx - cx, y - cy) / rmax, f = 1 + vfx * 1.1 * rr * rr; r *= f; gg *= f; b *= f; } /* undo the lens's dark corners */
     if (vg) { const rr = Math.hypot(xx - cx, y - cy) / rmax, f = 1 - vg * .7 * Math.pow(Math.max(0, rr - .35) / .65, 2); r *= f; gg *= f; b *= f; }
     if (gr) { const n = rnd() * gr; r += n; gg += n; b += n; }
     d[j] = r * 255; d[j + 1] = gg * 255; d[j + 2] = b * 255;
@@ -3971,7 +3975,7 @@ function phRender(fast) { // fast = small copy while a slider is moving, full pr
   cancelAnimationFrame(phT);
   phT = requestAnimationFrame(() => {
     const base = PH.cmp ? (fast ? PH.lo : PH.prev) : phHealed(fast ? 'lo' : 'prev', PH.s.heal), cv = $('#phCv'), src = PH.cmp ? base : phDevelop(base, PH.s, document.createElement('canvas'));
-    const whole = PH.panel === 'heal' || PH.panel === 'local'; // painting tools work on the whole, uncropped photo
+    const whole = PH.panel === 'heal' || PH.panel === 'local' || PH.panel === 'liquify'; // painting tools work on the whole, uncropped photo
     const crop = PH.panel === 'crop' && !PH.cmp, g = whole ? src : phGeometry(src, PH.s, {frame: crop});
     cv.width = g.width; cv.height = g.height; cv.getContext('2d').drawImage(g, 0, 0); phHisto(cv); phOverlay(cv); phCropBox(crop);
   });
@@ -3980,7 +3984,7 @@ function phPush() { PH.hist.push(JSON.stringify(PH.s)); if (PH.hist.length > 60)
 function phRedo() { if (!PH.fut || !PH.fut.length) return; PH.hist.push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.fut.pop()); phPanel(PH.panel); phRender(); }
 function phPanel(p) {
   if (p === 'crop' && PH.view && PH.view.z > 1 && window.phViewReset) window.phViewReset();
-  const was = PH.panel; PH.panel = p; $$('#phBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === p)); if (PH.prev && was && (was === 'heal' || was === 'local' || p === 'heal' || p === 'local') && was !== p) phRender();
+  const was = PH.panel; PH.panel = p; $$('#phBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === p)); if (PH.prev && was && (was === 'heal' || was === 'local' || was === 'liquify' || p === 'heal' || p === 'local' || p === 'liquify') && was !== p) phRender();
   const box = $('#phPanel'); box.innerHTML = '';
   if (p === 'looks') {
     const strip = h('div', {class:'phstrip'});
@@ -4002,6 +4006,7 @@ function phPanel(p) {
   } else if (p === 'color') phColorPanel(box);
   else if (p === 'curves') phCurvesPanel(box);
   else if (p === 'local') phLocalPanel(box);
+  else if (p === 'liquify') phLiqPanel(box);
   else if (p === 'heal') phHealPanel(box);
   else if (p === 'fx') phFxPanel(box);
   else if (p === 'retouch') phRetouchPanel(box);
@@ -4057,17 +4062,17 @@ function phAuto() { // one-tap fix, the classic way: measure the photo, correct 
 }
 var AUTOK = {wb: .7, lo: .3, hi: .62, rng: .72, cast: .05, agree: .06, lvl: .8, lvlT: .95};
 async function phSave() {
-  const choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to another tool (design, video, cut-out…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
-  if (!choice) return;
+  let choice = await new Promise(res => menu('Save photo', [{label: 'Save to Drive', icon: 'cloud', fn: () => res('drive')}, {label: 'Save to Drive with options… (format, size, quality, location)', icon: 'tune', fn: () => res('opts')}, {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to another tool (design, video, cut-out…)', icon: 'swap', fn: () => res('send')}], () => res(null)));
+  if (!choice) return; let SO = {fmt: 'jpg', q: 93, exif: true}; if (choice === 'opts') { SO = await phSaveOptions(); if (!SO) return; choice = 'drive'; }
   busy('Applying edits at full quality…');
   await new Promise(r => setTimeout(r, 30));
   try {
     const out = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s);
-    const blob = await canvasToBlob(out, 'image/jpeg', .93), name = `${PH.name} edited ${stampText().replace(':', '.')}.jpg`; scvPut(blob, {name: PH.name + ' edited', from: 'Photo', kind: 'image'}).catch(() => {});
-    if (choice === 'send') { busy(false); return scvSendBlob(new File([blob], name, {type: 'image/jpeg'}), {name: PH.name + ' edited', from: 'Photo', kind: 'image'}); }
-    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: 'image/jpeg'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(f), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
+    const enc = await phEncode(out, SO), blob = enc.blob, name = `${PH.name} edited ${stampText().replace(':', '.')}.${enc.ext}`; PH.lastSave = {ext: enc.ext, W: enc.W, H: enc.H, size: blob.size}; scvPut(blob, {name: PH.name + ' edited', from: 'Photo', kind: 'image'}).catch(() => {});
+    if (choice === 'send') { busy(false); return scvSendBlob(new File([blob], name, {type: enc.mime}), {name: PH.name + ' edited', from: 'Photo', kind: 'image'}); }
+    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: enc.mime}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(f), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
     busy(false); const cat = await pickCategory(defaultCat('image')); if (!cat) return;
-    const src = PH.srcId && PL.items.find(f => f.id === PH.srcId); busy('Uploading…'); const r = await sendOrQueue('uploadFile', {name, mime: 'image/jpeg', category: cat, description: src ? 'Taken: ' + Math.round(src.date) : undefined, data: await blobToB64(blob)});
+    const src = PH.srcId && PL.items.find(f => f.id === PH.srcId); busy('Uploading…'); const r = await sendOrQueue('uploadFile', {name, mime: enc.mime, category: cat, description: src ? 'Taken: ' + Math.round(src.date) : undefined, data: await blobToB64(blob)});
     if (r.file && r.file.id && PH.srcId) { plVerAdd(r.file.id, PH.srcId, PH.s); r.file.taken = src ? Math.round(src.date) : r.file.taken; PL.items.unshift(r.file); PL._normN = -1; }
     if (r.file && r.file.id) { const t = await blobToCanvas(blob, 160); THUMBS[r.file.id] = t.toDataURL('image/jpeg', .7); DB.set('thumbs', THUMBS).catch(() => {}); }
     busy(false); toast(r.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat} (${out.width}×${out.height})`, 2800);
@@ -4093,6 +4098,11 @@ function phLocalMask(L, W, H) { // 0..1 weight for every pixel
   if (L.type === 'radial') {
     const inner = 1 - (L.feather ?? 50) / 100 * .9, cx = L.cx * W, cy = L.cy * H, rx = Math.max(1, L.rx * W), ry = Math.max(1, L.ry * H);
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const d = Math.hypot((x - cx) / rx, (y - cy) / ry); let w = d <= inner ? 1 : d >= 1 ? 0 : (1 - d) / (1 - inner); w = w * w * (3 - 2 * w); m[i] = L.inv ? 1 - w : w; }
+  } else if (L.type === 'linear') { /* graduated filter: full effect at the start line, fading to none at the end line */
+    const ax = L.x0 * W, ay = L.y0 * H, vx = (L.x1 - L.x0) * W, vy = (L.y1 - L.y0) * H, len2 = vx * vx + vy * vy || 1;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const t = ((x - ax) * vx + (y - ay) * vy) / len2; let w = t <= 0 ? 1 : t >= 1 ? 0 : 1 - t; w = w * w * (3 - 2 * w); m[i] = L.inv ? 1 - w : w; }
+  } else if (L.m) { /* subject / sky / background picked automatically */
+    const im = phMaskImg(L.m); if (im) { const c = mkCv(W, H), x = c.getContext('2d'); x.filter = `blur(${Math.max(.5, (L.feather ?? 20) / 100 * Math.min(W, H) * .03)}px)`; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) { const a = d[i * 4 + 3] / 255; m[i] = L.inv ? 1 - a : a; } }
   } else {
     const k = Math.min(1, 700 / Math.max(W, H)), cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(H * k)), c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
     x.filter = `blur(${Math.max(1, (L.feather ?? 50) / 100 * Math.min(cw, ch) * .04)}px)`; x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
@@ -4106,10 +4116,17 @@ function phLocalApply(ctx, W, H, locals) {
   if (!locals || !locals.length) return;
   const im = ctx.getImageData(0, 0, W, H), d = im.data;
   for (const L of locals) {
-    const a = L.adj || {}; if (!a.exposure && !a.contrast && !a.saturation && !a.warmth) continue;
-    const m = phLocalMask(L, W, H);
+    const a = L.adj || {}; if (!Object.values(a).some(v => v)) continue;
+    const m = L.type === 'color' ? phColorMask(d, W, H, L) : phLocalMask(L, W, H);
+    if (a.sharp || a.clarity) ctx.putImageData(im, 0, 0); const B1 = a.sharp ? phBlurData(ctx, W, H, Math.max(1, W / 1400) * (a.sharp < 0 ? 5 : 1)) : null, B2 = a.clarity ? phBlurData(ctx, W, H, Math.max(6, W / 90)) : null;
+    const hl = (a.highlights || 0) / 100, sh = (a.shadows || 0) / 100, dh = (a.dehaze || 0) / 100, th = (a.hue || 0) / 100 * Math.PI / 3, shp = (a.sharp || 0) / 100, cla = (a.clarity || 0) / 100;
     for (let i = 0, j = 0; i < W * H; i++, j += 4) { const w = m[i]; if (w < .002) continue;
       let r = d[j] / 255, g = d[j + 1] / 255, b = d[j + 2] / 255;
+      if (B1) { const t = shp > 0 ? shp * 1.4 * w : 0, u = shp < 0 ? -shp * w : 0; if (t) { r += (r - B1[j] / 255) * t; g += (g - B1[j + 1] / 255) * t; b += (b - B1[j + 2] / 255) * t; } if (u) { r += (B1[j] / 255 - r) * u; g += (B1[j + 1] / 255 - g) * u; b += (B1[j + 2] / 255 - b) * u; } }
+      if (B2) { const t = cla * .7 * w; r += (r - B2[j] / 255) * t; g += (g - B2[j + 1] / 255) * t; b += (b - B2[j + 2] / 255) * t; }
+      if (hl || sh) { const l = .2126 * r + .7152 * g + .0722 * b, hw = Math.max(0, Math.min(1, (l - .45) / .5)), sw = Math.max(0, Math.min(1, (.55 - l) / .5)), dl = (hl * .35 * hw * hw + sh * .35 * sw * sw) * w; r += dl; g += dl; b += dl; }
+      if (dh) { const k = .12 * dh * w; r = (r - k) / (1 - k); g = (g - k) / (1 - k); b = (b - k) / (1 - k); const l = .2126 * r + .7152 * g + .0722 * b, s2 = 1 + dh * .25 * w; r = l + (r - l) * s2; g = l + (g - l) * s2; b = l + (b - l) * s2; }
+      if (th) { const A = th * w, c = Math.cos(A), sn = Math.sin(A), k3 = 1 / 3, sq = Math.sqrt(k3), m0 = c + (1 - c) * k3, m1 = k3 * (1 - c) - sq * sn, m2 = k3 * (1 - c) + sq * sn; const r2 = r * m0 + g * m1 + b * m2, g2 = r * m2 + g * m0 + b * m1, b2 = r * m1 + g * m2 + b * m0; r = r2; g = g2; b = b2; }
       if (a.exposure) { const f = Math.pow(2, a.exposure / 60 * w); r *= f; g *= f; b *= f; }
       if (a.contrast) { const c = 1 + a.contrast / 100 * .8 * w; r = (r - .5) * c + .5; g = (g - .5) * c + .5; b = (b - .5) * c + .5; }
       if (a.warmth) { const t = a.warmth / 100 * .12 * w; r *= 1 + t; b *= 1 - t; }
@@ -4194,16 +4211,16 @@ function phCurvesPanel(box) {
 }
 function phLocalPanel(box) {
   const s = PH.s, list = s.local || [], L = list[PH.li ?? -1];
-  const add = type => { phPush(); const n = type === 'radial' ? {type, cx: .5, cy: .5, rx: .28, ry: .28, feather: 60, inv: false, adj: {exposure: 25}} : {type, strokes: [], feather: 40, adj: {exposure: 25}}; PH.s.local = (PH.s.local || []).concat([n]); PH.li = PH.s.local.length - 1; phPanel('local'); phRender(); toast(type === 'radial' ? 'Drag the circle to move it, drag its edge to resize' : 'Paint over the area to change', 2200); };
-  box.append(h('div', {class: 'phstrip chips'}, h('button', {class: 'phchip', onclick: () => add('radial')}, '+ Radial'), h('button', {class: 'phchip', onclick: () => add('brush')}, '+ Brush'),
-    list.map((x, i) => h('button', {class: 'phchip' + (i === PH.li ? ' on' : ''), onclick: () => { PH.li = i; phPanel('local'); phRender(); }}, `${x.type === 'radial' ? 'Radial' : 'Brush'} ${i + 1}`))));
-  if (!L) { box.append(h('p', {class: 'dhint'}, 'Brighten a face, darken a sky, warm one part: add a Radial or Brush area, then adjust just that part.')); return; }
+  const add = type => { phPush(); const n = type === 'radial' ? {type, cx: .5, cy: .5, rx: .28, ry: .28, feather: 60, inv: false, adj: {exposure: 25}} : type === 'linear' ? {type, x0: .5, y0: 0, x1: .5, y1: .45, inv: false, adj: {exposure: -25}} : type === 'color' ? {type, c: null, tol: 30, inv: false, adj: {saturation: 30}} : {type, strokes: [], feather: 40, adj: {exposure: 25}}; PH.s.local = (PH.s.local || []).concat([n]); PH.li = PH.s.local.length - 1; phPanel('local'); phRender(); toast({radial: 'Drag the circle to move it, drag its edge to resize', linear: 'Drag on the photo from where the effect is full to where it fades out', color: 'Tap the colour you want to change', brush: 'Paint over the area to change'}[type], 2400); };
+  box.append(h('div', {class: 'phstrip chips'}, h('button', {class: 'phchip', onclick: () => phAddSmart('subject')}, '✦ Subject'), h('button', {class: 'phchip', onclick: () => phAddSmart('sky')}, '✦ Sky'), h('button', {class: 'phchip', onclick: () => phAddSmart('bgd')}, '✦ Background'), h('button', {class: 'phchip', onclick: () => add('linear')}, '+ Linear'), h('button', {class: 'phchip', onclick: () => add('radial')}, '+ Radial'), h('button', {class: 'phchip', onclick: () => add('brush')}, '+ Brush'), h('button', {class: 'phchip', onclick: () => add('color')}, '+ Colour'),
+    list.map((x, i) => h('button', {class: 'phchip' + (i === PH.li ? ' on' : ''), onclick: () => { PH.li = i; phPanel('local'); phRender(); }}, `${PHLN[x.type] || 'Area'} ${i + 1}`))));
+  if (!L) { box.append(h('p', {class: 'dhint'}, 'Brighten a face, darken a sky, warm one part: pick the Subject, Sky or Background automatically, or add a Linear, Radial, Brush or Colour area — then adjust just that part.')); return; }
   const sl = (label, get, set, min, max) => { const v = h('b', {}, String(Math.round(get()))), r = h('input', {type: 'range', min, max, value: get(), 'aria-label': label}); r.onpointerdown = () => phPush(); r.oninput = () => { set(+r.value); v.textContent = r.value; phRender(true); }; r.onchange = () => phRender(); return h('div', {class: 'phsl'}, h('span', {}, label), r, v); };
   const upd = fn => { const nl = PH.s.local.map((x, i) => i === PH.li ? JSON.parse(JSON.stringify(x)) : x); fn(nl[PH.li]); PH.s.local = nl; };
-  const A = k => sl({exposure: 'Exposure', contrast: 'Contrast', saturation: 'Saturation', warmth: 'Warmth'}[k], () => ((PH.s.local[PH.li] || {}).adj || {})[k] || 0, v => upd(x => x.adj[k] = v), -100, 100);
-  box.append(A('exposure'), A('contrast'), A('saturation'), A('warmth'), sl('Soft edge', () => L.feather ?? 50, v => upd(x => x.feather = v), 0, 100),
+  const A = k => sl({exposure: 'Exposure', contrast: 'Contrast', highlights: 'Highlights', shadows: 'Shadows', saturation: 'Saturation', warmth: 'Warmth', hue: 'Hue', clarity: 'Clarity', dehaze: 'Dehaze', sharp: 'Sharpness'}[k], () => ((PH.s.local[PH.li] || {}).adj || {})[k] || 0, v => upd(x => x.adj[k] = v), -100, 100);
+  box.append(A('exposure'), A('contrast'), A('highlights'), A('shadows'), A('saturation'), A('warmth'), A('hue'), A('clarity'), A('dehaze'), A('sharp'), L.type === 'color' ? sl('Colour range', () => L.tol ?? 30, v => upd(x => x.tol = v), 5, 100) : L.type === 'linear' ? null : sl('Soft edge', () => L.feather ?? 50, v => upd(x => x.feather = v), 0, 100),
     L.type === 'brush' ? sl('Brush size', () => PH.bsize || 8, v => PH.bsize = v, 2, 30) : null,
-    h('div', {class: 'phrow'}, L.type === 'radial' ? h('button', {class: 'phchip' + (L.inv ? ' on' : ''), onclick: () => { phPush(); upd(x => x.inv = !x.inv); phPanel('local'); phRender(); }}, 'Invert (change outside)') : null,
+    h('div', {class: 'phrow'}, L.type !== 'brush' ? h('button', {class: 'phchip' + (L.inv ? ' on' : ''), onclick: () => { phPush(); upd(x => x.inv = !x.inv); phPanel('local'); phRender(); }}, 'Invert (change the rest)') : null,
       h('button', {class: 'phchip', style: 'color:#F08A76', onclick: () => { phPush(); PH.s.local = PH.s.local.filter((_, i) => i !== PH.li); PH.li = -1; phPanel('local'); phRender(); }}, 'Delete area')));
 }
 function phHealPanel(box) {
@@ -4217,6 +4234,10 @@ function phOverlay(cv) { // outlines for the selective area being edited
   if (PH.panel !== 'local') return; const L = (PH.s.local || [])[PH.li ?? -1]; if (!L) return; const x = cv.getContext('2d'), W = cv.width, H = cv.height;
   x.save(); x.lineWidth = Math.max(2, W / 300); x.strokeStyle = '#E4C98E'; x.setLineDash([10, 8]);
   if (L.type === 'radial') { x.beginPath(); x.ellipse(L.cx * W, L.cy * H, L.rx * W, L.ry * H, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); x.fillStyle = '#E4C98E'; x.beginPath(); x.arc(L.cx * W, L.cy * H, Math.max(5, W / 120), 0, Math.PI * 2); x.fill(); }
+  else if (L.type === 'linear') { const ax = L.x0 * W, ay = L.y0 * H, bx = L.x1 * W, by = L.y1 * H, nx = -(by - ay), ny = bx - ax, nl = Math.hypot(nx, ny) || 1, ex = nx / nl * Math.hypot(W, H), ey = ny / nl * Math.hypot(W, H);
+    [[ax, ay, []], [(ax + bx) / 2, (ay + by) / 2, [4, 8]], [bx, by, []]].forEach(([px, py, dash]) => { x.setLineDash(dash); x.beginPath(); x.moveTo(px - ex, py - ey); x.lineTo(px + ex, py + ey); x.stroke(); }); x.setLineDash([]); x.fillStyle = '#E4C98E'; [[ax, ay], [bx, by]].forEach(([px, py]) => { x.beginPath(); x.arc(px, py, Math.max(6, W / 110), 0, Math.PI * 2); x.fill(); }); }
+  else if (L.type === 'color') { if (L.c) { x.setLineDash([]); x.fillStyle = `rgb(${L.c.join(',')})`; x.strokeStyle = '#fff'; x.lineWidth = Math.max(2, W / 250); const R = Math.max(10, W / 40); x.beginPath(); x.arc(L.px * W, L.py * H, R, 0, Math.PI * 2); x.fill(); x.stroke(); } }
+  else if (L.m) { if (PH.showMask !== false) { const im = phMaskImg(L.m); if (im) { const t = mkCv(W, H), tx = t.getContext('2d'); tx.drawImage(im, 0, 0, W, H); tx.globalCompositeOperation = L.inv ? 'source-out' : 'source-in'; tx.fillStyle = 'rgba(229,72,77,.38)'; tx.fillRect(0, 0, W, H); x.drawImage(t, 0, 0); } } }
   else { x.globalAlpha = .35; x.strokeStyle = '#E5484D'; x.setLineDash([]); x.lineCap = x.lineJoin = 'round'; for (const st of L.strokes) { x.lineWidth = st.r * 2 * Math.min(W, H); x.beginPath(); st.pts.forEach(([u, v], j) => j ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H)); if (st.pts.length === 1) x.lineTo(st.pts[0][0] * W + .1, st.pts[0][1] * H); x.stroke(); } }
   x.restore();
 }
@@ -4228,8 +4249,12 @@ function initPhotoPro() {
       if (PH.hmode === 'clone') { if (!PH.csrc || PH.setSrc || e.altKey) { PH.csrc = p; PH.coff = null; PH.setSrc = false; toast('Source set — now paint where you want it copied', 2200); phRender(); phPanel('heal'); return; }
         if (!PH.coff) PH.coff = [PH.csrc[0] - p[0], PH.csrc[1] - p[1]]; }
       cv.setPointerCapture(e.pointerId); st = {k: 'heal', pts: [p], r: (PH.hsize || 6) / 400, clone: PH.hmode === 'clone' ? PH.coff.slice() : null}; drawStroke(); return; }
-    if (PH.panel !== 'local') return; const L = (PH.s.local || [])[PH.li ?? -1]; if (!L) return; cv.setPointerCapture(e.pointerId); phPush();
+    if (PH.panel === 'liquify') { const p = uv(e), r = cv.getBoundingClientRect(); cv.setPointerCapture(e.pointerId); phPush(); PH.s.liq = (PH.s.liq || []).concat([{mode: PH.lmode || 'push', pts: [p], r: (PH.lsize || 12) / 100 * Math.min(1, r.height / r.width), s: PH.lstr || 60}]); st = {k: 'liq'}; phRender(true); return; }
+    if (PH.panel !== 'local') return; const L = (PH.s.local || [])[PH.li ?? -1]; if (!L) return;
+    if (L.type === 'color') { const p = uv(e), x = cv.getContext('2d').getImageData(Math.min(cv.width - 1, Math.round(p[0] * cv.width)), Math.min(cv.height - 1, Math.round(p[1] * cv.height)), 1, 1).data; phPush(); const nl = PH.s.local.slice(); nl[PH.li] = Object.assign({}, L, {c: [x[0], x[1], x[2]], px: p[0], py: p[1]}); PH.s.local = nl; phRender(); phPanel('local'); return; }
+    if (L.m) return; cv.setPointerCapture(e.pointerId); phPush();
     const p = uv(e);
+    if (L.type === 'linear') { const d0 = Math.hypot(p[0] - L.x0, p[1] - L.y0), d1 = Math.hypot(p[0] - L.x1, p[1] - L.y1); st = d0 < .05 ? {k: 'l0'} : d1 < .05 ? {k: 'l1'} : {k: 'lnew', o: p}; if (st.k === 'lnew') { const nl = PH.s.local.slice(); nl[PH.li] = Object.assign({}, L, {x0: p[0], y0: p[1], x1: p[0], y1: p[1] + .001}); PH.s.local = nl; } return; }
     if (L.type === 'brush') { const nl = PH.s.local.map(x => x); const c = JSON.parse(JSON.stringify(L)); c.strokes.push({pts: [p], r: (PH.bsize || 8) / 200}); nl[PH.li] = c; PH.s.local = nl; st = {k: 'brush'}; phRender(true); return; }
     const r = cv.getBoundingClientRect(), d = Math.hypot((p[0] - L.cx) / L.rx, (p[1] - L.cy) / L.ry);
     st = d > .7 && d < 1.35 ? {k: 'rsize', ar: r.width / r.height} : {k: 'rmove', o: p, c: [L.cx, L.cy]};
@@ -4237,13 +4262,15 @@ function initPhotoPro() {
   cv.addEventListener('pointermove', e => {
     if (!st) return; const p = uv(e);
     if (st.k === 'heal') { st.pts.push(p); drawStroke(); return; }
+    if (st.k === 'liq') { const lq = PH.s.liq.slice(), last = Object.assign({}, lq[lq.length - 1]), q = last.pts[last.pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < .006) return; last.pts = last.pts.concat([p]); lq[lq.length - 1] = last; PH.s.liq = lq; phRender(true); return; }
     const nl = PH.s.local.slice(), L = Object.assign({}, nl[PH.li]); nl[PH.li] = L;
+    if (st.k === 'l0' || st.k === 'l1' || st.k === 'lnew') { if (st.k === 'l0') { L.x0 = p[0]; L.y0 = p[1]; } else { L.x1 = p[0]; L.y1 = p[1]; } PH.s.local = nl; phRender(true); return; }
     if (st.k === 'brush') { L.strokes = L.strokes.slice(); const last = Object.assign({}, L.strokes[L.strokes.length - 1]); last.pts = last.pts.concat([p]); L.strokes[L.strokes.length - 1] = last; }
     else if (st.k === 'rmove') { L.cx = Math.max(0, Math.min(1, st.c[0] + p[0] - st.o[0])); L.cy = Math.max(0, Math.min(1, st.c[1] + p[1] - st.o[1])); }
     else { L.rx = Math.max(.03, Math.abs(p[0] - L.cx)); L.ry = Math.max(.03, Math.abs(p[1] - L.cy)); }
     PH.s.local = nl; phRender(true);
   });
-  const end = () => { if (!st) return; if (st.k === 'heal') { phPush(); const pts = st.pts.filter((q, i) => !i || Math.hypot(q[0] - st.pts[i - 1][0], q[1] - st.pts[i - 1][1]) > .004); PH.s.heal = (PH.s.heal || []).concat([st.clone ? {pts, r: st.r, clone: st.clone} : {pts, r: st.r}]); busy(st.clone ? 'Cloning…' : 'Healing…'); setTimeout(() => { try { phHealed('prev', PH.s.heal); } catch (er) {} phRender(); busy(false); phPanel('heal'); }, 30); } else phRender(); st = null; };
+  const end = () => { if (!st) return; if (st.k === 'heal') { phPush(); const pts = st.pts.filter((q, i) => !i || Math.hypot(q[0] - st.pts[i - 1][0], q[1] - st.pts[i - 1][1]) > .004); PH.s.heal = (PH.s.heal || []).concat([st.clone ? {pts, r: st.r, clone: st.clone} : {pts, r: st.r}]); busy(st.clone ? 'Cloning…' : 'Healing…'); setTimeout(() => { try { phHealed('prev', PH.s.heal); } catch (er) {} phRender(); busy(false); phPanel('heal'); }, 30); } else { phRender(); if (st.k === 'liq') phPanel('liquify'); } st = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   function drawStroke() { const x = cv.getContext('2d'), W = cv.width, H = cv.height; x.save(); x.strokeStyle = 'rgba(228,201,142,.55)'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = st.r * 2 * Math.min(W, H); x.beginPath(); st.pts.forEach(([u, v], j) => j ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H)); if (st.pts.length === 1) x.lineTo(st.pts[0][0] * W + .1, st.pts[0][1] * H); x.stroke();
     if (st.clone) { const [u, v] = st.pts[st.pts.length - 1]; x.strokeStyle = '#fff'; x.lineWidth = Math.max(1.5, W / 500); x.setLineDash([5, 4]); x.beginPath(); x.arc((u + st.clone[0]) * W, (v + st.clone[1]) * H, st.r * Math.min(W, H), 0, Math.PI * 2); x.stroke(); } x.restore(); }
@@ -6034,7 +6061,7 @@ async function scvOpenIn(it, title) { const blob = await scvGet(it); if (!blob) 
   const t = await new Promise(res => menu(title || `Send “${it.name}” to…`, scvTargets(it.kind).map(([k, l, i]) => ({label: l, icon: i, fn: () => res(k)})), () => res(null))); if (!t) return;
   return scvDo(t, blob, it); }
 async function scvDo(t, blob, it = {}) { const name = (it.name || 'Scaviar').replace(/\.[a-z0-9]+$/i, ''), ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/;.*/, ''), file = blob instanceof File ? blob : new File([blob], `${name}.${ext}`, {type: blob.type});
-  if (t === 'photo') { busy('Opening photo…'); try { photoEdit(await blobToCanvas(blob, 4096), name); } catch (e) { toast('Could not open it'); } busy(false); }
+  if (t === 'photo') { busy('Opening photo…'); try { photoEdit(await blobToCanvas(blob, 4096), name, blob); } catch (e) { toast('Could not open it'); } busy(false); }
   else if (t === 'bg') bgRemoveWith(file);
   else if (t === 'design') { const c = await blobToCanvas(blob, 1800), src = c.toDataURL(/png/.test(blob.type) ? 'image/png' : 'image/jpeg', .9), add = () => { const D = DS.D, k = Math.min(D.W * .8 / c.width, D.H * .8 / c.height); dAdd(DIM((D.W - c.width * k) / 2, (D.H - c.height * k) / 2, c.width * k, c.height * k, {src})); };
     const has = DS.D && DS.D.pages; const w = has ? await new Promise(res => menu('Put it in…', [{label: `My open design “${DS.D.name}”`, icon: 'design', fn: () => res('cur')}, {label: 'A new design', icon: 'plus', fn: () => res('new')}], () => res(null))) : 'new'; if (!w) return;
@@ -8869,7 +8896,7 @@ const PLAUTO = {fav: ['♥ Favourites', 'star', f => plFav(f)], recent: ['Recent
 function plVerOf(id) { const V = PLX.versions || {}, v = V[id], root = v && !v.del ? v.of : id, edits = Object.entries(V).filter(([k, x]) => x && !x.del && x.of === root && PL.items.some(f => f.id === k)).sort((a, b) => (a[1].up || 0) - (b[1].up || 0)).map(([k]) => k); return {root, edits, me: v && !v.del ? v : null}; }
 function plHiddenOriginals() { const V = PLX.versions || {}, ids = new Set(PL.items.map(f => f.id)), s = new Set(); for (const [k, v] of Object.entries(V)) if (v && !v.del && ids.has(k)) s.add(v.of); /* older edits hide behind the newest */ const byRoot = {}; for (const [k, v] of Object.entries(V)) if (v && !v.del && ids.has(k)) (byRoot[v.of] = byRoot[v.of] || []).push([k, v.up || 0]); Object.values(byRoot).forEach(L => L.sort((a, b) => b[1] - a[1]).slice(1).forEach(([k]) => s.add(k))); return s; }
 function plVerAdd(newId, srcId, s) { if (!newId || !srcId) return; const V = PLX.versions || (PLX.versions = {}), root = V[srcId] && !V[srcId].del ? V[srcId].of : srcId; let ss = null; try { const j = JSON.stringify(s); ss = j.length < 200000 ? JSON.parse(j) : null; } catch (e) {} V[newId] = {of: root, s: ss, up: Date.now()}; plxSave('versions'); }
-async function plEditAgain(id) { const {root, me} = plVerOf(id), orig = PL.items.find(f => f.id === root); if (!orig) return toast('The original is no longer in your Drive'); busy('Opening the original…'); try { const b = await plFileOf(orig); const full = await blobToCanvas(b, 4096); busy(false); PLX.editSrc = root; photoEdit(full, orig.name);
+async function plEditAgain(id) { const {root, me} = plVerOf(id), orig = PL.items.find(f => f.id === root); if (!orig) return toast('The original is no longer in your Drive'); busy('Opening the original…'); try { const b = await plFileOf(orig); const full = await blobToCanvas(b, 4096); busy(false); PLX.editSrc = root; photoEdit(full, orig.name, b);
     if (me && me.s) { Object.assign(PH.s, JSON.parse(JSON.stringify(me.s))); try { phRender(); phPanel(PH.panel); } catch (e) {} toast('Your earlier edits are back — change anything', 2200); } } catch (e) { busy(false); toast('Could not open it: ' + e.message); } }
 function plVersionsMenu(ff, close) { const {root, edits} = plVerOf(ff.id), orig = PL.items.find(f => f.id === root), when = id => { const v = PLX.versions[id]; return v ? new Date(v.up).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) : ''; };
   menu('Versions', [orig ? {label: 'Original' + (ff.id === root ? ' (showing)' : ''), icon: 'photo', fn: () => { close(); plView([orig], 0); }} : null, ...edits.map((id, i) => ({label: `Edit ${i + 1} · ${when(id)}${id === ff.id ? ' (showing)' : ''}`, icon: 'tune', fn: () => { close(); const f2 = PL.items.find(f => f.id === id); if (f2) plView([f2], 0); }})),
@@ -10304,6 +10331,84 @@ async function dMagicGrab(s) { if (!s || s.t !== 'image' || !s.src) return;
       if (!s.orig) s.orig = s.src; s.src = filled.toDataURL('image/jpeg', .92); s.name = s.name || 'Background';
       const L = DS.D.els, at = L.indexOf(s); L.splice(at + 1, 0, fg); dSelect(fg); dRender(); toast('Subject lifted onto its own layer — drag it, resize it or change what is behind it', 3200);
     } catch (e) { busy(false); toast('Magic Grab failed: ' + (e.message || e), 3200); } }}); }
+/* ===== Photo R15: smart masks (subject, sky, background, linear, colour), more local adjustments, lens corrections, Liquify, save options + keep EXIF ===== */
+const PHMASK = new Map();
+function phMaskImg(src) { let im = PHMASK.get(src); if (!im) { im = new Image(); im.onload = () => { if (PH.full) phRender(); }; im.src = src; PHMASK.set(src, im); } return im.complete && im.naturalWidth ? im : null; }
+async function phMaskReady(locals) { await Promise.all((locals || []).filter(L => L.m).map(L => new Promise(r => { const im = phMaskImg(L.m); if (im) return r(); const i2 = PHMASK.get(L.m); i2.addEventListener('load', r, {once: true}); i2.addEventListener('error', r, {once: true}); }))); }
+const PHLN = {radial: 'Radial', brush: 'Brush', linear: 'Linear', subject: 'Subject', sky: 'Sky', bgd: 'Background', color: 'Colour'};
+function phAlphaShare(c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 128; return n / (c.width * c.height); }
+async function phSubjectMask(c) { /* plain backdrop → flood fill; otherwise people → AI matting, anything else → automatic cut-out (same engine as Remove background) */
+  let M = null;
+  try { const r = await dCutout(c.toDataURL('image/jpeg', .92), {noTrim: true}); if (r) { const im = await dDecode(r); M = mkCv(c.width, c.height); M.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const sh = phAlphaShare(M); if (sh > .6 || sh < .01) M = null; } } catch (e) {}
+  if (!M) { try { await needCV(); let aiR = null; let faces = []; try { faces = await bgFaces(c); } catch (e) {} if (faces.length) { try { const r = await aiPersonMask(c); if (r) aiR = r; } catch (e) {} } M = await bgSegment(c, {ai: aiR}); } catch (e) { console.warn('subject', e); } }
+  return M; }
+function phSkyClassic(c) { /* no AI: the bright, smooth, blue-or-white region joined to the top edge */
+  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, N = W * H, sky = new Uint8Array(N), st = new Int32Array(N); let sp = 0;
+  const L = i => (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255, skyish = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], l = L(i), mx = Math.max(r, g, b), mn = Math.min(r, g, b); return l > .28 && (b >= r - 6 && b >= g - 30 || (mx - mn < 30 && l > .55)); };
+  const near = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) < 28;
+  for (let x = 0; x < W; x++) if (skyish(x)) { sky[x] = 1; st[sp++] = x; }
+  while (sp) { const i = st[--sp], x = i % W, y = (i / W) | 0; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !sky[j] && near(i, j) && skyish(j)) { sky[j] = 1; st[sp++] = j; } }
+  const m = mkCv(W, H), mx = m.getContext('2d'), id = mx.createImageData(W, H); let n = 0; for (let i = 0; i < N; i++) { id.data[i * 4 + 3] = sky[i] ? 255 : 0; n += sky[i]; } mx.putImageData(id, 0, 0);
+  const o = mkCv(W, H), ox = o.getContext('2d'); ox.filter = `blur(${Math.max(1, W / 400)}px)`; ox.drawImage(m, 0, 0); return {mask: o, frac: n / N}; }
+async function phSkyMask(c) { try { const r = await aiSkyMask(c); if (r && r.frac > .01) return r; } catch (e) { console.warn('AI sky unavailable, using the classic finder', e); } return phSkyClassic(c); }
+function phMaskURL(M, W, H) { const k = Math.min(1, 720 / Math.max(W, H)), c = mkCv(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))); c.getContext('2d').drawImage(M, 0, 0, c.width, c.height); return c.toDataURL('image/png'); }
+async function phAddSmart(type) { const base = phHealed('prev', PH.s.heal), k = Math.min(1, 640 / Math.max(base.width, base.height)), c = mkCv(Math.round(base.width * k), Math.round(base.height * k)); c.getContext('2d').drawImage(base, 0, 0, c.width, c.height);
+  busy(type === 'sky' ? 'Finding the sky…' : 'Finding the subject…'); let M = null, frac = 0; try { if (type === 'sky') { const r = await phSkyMask(c); M = r && r.mask; frac = r ? r.frac : 0; } else { M = await phSubjectMask(c); frac = M ? phAlphaShare(M) : 0; } } catch (e) {} busy(false);
+  if (!M || frac < .01) return toast(type === 'sky' ? 'No sky found in this photo' : 'Could not find a clear subject — try Brush instead', 3000);
+  phPush(); const n = {type, m: phMaskURL(M, c.width, c.height), feather: 20, inv: type === 'bgd', adj: type === 'sky' ? {exposure: -20, saturation: 20} : type === 'bgd' ? {exposure: -15, saturation: -20} : {exposure: 15}};
+  await phMaskReady([n]); PH.s.local = (PH.s.local || []).concat([n]); PH.li = PH.s.local.length - 1; phPanel('local'); phRender();
+  toast(`${PHLN[type]} selected (${Math.round((type === 'bgd' ? 1 - frac : frac) * 100)}% of the photo) — now adjust it`, 2600); }
+function phColorMask(d, W, H, L) { const m = new Float32Array(W * H); if (!L.c) return m; const [cr, cg, cb] = L.c, tol = Math.max(4, (L.tol ?? 30)) / 100, sum0 = cr + cg + cb + 1, ch0 = [cr / sum0, cg / sum0, cb / sum0], l0 = (cr * .3 + cg * .59 + cb * .11) / 255;
+  for (let i = 0, j = 0; i < W * H; i++, j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2], s = r + g + b + 1, dc = (Math.abs(r / s - ch0[0]) + Math.abs(g / s - ch0[1]) + Math.abs(b / s - ch0[2])) * 2.2, dl = Math.abs((r * .3 + g * .59 + b * .11) / 255 - l0) * .5, dist = dc + dl;
+    let w = 1 - dist / tol; if (w <= 0) continue; w = Math.min(1, w * 1.6); w = w * w * (3 - 2 * w); m[i] = L.inv ? 0 : w; } if (L.inv) for (let i = 0; i < m.length; i++) m[i] = 1 - m[i]; return m; }
+function phBlurData(ctx, W, H, r) { const t = mkCv(W, H), tx = t.getContext('2d'); tx.filter = `blur(${r}px)`; tx.drawImage(ctx.canvas, 0, 0); return tx.getImageData(0, 0, W, H).data; }
+
+/* --- lens corrections + Liquify: one remap of the photo before the look is applied --- */
+function phLiqField(strokes) { /* displacement field (in parts of the photo), the same at every preview size */ const G = 192, gw = G, gh = G, dx = new Float32Array(gw * gh), dy = new Float32Array(gw * gh);
+  const samp = (A, u, v) => { const x = Math.max(0, Math.min(gw - 1.001, u * gw - .5)), y = Math.max(0, Math.min(gh - 1.001, v * gh - .5)), x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, i = y0 * gw + x0; return (A[i] * (1 - tx) + A[i + 1] * tx) * (1 - ty) + (A[i + gw] * (1 - tx) + A[i + gw + 1] * tx) * ty; };
+  for (const st of strokes) { const R = st.r || .08, S = (st.s ?? 60) / 100, P = st.pts || []; const dabs = []; for (let k = 0; k < P.length; k++) { if (st.mode === 'push') { if (k) dabs.push([P[k - 1], P[k]]); } else dabs.push([P[k], P[k]]); } if (st.mode !== 'push' && P.length === 1) for (let q = 0; q < 5; q++) dabs.push([P[0], P[0]]);
+    for (const [p, q] of dabs) { const cx = q[0], cy = q[1], vx = (q[0] - p[0]) * S * 1.4, vy = (q[1] - p[1]) * S * 1.4, x0 = Math.max(0, Math.floor((cx - R) * gw)), x1 = Math.min(gw - 1, Math.ceil((cx + R) * gw)), y0 = Math.max(0, Math.floor((cy - R) * gh)), y1 = Math.min(gh - 1, Math.ceil((cy + R) * gh)), nx = dx.slice(), ny = dy.slice();
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const u = (x + .5) / gw, v = (y + .5) / gh, dd = Math.hypot(u - cx, v - cy) / R; if (dd >= 1) continue; const w = (1 - dd * dd) * (1 - dd * dd), i = y * gw + x; let su, sv;
+        if (st.mode === 'push') { su = u - vx * w; sv = v - vy * w; } else if (st.mode === 'restore') { nx[i] = dx[i] * (1 - .35 * w); ny[i] = dy[i] * (1 - .35 * w); continue; } else { const f = st.mode === 'bloat' ? 1 - .05 * S * w : 1 + .05 * S * w; su = cx + (u - cx) * f; sv = cy + (v - cy) * f; }
+        nx[i] = (u - su) + samp(dx, su, sv); ny[i] = (v - sv) + samp(dy, su, sv); }
+      dx.set(nx); dy.set(ny); } }
+  return {gw, gh, dx, dy, samp}; }
+function phWarpOn(s, P) { return !!((s.liq && s.liq.length) || P.distort || P.fringe || P.ca); }
+function phWarp(src, s, P) { const W = src.width, H = src.height, sc = src.getContext ? src : (() => { const c = mkCv(W, H); c.getContext('2d').drawImage(src, 0, 0); return c; })(), sd = sc.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, W, H).data;
+  const out = mkCv(W, H), ox = out.getContext('2d'), od = ox.createImageData(W, H), o = od.data, F = s.liq && s.liq.length ? phLiqField(s.liq) : null, k = (P.distort || 0) / 100 * .32, cx = W / 2, cy = H / 2, R2 = cx * cx + cy * cy, fit = k < 0 ? 1 / (1 - k) : 1, ca = (P.ca || 0) / 100 * .006;
+  const bil = (u, v, ch) => { u = Math.max(0, Math.min(W - 1.001, u)); v = Math.max(0, Math.min(H - 1.001, v)); const x0 = u | 0, y0 = v | 0, tx = u - x0, ty = v - y0, i = (y0 * W + x0) * 4 + ch; return (sd[i] * (1 - tx) + sd[i + 4] * tx) * (1 - ty) + (sd[i + W * 4] * (1 - tx) + sd[i + W * 4 + 4] * tx) * ty; };
+  for (let y = 0, j = 0; y < H; y++) for (let x = 0; x < W; x++, j += 4) { let u = x + .5, v = y + .5;
+    if (F) { const fu = u / W, fv = v / H; u -= F.samp(F.dx, fu, fv) * W; v -= F.samp(F.dy, fu, fv) * H; }
+    let f = 1; if (k) { const ddx = u - cx, ddy = v - cy; f = (1 - k * (ddx * ddx + ddy * ddy) / R2) * fit; } const ux = cx + (u - cx) * f - .5, vy = cy + (v - cy) * f - .5;
+    if (ca) { const fr = 1 + ca, fb = 1 - ca; o[j] = bil(cx + (ux + .5 - cx) * fr - .5, cy + (vy + .5 - cy) * fr - .5, 0); o[j + 1] = bil(ux, vy, 1); o[j + 2] = bil(cx + (ux + .5 - cx) * fb - .5, cy + (vy + .5 - cy) * fb - .5, 2); }
+    else { o[j] = bil(ux, vy, 0); o[j + 1] = bil(ux, vy, 1); o[j + 2] = bil(ux, vy, 2); } o[j + 3] = 255; }
+  if (P.fringe) { /* purple / green fringes along hard edges lose their colour */ const amt = P.fringe / 100, Lm = new Float32Array(W * H); for (let i = 0; i < W * H; i++) Lm[i] = o[i * 4] * .3 + o[i * 4 + 1] * .59 + o[i * 4 + 2] * .11; const rr = Math.max(1, Math.round(W / 500));
+    for (let y = rr; y < H - rr; y++) for (let x = rr; x < W - rr; x++) { const i = y * W + x, j = i * 4, r = o[j], g = o[j + 1], b = o[j + 2], purple = r - g > 18 && b - g > 18 && b > r - 40, green = g - r > 20 && g - b > 10; if (!purple && !green) continue;
+      let mx = 0, mn = 255; for (const q of [i - rr, i + rr, i - rr * W, i + rr * W, i - rr * W - rr, i + rr * W + rr]) { const l = Lm[q]; if (l > mx) mx = l; if (l < mn) mn = l; } if (mx - mn < 70) continue; const l = Lm[i], t = amt * Math.min(1, (mx - mn - 70) / 50 + .5); o[j] = r + (l - r) * t; o[j + 1] = g + (l - g) * t; o[j + 2] = b + (l - b) * t; } }
+  ox.putImageData(od, 0, 0); return out; }
+function phLiqPanel(box) { const s = PH.s, mode = PH.lmode || 'push', M = [['push', 'Push'], ['bloat', 'Enlarge'], ['pinch', 'Shrink'], ['restore', 'Restore']];
+  box.append(h('div', {class: 'phstrip chips'}, M.map(([k, l]) => h('button', {class: 'phchip' + (mode === k ? ' on' : ''), onclick: () => { PH.lmode = k; phPanel('liquify'); }}, l))),
+    h('p', {class: 'dhint'}, {push: 'Drag to nudge things: slim a waist, lift a smile, fix a bent line.', bloat: 'Press and drag to enlarge (eyes, a logo).', pinch: 'Press and drag to make something smaller.', restore: 'Brush over a part to bring back the original.'}[mode]));
+  const sl = (label, get, set, min, max) => { const v = h('b', {}, String(get())), r = h('input', {type: 'range', min, max, value: get(), 'aria-label': label}); r.oninput = () => { set(+r.value); v.textContent = r.value; }; return h('div', {class: 'phsl'}, h('span', {}, label), r, v); };
+  box.append(sl('Brush size', () => PH.lsize || 12, v => PH.lsize = v, 3, 40), sl('Strength', () => PH.lstr || 60, v => PH.lstr = v, 10, 100));
+  if ((s.liq || []).length) box.append(h('div', {class: 'phrow'}, h('button', {class: 'phchip', onclick: () => { phPush(); PH.s.liq = []; phPanel('liquify'); phRender(); }}, `Reset Liquify (${s.liq.length} stroke${s.liq.length > 1 ? 's' : ''})`))); }
+
+/* --- save options + keep the photo's date, camera and (if you want) place --- */
+function exifSeg(u8) { if (!u8 || u8[0] !== 0xFF || u8[1] !== 0xD8) return null; let i = 2; while (i + 4 < u8.length && u8[i] === 0xFF) { const m = u8[i + 1], len = u8[i + 2] << 8 | u8[i + 3]; if (m === 0xE1 && u8[i + 4] === 0x45 && u8[i + 5] === 0x78 && u8[i + 6] === 0x69 && u8[i + 7] === 0x66) return u8.slice(i, i + 2 + len); if (m === 0xDA) break; i += 2 + len; } return null; }
+function exifFix(seg, o = {}) { const t = 10, le = seg[t] === 0x49, dv = new DataView(seg.buffer, seg.byteOffset, seg.byteLength), g16 = a => dv.getUint16(t + a, le), g32 = a => dv.getUint32(t + a, le), s16 = (a, v) => dv.setUint16(t + a, v, le), s32 = (a, v) => dv.setUint32(t + a, v, le);
+  try { const ifd0 = g32(4), n = g16(ifd0); for (let k = 0; k < n; k++) { const e = ifd0 + 2 + k * 12, tag = g16(e); if (tag === 0x0112) s16(e + 8, 1); if (tag === 0x8825 && o.noGps) { const gp = g32(e + 8); if (t + gp + 2 <= seg.length) s16(gp, 0); } } s32(ifd0 + 2 + n * 12, 0); /* drop the old thumbnail */ } catch (e) { return null; } return seg; }
+function exifPut(u8, seg) { if (!seg || u8[0] !== 0xFF || u8[1] !== 0xD8) return u8; let i = 2; if (u8[2] === 0xFF && u8[3] === 0xE0) i = 4 + (u8[4] << 8 | u8[5]); const out = new Uint8Array(u8.length + seg.length); out.set(u8.subarray(0, i)); out.set(seg, i); out.set(u8.subarray(i), i + seg.length); return out; }
+async function phEncode(canvas, o = {}) { const fmt = o.fmt || 'jpg', mime = {jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp'}[fmt]; let c = canvas;
+  if (o.long && Math.max(c.width, c.height) > o.long) { const k = o.long / Math.max(c.width, c.height), r = mkCv(Math.round(c.width * k), Math.round(c.height * k)), rx = r.getContext('2d'); rx.imageSmoothingQuality = 'high'; rx.drawImage(c, 0, 0, r.width, r.height); c = r; }
+  let blob = await canvasToBlob(c, mime, (o.q ?? 93) / 100), ext = fmt; if (blob.type !== mime) { blob = await canvasToBlob(c, 'image/jpeg', (o.q ?? 93) / 100); ext = 'jpg'; }
+  if (ext === 'jpg' && o.exif !== false && PH.srcBytes) { const seg = exifSeg(PH.srcBytes); const fx = seg && exifFix(seg.slice(), {noGps: !!o.noGps}); if (fx) blob = new Blob([exifPut(new Uint8Array(await blob.arrayBuffer()), fx)], {type: 'image/jpeg'}); }
+  return {blob, ext, mime: blob.type, W: c.width, H: c.height}; }
+function phSaveOptions() { return new Promise(res => { const o = Object.assign({fmt: 'jpg', long: 0, q: 93, exif: true, noGps: false}, lsJSON('ph_saveopt', {})), pick = (k, opts) => h('div', {class: 'phstrip chips'}, opts.map(([v, l]) => h('button', {class: 'phchip' + (o[k] === v ? ' on' : ''), onclick: e => { o[k] = v; e.target.parentNode.querySelectorAll('.phchip').forEach(b => b.classList.toggle('on', b === e.target)); }}, l)));
+  const q = h('input', {type: 'range', min: 50, max: 100, value: o.q, oninput: e => { o.q = +e.target.value; qv.textContent = o.q; }}), qv = h('b', {}, String(o.q)), ex = h('input', {type: 'checkbox', checked: o.exif, onchange: e => o.exif = e.target.checked}), ng = h('input', {type: 'checkbox', checked: o.noGps, onchange: e => o.noGps = e.target.checked});
+  let done = false; const close = sheet('Save options', h('div', {class: 'vform', style: 'padding:0'}, h('div', {class: 'dhint', style: 'padding:0 0 4px'}, 'Format'), pick('fmt', [['jpg', 'JPG'], ['png', 'PNG (no loss)'], ['webp', 'WebP (smaller)']]),
+    h('div', {class: 'dhint', style: 'padding:10px 0 4px'}, 'Size'), pick('long', [[0, 'Original'], [4096, '4096 px'], [2048, '2048 px'], [1080, '1080 px (social)']]),
+    h('div', {class: 'phsl'}, h('span', {}, 'Quality'), q, qv), h('label', {class: 'vtog', style: 'margin:8px 0'}, ex, h('span', {}, 'Keep date and camera info (EXIF)')), h('label', {class: 'vtog'}, ng, h('span', {}, 'Remove the location')),
+    h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: () => { done = true; try { localStorage.setItem('ph_saveopt', JSON.stringify(o)); } catch (e) {} close(); res(o); }}, 'Continue')), () => { if (!done) res(null); }); }); }
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
