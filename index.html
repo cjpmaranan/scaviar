@@ -2293,11 +2293,15 @@ function undoToast(msg, onUndo, onCommit, ms = 5000) { // act now, undo for a fe
   t.classList.add('on', 'act'); clearTimeout(toastT); toastT = setTimeout(commit, ms);
   document.addEventListener('visibilitychange', vis);
 }
-function toast(msg, ms = 2400) { const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+const TIDY = [[/central directory|is this a zip file|end of data reached|corrupted zip|invalid zip|zip64/i, w => `That file isn’t a real ${w || 'Office'} file, or it’s damaged — pick another`], [/invalid pdf|pdf header|InvalidPDF|failed to parse.*pdf|no pdf header/i, () => 'That isn’t a readable PDF — it may be damaged or not a PDF'], [/failed to fetch|networkerror|load failed|network request failed|err_internet/i, () => 'No internet connection — try again when you’re online'], [/quota ?exceeded|storage.*full/i, () => 'Your phone is out of space for Scaviar — free some space and try again'], [/array buffer allocation|out of memory|invalid array length|allocation failed/i, () => 'That’s too big for this phone — try a smaller file or fewer pages'], [/unable to decode|encodingerror|decodeaudiodata|could not decode|unsupported (format|codec)/i, () => 'That file couldn’t be read — it may be damaged or a format this phone can’t open'], [/notallowederror|permission denied|not allowed by the user agent/i, () => 'Permission was blocked — allow it in your browser settings, then try again'], [/cannot read propert|is not a function|is not defined|undefined is not|null is not|cannot set propert|unexpected token|maximum call stack/i, () => 'Something went wrong — please try again']];
+function tidyMsg(msg) { /* people see plain language, never library errors, web addresses or code */ if (typeof msg !== 'string' || !msg) return msg; const kind = (msg.match(/\b(PowerPoint|Word|Excel|ZIP|PDF)\b/) || [])[1];
+  for (const [re, f] of TIDY) if (re.test(msg)) { const pre = msg.split(/:\s+/)[0]; const nice = f(kind && kind !== 'PDF' ? kind : ''); return msg.includes(': ') && pre.length < 60 && !re.test(pre) && !/^(Could ?n[o’']t|Couldn’t)/i.test(nice) ? pre.replace(/^Could not /, 'Couldn’t ') + '. ' + nice : nice; }
+  return msg.replace(/\s*(see )?https?:\/\/\S+/gi, '').replace(/\s+at\s+\S+\s*\(.*$/s, '').replace(/\s{2,}/g, ' ').trim().slice(0, 180); }
+function toast(msg, ms = 2400) { msg = tidyMsg(msg); const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function busy(msg, pct) {
   const b = $('#busy');
-  if (msg === false) { b.classList.remove('on'); return; }
-  b.classList.add('on'); $('#busyT').textContent = msg;
+  if (msg === false) { clearTimeout(busy._t); busy._t = setTimeout(() => b.classList.remove('on'), 220); return; } /* a short hold: a task with several steps keeps one steady spinner instead of flickering off between steps (taps could slip through mid-task) */
+  clearTimeout(busy._t); b.classList.add('on'); $('#busyT').textContent = msg;
   const bar = $('#busyBar');
   if (pct == null) bar.style.display = 'none'; else { bar.style.display = 'block'; bar.firstChild.style.width = Math.round(pct * 100) + '%'; }
 }
@@ -8708,7 +8712,7 @@ async function peTool(k) { if (k === 'img' || k === 'sign') { let src = null;
     if (k === 'sign') src = await signaturePad(); else { const fs = await vePick('image/*', false); if (fs[0]) { const c = await blobToCanvas(fs[0], 1600); src = c.toDataURL(/png/.test(fs[0].type) ? 'image/png' : 'image/jpeg', .9); } }
     if (src) await peAddImage(src, k === 'sign'); return; }
   if (k === 'pages') return pePageMenu(PE.cur); if (k === 'tr') return peTranslateMenu(); PE.tool = k; PE.selOp = null; peTools(); peShow(PE.cur); if (k === 'mark') PE.mk = PE.mk || '✔'; if (k === 'fill') peFields().then(n => { if (!n) toast('This PDF has no fill-in boxes — tap anywhere with Add text, ✓ ✗ ● or Date to fill it', 3200); }); const tip = {mark: 'Tap a box to tick it. Tap ✓ ✗ ● again to switch mark', date: 'Tap where today\'s date should go', fill: 'Tap a box on the page to answer it', edit: 'Tap any line of text to change it', add: 'Tap where the new text should go', hl: 'Drag over what to highlight', white: 'Drag over what to hide'}[k]; if (tip) toast(tip, 1600); }
-async function peShow(i) { if (!PE) return; PE.cur = Math.max(0, Math.min(PE.pages.length - 1, i)); const p = PE.pages[PE.cur], stage = PE.stage, tok = PE.rt = (PE.rt || 0) + 1;
+async function peShow(i) { if (!PE || (PE.ov && !PE.ov.isConnected)) return; PE.cur = Math.max(0, Math.min(PE.pages.length - 1, i)); const p = PE.pages[PE.cur], stage = PE.stage, tok = PE.rt = (PE.rt || 0) + 1;
   const base = await peView(p, 1), avail = Math.max(200, stage.clientWidth - 24), availH = Math.max(240, stage.clientHeight - 24), wide = innerWidth > innerHeight;
   const scale = Math.min(avail / base.width, wide ? availH / base.height : 99, 3), vp = await peView(p, scale), dpr = Math.min(2.5, devicePixelRatio || 1);
   const cv = h('canvas', {class: 'pecv'}); cv.width = Math.round(vp.width * dpr); cv.height = Math.round(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
@@ -8735,14 +8739,15 @@ function peDrawMark(pg, o, rgb) { /* ✔ ✘ ● as clean vector strokes (every 
   if (o.text === '✘') { ln([.1, .05], [.9, .95]); ln([.1, .95], [.9, .05]); } else if (o.text === '●') pg.drawCircle({x: x + w / 2, y: y + hh / 2, size: Math.min(w, hh) * .38, color: c}); else { ln([.05, .5], [.38, .1]); ln([.38, .1], [.95, .95]); } }
 function peTranslateMenu() { menu('Translate the PDF into', TRANS_LANGS.map(([c, l]) => ({label: l, fn: () => peTranslate(c, l)}))); }
 async function peTranslate(to, label) { /* like Google Translate for documents: every line is swapped for its translation in the same spot, size and colour — the PDF stays real text */
-  const real = PE.pages.filter(p => !p.blank); if (!real.length) return; const keep = PE.cur; let done = 0, lines = 0, any = 0;
-  try { for (const [i, p] of PE.pages.entries()) { if (p.blank) continue; busy(`Translating page ${i + 1} of ${PE.pages.length}…`, i / PE.pages.length); await peShow(i); any += (PE.lines || []).length; const L = (PE.lines || []).filter(q => /[\p{L}]/u.test(q.text) && !p.ops.some(o => o.k === 'edit' && o.lid === q.id)); if (!L.length) continue;
-      const tr = await trTexts(L.map(q => q.text), to); if (!done) pePush(); done++;
+  if (!PE) return; const real = PE.pages.filter(p => !p.blank); if (!real.length) return; const keep = PE.cur; let done = 0, lines = 0, any = 0;
+  const P0 = PE, gone = () => PE !== P0 || !P0.ov.isConnected; /* the editor was closed while translating: stop quietly */
+  try { for (const [i, p] of P0.pages.entries()) { if (gone()) return busy(false); if (p.blank) continue; busy(`Translating page ${i + 1} of ${P0.pages.length}…`, i / P0.pages.length); await peShow(i); if (gone()) return busy(false); any += (PE.lines || []).length; const L = (PE.lines || []).filter(q => /[\p{L}]/u.test(q.text) && !p.ops.some(o => o.k === 'edit' && o.lid === q.id)); if (!L.length) continue;
+      const tr = await trTexts(L.map(q => q.text), to); if (gone()) return busy(false); if (!done) pePush(); done++;
       L.forEach((q, j) => { const t = (tr[j] || '').trim(); if (!t || t === q.text) return; const c = peSample(peLineRect(q)); p.ops.push({k: 'edit', lid: q.id, r: peLineRect(q), x: q.x0, y: q.y, z: q.z, font: q.font, bold: q.bold, ital: q.ital, c: c.ink, bg: c.bg, text: t, orig: q.text, tr: to}); lines++; });
       peThumbDirty(p); }
-    busy(false); await peShow(keep); peSub(); if (!lines) return toast(!any ? 'No real text to translate — scanned pages: use Tools › Translate on a scan' : 'Nothing needed translating', 3400);
+    busy(false); if (gone()) return; await peShow(keep); peSub(); if (!lines) return toast(!any ? 'No real text to translate — scanned pages: use Tools › Translate on a scan' : 'Nothing needed translating', 3400);
     toast(`Translated ${lines} line${lines > 1 ? 's' : ''} into ${label}. Tap any line to adjust it, then Save.`, 3600);
-  } catch (e) { busy(false); await peShow(keep); toast(isNetErr(e) ? 'Translation needs internet' : e.message, 3200); } }
+  } catch (e) { busy(false); if (gone()) return; await peShow(keep); toast(isNetErr(e) ? 'Translation needs internet' : e.message, 3200); } }
 function pePlace(pt, o) { const vp = PE.vp, k = PE.k, p = PE.pages[PE.cur], fs = o.z * k, [x, y] = vp.convertToPdfPoint(pt[0] - (o.font === 'Zapf' ? fs * .4 : 0), pt[1] + fs * .35); pePush(); const op = {k: 'text', x, y, z: o.z, font: o.font, c: [0, 0, 0], text: o.text, rot: vp.rotation || 0}; p.ops.push(op); PE.selOp = op; peLayer(); peThumbDirty(p); peSub(); }
 async function peFields() { /* the PDF's own fill-in boxes, found on every page (like Acrobat's Fill & Sign) */
   if (PE.flds) return PE.flds.length; const out = []; for (const [pi, P] of PE.pages.entries()) { if (P.blank) continue; let an = []; try { an = await (await pePg(P)).getAnnotations(); } catch (e) {}
