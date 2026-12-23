@@ -1833,6 +1833,22 @@ ins.sg{color:#15803D;text-decoration:underline;text-decoration-color:#15803D;bac
 .shspark{padding:2px 4px!important}.shspk{width:100%;height:22px;display:block}
 .dchip{display:inline-block;padding:1px 8px;border-radius:999px;background:#E9EEF8;color:#1D3F99;font-size:.92em;line-height:1.5;cursor:pointer;user-select:none;white-space:nowrap}.dchip:hover{filter:brightness(.96)}.pdfimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:4px}.pdfimg{display:flex;flex-direction:column;gap:4px;align-items:center;padding:6px;border-radius:12px;opacity:.45;box-shadow:inset 0 0 0 2px transparent}.pdfimg.on{opacity:1;box-shadow:inset 0 0 0 2px #E4C98E}.pdfimg canvas{max-width:100%;border-radius:6px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}.pdfimg small{font-size:11px;opacity:.7}
 .shac{position:absolute;left:96px;top:100%;z-index:30;min-width:320px;max-width:min(640px,90vw);background:#fff;border-radius:12px;box-shadow:0 10px 30px #0003;padding:4px;font-size:13px}.shacr{padding:7px 10px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shacr span{color:#666;overflow:hidden;text-overflow:ellipsis}.shacr.on{background:#F1E8D3}.shtip{position:absolute;left:96px;top:100%;z-index:29;background:#1D1F24;color:#fff;border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:0 6px 20px #0003;max-width:90vw}.shtip u{text-decoration:none;background:#E4C98E;color:#111;border-radius:4px;padding:0 3px}.shtip small{opacity:.7}
+.dgap,.dmp{position:absolute;left:0;top:0;pointer-events:none;z-index:6}.dmp{z-index:4}
+.dmprec{position:absolute;inset:0;z-index:30;cursor:crosshair;touch-action:none;outline:2px dashed #7C3AED;outline-offset:-2px;background:rgba(124,58,237,.05)}.dmprec span{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#7C3AED;color:#fff;font:600 12px Onest,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px #0003}.dmprec.on span{opacity:.4}
+.dpage{position:relative}.dpage.hid canvas{opacity:.32}.dpage em{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:700 10px Onest,sans-serif;font-style:normal;background:#1D1F24;color:#fff;border-radius:5px;padding:2px 6px}
+.dfont{position:relative}.dfont-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:var(--ink2);cursor:pointer}.dfont-x svg{width:14px;height:14px}.dfont-x:hover{background:#0001}
+.dpgrid{position:fixed;inset:0;z-index:155;background:#F4F3EF;display:flex;flex-direction:column;color:#1D1F24}.dpgrid-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 6px;font-size:17px}
+.dpgrid-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:4px 16px 10px;border-bottom:1px solid #0001}.dpgrid-bar .phstrip{margin-left:auto}.dpgrid-bar .dhint{margin:0}
+.dpgrid .phchip:not(.on){background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent)}.dpgrid .phchip:not(.on):hover{background:color-mix(in srgb,currentColor 14%,transparent)}.dpgrid .phchip.danger:not(.on){color:#C2412D}.dpgrid .dhint{color:inherit;opacity:.62}.dpgrid .ib{color:inherit}
+.dpgrid-g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:18px 16px calc(30px + env(safe-area-inset-bottom));align-content:start}
+.dpgc{border-radius:12px;padding:6px;cursor:pointer;user-select:none;touch-action:pan-y;position:relative;outline:none}.dpgc:focus-visible{box-shadow:0 0 0 2px #2F558A}
+.dpgc-t{position:relative;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px #0002;display:grid;place-items:center;aspect-ratio:1}.dpgc-t canvas{max-width:100%;max-height:100%;display:block}
+.dpgc.cur .dpgc-t{box-shadow:0 0 0 2px #C9A867,0 1px 4px #0002}.dpgc.sel .dpgc-t{box-shadow:0 0 0 3px #2F558A}.dpgc.hid canvas{opacity:.3}
+.dpgc-h{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1D1F24;color:#fff;font:700 11px Onest,sans-serif;border-radius:6px;padding:3px 8px}
+.dpgc-ck{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0003;display:grid;place-items:center;color:transparent}.dpgc-ck svg{width:15px;height:15px}.dpgc.sel .dpgc-ck{background:#2F558A;color:#fff;box-shadow:none}
+.dpgc-n{display:flex;align-items:center;gap:6px;padding:6px 2px 0;font:600 13px Onest,sans-serif}.dpgc-n small{font-weight:500;color:#6B6F78}.dpgc-o{margin-left:auto;font:600 12px Onest,sans-serif;background:none;border:0;color:#2F558A;cursor:pointer;padding:2px 4px}
+.dpgc.drag{opacity:.35}.dpgc.insL:before,.dpgc.insR:after{content:'';position:absolute;top:6px;bottom:30px;width:4px;border-radius:2px;background:#2F558A}.dpgc.insL:before{left:-11px}.dpgc.insR:after{right:-11px}
+.dpgc-ghost{position:fixed;z-index:9600;pointer-events:none;background:#2F558A;color:#fff;font:600 12px Onest,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 6px 18px #0004}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -4388,36 +4404,37 @@ const GFONT_ALL = [...new Set([...DFONTS, ...Object.values(GFONTS).flat()])];
 const FONTL = {}, FPREV = {};
 const gfUrl = (fams, txt) => 'https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + (txt ? '&text=' + encodeURIComponent(txt) : '') + '&display=swap';
 function dFontLoad(f) { // the whole font, once; the design redraws when it lands
-  if (!f) return Promise.resolve(); if (FONTL[f]) return FONTL[f];
+  if (!f) return Promise.resolve(); if (FONTL[f]) return FONTL[f]; if (UF[f]) return Promise.resolve();
   if (DFONTS.includes(f)) return (FONTL[f] = dFonts());
   return (FONTL[f] = new Promise(res => { const l = h('link', {rel: 'stylesheet', href: GFONT_BOLD.has(f) ? 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;700&display=swap' : gfUrl([f])}); const done = () => document.fonts.load(`400 40px "${f}"`).catch(() => {}).then(() => document.fonts.load(`700 40px "${f}"`).catch(() => {})).then(res);
     l.onload = done; l.onerror = () => res(); document.head.append(l); setTimeout(res, 7000); }).then(() => { try { if (CUR === 'design') dRender(); } catch (e) {} }));
 }
 function dFontPrev(list) { // a few KB: just the letters of the names, so a long list shows each name in its own face
-  const need = list.filter(f => !FPREV[f] && !DFONTS.includes(f)); if (!need.length) return; need.forEach(f => FPREV[f] = 1);
+  const need = list.filter(f => !FPREV[f] && !DFONTS.includes(f) && !UF[f]); if (!need.length) return; need.forEach(f => FPREV[f] = 1);
   for (let i = 0; i < need.length; i += 30) { const part = need.slice(i, i + 30), txt = [...new Set(part.join('') + 'Aa')].join(''); document.head.append(h('link', {rel: 'stylesheet', href: gfUrl(part, txt)})); }
 }
 function dFontPicker(cur, onPick) { // search + groups + the list; tap a name to use it
-  let cat = DFONTS.includes(cur) || !cur ? 'Popular' : (Object.keys(GFONTS).find(k => GFONTS[k].includes(cur)) || 'Popular'), q = '';
+  let cat = UF[cur] ? 'Your fonts' : DFONTS.includes(cur) || !cur ? 'Popular' : (Object.keys(GFONTS).find(k => GFONTS[k].includes(cur)) || 'Popular'), q = '';
   const box = h('div', {class: 'dfpick'}), list = h('div', {class: 'phstrip'}), chips = h('div', {class: 'phstrip chips'});
   const inp = h('input', {type: 'search', placeholder: `Search ${GFONT_ALL.length} fonts`, 'aria-label': 'Search fonts', oninput: () => { q = inp.value.trim().toLowerCase(); draw.n = 80; draw(); }});
   const groups = ['Popular', ...Object.keys(GFONTS)];
-  const draw = () => { const L = q ? GFONT_ALL.filter(f => f.toLowerCase().includes(q)) : cat === 'Popular' ? DFONTS : GFONTS[cat];
-    chips.replaceChildren(...groups.map(g => h('button', {class: 'phchip' + (!q && g === cat ? ' on' : ''), onclick: () => { cat = g; q = ''; inp.value = ''; draw.n = 80; draw(); }}, g)));
+  const draw = () => { const mine = Object.keys(UF), L = q ? [...mine, ...GFONT_ALL].filter(f => f.toLowerCase().includes(q)) : cat === 'Your fonts' ? mine : cat === 'Popular' ? DFONTS : GFONTS[cat];
+    chips.replaceChildren(h('button', {class: 'phchip', onclick: () => ufUpload(f => { cat = 'Your fonts'; q = ''; inp.value = ''; cur = f; onPick(f); draw(); })}, h('span', {html: ic('plus')}), 'Upload a font'), ...(mine.length ? ['Your fonts'] : []).concat(groups).map(g => h('button', {class: 'phchip' + (!q && g === cat ? ' on' : ''), onclick: () => { cat = g; q = ''; inp.value = ''; draw.n = 80; draw(); }}, g)));
     dFontPrev(L.slice(0, 60));
     const N = draw.n || 80, more = L.length > N ? h('button', {class: 'phchip', style: 'margin:6px auto', onclick: () => { draw.n = N + 120; draw(); }}, `Show more (${L.length - N})`) : null;
-    list.replaceChildren(...(L.length ? L.slice(0, N).map(f => h('button', {class: 'dfont' + (f === cur ? ' on' : ''), style: `font-family:"${f}"`, 'data-font': f, onclick: () => { cur = f; onPick(f); dFontLoad(f); list.querySelectorAll('.dfont').forEach(b => b.classList.toggle('on', b.dataset.font === f)); }}, h('b', {}, 'Aa'), h('span', {}, f))).concat(more ? [more] : []) : [h('span', {class: 'dhint'}, 'No font matches that name')])); dFontPrev(L.slice(Math.max(0, N - 120), N)); };
+    list.replaceChildren(...(L.length ? L.slice(0, N).map(f => h('button', {class: 'dfont' + (f === cur ? ' on' : ''), style: `font-family:"${f}"`, 'data-font': f, onclick: () => { cur = f; onPick(f); dFontLoad(f); list.querySelectorAll('.dfont').forEach(b => b.classList.toggle('on', b.dataset.font === f)); }}, h('b', {}, 'Aa'), h('span', {}, f), UF[f] && cat === 'Your fonts' ? h('i', {class: 'dfont-x', title: 'Remove from Your fonts', html: ic('close'), onclick: async ev => { ev.stopPropagation(); if (await ufRemove(f)) draw(); }}) : null)).concat(more ? [more] : []) : [h('span', {class: 'dhint'}, cat === 'Your fonts' && !q ? 'No fonts yet — tap Upload a font (TTF, OTF, WOFF or WOFF2)' : 'No font matches that name')])); dFontPrev(L.slice(Math.max(0, N - 120), N)); };
   draw(); box.append(inp, chips, list); return box;
 }
 let fontsP = null;
 function dFonts() {
+  ufReady();
   if (!fontsP) fontsP = new Promise(res => {
     const done = () => Promise.all([...DFONTS.flatMap(f => ['400', '700'].map(w => `${w} 40px "${f}"`)), 'italic 400 40px "Playfair Display"', 'italic 500 40px "Cormorant Garamond"', '800 40px "Montserrat"', '600 40px "Montserrat"', '800 40px "Poppins"'].map(f => document.fonts.load(f).catch(() => {}))).then(res);
     const l = h('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=DM+Serif+Display:ital@0;1&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;500;600;800&display=swap'});
     l.onload = done; l.onerror = () => res(); document.head.append(l); setTimeout(res, 8000);
   });
   let used = []; try { if (typeof DS !== 'undefined' && DS.D) used = [...new Set(DS.D.pages.flatMap(pg => pg.els).filter(e => e.t === 'text' && e.font && !DFONTS.includes(e.font)).map(e => e.font))]; } catch (e) {}
-  return used.length ? Promise.all([fontsP, ...used.map(dFontLoad)]).then(() => {}) : fontsP;
+  return Promise.all([fontsP, ufReady().then(() => typeof DS !== 'undefined' && DS.D ? dUfFromDesign(DS.D) : 0).catch(() => {}), ...used.map(f => ufReady().then(() => dFontLoad(f)))]).then(() => {});
 }
 // element makers
 const DTX = (text, x, y, w, size, font, o = {}) => Object.assign({t: 'text', text, x, y, w, h: 0, size, font, weight: 400, color: '#1D1F24', align: 'center', lh: 1.2, ls: 0, rot: 0, op: 1}, o);
@@ -5499,13 +5516,14 @@ function dDraw(c, D, k, opt = {}) {
   if (!opt.noBg && b.type === 'mesh' && b.cols) { const P = [[.08, .1], [.92, .2], [.25, .95], [.85, .9]]; b.cols.slice(1).forEach((col, i) => { const [px, py] = P[i % 4], R = Math.max(D.W, D.H) * .75, g = c.createRadialGradient(D.W * px, D.H * py, 0, D.W * px, D.H * py, R); g.addColorStop(0, dRGBA(col, .95)); g.addColorStop(1, dRGBA(col, 0)); c.fillStyle = g; c.fillRect(0, 0, D.W, D.H); }); }
   if (!opt.noBg && b.type === 'grad' && b.radial) { const g = c.createRadialGradient(D.W / 2, D.H / 2, 0, D.W / 2, D.H / 2, Math.hypot(D.W, D.H) / 2); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2 || b.c1); c.fillStyle = g; c.fillRect(0, 0, D.W, D.H); }
   if (!opt.noBg && b.tex) dTexture(c, D, b);
-  dConnFix(D.els); const vis = A ? D.els.filter(e => !e.hide) : null;
+  dConnFix(D.els); const vis = A ? D.els.filter(e => !e.hide) : null, MT = opt.mt != null ? opt.mt : A ? A.t : null;
   for (let e of D.els) {
     if (e.hide) continue; dTextH(e);
-    let ap = 1, ae = 1, K = null; if (A) { K = e.anim === 'none' ? (A.kind === 'mix' ? 'still' : A.kind) : e.anim || (A.kind === 'mix' ? 'fade' : A.kind); const i = vis.indexOf(e), st = Math.min(.22, 1.6 / Math.max(1, vis.length)); ap = Math.max(0, Math.min(1, (A.t - .15 - i * st) / (K === 'drop' ? .9 : .7))); ae = 1 - (1 - ap) ** 3; if (K === 'still') ap = ae = 1; else if (ap <= 0 && K !== 'zoom') continue; }
+    const MP = MT != null && e.mp && e.mp.pts && e.mp.pts.length > 1 ? dMotionAt(e.mp, MT) : null;
+    let ap = 1, ae = 1, K = null; if (A) { K = e.anim === 'none' ? (A.kind === 'mix' ? 'still' : A.kind) : e.anim || (A.kind === 'mix' ? 'fade' : A.kind); if (MP && K !== 'zoom') K = 'still'; const i = vis.indexOf(e), st = Math.min(.22, 1.6 / Math.max(1, vis.length)); ap = Math.max(0, Math.min(1, (A.t - .15 - i * st) / (K === 'drop' ? .9 : .7))); ae = 1 - (1 - ap) ** 3; if (K === 'still') ap = ae = 1; else if (ap <= 0 && K !== 'zoom') continue; }
     const an = K && K !== 'zoom' && K !== 'still', bo = t => { const n = 7.5625, d = 2.75; return t < 1 / d ? n * t * t : t < 2 / d ? n * (t -= 1.5 / d) * t + .75 : t < 2.5 / d ? n * (t -= 2.25 / d) * t + .9375 : n * (t -= 2.625 / d) * t + .984375; };
     c.save(); if (e.blend) c.globalCompositeOperation = e.blend; c.globalAlpha = (e.op ?? 1) * (an && K !== 'wipe' ? (K === 'pop' || K === 'drop' ? Math.min(1, ae * 1.8) : ae) : 1);
-    c.translate(e.x + e.w / 2 + (an && K === 'slide' ? -(1 - ae) * D.W * .18 : 0), e.y + e.h / 2 + (an && K === 'rise' ? (1 - ae) * D.H * .06 : an && K === 'drop' ? -(1 - bo(ap)) * D.H * .3 : 0)); c.rotate(((e.rot || 0) + (an && K === 'spin' ? -(1 - ae) * 200 : 0)) * Math.PI / 180);
+    c.translate(e.x + e.w / 2 + (MP ? MP[0] : 0) + (an && K === 'slide' ? -(1 - ae) * D.W * .18 : 0), e.y + e.h / 2 + (MP ? MP[1] : 0) + (an && K === 'rise' ? (1 - ae) * D.H * .06 : an && K === 'drop' ? -(1 - bo(ap)) * D.H * .3 : 0)); c.rotate(((e.rot || 0) + (MP ? MP[2] : 0) + (an && K === 'spin' ? -(1 - ae) * 200 : 0)) * Math.PI / 180);
     if (an && K === 'pop') { const sp = ap < 1 ? .55 + .45 * ae + Math.sin(ap * Math.PI) * .12 : 1; c.scale(sp, sp); }
     if (an && K === 'spin') { const sp = .25 + .75 * ae; c.scale(sp, sp); }
     if (an && K === 'wipe' && ap < 1) { c.beginPath(); c.rect(-e.w / 2 - 4, -e.h / 2 - D.H, (e.w + 8) * ae, e.h + D.H * 2); c.clip(); }
@@ -5586,9 +5604,9 @@ function dRender() {
     const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk), dpr = Math.min(3, devicePixelRatio || 1, 8192 / Math.max(cw, chh, 1)); st.classList.toggle('zoomed', (DS.zoom || 1) > 1.001); try { dZoomBar(); } catch (e) {} try { dRulers(); } catch (e) {}
     $('#dWrap').style.width = cw + 'px'; $('#dWrap').style.height = chh + 'px';
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
-    dDraw(cv.getContext('2d'), D, vk * dpr);
-    dOverlay();
-    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = `Page ${D.pi + 1} of ${D.pages.length}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
+    dDraw(cv.getContext('2d'), D, vk * dpr, DS.mt != null ? {mt: DS.mt} : {});
+    dOverlay(); try { dMpShow(DS.multi.length ? null : DS.sel); } catch (e) {}
+    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = `Page ${D.pi + 1} of ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
   });
 }
 function dOverlay() {
@@ -5606,7 +5624,7 @@ function dRestore(json) { const selId = DS.sel && DS.sel.id; DS.D = dLink(JSON.p
 let dSaveT = 0;
 function dDirty() { clearTimeout(dSaveT); dSaveT = setTimeout(dPersist, 800); }
 async function dPersist() {
-  clearTimeout(dSaveT); const D = DS.D; if (!D) return; D.at = Date.now();
+  clearTimeout(dSaveT); const D = DS.D; if (!D) return; D.at = Date.now(); try { dUfEmbed(D); } catch (e) {}
   const k = 260 / Math.max(D.W, D.H), c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, 0), k, {final: true});
   const list = (await DB.get('designs').catch(() => null)) || [], meta = {id: D.id, name: D.name, W: D.W, H: D.H, at: D.at, thumb: c.toDataURL('image/jpeg', .8), pages: D.pages.length, pres: !!D.pres};
   const i = list.findIndex(x => x.id === D.id); if (i >= 0) list[i] = meta; else list.unshift(meta);
@@ -5761,10 +5779,10 @@ function dPanel() {
     dLayersPanel(box);
   } else if (DS.tab === 'pages') {
     const strip = h('div', {class: 'phstrip dpages'});
-    D.pages.forEach((pg, i) => { const c = document.createElement('canvas'), k = 120 / Math.max(D.W, D.H); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k); strip.append(h('button', {class: 'dpage' + (i === D.pi ? ' on' : ''), onclick: () => dGoPage(i)}, c, h('span', {}, String(i + 1)))); });
+    D.pages.forEach((pg, i) => { const c = document.createElement('canvas'), k = 120 / Math.max(D.W, D.H); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k); strip.append(h('button', {class: 'dpage' + (i === D.pi ? ' on' : '') + (pg.hid ? ' hid' : ''), onclick: () => dGoPage(i), title: pg.hid ? 'Hidden page' : ''}, c, h('span', {}, String(i + 1)), pg.hid ? h('em', {}, 'Hidden') : null)); });
     strip.append(h('button', {class: 'dpage add', onclick: () => { dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }}, h('span', {html: ic('plus')}), 'Add page'));
     box.append(strip, h('div', {class: 'phstrip chips'},
-      dChip('Present', () => dPresent(), {icon: 'slides'}),
+      dChip('Present', () => dPresent(), {icon: 'slides'}), dChip('Grid view', () => dPageGrid(), {icon: 'grid'}), dChip(D.pages[D.pi].hid ? 'Show page' : 'Hide page', () => dHidePage(D.pi, !D.pages[D.pi].hid), {icon: 'eye', on: !!D.pages[D.pi].hid}),
       dChip('Duplicate page', () => { dPush(); const cp = JSON.parse(JSON.stringify(D.pages[D.pi])); dConnCopy(cp.els.map(e => { const o = {id: e.id}; e.id = did(); return [o, e]; })); D.pages.splice(D.pi + 1, 0, cp); dGoPage(D.pi + 1); }, {icon: 'copy'}),
       D.pi > 0 ? dChip('Move left', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi - 1, 0, pg); dGoPage(D.pi - 1); }) : null,
       D.pi < D.pages.length - 1 ? dChip('Move right', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi + 1, 0, pg); dGoPage(D.pi + 1); }) : null,
@@ -8420,7 +8438,7 @@ function shChartsBox(sh, grid, act) { let box = grid.parentNode.querySelector('.
   box.replaceChildren(h('div', {class: 'shch-h'}, h('b', {}, `Charts · ${L.length}`), h('small', {}, 'They update as you type')), h('div', {class: 'shch-row'}, ...L.map(ch => { const c = h('canvas', {width: 800, height: 480}); try { shChartDraw(sh, ch, c); } catch (e) {}
     return h('div', {class: 'shchc'}, c, h('div', {class: 'shchb'}, ...SHCT.map(([k, l]) => h('button', {class: ch.type === k ? 'on' : '', onclick: () => act('type', ch, k)}, l)), h('button', {onclick: () => act('title', ch)}, 'Title'), h('button', {onclick: () => act('range', ch)}, 'Use selection'), h('button', {onclick: () => act('pic', ch, c)}, 'Save picture'), h('button', {class: 'del', onclick: () => act('del', ch)}, 'Delete'))); }))); }
 /* ===== Presenter view (PowerPoint / Keynote): current slide, next slide, your notes and a timer — plus an audience window for a TV or projector ===== */
-async function dPresenter(start) { const D = DS.D; await presPrep(D); let i = start ?? D.pi, prev = null, t0 = 0, raf = 0, aud = null, audCv = null, clock0 = Date.now(), paused = 0, pauseAt = 0;
+async function dPresenter(start) { const D = dShown(DS.D); await presPrep(D); let i = dShownIdx(DS.D, start ?? DS.D.pi), prev = null, t0 = 0, raf = 0, aud = null, audCv = null, clock0 = Date.now(), paused = 0, pauseAt = 0;
   const cur = h('canvas', {class: 'pvcur'}), nxt = h('canvas', {class: 'pvnext'}), notes = h('div', {class: 'pvnotes'}), timer = h('b', {class: 'pvtime'}, '0:00'), num = h('span', {class: 'pvnum'}), audBtn = h('button', {class: 'pvbtn'}, 'Open audience window');
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const sizeCv = (cv, w) => { const k = w / D.W, dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(D.W * k * dpr); cv.height = Math.round(D.H * k * dpr); cv.style.width = w + 'px'; cv.style.height = D.H * k + 'px'; return k * dpr; };
@@ -10341,7 +10359,7 @@ async function dSvgPage(D, i) { const pg = dPageView(D, i), W = D.W, H = D.H, pa
     if (dSvgTextOk(e) && String(e.text || '').trim()) { g = dSvgText(e); if (e.font) fams.add(e.font); } else g = dSvgRaster(e, pg, k);
     if (!g) continue; const name = svgEsc(e.name || (e.t === 'text' ? String(e.text || '').slice(0, 30) : e.t));
     parts.push(link && !/^#/.test(link) ? `<a href="${svgEsc(link)}" target="_blank"><g id="${svgEsc('l' + (e.id || parts.length))}" data-name="${name}">${g}</g></a>` : `<g id="${svgEsc('l' + (e.id || parts.length))}" data-name="${name}">${g}</g>`); }
-  const css = [...fams].filter(f => !/^(Onest|Arial|Helvetica|Georgia|Times|Courier)/i.test(f)).map(f => `@import url('${svgEsc(GFONT_BOLD.has(f) ? 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;700&display=swap' : gfUrl([f]))}');`).join('');
+  const css = [...fams].filter(f => !/^(Onest|Arial|Helvetica|Georgia|Times|Courier)/i.test(f)).map(f => UF[f] ? `@font-face{font-family:"${svgEsc(f)}";src:url(data:font/${UF[f].fmt};base64,${UF[f].b64}) format('${UF[f].fmt === 'ttf' ? 'truetype' : UF[f].fmt === 'otf' ? 'opentype' : UF[f].fmt}')}` : `@import url('${svgEsc(GFONT_BOLD.has(f) ? 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;700&display=swap' : gfUrl([f]))}');`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${css ? `<style>${css}</style>` : ''}<title>${svgEsc(D.name || 'Design')}</title>${parts.join('\n')}</svg>`; }
 async function dSvgExport(D) { const out = []; for (let i = 0; i < D.pages.length; i++) { const s = await dSvgPage(D, i); out.push({blob: new Blob([s], {type: 'image/svg+xml'}), mime: 'image/svg+xml', ext: 'svg', W: D.W, H: D.H, page: D.pages.length > 1 ? i + 1 : 0}); } return out; }
 
@@ -10746,7 +10764,8 @@ async function pdfFontFor(doc, e, cache) { /* -> {subs:[{key,has}]} or null; let
   const main = await pdfFontFam(doc, String(e.font || '').trim(), e, cache); if (!main) return null; if (/^onest$/i.test(String(e.font).trim())) return main;
   const fb = await pdfFontFam(doc, 'Onest', e, cache); return fb ? {subs: [...main.subs, ...fb.subs], w: main.w} : main; }
 async function pdfFontFam(doc, fam, e, cache) {
-  if (!fam) return null; const w0 = pdfUsedWeight(fam, e.italic, +(e.weight || 400)); if (!w0) return null;
+  if (!fam) return null;
+  if (UF[fam]) { if (UF[fam].fmt !== 'ttf') return null; const key = pdfFid(fam) + '-u-latin'; try { if (!doc.__sf) doc.__sf = new Set(); if (!doc.__sf.has(key)) { doc.addFileToVFS(key + '.ttf', UF[fam].b64); doc.addFont(key + '.ttf', key, 'normal'); doc.__sf.add(key); } let fm = null; try { fm = doc.internal.getFont(key, 'normal').metadata; } catch (er) {} return {subs: [{key, has: cp => { try { return fm && fm.characterToGlyph ? fm.characterToGlyph(cp) > 0 : cp < 256; } catch (er) { return cp < 256; } }}], w: 400}; } catch (er) { return null; } } const w0 = pdfUsedWeight(fam, e.italic, +(e.weight || 400)); if (!w0) return null;
   const ck = fam + '|' + w0 + '|' + !!e.italic; if (ck in cache) return cache[ck];
   return (cache[ck] = (async () => { const M = await pdfFontMeta(fam); if (!M || !M.variants) return null;
     const ws = Object.keys(M.variants).map(Number).sort((a, b) => Math.abs(a - w0) - Math.abs(b - w0)), w = ws[0], st = e.italic ? 'italic' : 'normal'; if (w == null || Math.abs(w - w0) > 50) return null;
@@ -11921,6 +11940,140 @@ function shAutoWire(fx) { if (fx._auto) return; if (!fx.parentNode) { if (!fx._a
   fx.addEventListener('input', () => { ai = 0; show(); }); fx.addEventListener('click', show); fx.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') show(); }); fx.addEventListener('blur', () => setTimeout(() => { close(); tip.hidden = true; }, 150)); }
 const SHACX = {};
 
+/* ===== Round 32 — Design (vs Canva) ===== */
+/* --- 1) Equal-spacing guides + distance readouts (Canva's pink spacing guides; hold Alt to measure) --- */
+function dGapSnap(b, dx, dy, ox, oy, bx, by, sn, skip, alt) {
+  const D = DS.D, O = D.els.filter(e => !skip.includes(e) && !e.hide).map(e => dBox([e])), gaps = []; let nx = ox, ny = oy, wonX = false, wonY = false;
+  const axis = hz => {
+    const p0 = hz ? b.x + dx : b.y + dy, len = hz ? b.w : b.h, c0 = hz ? b.y + ny : b.x + nx, cl = hz ? b.h : b.w;
+    const S = o => hz ? [o.x, o.x + o.w, o.y, o.y + o.h] : [o.y, o.y + o.h, o.x, o.x + o.w];
+    const row = O.map(S).filter(r => r[3] > c0 + .5 && r[2] < c0 + cl - .5), me = [0, 0, c0, c0 + cl];
+    const mid = (A, B) => { const a = Math.max(A[2], B[2]), z = Math.min(A[3], B[3]); return a <= z ? (a + z) / 2 : (A[2] + A[3] + B[2] + B[3]) / 4; };
+    let best = Math.min(sn, (hz ? bx : by) - .01), out = null;
+    const tryC = (L, f) => { const d = Math.abs(L - p0); if (d < best) { best = d; out = {L, f}; } };
+    const between = (A, B) => row.some(C => C !== A && C !== B && C[0] < B[0] - .5 && C[1] > A[1] + .5);
+    for (const A of row) for (const B of row) { if (A === B || A[1] > B[0] - len) continue; if (between(A, B)) continue; const L = (A[1] + B[0] - len) / 2;
+      tryC(L, L2 => { const g = L2 - A[1]; return [{a: A[1], z: L2, c: mid(A, me), g}, {a: L2 + len, z: B[0], c: mid(me, B), g}]; }); }
+    for (const A of row) for (const B of row) { if (A === B || A[1] > B[0] + .01 || between(A, B)) continue; const g = B[0] - A[1]; if (g < 2) continue;
+      for (const N of row) { tryC(N[1] + g, L2 => [{a: A[1], z: B[0], c: mid(A, B), g}, {a: N[1], z: L2, c: mid(N, me), g}]); tryC(N[0] - g - len, L2 => [{a: A[1], z: B[0], c: mid(A, B), g}, {a: L2 + len, z: N[0], c: mid(me, N), g}]); } }
+    if (out) { const delta = out.L - (hz ? b.x : b.y); if (hz) { nx = delta; wonX = true; } else { ny = delta; wonY = true; } out.f(out.L).forEach(s => gaps.push(Object.assign({hz, k: 'eq'}, s))); }
+  };
+  axis(true); axis(false);
+  if (alt) { /* measure: the distance to the nearest item (or the page edge) on each side */
+    const L = b.x + nx, T = b.y + ny, R = L + b.w, B2 = T + b.h, cy = T + b.h / 2, cx = L + b.w / 2;
+    const rowX = O.filter(o => o.y + o.h > T && o.y < B2), colY = O.filter(o => o.x + o.w > L && o.x < R);
+    const lt = Math.max(0, ...rowX.filter(o => o.x + o.w <= L + .5).map(o => o.x + o.w)), rt = Math.min(D.W, ...rowX.filter(o => o.x >= R - .5).map(o => o.x));
+    const tp = Math.max(0, ...colY.filter(o => o.y + o.h <= T + .5).map(o => o.y + o.h)), bt = Math.min(D.H, ...colY.filter(o => o.y >= B2 - .5).map(o => o.y));
+    [[true, lt, L, cy], [true, R, rt, cy], [false, tp, T, cx], [false, B2, bt, cx]].forEach(([hz, a, z, c]) => { if (z - a > .5) gaps.push({hz, a, z, c, g: z - a, k: 'dist'}); });
+  }
+  return {ox: nx, oy: ny, wonX, wonY, gaps};
+}
+function dGapShow(gaps) { const wr = $('#dWrap'); if (!wr) return; let el = $('#dGap'); if (!gaps || !gaps.length) { if (el) el.innerHTML = ''; DS.gaps = []; return; }
+  if (!el) { el = h('div', {id: 'dGap', class: 'dgap'}); wr.append(el); } DS.gaps = gaps; const vk = DS.vk || 1, D = DS.D, NS = 'http://www.w3.org/2000/svg';
+  const out = []; gaps.forEach(s => { const col = s.k === 'dist' ? '#0EA5E9' : '#F43F8E', a = s.a * vk, z = s.z * vk, c = s.c * vk, lab = Math.round(s.g) + '';
+    const [x1, y1, x2, y2] = s.hz ? [a, c, z, c] : [c, a, c, z], cap = (x, y) => s.hz ? `<line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}" stroke="${col}" stroke-width="1.5"/>` : `<line x1="${x - 5}" y1="${y}" x2="${x + 5}" y2="${y}" stroke="${col}" stroke-width="1.5"/>`;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, tw = lab.length * 7 + 10;
+    out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.5"${s.k === 'dist' ? ' stroke-dasharray="4 3"' : ''}/>${cap(x1, y1)}${cap(x2, y2)}<rect x="${mx - tw / 2}" y="${my - 9}" width="${tw}" height="18" rx="5" fill="${col}"/><text x="${mx}" y="${my + 4}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Onest,sans-serif">${lab}</text>`); });
+  el.innerHTML = `<svg xmlns="${NS}" width="${D.W * vk}" height="${D.H * vk}" style="overflow:visible">${out.join('')}</svg>`; }
+
+/* --- 2) Upload your own fonts (Canva Brand Kit fonts — Pro there, free here): kept on the phone, backed up to Drive, travels inside each design --- */
+const UF = {};
+const ufB64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function ufFmt(u8) { const t = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]); return t === 'wOF2' ? 'woff2' : t === 'wOFF' ? 'woff' : t === 'OTTO' ? 'otf' : (t === 'true' || (u8[0] === 0 && u8[1] === 1 && u8[2] === 0 && u8[3] === 0)) ? 'ttf' : null; }
+async function ufRegister(fam, b64, fmt) { if (UF[fam]) return true; const u8 = ufB64ToBytes(b64); const ff = new FontFace(fam, u8.buffer); await ff.load(); document.fonts.add(ff); UF[fam] = {b64, fmt}; FONTL[fam] = Promise.resolve(); return true; }
+let ufReadyP = null;
+function ufReady() { return ufReadyP || (ufReadyP = (async () => { const L = (await DB.get('ufonts').catch(() => null)) || []; for (const f of L) { try { await ufRegister(f.family, f.b64, f.fmt); } catch (e) {} } })()); }
+async function ufSaveLib() { await DB.set('ufonts', Object.entries(UF).map(([family, v]) => ({family, b64: v.b64, fmt: v.fmt}))).catch(() => {}); }
+async function ufUpload(onDone) {
+  const fs = await vePick('.ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2', true); if (!fs.length) return; const added = [];
+  for (const f of fs.slice(0, 10)) { try { if (f.size > 8e6) { toast(`${f.name} is bigger than 8 MB`); continue; } const u8 = new Uint8Array(await f.arrayBuffer()), fmt = ufFmt(u8); if (!fmt) { toast(`${f.name} isn't a font file (TTF, OTF, WOFF or WOFF2)`); continue; }
+      const def = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim() || 'My font';
+      const nm = fs.length === 1 ? await dialog({title: 'Name this font', input: true, value: def, ok: 'Add font'}) : def; if (nm == null) continue; let fam = nm.trim().replace(/["\\]/g, '') || def;
+      if (GFONT_ALL.includes(fam)) fam += ' (mine)'; const b64 = await bytesToB64(u8); delete UF[fam]; await ufRegister(fam, b64, fmt); added.push(fam);
+      try { keepAndUpload(new Blob([u8], {type: 'font/' + fmt}), f.name, 'Fonts'); } catch (e) {} } catch (e) { toast(`Couldn't read ${f.name}: ${e.message || e}`); } }
+  if (added.length) { await ufSaveLib(); toast(added.length === 1 ? `Added “${added[0]}” to Your fonts` : `Added ${added.length} fonts`, 1800); onDone && onDone(added[0]); }
+}
+async function ufRemove(fam) { if (!UF[fam]) return; if (!await confirmBox(`Remove “${fam}” from Your fonts?`, 'Designs that already use it keep their own copy.', 'Remove', true)) return false; delete UF[fam]; delete FONTL[fam]; await ufSaveLib(); return true; }
+function dUfEmbed(D) { const used = new Set(); D.pages.forEach(pg => pg.els.forEach(e => { if (e.font && UF[e.font]) used.add(e.font); })); const out = {}; used.forEach(f => out[f] = UF[f]); if (used.size) D.uf = out; else delete D.uf; }
+async function dUfFromDesign(D) { const m = D && D.uf; if (!m) return; let n = 0; for (const [fam, v] of Object.entries(m)) { if (UF[fam]) continue; try { await ufRegister(fam, v.b64, v.fmt); n++; } catch (e) {} } if (n) await ufSaveLib(); }
+
+/* --- 3) Motion paths (Canva "Create an animation"): drag an item along a path; it moves that way when the page plays --- */
+const MPS = new WeakMap();
+function dMpPts(mp) { if (!mp.smooth) return mp.pts; const c = MPS.get(mp); if (c && c.n === mp.pts.length) return c.p; const P = mp.pts, R = 4, o = P.map((p, i) => { if (i === 0 || i === P.length - 1) return p; let sx = 0, sy = 0, n = 0; for (let j = Math.max(0, i - R); j <= Math.min(P.length - 1, i + R); j++) { sx += P[j][1]; sy += P[j][2]; n++; } return [p[0], sx / n, sy / n]; }); MPS.set(mp, {n: P.length, p: o}); return o; }
+const MP_DELAY = .2;
+function dMotionAt(mp, t) { const P = dMpPts(mp); if (!P || P.length < 2) return [0, 0, 0]; const sp = mp.speed || 1, u = (t - MP_DELAY) * sp, last = P[P.length - 1];
+  let i; if (u <= 0) i = 0; else if (u >= last[0]) i = P.length - 1; else { let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] <= u) lo = m; else hi = m; } i = lo; }
+  let x, y; if (u <= 0) { x = P[0][1]; y = P[0][2]; } else if (u >= last[0]) { x = last[1]; y = last[2]; } else { const a = P[i], b = P[i + 1], f = (u - a[0]) / Math.max(1e-6, b[0] - a[0]); x = a[1] + (b[1] - a[1]) * f; y = a[2] + (b[2] - a[2]) * f; }
+  if (mp.back && u >= last[0]) { const r = Math.min(1, (u - last[0]) / .6), e = 1 - (1 - r) ** 3; x *= 1 - e; y *= 1 - e; }
+  let deg = 0; if (mp.turn) { /* heading = the summed movement over ±0.08 s around now (whole segments on sparse paths) */
+    const dirIn = (a, z) => { let sx = 0, sy = 0; for (let k = 0; k < P.length - 1; k++) { const p = P[k], q = P[k + 1]; if (q[0] < a || p[0] > z) continue; sx += q[1] - p[1]; sy += q[2] - p[2]; } return Math.hypot(sx, sy) > .5 ? Math.atan2(sy, sx) : null; };
+    let d0 = null; for (let w = .16; d0 == null && w <= last[0] + .2; w *= 2) d0 = dirIn(0, w); const uu = Math.max(0, Math.min(last[0], u)); let d = null; for (let w = .08; d == null && w <= last[0] + .2; w *= 2) d = uu >= last[0] ? dirIn(last[0] - 2 * w, last[0]) : uu <= 0 ? dirIn(0, 2 * w) : dirIn(uu - w, uu + w);
+    if (d0 != null && d != null) { deg = (d - d0) * 180 / Math.PI; deg = ((deg + 540) % 360) - 180; } }
+  return [x, y, deg]; }
+function dMpEnd(els) { let m = 0; for (const e of els || []) if (e.mp && e.mp.pts && e.mp.pts.length > 1) m = Math.max(m, MP_DELAY + e.mp.pts[e.mp.pts.length - 1][0] / (e.mp.speed || 1) + (e.mp.back ? .6 : 0)); return m; }
+function dMpShow(s, tmp) { const wr = $('#dWrap'); if (!wr) return; let el = $('#dMp'); const mp = tmp || (s && s.mp); if (!s || !mp || !mp.pts || mp.pts.length < 2 || DS.mt != null) { if (el) el.innerHTML = ''; return; }
+  if (!el) { el = h('div', {id: 'dMp', class: 'dmp'}); wr.append(el); } const vk = DS.vk || 1, D = DS.D, P = tmp ? mp.pts : dMpPts(mp), bx = tmp ? tmp.ox : s.x, by = tmp ? tmp.oy : s.y, cx = (bx + s.w / 2) * vk, cy = (by + s.h / 2) * vk;
+  const pts = P.map(p => `${(cx + p[1] * vk).toFixed(1)},${(cy + p[2] * vk).toFixed(1)}`).join(' '), L = P[P.length - 1];
+  el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${D.W * vk}" height="${D.H * vk}" style="overflow:visible"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><polyline points="${pts}" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#7C3AED" stroke="#fff" stroke-width="2"/><circle cx="${cx + L[1] * vk}" cy="${cy + L[2] * vk}" r="7" fill="#fff" stroke="#7C3AED" stroke-width="3"/></svg>`; }
+function dMpRecord(s) { const wr = $('#dWrap'); if (!wr || !s) return; if (s.lock) return toast('Unlock it first'); DS.mprec = true; const cover = h('div', {class: 'dmprec'}, h('span', {}, 'Drag the item along its path — let go to finish · Esc to cancel')); wr.append(cover);
+  const ox = s.x, oy = s.y; let pts = null, t0 = 0, p0 = null;
+  const pt = e => { const r = wr.getBoundingClientRect(); return [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk]; };
+  const done = ok => { removeEventListener('keydown', key, true); cover.remove(); DS.mprec = false; s.x = ox; s.y = oy;
+    if (ok && pts && pts.length >= 3) { const L = pts[pts.length - 1], far = Math.max(...pts.map(p => Math.hypot(p[1], p[2]))); if (far < 8) { toast('Drag the item a bit further to make a path'); } else {
+      let P = pts; if (P.length > 600) { const st = P.length / 600; P = Array.from({length: 600}, (_, i) => P[Math.min(P.length - 1, Math.round(i * st))]); P[P.length - 1] = L; }
+      dPush(); s.mp = Object.assign({speed: 1, smooth: true, turn: false, back: false}, s.mp || {}, {pts: P.map(p => [+p[0].toFixed(3), +p[1].toFixed(1), +p[2].toFixed(1)])}); dDirty(); toast('Motion path saved — tap Preview to watch it', 1800); } }
+    dRender(); dPanel(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } }; addEventListener('keydown', key, true);
+  cover.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { cover.setPointerCapture(e.pointerId); } catch (er) {} p0 = pt(e); t0 = performance.now(); pts = [[0, 0, 0]]; cover.classList.add('on'); });
+  cover.addEventListener('pointermove', e => { if (!pts) return; e.preventDefault(); const p = pt(e), t = (performance.now() - t0) / 1000, d = [p[0] - p0[0], p[1] - p0[1]], L = pts[pts.length - 1]; if (t > 15) return done(true);
+    if (Math.hypot(d[0] - L[1], d[1] - L[2]) >= 1.5 / DS.vk || t - L[0] > .08) { pts.push([t, d[0], d[1]]); s.x = ox + d[0]; s.y = oy + d[1]; dRender(); dMpShow(s, {pts, ox, oy}); } });
+  cover.addEventListener('pointerup', e => { if (!pts) return; e.preventDefault(); const t = (performance.now() - t0) / 1000, p = pt(e), d = [p[0] - p0[0], p[1] - p0[1]], L = pts[pts.length - 1]; if (t > L[0] + .001) pts.push([t, d[0], d[1]]); done(true); });
+}
+function dMpPreview() { const D = DS.D; if (!D) return; const end = dMpEnd(D.els); if (!end) return toast('Draw a motion path first'); const t0 = performance.now(); DS.mt = 0; const step = () => { if (!DS.D || DS.mt == null) return; DS.mt = (performance.now() - t0) / 1000; if (DS.mt > end + .5) { DS.mt = null; dRender(); return; } dRender(); requestAnimationFrame(step); }; dRender(); requestAnimationFrame(step); }
+function dMpPanel(s) { const has = !!(s.mp && s.mp.pts && s.mp.pts.length > 1), mp = s.mp || {};
+  const out = [h('p', {class: 'dhint', style: 'padding-top:10px'}, has ? `Motion path · ${(dMpEnd([s]) - MP_DELAY).toFixed(1)} s — the item travels along the purple line when the page plays (Present, Animate and videos)` : 'Motion path — drag the item along any path and it moves that way when the page plays, like Canva’s “Create an animation”'),
+    h('div', {class: 'phstrip chips'}, dChip(has ? 'Redraw path' : 'Draw a motion path', () => dMpRecord(s), {icon: 'edit', on: !has}), has ? dChip('Preview', () => dMpPreview(), {icon: 'play', on: true}) : null, has ? dChip('Remove path', () => { dPush(); delete s.mp; dDirty(); dRender(); dPanel(); }, {icon: 'trash', danger: true}) : null)];
+  if (has) out.push(dSlider('Speed', () => Math.round((mp.speed || 1) * 100), v => { mp.speed = v / 100; }, 25, 300, 5, v => (v / 100).toFixed(2).replace(/\.?0+$/, '') + '×'),
+    h('div', {class: 'phstrip chips'}, dChip('Smooth path', () => { dPush(); mp.smooth = !mp.smooth; dRender(); dPanel(); }, {on: !!mp.smooth}), dChip('Turn with the path', () => { dPush(); mp.turn = !mp.turn; dPanel(); }, {on: !!mp.turn}), dChip('Come back at the end', () => { dPush(); mp.back = !mp.back; dPanel(); }, {on: !!mp.back})));
+  return out; }
+
+/* --- 4) Hide page (Canva): hidden pages stay in the design but are skipped in Present, downloads, PDF, PowerPoint and video --- */
+function dShown(D) { const vis = D.pages.filter(p => !p.hid); if (!vis.length || vis.length === D.pages.length) return D; const C = Object.assign({}, D, {pages: vis}); C.pi = Math.max(0, vis.indexOf(D.pages[D.pi])); return C; }
+function dShownIdx(D, i) { const vis = D.pages.filter(p => !p.hid); if (!vis.length) return i; let j = vis.indexOf(D.pages[i]); if (j < 0) { for (let k = i + 1; k < D.pages.length && j < 0; k++) j = vis.indexOf(D.pages[k]); if (j < 0) j = vis.length - 1; } return j; }
+function dHidePage(i, v) { const D = DS.D, pg = D.pages[i]; if (!pg) return; const vis = D.pages.filter(p => !p.hid).length; if (v && vis <= 1 && !pg.hid) return toast('At least one page has to stay visible'); dPush(); pg.hid = !!v; if (!v) delete pg.hid; dDirty(); dRender(); dPanel(); }
+
+/* --- 5) Page grid view (Canva): every page at a glance — drag to reorder, select several to duplicate, hide or delete --- */
+function dPagesReorder(order) { const D = DS.D, old = D.pages.slice(), map = order.map(p => old.indexOf(p)); if (order.length !== old.length || map.some(i => i < 0)) return false; const inv = []; map.forEach((o, n) => inv[o] = n);
+  const cur = old[D.pi]; D.pages = order; D.pi = Math.max(0, order.indexOf(cur)); D.pages.forEach(pg => pg.els.forEach(e => { const m = /^#(\d+)$/.exec(e.link || ''); if (m && inv[+m[1] - 1] != null) e.link = '#' + (inv[+m[1] - 1] + 1); })); dLink(D); return true; }
+function dPageGrid() { const D = DS.D; if (!D) return; const sel = new Set(); let drag = null, lastTap = {};
+  const grid = h('div', {class: 'dpgrid-g'}), bar = h('div', {class: 'dpgrid-bar'}), ov = h('div', {class: 'dpgrid', role: 'dialog', 'aria-label': 'All pages'});
+  const close = () => { removeEventListener('keydown', key, true); ov.remove(); dRender(); dPanel(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel.size) { e.preventDefault(); delSel(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); D.pages.forEach(p => sel.add(p)); draw(); } };
+  const thumb = i => { const c = document.createElement('canvas'), k = 220 / Math.max(D.W, D.H); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true}); return c; };
+  const dupSel = () => { if (!sel.size) return; dPush(); const add = []; [...D.pages].forEach(pg => { if (!sel.has(pg)) return; const cp = JSON.parse(JSON.stringify(pg)); dConnCopy(cp.els.map(e => { const o = {id: e.id}; e.id = did(); return [o, e]; })); D.pages.splice(D.pages.indexOf(pg) + 1, 0, cp); add.push(cp); }); sel.clear(); add.forEach(p => sel.add(p)); dLink(D); dDirty(); draw(); toast(`Duplicated ${add.length} page${add.length > 1 ? 's' : ''}`, 1400); };
+  const delSel = async () => { if (!sel.size) return; if (sel.size >= D.pages.length) return toast('Keep at least one page'); if (!await confirmBox(`Delete ${sel.size} page${sel.size > 1 ? 's' : ''}?`, 'You can undo.', 'Delete', true)) return; dPush(); const cur = D.pages[D.pi]; D.pages = D.pages.filter(p => !sel.has(p)); D.pi = Math.max(0, Math.min(D.pages.length - 1, D.pages.indexOf(cur) >= 0 ? D.pages.indexOf(cur) : D.pi)); sel.clear(); dLink(D); dDirty(); draw(); };
+  const hideSel = () => { if (!sel.size) return; const all = [...sel].every(p => p.hid), vis = D.pages.filter(p => !p.hid && !sel.has(p)).length; if (!all && !vis) return toast('At least one page has to stay visible'); dPush(); sel.forEach(p => { if (all) delete p.hid; else p.hid = true; }); dDirty(); draw(); };
+  const open = pg => { close(); dGoPage(D.pages.indexOf(pg)); };
+  const draw = () => { grid.replaceChildren(...D.pages.map((pg, i) => { const card = h('div', {class: 'dpgc' + (sel.has(pg) ? ' sel' : '') + (pg.hid ? ' hid' : '') + (i === D.pi ? ' cur' : ''), tabindex: 0, 'data-i': i, role: 'button', 'aria-label': `Page ${i + 1}${pg.hid ? ', hidden' : ''}`},
+        h('div', {class: 'dpgc-t'}, thumb(i), pg.hid ? h('b', {class: 'dpgc-h'}, 'Hidden') : null, h('i', {class: 'dpgc-ck', html: ic('check')})), h('div', {class: 'dpgc-n'}, h('span', {}, String(i + 1)), pg.notes ? h('small', {}, 'Notes') : null, h('button', {class: 'dpgc-o', title: 'Open this page', onclick: ev => { ev.stopPropagation(); open(pg); }}, 'Open')));
+      card.addEventListener('dblclick', () => open(pg)); card.addEventListener('keydown', ev => { if (ev.key === 'Enter') open(pg); else if (ev.key === ' ') { ev.preventDefault(); sel.has(pg) ? sel.delete(pg) : sel.add(pg); draw(); } });
+      card.addEventListener('pointerdown', ev => { if (ev.target.closest('.dpgc-o')) return; const st = {pg, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, t: setTimeout(() => { if (drag === st && !st.on && ev.pointerType !== 'mouse') begin(st, card); }, 380), multi: ev.shiftKey || ev.ctrlKey || ev.metaKey, touch: ev.pointerType !== 'mouse'}; drag = st; try { card.setPointerCapture(ev.pointerId); } catch (er) {} });
+      card.addEventListener('pointermove', ev => { const st = drag; if (!st || st.pg !== pg) return; if (!st.on) { if (Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 8) { if (ev.pointerType === 'mouse') begin(st, card); else { clearTimeout(st.t); drag = null; } } return; } ev.preventDefault(); move(st, ev); });
+      card.addEventListener('pointerup', () => { const st = drag; if (!st || st.pg !== pg) return; clearTimeout(st.t); drag = null; if (st.on) return finish(st); const now = Date.now(); if (!st.multi && lastTap.pg === pg && now - lastTap.t < 400) { lastTap = {}; return open(pg); } lastTap = {pg, t: now}; if (st.multi || (st.touch && sel.size)) { sel.has(pg) ? sel.delete(pg) : sel.add(pg); } else { const only = sel.size === 1 && sel.has(pg); sel.clear(); if (!only) sel.add(pg); } draw(); });
+      card.addEventListener('pointercancel', () => { if (drag && drag.pg === pg) { clearTimeout(drag.t); if (drag.on) finish(drag); drag = null; } });
+      return card; }));
+    const n = sel.size, allHid = n && [...sel].every(p => p.hid);
+    bar.replaceChildren(h('b', {}, n ? `${n} selected` : `${D.pages.length} pages`), h('span', {class: 'dhint'}, n ? '' : 'Tap to select · drag to reorder · double-tap to open'),
+      h('div', {class: 'phstrip chips'}, n === 1 ? dChip('Open', () => open([...sel][0]), {icon: 'open'}) : null, n ? dChip('Duplicate', dupSel, {icon: 'copy'}) : null, n ? dChip(allHid ? 'Show' : 'Hide', hideSel, {icon: 'eye'}) : null, n ? dChip('Delete', delSel, {icon: 'trash', danger: true}) : null,
+        dChip(n === D.pages.length ? 'Select none' : 'Select all', () => { if (n === D.pages.length) sel.clear(); else D.pages.forEach(p => sel.add(p)); draw(); }), dChip('Add page', () => { dPush(); D.pages.push({bg: JSON.parse(JSON.stringify(D.pages[D.pages.length - 1].bg)), els: []}); dLink(D); dDirty(); draw(); grid.lastElementChild && grid.lastElementChild.scrollIntoView({block: 'nearest'}); }, {icon: 'plus'}))); };
+  const begin = (st, card) => { st.on = true; if (!sel.has(st.pg)) { sel.clear(); sel.add(st.pg); } st.moving = D.pages.filter(p => sel.has(p)); card.classList.add('drag'); grid.classList.add('dragging'); st.ghost = h('div', {class: 'dpgc-ghost'}, `${st.moving.length > 1 ? st.moving.length + ' pages' : 'Page ' + (D.pages.indexOf(st.pg) + 1)}`); document.body.append(st.ghost); };
+  const slot = (x, y) => { const cards = [...grid.querySelectorAll('.dpgc')]; let best = null, bd = 1e9; cards.forEach((c, i) => { const r = c.getBoundingClientRect(), cy = r.top + r.height / 2; if (y < r.top - 20 || y > r.bottom + 20) return; const before = x < r.left + r.width / 2, d = Math.abs(x - (before ? r.left : r.right)) + Math.abs(y - cy) * .2; if (d < bd) { bd = d; best = before ? i : i + 1; } }); return best; };
+  const move = (st, ev) => { Object.assign(st.ghost.style, {left: ev.clientX + 12 + 'px', top: ev.clientY + 12 + 'px'}); const at = slot(ev.clientX, ev.clientY); grid.querySelectorAll('.dpgc').forEach((c, i) => { c.classList.toggle('insL', at === i); c.classList.toggle('insR', at === i + 1 && at === D.pages.length); }); st.at = at; };
+  const finish = st => { grid.classList.remove('dragging'); st.ghost && st.ghost.remove(); if (st.at == null) return draw(); const rest = D.pages.filter(p => !st.moving.includes(p)), before = D.pages.slice(0, st.at).filter(p => !st.moving.includes(p)).length, order = [...rest.slice(0, before), ...st.moving, ...rest.slice(before)];
+    if (order.some((p, i) => p !== D.pages[i])) { dPush(); dPagesReorder(order); dDirty(); } draw(); };
+  ov.append(h('div', {class: 'dpgrid-top'}, h('b', {}, 'All pages'), h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), onclick: close})), bar, grid); document.body.append(ov); addEventListener('keydown', key, true); draw();
+  DS.pgridClose = close; return ov; }
+
 /* ===== Pro layers (like Canva's Layers + Photoshop): thumbnails, drag to reorder, rename, multi-select, groups, lock/hide, opacity ===== */
 const dSelSet = () => DS.multi.length ? DS.multi.slice() : DS.sel ? [DS.sel] : [];
 function dLayerName(e) { if (e.lname) return e.lname; if (e.t === 'chart') return (DCHARTS.find(t => t[0] === (e.type || 'column')) || ['', 'Column'])[1] + ' chart' + (e.title ? ': ' + e.title.slice(0, 24) : ''); if (e.t === 'table') return `Table ${e.data.length}×${Math.max(...e.data.map(r => r.length))}`; return e.t === 'text' ? '“' + String(e.text).split('\n')[0].slice(0, 30) + '”' : e.t === 'image' ? (e.svg ? 'Graphic' + (e.svg.name ? ': ' + e.svg.name : '') : e.src ? 'Photo' : 'Photo frame') : e.t === 'icon' ? 'Icon: ' + e.name : e.t === 'poly' ? (DPOLYS.find(q => q[0] === e.kind) || [0, 'Shape'])[1] : e.t === 'path' ? 'Drawing' : {rect: 'Box', ellipse: 'Circle', line: 'Line'}[e.t] || e.t; }
@@ -12040,7 +12193,7 @@ function presFrame(x, D, i, prev, t, k) { // page i at t seconds after it starte
   const cw = x.canvas.width, ch = x.canvas.height, pg = D.pages[i], tr = pg.tr || D.tr || 'fade', kind = pg.anim || D.panim || 'mix';
   const nc = presFrame.nc = presFrame.nc || document.createElement('canvas'); if (nc.width !== cw || nc.height !== ch) { nc.width = cw; nc.height = ch; }
   const into = !prev || tr === 'none' ? 0 : PTD * .45;
-  dDraw(nc.getContext('2d'), dPageView(D, i), k, {final: true, anim: kind === 'none' ? null : {t: Math.max(0, t - into), kind, len: pg.dur || 4}});
+  dDraw(nc.getContext('2d'), dPageView(D, i), k, {final: true, mt: Math.max(0, t - into), anim: kind === 'none' ? null : {t: Math.max(0, t - into), kind, len: pg.dur || 4}});
   const p = !prev || tr === 'none' ? 1 : pEase(Math.min(1, t / PTD));
   x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, cw, ch);
   if (p >= 1) x.drawImage(nc, 0, 0);
@@ -12054,7 +12207,7 @@ function presFrame(x, D, i, prev, t, k) { // page i at t seconds after it starte
   x.restore(); }
 async function presPrep(D) { await dFonts(); const imgs = []; for (const pg of D.pages) { for (const e of pg.els) if (e.t === 'image' && e.src) imgs.push(dImgP(e.src, e.look, e.adj)); if (pg.bg.src) imgs.push(dImgP(pg.bg.src, pg.bg.look)); } await Promise.all(imgs).catch(() => {}); }
 async function dPresent(start) {
-  const D = DS.D; await presPrep(D); let i = start ?? D.pi, prev = null, t0 = 0, raf = 0;
+  const D = dShown(DS.D); await presPrep(D); let i = dShownIdx(DS.D, start ?? DS.D.pi), prev = null, t0 = 0, raf = 0;
   const cv = h('canvas', {style: 'display:block;box-shadow:0 10px 60px rgba(0,0,0,.6)'}), num = h('div', {style: 'position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.55);font:500 13px Onest,sans-serif;transition:opacity .3s'});
   const ov = h('div', {class: 'dpresent', style: 'position:fixed;inset:0;z-index:9500;background:#000;display:grid;place-items:center;touch-action:none;user-select:none'}, cv, num,
     h('button', {class: 'ib', 'aria-label': 'Close', html: ic('close'), style: 'position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;color:#fff;opacity:.7;cursor:pointer', onclick: ev => { ev.stopPropagation(); end(); }}));
@@ -12075,8 +12228,8 @@ async function dPresent(start) {
 }
 async function presVideo() { // the whole deck as one video, with the transitions and animations
   const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream; if (!RT) return toast('This browser can\'t make videos — try Chrome or Safari 15+');
-  const D = DS.D; await presPrep(D); const k = Math.min(1, 1920 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
-  const pdur = pg => pg.dur || (dVidEls(pg.els).length ? Math.min(60, Math.max(4, ...dVidEls(pg.els).map(dVidLenOf))) : 4), total = D.pages.reduce((a, pg) => a + pdur(pg), 0), mus = await dMusicPick(total); if (mus === undefined) return; const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+  const D = dShown(DS.D); await presPrep(D); const k = Math.min(1, 1920 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
+  const pdur = pg => Math.max(Math.min(30, dMpEnd(pg.els) + .6), pg.dur || (dVidEls(pg.els).length ? Math.min(60, Math.max(4, ...dVidEls(pg.els).map(dVidLenOf))) : 4)), total = D.pages.reduce((a, pg) => a + pdur(pg), 0), mus = await dMusicPick(total); if (mus === undefined) return; const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
   const lab = h('p', {style: 'margin-top:14px'}, 'Making your video…'), ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}, h('div', {}, cv, lab));
   Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '12px'}); document.body.append(ov);
   const starts = []; D.pages.reduce((a, pg, i) => (starts[i] = a, a + pdur(pg)), 0); let curP = -1, prevC = null;
@@ -12097,7 +12250,7 @@ function vidDeliver(blob, name) { window._lastVid = blob; scvPut(blob, {name: na
     {label: 'Preview', icon: 'eye', fn: () => { const v = h('video', {src: URL.createObjectURL(blob), controls: true, autoplay: true, playsinline: true, style: 'max-width:92vw;max-height:80vh;border-radius:14px'}), o = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:grid;place-items:center', onclick: e => { if (e.target === o) o.remove(); }}, v); document.body.append(o); }},
     {label: 'Send to another tool (audio, …)', icon: 'swap', fn: () => scvSendBlob(new File([blob], name, {type: blob.type}), {name: name.replace(/\.[a-z0-9]+$/i, ''), from: 'Video', kind: 'video'})}]); return blob; }
 async function presPptx() { // PowerPoint file: every page as a full-quality slide (opens in PowerPoint, Keynote, Google Slides)
-  const D = DS.D; busy('Making PowerPoint…'); try { await presPrep(D); await loadScript(LIBS.pptx); const P = new PptxGenJS(), wIn = 13.333, hIn = wIn * D.H / D.W; P.defineLayout({name: 'SCV', width: wIn, height: hIn}); P.layout = 'SCV';
+  const D = dShown(DS.D); busy('Making PowerPoint…'); try { await presPrep(D); await loadScript(LIBS.pptx); const P = new PptxGenJS(), wIn = 13.333, hIn = wIn * D.H / D.W; P.defineLayout({name: 'SCV', width: wIn, height: hIn}); P.layout = 'SCV';
     const k = Math.min(2, 2400 / Math.max(D.W, D.H)); for (let i = 0; i < D.pages.length; i++) { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true}); const sl = P.addSlide(); sl.addImage({data: c.toDataURL('image/jpeg', .92), x: 0, y: 0, w: wIn, h: hIn});
       const notes = D.pages[i].notes; if (notes) sl.addNotes(notes); }
     const blob = await P.write({outputType: 'blob'}), cat = (busy(false), await pickCategory(defaultCat('doc'))); if (!cat) return blob; busy('Saving…');
@@ -12411,12 +12564,12 @@ async function dAnimate() { // Canva-style animation: the page plays in, recorde
   const D0 = DS.D, vids0 = dVidEls(D0.els);
   const kind = await new Promise(res => menu('Animate this page', [...(vids0.length ? [['none', 'No animation — just play the video clips']] : []), ['mix', 'My mix — each item uses its own animation'], ['rise', 'Rise — items slide up one by one'], ['drop', 'Drop — items fall in and bounce'], ['slide', 'Slide — items glide in from the left'], ['wipe', 'Wipe — items are revealed left to right'], ['spin', 'Spin — items twirl in'], ['fade', 'Fade — soft fade-in'], ['pop', 'Pop — items bounce in'], ['type', 'Typewriter — text types out'], ['zoom', 'Slow zoom — gentle camera push']].map(([k, l]) => ({label: l, icon: 'magic', fn: () => res(k)})), () => res(null)));
   if (!kind) return; const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream;
-  let len = kind === 'zoom' ? 6 : 5; const vlen = vids0.reduce((a, e) => Math.max(a, dVidLenOf(e)), 0); if (vids0.length) len = Math.max(len, Math.min(60, vlen));
+  let len = kind === 'zoom' ? 6 : 5; const vlen = vids0.reduce((a, e) => Math.max(a, dVidLenOf(e)), 0); if (vids0.length) len = Math.max(len, Math.min(60, vlen)); len = Math.max(len, Math.min(30, Math.ceil(dMpEnd(D0.els) + .8)));
   const mus = await dMusicPick(len); if (mus === undefined) return;
   if (mus && !vids0.length) { const L = await new Promise(res => menu('How long?', [5, 10, 15, 30].map(s => ({label: `${s} seconds`, icon: 'clock', fn: () => res(s)})), () => res(null))); if (!L) return; len = L; }
   await dFonts(); const D = dPageView(DS.D, DS.D.pi), k = Math.min(1, 1080 / Math.max(D.W, D.H)), cv = document.createElement('canvas'); cv.width = Math.round(D.W * k / 2) * 2; cv.height = Math.round(D.H * k / 2) * 2; const x = cv.getContext('2d');
   const imgs = D.els.filter(e => e.t === 'image' && e.src).map(e => dImgP(e.src, e.look, e.adj)); if (D.bg.src) imgs.push(dImgP(D.bg.src, D.bg.look)); await Promise.all(imgs).catch(() => {});
-  const A = t => kind === 'none' ? {} : {anim: {t, kind, len}}, name0 = `${DS.D.name} (animated)`;
+  const A = t => kind === 'none' ? {mt: t} : {mt: t, anim: {t, kind, len}}, name0 = `${DS.D.name} (animated)`;
   const ov = h('div', {style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;font:600 15px/1.4 inherit;text-align:center'}), lab = h('p', {style: 'margin-top:14px'}, 'Making your video…');
   Object.assign(cv.style, {maxWidth: '82vw', maxHeight: '66vh', borderRadius: '14px', boxShadow: '0 10px 40px rgba(0,0,0,.5)'}); ov.append(h('div', {}, cv, lab)); document.body.append(ov);
   /* 1) the fast, exact way: frame by frame, the clips stepped to each frame, the sound mixed ahead of time */
@@ -12608,7 +12761,7 @@ function dSelPanel(box, s) {
   if (sub === 'align') ap(area, h('div', {class: 'phstrip chips'}, [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']].map(([k, l]) => dChip(l, () => { dPush(); dAlign([s], k, true); dRender(); dOverlay(); }))));
   if (sub === 'look') { const strip = h('div', {class: 'phstrip'}); Object.entries(LOOKS).forEach(([k, [label]]) => strip.append(h('button', {class: 'dfont' + ((s.look || 'none') === k ? ' on' : ''), onclick: () => { dPush(); s.look = k; dRender(); dPanel(); }}, h('span', {}, label)))); ap(area, strip); }
   if (sub === 'anim') ap(area, h('p', {class: 'dhint'}, 'How this item enters when you make a video (Animate). Pick "My mix" there to use each item\'s own animation.'),
-    h('div', {class: 'phstrip chips'}, [['', 'Page default'], ['none', 'No animation'], ['fade', 'Fade'], ['rise', 'Rise'], ['pop', 'Pop'], ['drop', 'Drop'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['spin', 'Spin'], ...(s.t === 'text' ? [['type', 'Typewriter']] : [])].map(([k2, l]) => dChip(l, () => { dPush(); s.anim = k2; dPanel(); }, {on: (s.anim || '') === k2}))));
+    h('div', {class: 'phstrip chips'}, [['', 'Page default'], ['none', 'No animation'], ['fade', 'Fade'], ['rise', 'Rise'], ['pop', 'Pop'], ['drop', 'Drop'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['spin', 'Spin'], ...(s.t === 'text' ? [['type', 'Typewriter']] : [])].map(([k2, l]) => dChip(l, () => { dPush(); s.anim = k2; dPanel(); }, {on: (s.anim || '') === k2}))), ...dMpPanel(s));
   if (sub === 'mock') ap(area, h('p', {class: 'dhint'}, 'Show your photo or screenshot on a device'), h('div', {class: 'phstrip chips'}, dChip('None', () => { dPush(); s.mock = ''; dRender(); dPanel(); }, {on: !s.mock}),
       ...Object.entries(DMOCK).map(([k2, [r, l]]) => dChip(l, () => { dPush(); const A2 = s.w * s.h, cx = s.x + s.w / 2, cy = s.y + s.h / 2; Object.assign(s, {mock: k2, mask: '', r: 0, stroke: '', sw: 0, rot: 0, cz: 1, cpx: 0, cpy: 0}); s.w = Math.sqrt(A2 * r); s.h = s.w / r; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); dOverlay(); dPanel(); }, {on: s.mock === k2}))),
     s.mock ? h('p', {class: 'dhint'}, 'Device colour') : null, s.mock ? h('div', {class: 'phstrip'}, [['#16171B', 'Black'], ['#F4F4F2', 'White'], ['#C9CBCF', 'Silver'], ['#E7CBA9', 'Gold'], ['#2E3A59', 'Navy'], ['#F2C9D0', 'Pink']].map(([col, l]) => h('button', {class: 'swt' + ((s.mockc || '#16171B') === col ? ' on' : ''), style: `background:${col}`, 'aria-label': l, title: l, onclick: () => { dPush(); s.mockc = col; dRender(); dPanel(); }}))) : null);
@@ -12747,7 +12900,7 @@ function dPdfText(doc, pg, sx, sy, skip) { // invisible text over the picture, w
     String(e.upper ? String(e.text).toUpperCase() : e.text).split('\n').forEach(par => { const lines = par.trim() ? doc.splitTextToSize(fix(par), wpt) : ['']; lines.forEach(l => { if (l.trim()) { const x0 = (e.x || 0) * sx, tw = doc.getTextWidth(l), x = e.align === 'center' ? x0 + (wpt - tw) / 2 : e.align === 'right' ? x0 + wpt - tw : x0; doc.text(l, x, y, {renderingMode: 'invisible'}); } y += lh; }); }); });
   walk(pg.els); }
 async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one image per page.
-  const D = DS.D; await dFonts();
+  const D = dShown(DS.D); await dFonts();
   const imgs = []; for (const pg of D.pages) { for (const e of pg.els) if (e.t === 'image' && e.src) imgs.push(dImgP(e.src, e.look, e.adj)); if (pg.bg.type === 'image' && pg.bg.src) imgs.push(dImgP(pg.bg.src, pg.bg.look)); } await Promise.all(imgs);
   if (fmt === 'svg') return dSvgExport(D);
   const k = fmt === 'pdf' || fmt === 'print' ? Math.min(2, 3508 / Math.max(D.W, D.H)) : D.size === 'a4' ? 2 : 1 /* A4 images at print sharpness (300 dpi) */, cs = D.pages.map((_, i) => { const c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k, {final: true, noBg: fmt === 'pngt'}); return c; });
@@ -12775,7 +12928,7 @@ async function dExport(fmt) { // PDF: one file with every page. PNG/JPG: one ima
 }
 async function dSave() {
   DS.sel = null; DS.multi = []; dOverlay(); dPanel();
-  const n = DS.D.pages.length, many = n > 1 ? ` (${n} images)` : '';
+  const n = dShown(DS.D).pages.length, many = n > 1 ? ` (${n} images)` : '';
   const fmt = await new Promise(res => menu('Save design', [
     {label: `Save to Drive as PNG${many || ' (best for posts)'}`, icon: 'cloud', fn: () => res('png')},
     {label: `Save to Drive as PDF${n > 1 ? ` (${n} pages)` : ' (best for printing)'}`, icon: "doc", fn: () => res("pdf")},
@@ -12871,14 +13024,14 @@ function initDesign() {
   const pt = e => { const r = wrap.getBoundingClientRect(); return [(e.clientX - r.left) / DS.vk, (e.clientY - r.top) / DS.vk]; };
   const guides = (v, hz) => { const D = DS.D, gv = $('#dGV'), gh = $('#dGH'); gv.style.display = v !== false && v != null ? 'block' : 'none'; gh.style.display = hz !== false && hz != null ? 'block' : 'none';
     if (typeof v === 'number') gv.style.left = (v / D.W * 100) + '%'; else if (v === true) gv.style.left = '50%'; if (typeof hz === 'number') gh.style.top = (hz / D.H * 100) + '%'; else if (hz === true) gh.style.top = '50%'; };
-  const smartSnap = (b, dx, dy, skip) => { // Canva-style: the moving box's edges/centre snap to the page's edges/centre and to every other item's edges/centre
+  const smartSnap = (b, dx, dy, skip, alt) => { // Canva-style: the moving box's edges/centre snap to the page's edges/centre and to every other item's edges/centre
     const D = DS.D, sn = 7 / DS.vk, X = [0, D.W / 2, D.W], Y = [0, D.H / 2, D.H];
     for (const e of DS.D.els) { if (skip.includes(e)) continue; const o = dBox([e]); X.push(o.x, o.x + o.w / 2, o.x + o.w); Y.push(o.y, o.y + o.h / 2, o.y + o.h); }
     if (DS.rulers && D.guides) { X.push(...(D.guides.v || [])); Y.push(...(D.guides.h || [])); } /* your own guides */
     let ox = dx, oy = dy, gx = null, gy = null, bx = sn + 1, by = sn + 1;
     for (const m of [b.x, b.x + b.w / 2, b.x + b.w]) for (const t of X) { const d = Math.abs(m + dx - t); if (d < bx) { bx = d; ox = dx + (t - (m + dx)); gx = t; } }
     for (const m of [b.y, b.y + b.h / 2, b.y + b.h]) for (const t of Y) { const d = Math.abs(m + dy - t); if (d < by) { by = d; oy = dy + (t - (m + dy)); gy = t; } }
-    return {ox, oy, gx, gy};
+    const G2 = dGapSnap(b, dx, dy, ox, oy, bx, by, sn, skip, alt); if (G2.wonX) gx = null; if (G2.wonY) gy = null; return {ox: G2.ox, oy: G2.oy, gx, gy, gaps: G2.gaps};
   };
   window.dSmartSnap = smartSnap; // (used by the tests)
   const hit = p => { const D = DS.D; for (let i = D.els.length - 1; i >= 0; i--) { const e = D.els[i]; if (e.hide || e.lock) continue; dTextH(e); const a = -(e.rot || 0) * Math.PI / 180, dx = p[0] - e.x - e.w / 2, dy = p[1] - e.y - e.h / 2, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), pad = 8 / DS.vk; if (Math.abs(lx) <= e.w / 2 + pad && Math.abs(ly) <= Math.max(e.h / 2, 16 / DS.vk) + pad) return e; } return null; };
@@ -12911,8 +13064,8 @@ function initDesign() {
     if (G.k === 'box') { const bx = $('#dBoxSel'), vk = DS.vk, x0 = Math.min(p[0], G.p0[0]), y0 = Math.min(p[1], G.p0[1]); G.p1 = p; Object.assign(bx.style, {display: 'block', left: x0 * vk + 'px', top: y0 * vk + 'px', width: Math.abs(p[0] - G.p0[0]) * vk + 'px', height: Math.abs(p[1] - G.p0[1]) * vk + 'px'}); return; }
     if (G.k === 'mmove' || G.k === 'msc') { const D = DS.D, sn = 7 / DS.vk, dx = p[0] - G.p0[0], dy = p[1] - G.p0[1];
       if (G.k === 'mmove') { if (!G.pushed) { if (Math.hypot(dx, dy) < 3 / DS.vk) return; dPush(); G.pushed = true; }
-        const b0 = dBox(G.s.map(o => Object.assign({}, o.e, {x: o.x, y: o.y}))), sm = smartSnap(b0, dx, dy, G.s.map(o => o.e));
-        G.s.forEach(o => { o.e.x = o.x + sm.ox; o.e.y = o.y + sm.oy; }); guides(sm.gx, sm.gy); }
+        const b0 = dBox(G.s.map(o => Object.assign({}, o.e, {x: o.x, y: o.y}))), sm = smartSnap(b0, dx, dy, G.s.map(o => o.e), e.altKey);
+        G.s.forEach(o => { o.e.x = o.x + sm.ox; o.e.y = o.y + sm.oy; }); guides(sm.gx, sm.gy); dGapShow(sm.gaps); }
       else { const f = Math.max(.05, Math.hypot(p[0] - G.c[0], p[1] - G.c[1]) / Math.max(1, Math.hypot(G.p0[0] - G.c[0], G.p0[1] - G.c[1])));
         G.s.forEach(o => { const e = o.e, cx = G.c[0] + (o.x + o.w / 2 - G.c[0]) * f, cy = G.c[1] + (o.y + o.h / 2 - G.c[1]) * f; e.w = o.w * f; e.h = o.h * f; if (o.size) e.size = o.size * f; if (o.sw) e.sw = o.sw * f; if (o.r) e.r = o.r * f; dTextH(e); e.x = cx - e.w / 2; e.y = cy - e.h / 2; }); }
       dRender(); return; }
@@ -12925,8 +13078,8 @@ function initDesign() {
     } else if (G.k === 'move') {
       const dx = p[0] - G.p0[0], dy = p[1] - G.p0[1];
       if (!G.pushed) { if (Math.hypot(dx, dy) < 3 / DS.vk) return; dPush(); G.pushed = true; }
-      const b0 = dBox([Object.assign({}, s, {x: G.s.x, y: G.s.y})]), sm = smartSnap(b0, dx, dy, [s]);
-      s.x = G.s.x + sm.ox; s.y = G.s.y + sm.oy; guides(sm.gx, sm.gy);
+      const b0 = dBox([Object.assign({}, s, {x: G.s.x, y: G.s.y})]), sm = smartSnap(b0, dx, dy, [s], e.altKey);
+      s.x = G.s.x + sm.ox; s.y = G.s.y + sm.oy; guides(sm.gx, sm.gy); dGapShow(sm.gaps);
     } else {
       let cx = G.s.x + G.s.w / 2, cy = G.s.y + G.s.h / 2, a = -(G.s.rot) * Math.PI / 180, vx = p[0] - cx, vy = p[1] - cy, lx = vx * Math.cos(a) - vy * Math.sin(a), ly = vx * Math.sin(a) + vy * Math.cos(a);
       if (G.k === 'rot') { let r = Math.atan2(vy, vx) * 180 / Math.PI + 90; r = ((r + 540) % 360) - 180; const n = Math.round(r / 45) * 45; if (Math.abs(r - n) < 4) r = n; s.rot = r; s.x = cx - s.w / 2; dTextH(s); s.y = cy - s.h / 2; }
@@ -12951,7 +13104,7 @@ function initDesign() {
       const x0 = Math.min(a[0], q[0]), x1 = Math.max(a[0], q[0]), y0 = Math.min(a[1], q[1]), y1 = Math.max(a[1], q[1]); if (x1 - x0 < 4 / DS.vk && y1 - y0 < 4 / DS.vk) return;
       let L = DS.D.els.filter(el => { if (el.hide || el.lock) return false; const b = dBox([el]); return b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0; });
       L = DS.D.els.filter(el => L.includes(el) || (el.gid && L.some(x => x.gid === el.gid)));
-      if (L.length === 1) dSelect(L[0]); else if (L.length) { DS.sel = null; DS.multi = L; dOverlay(); dPanel(); } return; } if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); };
+      if (L.length === 1) dSelect(L[0]); else if (L.length) { DS.sel = null; DS.multi = L; dOverlay(); dPanel(); } return; } if (G && (G.pushed || G.k !== 'move')) { dDirty(); dPanel(); } G = null; guides(false, false); dGapShow(null); };
   wrap.addEventListener('pointerup', up);
   $('#dPgNav .pv').onclick = () => DS.D.pi > 0 && dGoPage(DS.D.pi - 1); $('#dPgNav .nx').onclick = () => DS.D.pi < DS.D.pages.length - 1 && dGoPage(DS.D.pi + 1);
   ['pointerdown'].forEach(ev => $('#dPgNav').addEventListener(ev, e => e.stopPropagation())); wrap.addEventListener('pointercancel', up);
