@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.22-2030';
+const SERVER_VERSION = 'v26.12.23-0930';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -996,7 +996,7 @@ function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScript
 /* ---------------- Notes (like Google Keep): one private file per person, merged note by note ---------------- */
 
 function recSync_(req) { // small synced record sets kept in the person's own folder (photo albums, edit versions): merged record by record, newest change wins
-  const key = String(req.key || ''); if (['albums', 'versions', 'looks', 'ocr'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
+  const key = String(req.key || ''); if (['albums', 'versions', 'looks', 'ocr', 'edits'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const name = '.scaviar-' + key + '.json', root = getRoot_(), it = root.getFilesByName(name); let file = null, have = {};
