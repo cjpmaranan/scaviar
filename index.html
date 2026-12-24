@@ -1925,6 +1925,18 @@ ins.sg{color:#15803D;text-decoration:underline;text-decoration-color:#15803D;bac
 #design .dstage.zoomed{padding:14px 14px 60px}#design .dstage.zoomed #dWrap{margin:auto} /* zoomed: stays centred until it is bigger than the screen */
 .dpanel .phstrip:has(>.swt){padding-block:8px}
 body:has(#design.on) #toast{top:calc(env(safe-area-inset-top) + 72px)!important;bottom:auto!important}
+/* ===== Round 51: Photo UI/UX ===== */
+.ink .top .btn.p{background:#E4C98E;color:#16151B}
+#phPanel .phchip{height:40px;border-radius:13px;position:relative;min-width:46px;justify-content:center}#phPanel .phchip:after{content:'';position:absolute;inset:-4px -1px}#phPanel .phstrip.chips{padding-top:4px}
+#phPanel .phsl{min-height:44px;padding-block:0}#phPanel input[type=range]{min-height:28px}
+.phhr{min-height:44px}.phhr small{opacity:.7;font-size:12px}
+@media (max-width:999px) and (orientation:portrait){#phPanel{height:clamp(200px,30vh,270px);max-height:none;min-height:0} /* same height for every tool: the photo stays put when you switch */
+#phPanel .phstrip.chips.d2{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;gap:8px;justify-content:start;overflow-x:auto}
+#phPanel .phcurve{--k:calc(clamp(200px,30vh,270px) - 72px);width:var(--k);height:var(--k)}#phPanel .cgrow.one .cgw{--k:calc(clamp(200px,30vh,270px) - 124px);width:var(--k);height:var(--k)}#phPanel .cgrow.one .cgbox b{display:none}#phPanel .cgrow.one{margin:0}
+#phPanel .cgrow:not(.one){flex-wrap:nowrap;gap:6px;padding:0 10px}#phPanel .cgrow:not(.one) .cgbox{min-width:0;flex:1}#phPanel .cgrow:not(.one) .cgw{width:min(112px,28vw);height:min(112px,28vw)}#phPanel .cgrow:not(.one) .cgbox input[type=range]{width:100%}}
+#phPanel .cgbox small{font-size:12px;opacity:.75;text-align:center}
+@media (max-width:360px){#photo .top h1{font-size:0;min-width:0}#photo .top{gap:0}}
+body:has(#photo.on) #toast{top:calc(env(safe-area-inset-top) + 72px)!important;bottom:auto!important}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2107,25 +2119,25 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 
 <!-- PHOTO EDITOR -->
 <section id="photo" class="screen ink">
-  <div class="top"><button class="ib" id="phBack" data-ic="back" aria-label="Back"></button><h1>Photo</h1><button class="ib" id="phCmp" data-ic="eye" aria-label="Hold to compare with the original"></button><button class="ib" id="phSplit" aria-label="Before / after slider" title="Before / after slider"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="M3 15l4-4 5 5" opacity=".5"/></svg></button><button class="ib" id="phUndo" data-ic="undo" aria-label="Undo"></button><button class="ib" id="phRedo" data-ic="undo" aria-label="Redo" style="transform:scaleX(-1)"></button><button class="ib g" id="phSave" data-ic="check" aria-label="Save"></button></div>
+  <div class="top"><button class="ib" id="phBack" data-ic="back" aria-label="Back"></button><h1>Photo</h1><button class="ib" id="phCmp" data-ic="eye" aria-label="Hold to compare with the original"></button><button class="ib" id="phSplit" aria-label="Before / after slider" title="Before / after slider"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="M3 15l4-4 5 5" opacity=".5"/></svg></button><button class="ib" id="phUndo" data-ic="undo" aria-label="Undo"></button><button class="ib" id="phRedo" data-ic="undo" aria-label="Redo" style="transform:scaleX(-1)"></button><button class="btn p sm" id="phSave">Save</button></div>
   <div class="phstage" id="phStage"><canvas id="phCv"></canvas><div class="phcrop" id="phCrop"></div></div>
   <div class="phpanel" id="phPanel"></div>
   <div class="tbar" id="phBar">
     <button class="tb on" data-p="looks"><span data-ic="palette"></span>Looks</button>
     <button class="tb" data-p="adjust"><span data-ic="tune"></span>Adjust</button>
-    <button class="tb" data-p="color"><span data-ic="palette"></span>Colour</button>
-    <button class="tb" data-p="curves"><span data-ic="tune"></span>Curves</button>
-    <button class="tb" data-p="grade"><span data-ic="palette"></span>Grading</button>
-    <button class="tb" data-p="pcolor"><span data-ic="palette"></span>Point colour</button>
-    <button class="tb" data-p="local"><span data-ic="sun"></span>Selective</button>
-    <button class="tb" data-p="lens"><span data-ic="photo"></span>Lens blur</button>
-    <button class="tb" data-p="heal"><span data-ic="eraser"></span>Heal</button>
+    <button class="tb" data-p="crop"><span data-ic="crop"></span>Crop</button>
     <button class="tb" data-p="fx"><span data-ic="magic"></span>Effects</button>
     <button class="tb" data-p="retouch"><span data-ic="person"></span>Retouch</button>
-    <button class="tb" data-p="liquify"><span data-ic="person"></span>Liquify</button>
-    <button class="tb" data-p="face"><span data-ic="person"></span>Face</button>
+    <button class="tb" data-p="heal"><span data-ic="eraser"></span>Heal</button>
     <button class="tb" data-p="layers"><span data-ic="layers"></span>Layers</button>
-    <button class="tb" data-p="crop"><span data-ic="crop"></span>Crop</button>
+    <button class="tb" data-p="local"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500" stroke-dasharray="3.200 3.200"/><circle cx="12" cy="12" r="2.600"/></svg></span>Selective</button>
+    <button class="tb" data-p="color"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500c3.600 4 6 6.900 6 10a6 6 0 0 1-12 0c0-3.100 2.400-6 6-10z"/><path d="M12 16.500a3 3 0 0 0 3-3"/></svg></span>Colour</button>
+    <button class="tb" data-p="curves"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20c9 0 6-14 16-15"/></svg></span>Curves</button>
+    <button class="tb" data-p="grade"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.500" r="4.800"/><circle cx="8.300" cy="15" r="4.800"/><circle cx="15.700" cy="15" r="4.800"/></svg></span>Grading</button>
+    <button class="tb" data-p="pcolor"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.800 4.200a2.600 2.600 0 0 0-3.700 0L13.500 6.800l3.700 3.700 2.600-2.600a2.600 2.600 0 0 0 0-3.700z"/><path d="M14.500 7.800 5 17.300V20h2.700l9.500-9.500"/></svg></span>Point colour</button>
+    <button class="tb" data-p="lens"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="m9 4 5 8.500M20.500 9.500h-10M19 17.500l-5-8.600M15 20l-5-8.500M3.500 14.500h10M5 6.500l5 8.600"/></svg></span>Lens blur</button>
+    <button class="tb" data-p="face"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M8.500 14.500c1.800 2.300 5.200 2.300 7 0"/><path d="M9 9.500v.01M15 9.500v.01" stroke-width="2.600"/></svg></span>Face</button>
+    <button class="tb" data-p="liquify"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3-3 6-3 9 0s6 3 9 0"/><path d="M3 13c3-3 6-3 9 0s6 3 9 0"/><path d="M3 18c3-3 6-3 9 0s6 3 9 0"/></svg></span>Liquify</button>
     <button class="tb" data-p="history"><span data-ic="clock"></span>History</button>
   </div>
 </section>
@@ -4124,9 +4136,11 @@ function phRender(fast) { // fast = small copy while a slider is moving, full pr
 }
 function phPush() { PH.hist.push(JSON.stringify(PH.s)); if (PH.hist.length > 60) PH.hist.shift(); PH.fut = []; }
 function phRedo() { if (!PH.fut || !PH.fut.length) return; PH.hist.push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.fut.pop()); phPanel(PH.panel); phRender(); }
+function barShow(bar) { const on = bar && bar.querySelector('.tb.on'); if (!on || bar.scrollWidth <= bar.clientWidth + 2) return; const b = bar.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < b.left + 8 || r.right > b.right - 8) bar.scrollTo({left: bar.scrollLeft + r.left - b.left - (b.width - r.width) / 2, behavior: 'smooth'}); } /* the open tool's tab is always in view */
 function phPanel(p) {
+  if (PH.panel === p) { const o = $('#phPanel'), top = o.scrollTop, xs = [...o.querySelectorAll('.phstrip')].map(e => e.scrollLeft); if (top || xs.some(Boolean)) queueMicrotask(() => { if (PH.panel !== p) return; o.scrollTop = top; [...o.querySelectorAll('.phstrip')].forEach((e, i) => { if (xs[i]) e.scrollTo({left: xs[i], behavior: 'instant'}); }); }); }
   if (p === 'crop' && PH.view && PH.view.z > 1 && window.phViewReset) window.phViewReset();
-  const was = PH.panel; PH.panel = p; $$('#phBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === p)); if (PH.prev && was && (PH_WHOLE.includes(was) || PH_WHOLE.includes(p) || PH27.pcView) && was !== p) { if (p !== 'pcolor') { PH27.pcView = false; PH27.pcPick = false; $('#phCv').classList.remove('picking'); } phRender(); }
+  const was = PH.panel; PH.panel = p; $$('#phBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === p)); barShow($('#phBar')); if (PH.prev && was && (PH_WHOLE.includes(was) || PH_WHOLE.includes(p) || PH27.pcView) && was !== p) { if (p !== 'pcolor') { PH27.pcView = false; PH27.pcPick = false; $('#phCv').classList.remove('picking'); } phRender(); }
   const box = $('#phPanel'); box.innerHTML = '';
   if (p === 'looks') {
     const strip = h('div', {class:'phstrip'});
@@ -4144,7 +4158,7 @@ function phPanel(p) {
     sl.onpointerdown = () => phPush(); sl.oninput = () => { PH.s[PH.tool] = +sl.value; val.textContent = sl.value; phRender(true); }; sl.onchange = () => phRender();
     sl.ondblclick = () => { phPush(); PH.s[PH.tool] = 0; phPanel('adjust'); phRender(); };
     box.append(h('div', {class:'phsl'}, h('span', {}, cur[1]), sl, val),
-      h('div', {class:'phstrip chips'}, [h('button', {class:'phchip phauto', onclick: () => phDoAuto('adjust')}, '✦ Auto'), h('button', {class: 'phchip' + (PH.pick ? ' on' : '') + (PH.s.wb ? ' set' : ''), onclick: phPickStart}, '◎ Pick white'), PH.s.wb ? h('button', {class: 'phchip', onclick: () => { phPush(); delete PH.s.wb; phPanel('adjust'); phRender(); }}, 'Reset white balance') : null, h('button', {class: 'phchip' + (PHUI.histo ? ' on' : ''), onclick: phHistoToggle}, 'Histogram')].concat(ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l)))));
+      h('div', {class:'phstrip chips d2'}, [h('button', {class:'phchip phauto', onclick: () => phDoAuto('adjust')}, '✦ Auto'), h('button', {class: 'phchip' + (PH.pick ? ' on' : '') + (PH.s.wb ? ' set' : ''), onclick: phPickStart}, '◎ Pick white'), PH.s.wb ? h('button', {class: 'phchip', onclick: () => { phPush(); delete PH.s.wb; phPanel('adjust'); phRender(); }}, 'Reset white balance') : null, h('button', {class: 'phchip' + (PHUI.histo ? ' on' : ''), onclick: phHistoToggle}, 'Histogram')].concat(ADJ.map(([k, l]) => h('button', {class:'phchip' + (k === PH.tool ? ' on' : '') + (PH.s[k] ? ' set' : ''), onclick: () => { PH.tool = k; phPanel('adjust'); }}, l)))));
   } else if (p === 'color') phColorPanel(box);
   else if (p === 'curves') phCurvesPanel(box);
   else if (p === 'local') phLocalPanel(box);
@@ -4161,8 +4175,7 @@ function phPanel(p) {
   else {
     const rs = h('div', {class:'phstrip chips'}, [['free', 'Free'], ['orig', 'Original'], ['1:1', 'Square'], ['4:5', '4:5'], ['9:16', 'Story'], ['16:9', 'Wide'], ['3:2', '3:2'], ['2:3', '2:3']].map(([k, l]) => h('button', {class:'phchip' + ((PH.s.ratio || 'orig') === k ? ' on' : ''), onclick: () => { phPush(); PH.s.ratio = k; PH.s.px = PH.s.py = 0; PH.s.zoom = 1; if (k === 'free') { PH.s.cr = phCropRect(PH.s, ...phFrameSize(PH.prev.width, PH.prev.height, PH.s)); } else PH.s.cr = null; phPanel('crop'); phRender(); }}, l)));
     const mk = (label, key, min, max, step) => { if (PH.s[key] == null) PH.s[key] = 0; const v = h('b', {}, String(PH.s[key])), r = h('input', {type:'range', min, max, step, value: PH.s[key]}); r.onpointerdown = () => phPush(); r.oninput = () => { PH.s[key] = +r.value; if (/^(zoom|px|py)$/.test(key)) PH.s.cr = null; v.textContent = (+r.value).toFixed(key === 'straight' ? 1 : 2).replace(/\.?0+$/, ''); phRender(true); }; r.onchange = () => phRender(); return h('div', {class:'phsl'}, h('span', {}, label), r, v); };
-    box.append(rs, h('p', {class: 'dhint'}, 'Drag the corners or edges of the box on the photo; drag inside it to move.'), mk('Straighten', 'straight', -15, 15, .1), mk('Vertical perspective', 'kv', -1, 1, .01), mk('Horizontal perspective', 'kh', -1, 1, .01), mk('Zoom', 'zoom', 1, 3, .01), mk('Left / right', 'px', -1, 1, .01), mk('Up / down', 'py', -1, 1, .01),
-      h('div', {class:'phrow'}, h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 270) % 360; phRender(); }}, h('span', {html: ic('rotl')}), 'Left'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 90) % 360; phRender(); }}, h('span', {html: ic('rotr')}), 'Right'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.flip = !PH.s.flip; phRender(); }}, h('span', {html: ic('flip')}), 'Flip'), h('button', {class:'phchip', onclick: () => { phPush(); Object.assign(PH.s, {ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0, kv: 0, kh: 0, cr: null}); phPanel('crop'); phRender(); }}, 'Reset')));
+    box.append(rs, h('div', {class:'phstrip chips'}, h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 270) % 360; phRender(); }}, h('span', {html: ic('rotl')}), 'Left'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.rot = (PH.s.rot + 90) % 360; phRender(); }}, h('span', {html: ic('rotr')}), 'Right'), h('button', {class:'phchip', onclick: () => { phPush(); PH.s.flip = !PH.s.flip; phRender(); }}, h('span', {html: ic('flip')}), 'Flip'), h('button', {class:'phchip', onclick: () => { phPush(); Object.assign(PH.s, {ratio: 'orig', rot: 0, flip: false, straight: 0, zoom: 1, px: 0, py: 0, kv: 0, kh: 0, cr: null}); phPanel('crop'); phRender(); }}, 'Reset')), h('p', {class: 'dhint'}, 'Drag the corners or edges of the box on the photo; drag inside it to move.'), mk('Straighten', 'straight', -15, 15, .1), mk('Vertical perspective', 'kv', -1, 1, .01), mk('Horizontal perspective', 'kh', -1, 1, .01), mk('Zoom', 'zoom', 1, 3, .01), mk('Left / right', 'px', -1, 1, .01), mk('Up / down', 'py', -1, 1, .01));
   }
 }
 
@@ -5776,7 +5789,7 @@ function dAdd(e) { dPush(); e.id = did(); DS.D.els.push(e); dTextH(e); dSelect(e
 function dPanel() {
   if (DS.tab !== 'draw' || DS.sel || DS.multi.length) dDrawMode(false);
   const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
-  const dWide = matchMedia('(min-width:1000px) and (min-height:560px)').matches; $('#dBar').style.display = s && !dWide ? 'none' : ''; /* desktop: the add rail stays, like Canva */ $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
+  const dWide = matchMedia('(min-width:1000px) and (min-height:560px)').matches; $('#dBar').style.display = s && !dWide ? 'none' : ''; /* desktop: the add rail stays, like Canva */ $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab)); barShow($('#dBar'));
   if (DS.tab === 'layers' && !DS.ledit && (s || DS.multi.length) && !DS.picking) { $('#dBar').style.display = ''; return dLayersPanel(box); } // the Layers panel stays open while you pick layers, like Canva
   const backL = () => DS.tab === 'layers' && box.prepend(h('div', {class: 'phstrip chips'}, dChip('Back to layers', () => { DS.ledit = false; dPanel(); }, {icon: 'layers', on: true})));
   if (DS.multi.length) { $('#dBar').style.display = dWide ? '' : 'none'; dMultiPanel(box); backL(); return; }
@@ -11613,7 +11626,7 @@ function cgWheel(k, label, size) { const S = size, c = h('canvas', {width: S * 2
   c.addEventListener('dblclick', () => { phPush(); const cg = PH.s.cg = Object.assign({}, PH.s.cg || {}); cg[k] = [0, 0, (cg[k] || [0, 0, 0])[2]]; paint(); phRender(); }); paint(); c.repaint = paint; return c; }
 function phGradePanel(box) { PH27.cgTab = PH27.cgTab || 'all'; const cg = PH.s.cg || {}, tabs = h('div', {class: 'phstrip chips'}, ...[['all', '3-way'], ...CGK].map(([k, l]) => h('button', {class: 'phchip' + (PH27.cgTab === k ? ' on' : ''), onclick: () => { PH27.cgTab = k; phPanel('grade'); }}, l)));
   const lumSl = k => { const v = (cg[k] || [0, 0, 0]), sl = h('input', {type: 'range', min: -100, max: 100, value: v[2] || 0, 'aria-label': 'Luminance'}); sl.onpointerdown = () => phPush(); sl.oninput = () => { const c2 = PH.s.cg = Object.assign({}, PH.s.cg || {}), vv = (c2[k] || [0, 0, 0]).slice(); vv[2] = +sl.value; c2[k] = vv; phRender(true); }; sl.onchange = () => phRender(); return sl; };
-  const wheelBox = (k, l, S) => { const v = cg[k] || [0, 0, 0]; return h('div', {class: 'cgbox'}, h('b', {}, l), cgWheel(k, l, S), h('small', {class: 'cgv'}, v[1] ? `Hue ${v[0]}° · Sat ${v[1]}` : 'Drag from the centre'), lumSl(k)); };
+  const wheelBox = (k, l, S) => { const v = cg[k] || [0, 0, 0]; return h('div', {class: 'cgbox'}, h('b', {}, l), cgWheel(k, l, S), h('small', {class: 'cgv'}, v[1] ? `Hue ${v[0]}° · Sat ${v[1]}` : PH27.cgTab === 'all' ? 'Drag the dot' : 'Drag from the centre'), lumSl(k)); };
   const wheels = PH27.cgTab === 'all' ? h('div', {class: 'cgrow'}, ...CGK.slice(0, 3).map(([k, l]) => wheelBox(k, l, 62))) : h('div', {class: 'cgrow one'}, wheelBox(PH27.cgTab, CGK.find(q => q[0] === PH27.cgTab)[1], 92));
   const sl = (key, label, def) => { const v = cg[key] == null ? def : cg[key], s2 = h('input', {type: 'range', min: key === 'bal' ? -100 : 0, max: 100, value: v, 'aria-label': label}), b2 = h('b', {}, String(v)); s2.onpointerdown = () => phPush(); s2.oninput = () => { PH.s.cg = Object.assign({}, PH.s.cg || {}, {[key]: +s2.value}); b2.textContent = s2.value; phRender(true); }; s2.onchange = () => phRender(); return h('div', {class: 'phsl'}, h('span', {}, label), s2, b2); };
   box.append(tabs, wheels, sl('blend', 'Blending', 50), sl('bal', 'Balance', 0), h('div', {class: 'phstrip chips'}, h('button', {class: 'phchip', onclick: () => { phPush(); delete PH.s.cg; phPanel('grade'); phRender(); }}, 'Reset grading'), ...[['Teal & orange', {sh: [195, 38, 0], hi: [32, 34, 0]}], ['Warm film', {sh: [24, 20, 4], mid: [38, 10, 0], hi: [48, 22, 0]}], ['Cool night', {sh: [220, 40, -6], hi: [200, 12, 0]}], ['Pastel', {sh: [280, 16, 10], hi: [60, 14, 4], blend: 80}]].map(([l, v]) => h('button', {class: 'phchip', onclick: () => { phPush(); PH.s.cg = Object.assign({blend: 50, bal: 0}, JSON.parse(JSON.stringify(v))); phPanel('grade'); phRender(); }}, l)))); }
@@ -12261,7 +12274,7 @@ function phHistItems() { /* oldest first: earlier photos (before an effect was b
 function phHistJump(n) { if (!n) return; const pn = PH.panel; if (n < 0) { for (let i = 0; i < -n; i++) $('#phUndo').click(); } else { for (let i = 0; i < n; i++) phRedo(); } if (PH.panel !== pn) phPanel(pn); phPanel(pn); phRender(); }
 function phHistPanel(box) { const L = phHistItems(), list = h('div', {class: 'phhist'});
   L.forEach(it => list.append(h('button', {class: 'phhr' + (it.pos === 0 ? ' now' : '') + (it.fut ? ' fut' : ''), onclick: () => phHistJump(it.pos)}, h('i', {}, it.pos === 0 ? '●' : it.fut ? '↻' : '○'), h('span', {}, it.label), it.pos === 0 ? h('small', {}, 'now') : it.pos < 0 ? h('small', {}, String(it.pos)) : h('small', {}, 'redo'))));
-  box.append(h('p', {class: 'dhint'}, `${L.filter(x => !x.fut).length - 1} step${L.length === 2 ? '' : 's'} · tap any step to go back to it; steps after it stay until you make a new edit`), list);
+  box.append(h('p', {class: 'dhint'}, L.length < 2 ? 'No edits yet. Each change you make is listed here, and one tap takes you back to it.' : `${L.filter(x => !x.fut).length - 1} step${L.filter(x => !x.fut).length === 2 ? '' : 's'} · tap any step to go back to it; steps after it stay until you make a new edit`), list);
   requestAnimationFrame(() => { const n = list.querySelector('.now'); if (n) list.scrollTop = Math.max(0, n.offsetTop - list.clientHeight / 2); }); }
 
 /* --- 3) Snapseed's signature looks: Glamour glow, Drama, Grunge, Retrolux, HDR scape, Noir — with strength and styles, editable any time --- */
