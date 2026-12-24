@@ -286,6 +286,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:30px}
 #busy .bx{background:var(--card);border-radius:22px;padding:24px 28px;min-width:230px;max-width:80vw;text-align:center;font-weight:500;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 #busy .spin{position:static;display:block;margin:0 auto 14px}
 #busy .bar{height:6px;background:var(--line2);border-radius:3px;margin-top:14px;overflow:hidden;display:none}
+#busy #busyX{margin-top:16px;min-height:44px;min-width:120px}
 #busy .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E8CB84,#A87B33);transition:width .2s}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translateX(-50%) translateY(20px);background:rgba(23,21,15,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#F7F1E3;padding:11px 20px;border-radius:22px;font-size:14px;font-weight:500;z-index:180;opacity:0;transition:.22s;pointer-events:none;max-width:86vw;text-align:center;border:1px solid rgba(228,195,119,.25)}
 #toast.on{opacity:1;transform:translateX(-50%)}
@@ -2139,7 +2140,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 
 <input type="file" id="fileImp" accept="image/*,application/pdf,.pdf" multiple hidden>
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
-<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Working…</div><div class="bar" id="busyBar"><i></i></div></div></div>
+<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Working…</div><div class="bar" id="busyBar"><i></i></div><button class="btn" id="busyX" type="button" hidden>Cancel</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -2295,16 +2296,19 @@ function undoToast(msg, onUndo, onCommit, ms = 5000) { // act now, undo for a fe
 }
 const TIDY = [[/central directory|is this a zip file|end of data reached|corrupted zip|invalid zip|zip64/i, w => `That file isn’t a real ${w || 'Office'} file, or it’s damaged — pick another`], [/invalid pdf|pdf header|InvalidPDF|failed to parse.*pdf|no pdf header/i, () => 'That isn’t a readable PDF — it may be damaged or not a PDF'], [/failed to fetch|networkerror|load failed|network request failed|err_internet/i, () => 'No internet connection — try again when you’re online'], [/quota ?exceeded|storage.*full/i, () => 'Your phone is out of space for Scaviar — free some space and try again'], [/array buffer allocation|out of memory|invalid array length|allocation failed/i, () => 'That’s too big for this phone — try a smaller file or fewer pages'], [/unable to decode|encodingerror|decodeaudiodata|could not decode|unsupported (format|codec)/i, () => 'That file couldn’t be read — it may be damaged or a format this phone can’t open'], [/notallowederror|permission denied|not allowed by the user agent/i, () => 'Permission was blocked — allow it in your browser settings, then try again'], [/cannot read propert|is not a function|is not defined|undefined is not|null is not|cannot set propert|unexpected token|maximum call stack/i, () => 'Something went wrong — please try again']];
 function fetchT(u, o = {}, ms = 12000) { /* quick internet lookups give up after a while (weak signal), so the app can fall back or say it needs the internet instead of waiting forever */ const c = new AbortController(), tm = setTimeout(() => c.abort(), ms); return fetch(u, Object.assign({}, o, {signal: c.signal})).finally(() => clearTimeout(tm)); }
-function tidyMsg(msg) { /* people see plain language, never library errors, web addresses or code */ if (typeof msg !== 'string' || !msg) return msg; const kind = (msg.match(/\b(PowerPoint|Word|Excel|ZIP|PDF)\b/) || [])[1];
+function tidyMsgStop(m) { return /⏹ Stopped/.test(m) ? 'Stopped. Nothing more was changed.' : null; }
+function tidyMsg(msg) { /* people see plain language, never library errors, web addresses or code */ if (typeof msg !== 'string' || !msg) return msg; { const st = tidyMsgStop(msg); if (st) return st; } const kind = (msg.match(/\b(PowerPoint|Word|Excel|ZIP|PDF)\b/) || [])[1];
   for (const [re, f] of TIDY) if (re.test(msg)) { const pre = msg.split(/:\s+/)[0]; const nice = f(kind && kind !== 'PDF' ? kind : ''); return msg.includes(': ') && pre.length < 60 && !re.test(pre) && !/^(Could ?n[o’']t|Couldn’t)/i.test(nice) ? pre.replace(/^Could not /, 'Couldn’t ') + '. ' + nice : nice; }
   return msg.replace(/\s*(see )?https?:\/\/\S+/gi, '').replace(/\s+at\s+\S+\s*\(.*$/s, '').replace(/\s{2,}/g, ' ').trim().slice(0, 180); }
-function toast(msg, ms = 2400) { msg = tidyMsg(msg); const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function toast(msg, ms = 2400) { msg = tidyMsg(msg); if (busy._sa && Date.now() - busy._sa < 2000) { busy._sa = 0; msg = 'Stopped. Nothing more was changed.'; } /* the first message after Cancel says so, whatever the task's own error text */ const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function busy(msg, pct) {
   const b = $('#busy');
-  if (msg === false) { clearTimeout(busy._t); busy._t = setTimeout(() => b.classList.remove('on'), 220); return; } /* a short hold: a task with several steps keeps one steady spinner instead of flickering off between steps (taps could slip through mid-task) */
+  if (msg === false) { busy.stop = false; clearTimeout(busy._f); clearTimeout(busy._t); busy._t = setTimeout(() => b.classList.remove('on'), 220); return; } /* a short hold: a task with several steps keeps one steady spinner instead of flickering off between steps (taps could slip through mid-task) */
+  if (busy.stop && pct != null) { if (!b.classList.contains('on') && pct === 0) busy.stop = false; /* the cover was already put away: a new task starting at 0% runs normally */ else { busy._sa = Date.now(); throw new Error('⏹ Stopped'); } } /* Cancel was pressed: a task that reports progress stops at its next step, through its own error handling */
   clearTimeout(busy._t); b.classList.add('on'); $('#busyT').textContent = msg;
-  const bar = $('#busyBar');
+  const bar = $('#busyBar'), x = $('#busyX');
   if (pct == null) bar.style.display = 'none'; else { bar.style.display = 'block'; bar.firstChild.style.width = Math.round(pct * 100) + '%'; }
+  if (x && !busy.stop) { x.hidden = pct == null; x.onclick = () => { busy.stop = true; x.hidden = true; $('#busyT').textContent = 'Stopping…'; clearTimeout(busy._f); busy._f = setTimeout(() => { if (busy.stop) b.classList.remove('on'); }, 4000); /* a slow step: give the screen back now; the task still stops at its next step */ }; }
 }
 function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}) + ' ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'}); }
 
