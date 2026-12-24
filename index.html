@@ -1901,6 +1901,30 @@ ins.sg{color:#15803D;text-decoration:underline;text-decoration-color:#15803D;bac
 .vgrid>*{min-width:0}.vform input[type=date]{min-width:0;width:100%;max-width:100%;-webkit-appearance:none;appearance:none}
 .dpage-ed ol,.dpage-ed ul:not(.chk){padding-left:28px;margin:0 0 10px}
 .ntcols>.vempty,.fmgrid>.vempty{grid-column:1/-1}.vempty p{margin:0}
+/* ===== Round 50: Design UI/UX ===== */
+#design .top .btn.p{background:#E4C98E;color:#16151B}#design .dname{min-height:44px}
+#design .dpgnav{position:fixed;top:auto;transform:none;height:40px;z-index:59;border-radius:12px;background:rgba(20,20,24,.86);border:1px solid rgba(255,255,255,.12);padding:0 2px;gap:0;font-size:13px}#design .dpgnav button{width:44px;height:40px;position:relative}
+#design .dstage:not(.zoomed) #dWrap{margin:auto;top:-23px}
+.dzoom{height:40px;padding:0 2px;gap:0}.dzoom button{min-width:44px;height:40px;position:relative;display:grid;place-items:center}.dzoom .dzp{min-width:52px}
+.dzoom button:after,#design .dpgnav button:after{content:'';position:absolute;inset:-2px 0}
+.dqb{display:flex;align-items:center;gap:2px;padding:0 10px 4px 16px;margin-top:-6px}.dqb b{flex:1;font-size:14px;font-weight:650;color:rgba(255,255,255,.72)}.dqd{min-width:64px;height:44px;font-weight:650;font-size:15px;color:#E4C98E}
+.dpanel .phchip{height:40px;border-radius:13px;position:relative}.dpanel .phchip:after{content:'';position:absolute;inset:-4px -1px}.dpanel .phstrip.chips{padding-top:4px}
+@media (max-width:999px){.dpanel .phstrip.chips.d2{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;gap:8px;justify-content:start;overflow-x:auto}.dpanel .phstrip.chips.d2 .phchip{justify-content:center}}
+@media (max-width:360px){.dzoom .dzr{display:none}}
+.dtgrid.dgrid{display:grid;padding:0 16px 30px;max-height:none;overflow:visible;border:0;border-radius:0}
+#dstart .phchip{background:#fff;color:#1D1F24;border:1px solid rgba(0,0,0,.1);height:44px;border-radius:14px}#dstart .phchip span{color:var(--gold)}
+.dtsearch{height:44px}.dcat{height:40px;border-radius:20px;position:relative}.dcat:after{content:'';position:absolute;inset:-2px 0}.dcats{padding-block:2px}.dtcount{opacity:.75}
+.dsize small,.dfont span,.dstyle{font-size:12px}
+.dpanel>div>.dtsearch,.dpanel>.dtsearch,.dpanel .dfpick>input{width:calc(100% - 32px);margin-inline:16px;height:44px}.dpanel .dtcount{margin-inline:18px}
+.dpanel>.lbl{margin-left:16px!important}.dpanel>div[style*="gap:8px"]{padding-inline:16px}.dpanel>div>select{min-width:0;flex:1;height:44px}.dpanel>.btn.full{width:calc(100% - 32px);margin-inline:16px}
+.dsw{padding-block:6px}.dsw .swt{position:relative}.dsw .swt:after{content:'';position:absolute;inset:-4px}.dsw .swt.cust{overflow:visible}.dsw .swt.cust input{position:absolute;inset:-4px;width:44px;height:44px;opacity:0}
+.dlayer .ib{width:44px;height:44px}.dmore:after{content:'';position:absolute;inset:-7px}.dshp{min-width:72px}
+#design .dlayer .ib,#design .dlr .ib{width:44px;height:44px}.dcat{height:44px;border-radius:22px}.dcat:after{content:none}
+.dpanel .phchip{min-width:46px;justify-content:center}#design .dpanel select{height:44px!important}#design .swt{position:relative}#design .swt:after{content:'';position:absolute;inset:-4px}
+.dtx{height:78px}.dmore:after{inset:-4px -7px -13px}
+#design .dstage.zoomed{padding:14px 14px 60px}#design .dstage.zoomed #dWrap{margin:auto} /* zoomed: stays centred until it is bigger than the screen */
+.dpanel .phstrip:has(>.swt){padding-block:8px}
+body:has(#design.on) #toast{top:calc(env(safe-area-inset-top) + 72px)!important;bottom:auto!important}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2112,9 +2136,10 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
   <div class="dsbody" id="dsBody"></div>
 </section>
 <section id="design" class="screen ink">
-  <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="ib g" id="dSave" data-ic="check" aria-label="Save"></button></div>
+  <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="btn p sm" id="dSave">Save</button></div>
   <div class="dstage" id="dStage"><div class="dwrap" id="dWrap"><canvas id="dCv"></canvas><div class="dgv" id="dGV"></div><div class="dgh" id="dGH"></div>
-    <div class="dpgnav" id="dPgNav"><button class="pv" aria-label="Previous page">‹</button><span></span><button class="nx" aria-label="Next page">›</button></div><div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh nw" data-h="nw"></i><i class="dh ne" data-h="ne"></i><i class="dh sw" data-h="sw"></i><i class="dh sc" data-h="sc"></i><i class="dh ht" data-h="ht"></i><i class="dh wl" data-h="wl"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
+    <div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh nw" data-h="nw"></i><i class="dh ne" data-h="ne"></i><i class="dh sw" data-h="sw"></i><i class="dh sc" data-h="sc"></i><i class="dh ht" data-h="ht"></i><i class="dh wl" data-h="wl"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
+  <div class="dpgnav" id="dPgNav"><button class="pv" aria-label="Previous page">‹</button><span></span><button class="nx" aria-label="Next page">›</button></div>
   <div class="phpanel dpanel" id="dPanel"></div>
   <div class="tbar" id="dBar">
     <button class="tb" data-p="templates"><span data-ic="design"></span>Templates</button>
@@ -5671,13 +5696,13 @@ function dRender() {
   cancelAnimationFrame(dT);
   dT = requestAnimationFrame(() => {
     const D = DS.D, st = $('#dStage'), cv = $('#dCv');
-    const mg = DS.rulers ? 64 : 28, fit = Math.min((st.clientWidth - mg) / D.W, (st.clientHeight - mg) / D.H), vk = fit * (DS.zoom || 1); DS.vk = vk; DS.fit = fit;
+    const mg = DS.rulers ? 64 : 28, fit = Math.min((st.clientWidth - mg) / D.W, (st.clientHeight - mg - DBARH) / D.H), vk = fit * (DS.zoom || 1); DS.vk = vk; DS.fit = fit;
     const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk), dpr = Math.min(3, devicePixelRatio || 1, 8192 / Math.max(cw, chh, 1)); st.classList.toggle('zoomed', (DS.zoom || 1) > 1.001); try { dZoomBar(); } catch (e) {} try { dRulers(); } catch (e) {}
     $('#dWrap').style.width = cw + 'px'; $('#dWrap').style.height = chh + 'px';
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
     dDraw(cv.getContext('2d'), D, vk * dpr, DS.mt != null ? {mt: DS.mt} : {});
     dOverlay(); try { dMpShow(DS.multi.length ? null : DS.sel); } catch (e) {}
-    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = `Page ${D.pi + 1} of ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
+    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = innerWidth < 380 ? `${D.pi + 1} / ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}` : `Page ${D.pi + 1} of ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
   });
 }
 function dOverlay() {
@@ -5751,7 +5776,7 @@ function dAdd(e) { dPush(); e.id = did(); DS.D.els.push(e); dTextH(e); dSelect(e
 function dPanel() {
   if (DS.tab !== 'draw' || DS.sel || DS.multi.length) dDrawMode(false);
   const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
-  const dWide = matchMedia('(min-width:1000px) and (min-height:560px)').matches; $('#dBar').style.display = s && !dWide ? 'none' : ''; // desktop: the add rail stays, like Canva $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
+  const dWide = matchMedia('(min-width:1000px) and (min-height:560px)').matches; $('#dBar').style.display = s && !dWide ? 'none' : ''; /* desktop: the add rail stays, like Canva */ $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab));
   if (DS.tab === 'layers' && !DS.ledit && (s || DS.multi.length) && !DS.picking) { $('#dBar').style.display = ''; return dLayersPanel(box); } // the Layers panel stays open while you pick layers, like Canva
   const backL = () => DS.tab === 'layers' && box.prepend(h('div', {class: 'phstrip chips'}, dChip('Back to layers', () => { DS.ledit = false; dPanel(); }, {icon: 'layers', on: true})));
   if (DS.multi.length) { $('#dBar').style.display = dWide ? '' : 'none'; dMultiPanel(box); backL(); return; }
@@ -5764,7 +5789,7 @@ function dPanel() {
       add('SALE', 260, 'Bebas Neue', {lh: .95}), add('Elegant', 150, 'Great Vibes'), add('Quote', 72, 'Playfair Display', {italic: true, text: 'Your quote here'}),
       add('Handwritten', 96, 'Caveat', {weight: 700}), add('Spaced', 48, DM8, {weight: 600, ls: 300, upper: true}), add('Classic', 110, 'DM Serif Display')));
     const combo = (name, parts) => h('button', {class: 'dtx dcombo', onclick: () => { dPush(); let y = H * .38, last; for (const [txt, size, font, o] of parts) { const w = W * .8, e = DTX(txt, (W - w) / 2, y, w, size * sc, font, o || {}); e.id = did(); DS.D.els.push(e); dTextH(e); y += e.h + size * sc * .25; last = e; } dSelect(last); dRender(); dPanel(); }},
-      ...parts.map(([txt, size, font, o]) => h('span', {style: `display:block;font:${(o && o.italic) ? 'italic ' : ''}${(o && o.weight) || 400} ${Math.min(22, size * .2)}px "${font}";${o && o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o && o.upper ? 'text-transform:uppercase;' : ''}line-height:1.15`}, txt)), h('small', {style: 'display:block;opacity:.6;margin-top:4px;font-size:10px'}, name));
+      ...parts.map(([txt, size, font, o]) => h('span', {style: `display:block;font:${(o && o.italic) ? 'italic ' : ''}${(o && o.weight) || 400} ${Math.min(22, size * .2)}px "${font}";${o && o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o && o.upper ? 'text-transform:uppercase;' : ''}line-height:1.15`}, txt)), h('small', {style: 'display:block;opacity:.6;margin-top:4px;font-size:12px'}, name));
     box.append(h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Font pairings'), h('div', {class: 'phstrip dtxs'},
       combo('Modern', [['Big News', 110, DM8, {weight: 800}], ['Something exciting is coming', 40, 'Onest']]),
       combo('Elegant', [['Save the Date', 120, 'Great Vibes'], ['February 14, 2027', 40, 'Cormorant Garamond', {weight: 700, upper: true, ls: 200}]]),
@@ -5772,12 +5797,12 @@ function dPanel() {
       combo('Editorial', [['The Weekly Edit', 96, 'Playfair Display', {weight: 700}], ['Stories, ideas and inspiration', 38, 'Montserrat', {upper: true, ls: 150}]]),
       combo('Friendly', [['Hello there!', 110, 'Caveat', {weight: 700}], ['Thanks for stopping by', 42, 'Poppins']]),
       combo('Poster', [['LIVE MUSIC', 140, 'Bebas Neue', {ls: 40}], ['Friday 8 PM · Free entry', 42, DM8, {weight: 700}]])));
-    box.append(h('div', {class: 'phstrip chips', style: 'padding-top:8px'}, dChip('✨ Magic Write', () => { const el = DS.sel && DS.sel.t === 'text' ? DS.sel : null; aiWrite({text: el ? el.text : '', kind: 'design', onReplace: el ? t => { dPush(); el.text = t; dTextH(el); dRender(); dDirty(); } : null, onInsert: t => { const D = DS.D; dAdd(DTX(t, D.W * .1, el ? Math.min(D.H * .85, el.y + (el.h || el.size * 1.3) + 20) : D.H * .4, D.W * .8, Math.round(Math.min(D.W, D.H) / 16), (el && el.font) || 'Montserrat', {weight: 600})); dDirty(); }}); }, {icon: 'magic'}), dChip('Find & replace', dFindReplace, {icon: 'search'})));
+    box.append(h('div', {class: 'phstrip chips', style: 'padding-top:8px'}, dChip('Magic Write', () => { const el = DS.sel && DS.sel.t === 'text' ? DS.sel : null; aiWrite({text: el ? el.text : '', kind: 'design', onReplace: el ? t => { dPush(); el.text = t; dTextH(el); dRender(); dDirty(); } : null, onInsert: t => { const D = DS.D; dAdd(DTX(t, D.W * .1, el ? Math.min(D.H * .85, el.y + (el.h || el.size * 1.3) + 20) : D.H * .4, D.W * .8, Math.round(Math.min(D.W, D.H) / 16), (el && el.font) || 'Montserrat', {weight: 600})); dDirty(); }}); }, {icon: 'magic'}), dChip('Find & replace', dFindReplace, {icon: 'search'})));
   } else if (DS.tab === 'photos') {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
-    box.append(h('div', {class: 'phstrip chips', style: 'padding-bottom:6px'}, dChip('✨ AI picture — describe it', () => aiImageTool({ratio: W > H * 1.3 ? 'wd' : H > W * 1.4 ? 'st' : H > W * 1.1 ? 'pt' : 'sq', onPick: (src, w0, h0) => { const k = Math.min(W * .8 / w0, H * .8 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); dDirty(); }}), {icon: 'magic', on: true})));
-    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps', on: true}),
-      dChip('Add a video clip', () => dAddVideo(), {icon: 'film', on: true}), dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
+    box.append(h('div', {class: 'phstrip chips', style: 'padding-bottom:6px'}, dChip('AI picture — describe it', () => aiImageTool({ratio: W > H * 1.3 ? 'wd' : H > W * 1.4 ? 'st' : H > W * 1.1 ? 'pt' : 'sq', onPick: (src, w0, h0) => { const k = Math.min(W * .8 / w0, H * .8 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); dDirty(); }}), {icon: 'magic', on: true})));
+    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps'}),
+      dChip('Add a video clip', () => dAddVideo(), {icon: 'film'}), dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
       h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'),
       h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Free stock photos — free for any use, no credit needed'), stockBrowser(it => stockAdd(it)));
   } else if (DS.tab === 'draw') {
@@ -5865,7 +5890,7 @@ function dPanel() {
       h('div', {class: 'phstrip chips'}, dChip('Present', () => dPresent(D.pi), {icon: 'slides', on: true}), dChip('Presenter view', () => dPresenter(D.pi), {icon: 'slides'}), dChip('Speaker notes', async () => { const v = await dialog({title: `Notes for page ${D.pi + 1}`, input: true, value: P.notes || '', ok: 'Save'}); if (v != null) { dPush(); P.notes = v.trim(); } }, {icon: 'edit'}), dChip('Save as video', () => presVideo(), {icon: 'play'}), dChip('PowerPoint file', () => presPptx(), {icon: 'slides'})));
   } else if (DS.tab === 'resize') {
     DS.rsel = DS.rsel || [];
-    box.append(h('p', {class: 'dhint'}, DS.rmode === 'fit' ? 'Resize this design: everything is scaled and centred for you.' : '✨ Magic resize: backgrounds stretch, bands span, and each item moves to the same place in the new shape.'), h('div', {class: 'phstrip chips'}, dChip('✨ Magic (re-arrange)', () => { DS.rmode = 'smart'; dPanel(); }, {on: (DS.rmode || 'smart') === 'smart'}), dChip('Keep layout (scale & centre)', () => { DS.rmode = 'fit'; dPanel(); }, {on: DS.rmode === 'fit'})), h('div', {class: 'phstrip chips'}, dChip('Custom size…', () => dCustomSize(k => dResize(k), {W: D.W, H: D.H}), {icon: 'edit', on: /^c\d/.test(D.size || '')}), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))),
+    box.append(h('p', {class: 'dhint'}, DS.rmode === 'fit' ? 'Resize this design: everything is scaled and centred for you.' : '✨ Magic resize: backgrounds stretch, bands span, and each item moves to the same place in the new shape.'), h('div', {class: 'phstrip chips'}, dChip('Magic (re-arrange)', () => { DS.rmode = 'smart'; dPanel(); }, {on: (DS.rmode || 'smart') === 'smart'}), dChip('Keep layout (scale & centre)', () => { DS.rmode = 'fit'; dPanel(); }, {on: DS.rmode === 'fit'})), h('div', {class: 'phstrip chips'}, dChip('Custom size…', () => dCustomSize(k => dResize(k), {W: D.W, H: D.H}), {icon: 'edit', on: /^c\d/.test(D.size || '')}), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))),
       h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Copy & resize — keep this one and make copies in other sizes (tick as many as you like)'),
       h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).filter(([k]) => k !== D.size && !/^c\d/.test(k)).map(([k, [label]]) => dChip(label, () => { const i = DS.rsel.indexOf(k); i >= 0 ? DS.rsel.splice(i, 1) : DS.rsel.push(k); dPanel(); }, {on: DS.rsel.includes(k), icon: DS.rsel.includes(k) ? 'check' : null}))),
       h('div', {class: 'phstrip chips'}, dChip(DS.rsel.length ? `Make ${DS.rsel.length} cop${DS.rsel.length > 1 ? 'ies' : 'y'}` : 'Tick sizes above', () => { const k = DS.rsel.slice(); DS.rsel = []; dCopyResize(k); }, {on: !!DS.rsel.length, icon: 'copy'})));
@@ -9436,7 +9461,7 @@ function aiDocs(page, upd, cmd) { const s = window.getSelection(), r = s && s.ra
   const put = (html, replace) => { page.focus(); const s2 = window.getSelection(); if (r) { s2.removeAllRanges(); s2.addRange(r); if (!replace) s2.collapseToEnd(); } else { const rr = document.createRange(); rr.selectNodeContents(page); rr.collapse(false); s2.removeAllRanges(); s2.addRange(rr); } cmd('insertHTML', html); upd && upd(); };
   if (sel) return aiWrite({text: sel, kind: 'doc', onReplace: t => put(/\n/.test(t) || /^- /m.test(t) ? aiMd(t) : t.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])), true), onInsert: t => put(aiMd(t), false)});
   const all = page.innerText.trim();
-  menu('✨ Magic Write', [{label: 'Write for me…', icon: 'pen', fn: () => aiWrite({kind: 'doc', onInsert: t => put(aiMd(t), false)})},
+  menu('Magic Write', [{label: 'Write for me…', icon: 'pen', fn: () => aiWrite({kind: 'doc', onInsert: t => put(aiMd(t), false)})},
     all ? {label: 'Continue writing', icon: 'next', fn: async () => { busy('Writing…'); try { const t = await aiAsk(`Continue this document naturally with 1–3 more paragraphs in the same style and language. Reply with only the new text.\n\nDOCUMENT:\n${all.slice(-6000)}`); busy(false); put(aiMd(t), false); } catch (e) { busy(false); toast(e.message, 2600); } }} : null,
     all ? {label: 'Summarize this document', icon: 'text', fn: () => aiWrite({text: all.slice(0, 12000), kind: 'doc', onInsert: t => put('<h3>Summary</h3>' + aiMd(t), false)})} : null,
     {label: 'Tip: select text first to rewrite, shorten, fix or translate it', icon: 'magic', fn: () => {}}].filter(Boolean)); }
@@ -10044,9 +10069,10 @@ function dZoomTo(z, cx, cy) { const st = $('#dStage'), wr = $('#dWrap'); if (!st
   const px = (cx - r.left) / DS.vk, py = (cy - r.top) / DS.vk; DS.zoom = Math.max(.3, Math.min(10, z)); if (Math.abs(DS.zoom - 1) < .03) DS.zoom = 1;
   const fit = DS.fit || DS.vk, vk = fit * DS.zoom; DS.vk = vk; st.classList.toggle('zoomed', DS.zoom > 1.001); wr.style.width = Math.round(DS.D.W * vk) + 'px'; wr.style.height = Math.round(DS.D.H * vk) + 'px'; // size now, so the scroll below lands right
   const r2 = wr.getBoundingClientRect(); st.scrollLeft += r2.left + px * vk - cx; st.scrollTop += r2.top + py * vk - cy; dRender(); dZoomBar(); }
+const DBARH = 46; /* room under the artwork for the page and zoom controls */
 function dZoomBar() { const st = $('#dStage'); if (!st || CUR !== 'design') { $$('.dzoom').forEach(e => e.remove()); return; } let b = $('.dzoom');
-  if (!b) { const pct = h('button', {class: 'dzp', title: 'Zoom — tap to fit', onclick: () => dZoomTo(1)}); b = h('div', {class: 'dzoom', role: 'group', 'aria-label': 'Zoom'}, h('button', {'aria-label': 'Zoom out', onclick: () => dZoomTo((DS.zoom || 1) / 1.25), html: '−'}), pct, h('button', {'aria-label': 'Zoom in', onclick: () => dZoomTo((DS.zoom || 1) * 1.25), html: '+'}), h('button', {class: 'dzf', onclick: () => dZoomTo(1)}, 'Fit'), h('button', {class: 'dzr', title: 'Rulers & guides (Shift+R)', 'aria-label': 'Rulers and guides', onclick: () => dRulerToggle(), html: '📏'})); document.body.append(b); }
-  const r = st.getBoundingClientRect(); Object.assign(b.style, {right: Math.max(8, innerWidth - r.right + 10) + 'px', bottom: Math.max(8, innerHeight - r.bottom + 10) + 'px', display: r.width > 0 ? 'flex' : 'none'}); b.querySelector('.dzp').textContent = Math.round((DS.vk || 1) * 100) + '%'; b.querySelector('.dzf').style.display = (DS.zoom || 1) === 1 ? 'none' : ''; const zr = b.querySelector('.dzr'); if (zr) zr.classList.toggle('on', !!DS.rulers); }
+  if (!b) { const pct = h('button', {class: 'dzp', title: 'Zoom — tap to fit', onclick: () => dZoomTo(1)}); b = h('div', {class: 'dzoom', role: 'group', 'aria-label': 'Zoom'}, h('button', {'aria-label': 'Zoom out', onclick: () => dZoomTo((DS.zoom || 1) / 1.25), html: '−'}), pct, h('button', {'aria-label': 'Zoom in', onclick: () => dZoomTo((DS.zoom || 1) * 1.25), html: '+'}), h('button', {class: 'dzf', onclick: () => dZoomTo(1)}, 'Fit'), h('button', {class: 'dzr', title: 'Rulers & guides (Shift+R)', 'aria-label': 'Rulers and guides', onclick: () => dRulerToggle(), html: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 3 21 8.5 8.5 21 3 15.5z"/><path d="m7 11.500 2 2M10 8.500l3 3M13 5.500l2 2"/></svg>'})); document.body.append(b); }
+  const r = st.getBoundingClientRect(); Object.assign(b.style, {right: Math.max(8, innerWidth - r.right + 10) + 'px', bottom: Math.max(8, innerHeight - r.bottom + 10) + 'px', display: r.width > 0 ? 'flex' : 'none'}); const nv = $('#dPgNav'); if (nv) Object.assign(nv.style, {left: r.left + 10 + 'px', bottom: b.style.bottom}); b.querySelector('.dzp').textContent = Math.round((DS.vk || 1) * 100) + '%'; b.querySelector('.dzf').style.display = (DS.zoom || 1) === 1 ? 'none' : ''; const zr = b.querySelector('.dzr'); if (zr) zr.classList.toggle('on', !!DS.rulers); }
 (function dZoomWire() { const go = () => { const st = $('#dStage'); if (!st) return setTimeout(go, 500);
   st.addEventListener('wheel', e => { if (CUR !== 'design' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); dZoomTo((DS.zoom || 1) * Math.exp(-e.deltaY * .0025), e.clientX, e.clientY); }, {passive: false});
   let p0 = null; st.addEventListener('touchstart', e => { if (CUR !== 'design' || e.touches.length !== 2 || DS.sel || (DS.multi || []).length) { p0 = null; return; } const [a, b] = e.touches; p0 = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: DS.zoom || 1}; e.preventDefault(); }, {passive: false, capture: true});
@@ -13689,8 +13715,10 @@ function dPaletteEdit(D) { // Canva Pro-style "change all": recolour one colour 
 function dGridShow() { const W = $('#dWrap'); if (!W) return; let g = $('#dGrid'); if (!DS.grid) { if (g) g.remove(); return; }
   if (!g) { g = h('div', {id: 'dGrid', style: 'position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% + .5px),transparent calc(66.666% + .5px)),linear-gradient(transparent calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% - .5px),rgba(228,107,176,.7) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% - .5px),rgba(228,107,176,.7) calc(66.666% + .5px),transparent calc(66.666% + .5px))'},
     h('div', {style: 'position:absolute;inset:5%;border:1px dashed rgba(56,189,248,.9)'})); W.append(g); } }
+const DQN = {text: 'Text', image: 'Photo', rect: 'Shape', ellipse: 'Shape', poly: 'Shape', line: 'Line', path: 'Drawing', chart: 'Chart', table: 'Table', icon: 'Icon'};
 function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
+  const dupIt = () => { const c = JSON.parse(JSON.stringify(s)); c.x += 30; c.y += 30; delete c.cn; delete c.p1; delete c.p2; dAdd(c); }, delIt = () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); };
   const tog = (k, label, icon) => dChip(label, () => { dPush(); s[k] = !s[k]; dRender(); dPanel(); }, {on: !!s[k], icon});
   const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
   const area = h('div', {class: 'dsub'});
@@ -13798,9 +13826,13 @@ function dSelPanel(box, s) {
     subChip('align', 'Align', 'align'),
     dChip('Select more', () => { DS.multi = [s]; DS.picking = true; DS.sel = null; dOverlay(); dPanel(); toast('Tap other items to add them', 1800); }),
     dChip('Lock', () => { dPush(); s.lock = true; dSelect(null); dRender(); toast('Locked. Unlock it from Layers.', 2000); }, {icon: 'lock'}),
-    dChip('Duplicate', () => { const c = JSON.parse(JSON.stringify(s)); c.x += 30; c.y += 30; delete c.cn; delete c.p1; delete c.p2; dAdd(c); }, {icon: 'copy'}),
-    dChip('Delete', () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); }, {icon: 'trash', danger: true}));
-  ap(box, area, h('div', {class: 'phstrip chips'}, chips.filter(Boolean)));
+    dChip('Duplicate', dupIt, {icon: 'copy'}),
+    dChip('Delete', delIt, {icon: 'trash', danger: true}));
+  const strip = h('div', {class: 'phstrip chips' + (sub ? '' : ' d2')}, chips.filter(Boolean));
+  strip.addEventListener('scroll', () => { DS._cs = {id: s.id, s, x: strip.scrollLeft}; }, {passive: true});
+  const kept = DS._cs && DS._cs.s === s ? DS._cs.x : 0;
+  ap(box, h('div', {class: 'dqb'}, h('b', {}, DQN[s.t] || 'Item'), h('button', {class: 'ib', 'aria-label': 'Duplicate item', html: ic('copy'), onclick: dupIt}), h('button', {class: 'ib', 'aria-label': 'Delete item', html: ic('trash'), onclick: delIt}), h('button', {class: 'dqd', onclick: () => { DS.sub = null; dSelect(null); dRender(); dPanel(); }}, 'Done')), area, strip);
+  if (kept) strip.scrollTo({left: kept, behavior: 'instant'}); /* the tools stay where you left them after each tap */
 }
 const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { dTplIO.unobserve(e.target); e.target._draw && e.target._draw(); } }), {rootMargin: '300px'}) : null;
 function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
@@ -13811,7 +13843,7 @@ function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled int
   return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]), t[4] ? h('small', {class: 'dtst'}, t[4].n) : null);
 }
 function dTplBrowser(onPick, size, strip) { // categories + search, like Canva's template gallery
-  let cat = 'All', q = ''; const grid = h('div', {class: strip ? 'phstrip' : 'dgrid'}), chips = h('div', {class: 'phstrip dcats'}), cnt = h('small', {class: 'dtcount'});
+  let cat = 'All', q = ''; const grid = h('div', {class: strip ? 'phstrip' : 'dgrid dtgrid'}), chips = h('div', {class: 'phstrip dcats'}), cnt = h('small', {class: 'dtcount'});
   const inp = h('input', {type: 'search', placeholder: `Search ${DTEMPLATES.length} templates`, class: 'dtsearch', oninput: () => { q = inp.value.trim().toLowerCase(); draw(); }});
   const list = () => DTEMPLATES.filter(t => (cat === 'All' || dTCats(t).includes(cat)) && (!q || (t[0] + ' ' + (t[4] ? t[4].n : '') + ' ' + dTCats(t).join(' ') + ' ' + DSIZES[t[1]][0]).toLowerCase().includes(q)));
   const draw = () => { const L = list().sort((a, b) => (DTCAT.Studio.includes(b[0]) ? 1 : 0) - (DTCAT.Studio.includes(a[0]) ? 1 : 0)); grid.replaceChildren(...L.map(t => dTplCard(t, () => onPick(t), size))); cnt.textContent = `${L.length} template${L.length === 1 ? '' : 's'}`; if (!L.length) grid.append(h('p', {class: 'dhint', style: 'padding:20px 4px'}, 'No templates match. Try another word.')); };
