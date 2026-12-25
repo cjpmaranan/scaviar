@@ -1104,7 +1104,7 @@ body.fselmode .gcard,body.fselmode .frow{-webkit-user-select:none;user-select:no
 .ldrive{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 4px}.ldcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid rgba(0,0,0,.06);background:#fff;text-align:left}.ldcard i svg{width:22px;height:22px;color:#7E6230}.ldcard b{font:700 14px Onest,sans-serif;color:#1D1F24}.ldcard small{font:500 11.5px/1.25 Onest,sans-serif;color:var(--ink2,#6b6f76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gstools{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 6px}.gstool{display:flex;align-items:center;gap:8px;border:1px solid rgba(0,0,0,.08);background:#fff;border-radius:99px;padding:8px 14px 8px 10px;font:600 13.5px Onest,sans-serif;color:#1D1F24}.gstool span{width:20px;height:20px;display:grid;place-items:center}.gstool svg{width:18px;height:18px}
 #hmWork .lstrip,#hmSearch .lstrip{padding:0 16px 6px}#hmWork .sec-h,#hmSearch .sec-h{display:flex;justify-content:space-between;align-items:center}
-#main #quick.quick{display:flex!important;overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important;scrollbar-width:none;gap:8px!important;grid-template-columns:none!important}#homeScroll.searching #hmHi,#homeScroll.searching #hmApps,#homeScroll.searching .hm,#homeScroll.searching #hmWork,#homeScroll.searching #hmHub,#homeScroll.searching #hmAlerts,#homeScroll.searching #draftBox,#homeScroll.searching .yfh,#homeScroll.searching #stats{display:none}#quick.quick::-webkit-scrollbar{display:none}#main #quick .qt{flex:none!important;min-width:72px;width:auto!important}
+#main #quick.quick{display:flex!important;overflow-x:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important;scrollbar-width:none;gap:8px!important;grid-template-columns:none!important}#homeScroll.searching #hmGuide,#homeScroll.searching #hmHi,#homeScroll.searching #hmApps,#homeScroll.searching .hm,#homeScroll.searching #hmWork,#homeScroll.searching #hmHub,#homeScroll.searching #hmAlerts,#homeScroll.searching #draftBox,#homeScroll.searching .yfh,#homeScroll.searching #stats{display:none}#quick.quick::-webkit-scrollbar{display:none}#main #quick .qt{flex:none!important;min-width:72px;width:auto!important}
 .hmsearch{margin:6px 16px 4px}.lchips .phchip,#crBody .dcat{background:#fff;color:#1D1F24;border:1px solid rgba(0,0,0,.1)}.lchips .phchip.on{background:#1D1F24;color:#fff;border-color:#1D1F24}
 .fnotes{margin-top:28px;font-size:.82em;color:#444}.fnotes hr{width:30%;margin:0 0 6px;border:0;border-top:1px solid #bbb}.fnlist{padding-left:22px;margin:0}sup.fnref{color:#7E6230;font-weight:700;cursor:pointer;padding:0 1px}
 .dpage-ed table.zebra tr:nth-child(even) td{background:#F6F1E7}.doutline{display:flex;flex-direction:column;gap:2px;padding-bottom:10px}.dol{border:0;background:none;text-align:left;padding:10px 8px;border-radius:10px;font:600 15px/1.3 Onest,sans-serif;color:#1D1F24}.dol.l2{padding-left:24px;font-weight:500}.dol.l3{padding-left:40px;font-weight:500;font-size:14px;color:#555}.dol:active{background:#F1E8D8}
@@ -1985,6 +1985,12 @@ body:has(.ved) #toast{top:calc(env(safe-area-inset-top) + 72px)!important;bottom
 .lcard small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.lcard small.lsnip{white-space:normal}.lmeta>div{min-width:0}#hmWork .sec-h{padding-top:10px}.plall{display:block;margin:10px auto 0;min-height:44px}
 .dpage-ed td{height:2em}.aphead{padding-left:8px;padding-right:8px}
 #hmView,#hmRefresh{min-width:44px;min-height:44px}.aphead button{min-height:44px;padding:0 6px}#homeScroll.searching #recent .empty{padding:18px 20px}#homeScroll.searching #recent .empty i{display:none}
+/* Round 56: first steps, offline */
+.guide{margin:12px 16px 4px;padding:6px 6px 8px;background:#fff;border:1px solid var(--line);border-radius:20px}.gdh{display:flex;align-items:center;gap:10px;padding:2px 2px 4px 12px}.gdh h3{margin:0;flex:1;font:700 17px/1.2 var(--serif);color:var(--ink)}.gdh span{font-size:13px;color:var(--s)}.gdh .ib{min-width:44px;min-height:44px}
+.gds{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px 8px 10px;border:0;background:none;border-radius:14px;text-align:left;color:var(--ink);font:inherit}.gds i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:#EFEDE6;color:#4A4D55}.gds i svg{width:19px;height:19px}.gds span{flex:1;min-width:0}.gds b{display:block;font:600 15px/1.25 Onest,sans-serif}.gds small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#5b5f67}.gds em{font:600 13px Onest,sans-serif;color:#5b5f67}
+.gds.cur{background:#F4EFE3}.gds.cur i{background:#1D1F24;color:#E4C377}.gds.cur em{background:#1D1F24;color:#fff;border-radius:99px;padding:8px 14px}.gds.ok i{background:#DDEFE2;color:#176B3A}.gds.ok b{font-weight:500;color:#5b5f67}
+body:has(.ved,.offed,.peov,.nted,.ntov,.plview,.fvov,.tpov) .dzoom{display:none!important}
+.offline{display:flex;align-items:center;gap:12px;margin:10px 16px 2px;padding:10px 14px;border-radius:16px;background:#ECEAE3;color:var(--ink)}.offline i{width:22px;height:22px;flex:none;color:#5b5f67}.offline b{display:block;font:600 14.5px/1.25 Onest,sans-serif}.offline small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:#5b5f67}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2011,7 +2017,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search everything" enterkeyhint="search"><button class="hmadv" type="button" aria-label="Search filters" title="Search your Drive with filters" onclick="advSearch({q: document.getElementById('q').value})" data-ic="tune"></button></div><div id="hmSearch"></div><div id="hmHi"></div><div id="hmHub"></div><div id="hmWork"></div><div id="hmApps"></div>
+      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search everything" enterkeyhint="search"><button class="hmadv" type="button" aria-label="Search filters" title="Search your Drive with filters" onclick="advSearch({q: document.getElementById('q').value})" data-ic="tune"></button></div><div id="hmSearch"></div><div id="hmHi"></div><div id="hmHub"></div><div id="hmWork"></div><div id="hmGuide"></div><div id="hmApps"></div>
       <section class="hm">
         <button class="scancard" id="heroScan" aria-label="Open the camera"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Camera</b><small>Photos &amp; videos go straight to your Gallery in Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
@@ -2478,8 +2484,24 @@ let AUTH = lsJSON('ms_auth', null);
 let CATS = lsJSON('ms_cats', []); if (!Array.isArray(CATS)) CATS = [];
 const saveCats = () => { if (!Array.isArray(CATS)) CATS = []; localStorage.setItem('ms_cats', JSON.stringify(CATS)); };
 
-function isNetErr(e) { return !!e && /Failed to fetch|Load failed|NetworkError|network ?error|ERR_INTERNET|ERR_NETWORK|The Internet connection appears to be offline|timed out/i.test(String(e.message || e)); } // real connection failures only — code bugs must show their own message
-async function api(action, data = {}) {
+function isNetErr(e) { return !!e && !!e.net || !!e && /Failed to fetch|Load failed|NetworkError|network ?error|ERR_INTERNET|ERR_NETWORK|The Internet connection appears to be offline|timed out/i.test(String(e.message || e)); } // real connection failures only — code bugs must show their own message
+/* lists (files, folders, signing, forms…) are remembered on the phone: they show at once, and still show with no internet */
+const APIKEEP = new Set(['list', 'categories', 'envList', 'formList', 'formLoad', 'formResponses', 'folderTree', 'storage', 'storageInfo', 'shareList', 'dropList', 'trashList', 'people', 'places']);
+const NONET = 'No internet connection. Try again when you\'re back online.';
+const NET = {off: false, at: 0};
+const apiKey = (a, d) => 'api:' + ((AUTH && AUTH.username) || '') + ':' + a + ':' + JSON.stringify(d || {});
+async function apiSaved(a, d = {}) { try { return (await DB.get(apiKey(a, d))) || null; } catch (e) { return null; } }
+function apiKeep(a, d, r) { try { if (JSON.stringify(r).length > 1.5e6) return; const k = apiKey(a, d), I = lsJSON('api_idx', []).filter(x => x !== k); I.unshift(k); I.splice(80).forEach(x => DB.del(x).catch(() => {})); localStorage.setItem('api_idx', JSON.stringify(I)); DB.set(k, {at: Date.now(), r}).catch(() => {}); } catch (e) {} }
+function apiForget() { lsJSON('api_idx', []).forEach(k => DB.del(k).catch(() => {})); localStorage.removeItem('api_idx'); recForget(); }
+function netState(off, at) { if (off) NET.at = at || NET.at; if (NET.off === off) return; NET.off = off; if (TAB === 'home') renderHub(); if (off) toast('You\'re offline. Your work on this phone still opens, and new files upload later.', 3200); }
+async function apiOffline(action, data) { // what we knew last time
+  let c = await apiSaved(action, data); if (c) return c;
+  if (action === 'list' && (data.q || data.category)) { const seen = new Map(), q = String(data.q || '').toLowerCase().split(/\s+/).filter(Boolean); let at = 0; for (const k of lsJSON('api_idx', []).filter(k => k.startsWith(apiKey('list').replace('{}', '')))) { const s = await DB.get(k).catch(() => null); if (s) { at = Math.max(at, s.at); (s.r.files || []).forEach(f => seen.set(f.id, f)); } } const L = [...seen.values()].filter(f => (!data.category || f.category === data.category) && q.every(w => (f.name + ' ' + (f.tags || []).join(' ')).toLowerCase().includes(w))); if (at && (q.length || L.length)) return {at, r: {ok: true, files: L.sort((a, b) => b.date - a.date), folders: []}}; }
+  return null; }
+async function api(action, data = {}) { const keep = APIKEEP.has(action);
+  try { const slow = keep ? await apiSaved(action, data) : null; let tm = 0; const r = await (slow ? Promise.race([apiNet(action, data), new Promise((_, no) => { tm = setTimeout(() => no(Object.assign(new Error(NONET), {net: true, slow: true})), 15000); })]) : apiNet(action, data)); clearTimeout(tm); if (keep) apiKeep(action, data, r); netState(false); return r; }
+  catch (e) { if (!isNetErr(e)) throw e; const c = keep ? await apiOffline(action, data) : null; if (!e.slow || !navigator.onLine) netState(true, c && c.at); if (c) return Object.assign({}, c.r, {_off: c.at}); throw Object.assign(new Error(NONET), {net: true}); } }
+async function apiNet(action, data = {}) {
   const res = await fetch(SERVER_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token: AUTH && AUTH.token}, data))});
   let j;
   try { j = await res.json(); } catch (e) { throw new Error('Scaviar\'s server gave an unexpected reply. Please try again in a minute.'); }
@@ -2519,7 +2541,7 @@ async function doLogin() {
   finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Sign in'; }
 }
 function signOut(expired) {
-  if (!expired && AUTH) api('logout').catch(() => {});
+  if (!expired && AUTH) { api('logout').catch(() => {}); apiForget(); }
   AUTH = null; localStorage.removeItem('ms_auth');
   show('login');
   if (expired) $('#lgErr').textContent = 'Your session ended. Please sign in again.';
@@ -3403,7 +3425,7 @@ function newPage(orig, w, hh, corners) {
   return {id: Date.now().toString(36) + '_' + (PID++), orig, w, h: hh, corners: corners || fullQ(w, hh), rot: 0, filter: ST.filter, bright: 0, contrast: 0, overlay: null, ocr: null, proc: null, pw: 0, ph: 0, url: null};
 }
 function isFull(p) { const f = fullQ(p.w, p.h); return p.corners.every((q, i) => Math.abs(q[0] - f[i][0]) < 2 && Math.abs(q[1] - f[i][1]) < 2); }
-function addPage(p) { if (!DOC.pages.length && !DOC.name) DOC.name = autoName(); DOC.pages.push(p); }
+function addPage(p) { guideDone('scan'); if (!DOC.pages.length && !DOC.name) DOC.name = autoName(); DOC.pages.push(p); }
 
 // one OpenCV job at a time
 let RQ = Promise.resolve();
@@ -3715,6 +3737,7 @@ async function renderAlerts() { // things that need you: signatures waiting (Vau
     if (w.length) box.append(h('button', {class: 'vban wait', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `Waiting for ${w.length} signature${w.length > 1 ? 's' : ''}`), h('small', {}, w.slice(0, 2).map(e => e.name).join(', ') + (w.length > 2 ? ` and ${w.length - 2} more` : ''))), h('span', {class: 'vgo', html: ic('next')})));
   } catch (e) {}
 }
+const failBox = e => isNetErr(e) ? emptyBox('cloud', 'You\'re offline', 'This opens here once it has loaded with internet. It will load by itself when you\'re back online.') : emptyBox('close', 'Couldn\'t load', e.message);
 const emptyBox = (icon, title, text) => `<div class="empty"><i class="pearl"><span>${ic(icon)}</span></i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
 const skeleton = n => `<div class="list">${'<div class="skel"></div>'.repeat(n)}</div>`;
 function renderDraftBanner() {
@@ -3737,15 +3760,17 @@ function renderStats() {
   $('#stats').replaceChildren(h('b', {}, plural(total, 'file')), ` in ${plural(CATS.length, 'folder')}`, WEEKN ? `, ${WEEKN} added this week` : '');
 }
 async function loadHome() {
-  if (!HQ) { renderLauncher(); renderQuick(); renderDraftBanner(); renderAlerts(); renderHub(); renderWork(); }
+  if (!HQ) { renderLauncher(); renderQuick(); renderDraftBanner(); renderAlerts(); renderHub(); renderGuide(); renderWork(); }
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? 'Files in your Drive' : 'Recent';
   if (!AUTH) return;
-  box.innerHTML = skeleton(4);
   renderStats();
+  const hq = HQ, my = loadHome.n = (loadHome.n || 0) + 1, sig = r => JSON.stringify(r.files.map(f => [f.id, f.name, f.date, f.category, f.tags])); let shown = '';
+  const paint = r => { if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } const s = sig(r); if (s === shown) return; shown = s; renderFiles(box, r.files, HQ ? ['search', `No Drive files match “${HQ}”`, 'Try another word from the file name or the text inside.'] : ['scan', 'No files yet', 'What you scan, make and upload shows up here.'], !HQ); };
+  const old = HQ ? null : await apiSaved('list', {q: '', limit: 60}); if (my !== loadHome.n) return; if (old) paint(old.r); else box.innerHTML = skeleton(4);
   if (!HQ) api('categories').then(r => { CATS = r.categories || CATS; saveCats(); renderStats(); }).catch(() => {});
-  const hq = HQ; try { const r = await api('list', {q: HQ, limit: 60}); if (hq !== HQ) return; if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } renderFiles(box, r.files, HQ ? ['search', `No Drive files match “${HQ}”`, 'Try another word from the file name or the text inside.'] : ['scan', 'No scans yet', 'Tap Start scanning to make your first one.'], !HQ); }
-  catch (e) { box.innerHTML = isNetErr(e) ? emptyBox('cloud', 'You\'re offline', 'Your scans will show when you\'re back online.') : emptyBox('close', 'Couldn\'t load', e.message); }
+  try { const r = await api('list', {q: HQ, limit: 60}); if (hq !== HQ || my !== loadHome.n) return; paint(r); if (!HQ && !r._off) guideStart(r.files.length); }
+  catch (e) { if (hq === HQ && my === loadHome.n && !old) box.innerHTML = failBox(e); }
 }
 function kindOf(m) { m = m || ''; return /spreadsheet|excel|csv/.test(m) ? 'XLS' : /presentation|powerpoint/.test(m) ? 'PPT' : /^video/.test(m) ? 'VID' : /^audio/.test(m) ? 'AUD' : /zip/.test(m) ? 'ZIP' : /pdf/.test(m) ? 'PDF' : /image/.test(m) ? 'JPG' : /document/.test(m) ? 'DOC' : /text/.test(m) ? 'TXT' : 'FILE'; }
 function fileRow(f) {
@@ -3871,8 +3896,9 @@ async function loadFiles() {
   $('#fNew').style.visibility = FCAT ? 'hidden' : 'visible';
   $('#fTitle').textContent = FCAT ? fpLeaf(FCAT) : 'Files'; $('#fTitleL').textContent = FCAT ? fpLeaf(FCAT) : 'Files'; $('#fSub').textContent = ''; folderTree();
   if (FCAT) {
-    box.innerHTML = '<div style="height:12px"></div>' + skeleton(4);
-    try { const r = await api('list', {category: FCAT}); const n = r.files.length, nw = r.files[0]; $('#fSub').textContent = n ? `${n} file${n > 1 ? 's' : ''} · updated ${fmtShort(nw.date).replace(/^Today .*/, 'today').replace(/^Yesterday.*/, 'yesterday')}` : ''; FLIST = r.files; FSUB = r.folders || []; fdRender(box); if (FSUB.length && !r.files.length) box.replaceChildren(); if (FSUB.length || FCAT.includes('/')) box.prepend(...[fdCrumbs(), fdSubGrid()].filter(Boolean)); else box.prepend(h('div', {class: 'phstrip chips fdsubadd'}, dChip('New subfolder', () => newSubfolder(), {icon: 'plus'}), dChip('Folder options', () => folderMenu(FCAT), {icon: 'more'}))); box.prepend(fdActions()); } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
+    if (!lsJSON('api_idx', []).includes(apiKey('list', {category: FCAT}))) box.innerHTML = '<div style="height:12px"></div>' + skeleton(4);
+    const cat = FCAT, paint = r => { const n = r.files.length, nw = r.files[0]; $('#fSub').textContent = n ? `${n} file${n > 1 ? 's' : ''} · updated ${fmtShort(nw.date).replace(/^Today .*/, 'today').replace(/^Yesterday.*/, 'yesterday')}` : ''; FLIST = r.files; FSUB = r.folders || []; fdRender(box); if (FSUB.length && !r.files.length) box.replaceChildren(); if (FSUB.length || FCAT.includes('/')) box.prepend(...[fdCrumbs(), fdSubGrid()].filter(Boolean)); else box.prepend(h('div', {class: 'phstrip chips fdsubadd'}, dChip('New subfolder', () => newSubfolder(), {icon: 'plus'}), dChip('Folder options', () => folderMenu(FCAT), {icon: 'more'}))); box.prepend(fdActions()); if (r._off) $('#fSub').textContent += ` · saved copy from ${fmtShort(r._off)}`; }; let shown = ''; const old = await apiSaved('list', {category: cat}); if (FCAT !== cat) return; if (old && old.r.files) { shown = JSON.stringify(old.r); paint(old.r); }
+    try { const r = await api('list', {category: cat}); if (FCAT !== cat || TAB !== 'files' || FSEL.size) return; if (r._off || JSON.stringify(r) !== shown) paint(r); } catch (e) { if (FCAT === cat && !old) box.innerHTML = failBox(e); }
     return;
   }
   FTAG = null; renderCats();
@@ -6074,7 +6100,7 @@ async function veOpen(o = {}) {
   if (!pickId && !o.new && PL.length) { if (o.files) pickId = PL[0].id; else { pickId = await new Promise(res => menu('Video Editor', [{label: `Continue “${PL[0].name}”`, icon: 'play', fn: () => res(PL[0].id)}, {label: 'Start a new video', icon: 'plus', fn: () => res('__new')}, ...PL.slice(1, 6).map(x => ({label: `Open “${x.name}” · ${x.n} clip${x.n > 1 ? 's' : ''}`, icon: 'play', fn: () => res(x.id)})), PL.length > 6 ? {label: `All ${PL.length} videos in Library`, icon: 'folder', fn: () => { LIBF = 'video'; tab('lib'); res(null); }} : null], () => res(null))); if (!pickId) return; if (pickId === '__new') pickId = null; } }
   let saved = null; if (pickId) { try { saved = await DB.get('vproj:' + pickId); } catch (e) {} }
   let resume = false; if (saved) { const p = JSON.parse(saved); if (p.clips && p.clips.length) resume = true; if (resume) { VE.P = p; busy('Opening…'); for (const mid of new Set([...p.clips, ...p.audio, ...(p.ovl || [])].map(c => c.mid))) { try { const r = await DB.get('vmedia:' + mid); if (!r) continue; const url = URL.createObjectURL(r.blob), m = {blob: r.blob, url, kind: r.kind, name: r.name, dur: r.dur, saved: true}; if (r.kind === 'image') m.img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; }); VE.M[mid] = m; if (r.kind === 'video') veThumbs(mid); } catch (e) {} } busy(false); VE.P.clips = VE.P.clips.filter(c => VE.M[c.mid]); VE.P.audio = VE.P.audio.filter(a => VE.M[a.mid]); VE.P.ovl = (VE.P.ovl || []).filter(o => VE.M[o.mid]); } }
-  if (!resume) VE.P = {id: 'v' + Date.now().toString(36), name: 'Video ' + new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ' ' + new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}), ratio: '9:16', bg: 'blur', clips: [], texts: [], audio: [], ovl: []}; VE.P.ovl = VE.P.ovl || []; VE.oel = {};
+  if (!resume) VE.P = {id: 'v' + Date.now().toString(36), name: 'Video ' + new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ' ' + new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}), ratio: VRAT[o.ratio] ? o.ratio : '9:16', bg: 'blur', clips: [], texts: [], audio: [], ovl: []}; VE.P.ovl = VE.P.ovl || []; VE.oel = {};
   veBuild(); veChanged(); if (o.files) return veAddFiles(o.files, o.as); if (!VE.P.clips.length) setTimeout(() => veImport(), 250); }
 async function veAddFiles(files, as = 'clip') { if (as === 'overlay') return veAddOverlay(files); busy('Adding…'); const ids = await veAddMedia(files); busy(false); if (!ids.length) return; vePush();
   for (const mid of ids) { const m = VE.M[mid]; if (as === 'clip' && m.kind !== 'audio') VE.P.clips.push(veNewClip(mid)); else { const voice = as === 'voice'; VE.P.audio.push({id: veId(), mid, t0: voice ? VE.t : 0, in: 0, out: voice ? m.dur : Math.min(m.dur, Math.max(VE.total, 1)), vol: voice ? 120 : 80, fout: voice ? 0 : 2, rec: voice}); } }
@@ -6557,7 +6583,8 @@ function plSelBar() { let b = $('#plSelBar'); const n = PL.sel.size; if (!PL.sel
   b.replaceChildren(h('button', {class: 'ib', 'aria-label': 'Cancel', html: ic('close'), onclick: () => { PL.selMode = false; PL.addTo = null; PL.sel.clear(); plRender(); plSelBar(); }}), h('b', {}, n ? `${n} selected` : 'Select items'), h('span', {style: 'flex:1'}),
     ...(PL.addTo && PLX.albums && PLX.albums[PL.addTo] ? [h('button', {class: 'btn p sm', disabled: !n, onclick: () => { const a = PLX.albums[PL.addTo], before = a.ids.length; a.ids = [...new Set([...a.ids, ...PL.sel])]; a.up = Date.now(); plxSave('albums'); toast(`Added ${a.ids.length - before} to “${a.n}”`); const id = PL.addTo; PL.addTo = null; PL.selMode = false; PL.sel.clear(); PL.ualb = id; plChips(); plRender(); plSelBar(); }}, `Add to “${PLX.albums[PL.addTo].n}”`)] : []), act('Share', 'share', () => plMulti('share')), act('Album', 'folder', async () => { const r = await plAlbumAdd([...PL.sel]); if (r === 'move') return plMulti('move'); if (r) { PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); } }), act('Favourite', 'star', () => plMulti('fav')), act('Delete', 'trash', () => plMulti('del')),
     act('More', 'more', () => menu(`${PL.sel.size} selected`, [{label: 'Slideshow', icon: 'play', fn: () => plSlideshow(PL.items.filter(f => PL.sel.has(f.id)), 0)}, {label: 'Edit date & time', icon: 'clock', fn: () => plEditDates(PL.items.filter(f => PL.sel.has(f.id)))}, {label: 'Edit location', icon: 'pin', fn: () => plEditPlace(PL.items.filter(f => PL.sel.has(f.id)))}, {label: 'Make something with them', icon: 'magic', fn: () => plMulti('make')}, {label: 'Paste edits / apply my look', icon: 'tune', fn: () => plMulti('paste')}, PL.ualb ? {label: 'Remove from this album (stays in Gallery)', icon: 'close', fn: () => { const a = PLX.albums[PL.ualb]; a.ids = a.ids.filter(i => !PL.sel.has(i)); a.up = Date.now(); plxSave('albums'); toast(`Removed ${PL.sel.size} from “${a.n}” (still in your Gallery)`); PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); }} : null, {label: PL.filt === 'archive' ? 'Unarchive' : 'Archive', icon: 'folder', fn: () => plMulti('arch')}, {label: 'Move to Locked folder (encrypted, hidden)', icon: 'lock', fn: async () => { const fs = PL.items.filter(f => PL.sel.has(f.id)); const n = await lkMoveIn(fs); if (n) { PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); } }}].filter(Boolean)))); }
-async function plBlob(f, onP) { PL.cache = PL.cache || new Map(); if (PL.cache.has(f.id)) return PL.cache.get(f.id); { const ob = await offBlob(f.id); if (ob) return ob; } const r = await api('fileData', {id: f.id}); if (!r.data) throw new Error(r.error || 'Could not open'); const u8 = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), b = new Blob([u8], {type: r.mime || f.mime}); PL.cache.set(f.id, b); if (PL.cache.size > 30) PL.cache.delete(PL.cache.keys().next().value); return b; }
+async function plBlob(f, onP) { try { const had = PL.cache && PL.cache.has(f.id), b = await plBlobNet(f, onP); if (!had) recKeepFile(f.id, b); return b; } catch (e) { if (!isNetErr(e)) throw e; const b = await recBlob(f.id); if (b) return b; throw Object.assign(new Error('You\'re offline and this one isn\'t on your phone yet.'), {net: true}); } }
+async function plBlobNet(f, onP) { PL.cache = PL.cache || new Map(); if (PL.cache.has(f.id)) return PL.cache.get(f.id); { const ob = await offBlob(f.id); if (ob) return ob; } const r = await api('fileData', {id: f.id}); if (!r.data) throw new Error(r.error || 'Could not open'); const u8 = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), b = new Blob([u8], {type: r.mime || f.mime}); PL.cache.set(f.id, b); if (PL.cache.size > 30) PL.cache.delete(PL.cache.keys().next().value); return b; }
 async function plMulti(k) { const fs = PL.items.filter(f => PL.sel.has(f.id)); if (!fs.length) return; const done = () => { PL.selMode = false; PL.sel.clear(); plRender(); plSelBar(); };
   if (k === 'del') { if (!await confirmBox(`Delete ${fs.length} item${fs.length > 1 ? 's' : ''}?`, 'They go to your Google Drive trash for 30 days.', 'Delete', true)) return; busy('Deleting…'); for (const f of fs) { try { await api('trash', {id: f.id}); PL.items = PL.items.filter(x => x.id !== f.id); } catch (e) {} } busy(false); done(); toast('Moved to Drive trash', 1500); return; }
   if (k === 'arch') { const on = PL.filt !== 'archive'; done(); return plArchive(fs, on); }
@@ -8121,9 +8148,22 @@ async function camxOpen(mode) { if (!navigator.mediaDevices || !navigator.mediaD
 function camxAfter(blob, name) { // the last shot: open it in any tool (Scaviar hub)
   const kind = /^video/.test(blob.type) ? 'video' : 'image', file = new File([blob], name, {type: blob.type});
   return scvSendTo({kind, name: name.replace(/\.[a-z0-9]+$/i, ''), blob: file}); }
+/* ===== First steps: learn by doing. Shown only to someone new; each step ticks itself. Me › How Scaviar works brings it back ===== */
+const GUIDE = [['scan', 'Scan a paper', 'Point the camera at any page. The edges are trimmed for you.', 'scan', () => startScan('doc')],
+  ['make', 'Make something', 'Pick a template and change the words.', 'design', () => createOpen('for')],
+  ['send', 'Send it to another tool', 'A note can become a design. A photo can become a video.', 'swap', async () => { const it = (await libItems()).find(i => i.kind !== 'video'); if (it) return scvSendTo(it); toast('Make something first, then send it', 2200); createOpen('for'); }],
+  ['find', 'Find it again', 'Search looks inside your work, photos and Drive files.', 'search', () => { const q = $('#q'); $('#homeScroll').scrollTop = 0; q.focus(); }],
+  ['off', 'Use it without internet', 'Save the tools on this phone once, on Wi-Fi.', 'download', () => offlineReady()]];
+const guideGet = () => lsJSON('scv_guide', {}), guideSet = g => { try { localStorage.setItem('scv_guide', JSON.stringify(g)); } catch (e) {} };
+async function guideStart(files) { const g = guideGet(); if (g.show !== undefined) return; g.show = files < 3 && !(await libItems()).length; g.done = g.done || {}; guideSet(g); renderGuide(); }
+function guideDone(k) { const g = guideGet(); if (!g.show || (g.done || {})[k]) return; g.done = Object.assign({}, g.done, {[k]: 1}); if (GUIDE.every(s => g.done[s[0]])) { g.show = false; setTimeout(() => toast('That\'s everything. Find these steps again in Me › How Scaviar works', 3200), 1200); } guideSet(g); if (TAB === 'home') renderGuide(); }
+function guideAgain() { guideSet({show: true, done: {}}); goHome(); $('#homeScroll').scrollTop = 0; }
+function renderGuide() { const box = $('#hmGuide'); if (!box) return; const g = guideGet(); if (!g.show) return box.replaceChildren(); const D = g.done || {}, n = GUIDE.filter(s => D[s[0]]).length, cur = GUIDE.find(s => !D[s[0]]);
+  box.replaceChildren(h('div', {class: 'guide'}, h('div', {class: 'gdh'}, h('h3', {}, 'First steps'), h('span', {}, `${n} of ${GUIDE.length} done`), h('button', {class: 'ib', 'aria-label': 'Hide first steps', html: ic('close'), onclick: () => { guideSet({show: false, done: D}); renderGuide(); toast('Find these steps again in Me › How Scaviar works', 2400); }})),
+    ...GUIDE.map(s => h('button', {class: 'gds' + (D[s[0]] ? ' ok' : s === cur ? ' cur' : ''), 'data-step': s[0], onclick: s[4]}, h('i', {html: ic(D[s[0]] ? 'check' : s[3])}), h('span', {}, h('b', {}, s[1]), s === cur ? h('small', {}, s[2]) : null), D[s[0]] ? h('em', {}, 'Done') : s === cur ? h('em', {}, 'Start') : null)))); }
 async function renderHub() { // files still waiting to go up (everything you made is in “Your work”)
   const box = $('#hmHub'); if (!box) return; const pend = (await DB.qAll().catch(() => [])).length;
-  box.replaceChildren(pend ? h('button', {class: 'hubpend', onclick: () => { flushQueue(); toast(navigator.onLine ? 'Uploading…' : 'Waiting for internet', 1600); }}, h('i', {html: ic('cloud')}), `${pend} waiting to upload to Drive`, h('small', {}, navigator.onLine ? 'Tap to send now' : 'They go up as soon as you\'re online')) : null); }
+  box.replaceChildren(NET.off ? h('div', {class: 'offline', role: 'status'}, h('i', {html: ic('cloud')}), h('div', {}, h('b', {}, 'You\'re offline'), h('small', {}, (NET.at ? `Showing files saved ${fmtShort(NET.at)}. ` : '') + 'New files upload when you\'re back.'))) : null, pend ? h('button', {class: 'hubpend', onclick: () => { flushQueue(); toast(navigator.onLine ? 'Uploading…' : 'Waiting for internet', 1600); }}, h('i', {html: ic('cloud')}), `${pend} waiting to upload to Drive`, h('small', {}, navigator.onLine ? 'Tap to send now' : 'They go up as soon as you\'re online')) : null); }
 async function changePassword() { const o = await ask('Current password', {type: 'password', ok: 'Next', placeholder: 'Your password now'}); if (!o) return; const n = await ask('New password', {type: 'password', ok: 'Next', placeholder: 'At least 4 characters'}); if (!n) return;
   const n2 = await ask('Type the new password again', {type: 'password', ok: 'Change password'}); if (n2 == null) return; if (n !== n2) return toast('The two new passwords are different', 2400);
   busy('Changing password…'); try { await api('changePassword', {old: o, password: n}); busy(false); toast('Password changed — use it next time you sign in', 2600); } catch (e) { busy(false); toast(e.message, 2800); } }
@@ -8190,7 +8230,8 @@ const TPSCRIPTS = {
   'Recipe video': 'Today we\'re cooking [dish]!\n\nYou need: [ingredients].\n\nFirst… then… finally…\n\nSo easy! Try it and tag me.'};
 /* ===== Open any of your Drive files inside Scaviar, then keep working on it in the right tool ===== */
 const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function fileBytes(f, onP) { // the file itself from your Drive (big ones in 4 MB parts)
+async function fileBytes(f, onP) { try { const b = await fileBytesNet(f, onP); recKeepFile(f.id, b); return b; } catch (e) { if (!isNetErr(e)) throw e; const b = await recBlob(f.id); if (b) return new File([b], f.name, {type: f.mime || b.type}); throw Object.assign(new Error('You\'re offline and this file isn\'t on your phone. Next time, open ⋮ › Keep on this phone.'), {net: true}); } }
+async function fileBytesNet(f, onP) { // the file itself from your Drive (big ones in 4 MB parts)
   { const ob = await offBlob(f.id); if (ob) return new File([ob], f.name, {type: f.mime || ob.type}); } /* kept on this phone: no internet needed */
   if ((f.size || 0) <= 20e6) { const r = await api('fileData', {id: f.id}); return new File([b64u8(r.data)], r.name || f.name, {type: r.mime || f.mime}); }
   const parts = []; let at = 0, r; do { r = await api('fileChunk', {id: f.id, start: at, len: 4194304}); parts.push(b64u8(r.data)); at += 4194304; if (onP) onP(Math.min(1, at / r.size)); } while (!r.done);
@@ -8231,9 +8272,10 @@ async function renderInbox(box) { let L = []; try { L = (await api('inbox')).ite
   const froms = [...new Set(nw.map(x => x.from))].join(' & '); return h('button', {class: 'hubpend hubin', onclick: async () => { localStorage.setItem('scv_inbox_seen_' + AUTH.username, String(Date.now())); FCAT = 'Shared with me'; tab('files'); }}, h('i', {html: ic('share')}), `${froms} sent you ${nw.length} file${nw.length > 1 ? 's' : ''}`, h('small', {}, nw.slice(0, 3).map(x => x.name).join(', ') + (nw[0].note ? ` — “${nw[0].note}”` : '') + ' · tap to see them')); }
 /* ===== Get ready for offline: keep every tool's helper code on the phone (PDF, Excel, Word, scanner, QR, fonts…) ===== */
 async function offlineReady() { if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return toast('Open Scaviar once more, then try again', 2400);
-  const L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess].filter(u => /^https:\/\/cdn\.jsdelivr\.net\//.test(u || ''));
-  let ok = 0, fail = 0; for (const [i, u] of L.entries()) { busy(`Getting tools ready for offline… ${i + 1} of ${L.length}`, i / L.length); try { const r = await fetch(u, {mode: 'no-cors'}); if (r && (r.ok || r.type === 'opaque')) ok++; else fail++; } catch (e) { fail++; } }
-  try { await dFonts(); } catch (e) {} busy(false); ST.offReady = Date.now(); saveST(); renderMe(); toast(fail ? `${ok} of ${L.length} tools ready — try again on better internet for the rest` : 'All tools are ready to use without internet', 2800); }
+  const J = 'https://cdn.jsdelivr.net/npm/', L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, J + 'mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess, J + '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', J + 'mp4-muxer@5.2.2/build/mp4-muxer.js', J + 'mp4box@0.5.2/dist/mp4box.all.min.js', J + '@breezystack/lamejs@1.2.7/dist/lamejs.iife.js', J + '@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js', J + 'gifenc@1.0.3/dist/gifenc.esm.js', J + 'heic2any@0.0.4/dist/heic2any.min.js'];
+  let ok = 0, fail = 0; const all = L.length + 1; for (const [i, u] of L.entries()) { busy(`Saving tools on this phone… ${i + 1} of ${all}`, i / all); try { const r = await fetch(u); if (r && r.ok) { await r.arrayBuffer(); ok++; } else fail++; } catch (e) { fail++; } }
+  busy(`Saving tools on this phone… ${all} of ${all}`, .97); try { const c = mkCv(220, 60), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 220, 60); x.fillStyle = '#000'; x.font = '32px Arial'; x.fillText('Ready', 20, 42); await ocrBlob(await canvasToBlob(c, 'image/png')); ok++; } catch (e) { fail++; } // reading one word saves the text reader and its language
+  try { await dFonts(); } catch (e) {} busy(false); if (!fail) { ST.offReady = Date.now(); saveST(); guideDone('off'); } if (TAB === 'me') renderMe(); toast(fail ? `${ok} of ${all} saved. Try again on better internet for the rest` : 'Done. Scan, documents, design, photo, video and audio now work without internet', 3000); return {ok, fail}; }
 /* ===== Notes (like Google Keep): notes & checklists, colours, pins, labels, photos, drawings, voice notes with transcripts, reminders, trash — works offline, syncs to your own Drive folder ===== */
 const NCOL = [['', 'Default', '#FFFFFF'], ['sand', 'Sand', '#F6EBD9'], ['peach', 'Peach', '#FBDCCF'], ['butter', 'Butter', '#FFF3B8'], ['mint', 'Mint', '#DDF3E4'], ['sky', 'Sky', '#DCEBFB'], ['lilac', 'Lilac', '#ECE2FA'], ['rose', 'Rose', '#FBE0EA'], ['stone', 'Stone', '#E7E5E1']];
 const NT = {all: [], q: '', view: 'notes', label: null, type: null, syncT: 0, syncing: false, list: (() => { try { return localStorage.getItem('ntList') === '1'; } catch (e) { return false; } })()};
@@ -8515,14 +8557,16 @@ async function renderLib() { const box = $('#libBox'); if (!box) return; const m
   box.replaceChildren(drive, h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Made in Scaviar')), chips,
     V.length ? h('div', {class: 'lgrid'}, ...V.map(it => libCard(it))) : h('div', {class: 'plempty'}, h('i', {html: ic('apps')}), h('b', {}, q ? `Nothing you made matches “${q}”` : L.length ? 'Nothing here' : 'Everything you make shows up here'), h('span', {}, q ? 'Look in your photos, Drive files, tools and templates too.' : 'Designs, slides, documents, sheets, videos, notes, photos, sounds and PDFs, all in one place.'), h('button', {class: 'btn p', onclick: () => q ? searchAll($('#libQ').value.trim()) : createOpen()}, q ? 'Search everywhere' : 'Create something'))); }
 function libRefresh() { if (TAB === 'lib') renderLib(); if (TAB === 'home') renderWork(); }
-async function renderWork() { const box = $('#hmWork'); if (!box) return; const L = (await libItems()).filter(i => i.kind !== 'scan' && !(i.hide && !(i.kind === 'photo' || i.kind === 'film'))).slice(0, 14);
+async function renderWork() { const box = $('#hmWork'); if (!box) return; const all = await libItems(); if (all.some(i => i.kind !== 'scan' && !i.tray)) guideDone('make'); const L = all.filter(i => i.kind !== 'scan' && !(i.hide && !(i.kind === 'photo' || i.kind === 'film'))).slice(0, 14);
   box.replaceChildren(...(L.length ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work'), h('button', {class: 'lnk', onclick: () => tab('lib')}, 'See all')), h('div', {class: 'phstrip lstrip'}, ...L.map(it => libCard(it, true)))] : [])); }
 /* --- Create: everything you can make, with its templates, in one screen --- */
 const CTYPES = [['for', 'For you', 'magic'], ['design', 'Design', 'design'], ['slides', 'Presentation', 'slides'], ['doc', 'Document', 'doc'], ['sheet', 'Spreadsheet', 'table'], ['video', 'Video', 'play'], ['diagram', 'Mind map', 'apps'], ['note', 'Note', 'pen'], ['photo', 'Photo', 'photo'], ['audio', 'Audio', 'music'], ['scan', 'Scan & PDF', 'scan']];
 let CRT = 'for';
 function createOpen(type) { if (type) CRT = type; show('create'); renderCreate(); }
 const cTile = (title, sub, icon, fn, col) => h('button', {class: 'ctile', onclick: fn}, h('i', {html: ic(icon), style: col ? `color:${col};background:${col}1A` : ''}), h('b', {}, title), sub ? h('small', {}, sub) : null);
-function deckThumb(dk) { const c = document.createElement('canvas'); c.width = 320; c.height = 180; try { const s = deckSlide(dk, 0); s.els.forEach(dTextH); dDraw(c.getContext('2d'), {W: 1920, H: 1080, bg: s.bg, els: s.els}, 320 / 1920, {final: true}); } catch (e) {} return c; }
+const lazyDraw = (c, fn) => { c._draw = fn; if (dTplIO) dTplIO.observe(c); else fn(); return c; };
+function deckThumb(dk) { const c = document.createElement('canvas'); c.width = 320; c.height = 180; return lazyDraw(c, () => deckThumbDraw(dk, c)); }
+function deckThumbDraw(dk, c) { try { const s = deckSlide(dk, 0); s.els.forEach(dTextH); dDraw(c.getContext('2d'), {W: 1920, H: 1080, bg: s.bg, els: s.els}, 320 / 1920, {final: true}); } catch (e) {} return c; }
 async function vNewFrom(tpl) { const fs = await vePick('image/*,video/*', true); if (!fs.length) return; if (VE.ov && VE.ov.isConnected) { if (VE.playing) vePlay(); await veSaveNow(); removeEventListener('keydown', VE.key); VE.ov.remove(); } await veOpen({files: fs, new: true}); if (tpl && VE.P && VE.P.clips.length) veApplyTpl(tpl, tpl.title); }
 function renderCreate() { const body = $('#crBody'), tabs = $('#crTabs'); if (!body) return;
   tabs.replaceChildren(...CTYPES.map(([k, l, i]) => h('button', {class: 'crtab' + (k === CRT ? ' on' : ''), onclick: () => { CRT = k; renderCreate(); body.scrollTop = 0; }}, h('i', {html: ic(i)}), l)));
@@ -8646,11 +8690,12 @@ async function scvToPres(blobs, name) { const to = await scvPickDest('slides', '
   let D; if (to === 'new') { D = dNew('slide'); D.name = (name || 'Untitled') + ' presentation'; D.pres = true; D.pages = []; } else D = DS.D && DS.D.id === to.id ? DS.D : JSON.parse(await DB.get('design:' + to.id)); const at = D.pages.length;
   pics.forEach(p => { const k = Math.min(D.W / p.w, D.H / p.h), w = p.w * k, hh = p.h * k; D.pages.push({bg: {type: 'solid', c1: Math.abs(w / hh - D.W / D.H) < .02 ? '#FFFFFF' : '#F4F1EA'}, els: [Object.assign(DIM((D.W - w) / 2, (D.H - hh) / 2, w, hh, {src: p.src}), {id: did()})], tr: 'fade', anim: 'none'}); }); D.pi = at; dLink(D); dOpen(D); dGoPage(at); dDirty(); toast(pics.length > 1 ? `${pics.length} slides added` : 'Added as a slide', 1600); }
 async function scvToDoc(html, name) { const to = await scvPickDest('doc', 'A new document', 'Put it in which document?'); if (!to) return; await scvLeave(); if (to === 'new') return docsOpen({html, name}); const d = await DB.get('doc:' + to.id); d.html = (d.html || '') + html; await offSave('doc', d); await docsOpen({id: to.id}); const s = $('.offed .offscroll'); if (s) setTimeout(() => { s.scrollTop = s.scrollHeight; }, 300); toast(`Added at the end of “${to.name}”`, 1800); }
+async function scvShape(file) { try { let w, hh; if (/^image/.test(file.type)) { const c = await blobToCanvas(file, 400); w = c.width; hh = c.height; } else if (/^video/.test(file.type)) { const v = document.createElement('video'), u = URL.createObjectURL(file); v.muted = true; v.preload = 'metadata'; v.src = u; await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 4000); }); w = v.videoWidth; hh = v.videoHeight; URL.revokeObjectURL(u); } if (!w || !hh) return '9:16'; const r = Math.log(w / hh); return Object.keys(VRAT).sort((a, b) => Math.abs(Math.log(VRAT[a][0] / VRAT[a][1]) - r) - Math.abs(Math.log(VRAT[b][0] / VRAT[b][1]) - r))[0]; } catch (e) { return '9:16'; } }
 async function scvToVideo(as, file) { // never drops it into an old video without asking
-  if (!(VE.ov && VE.ov.isConnected)) { const L = await veProjList(); if (L.length) { const to = await new Promise(res => menu('Put it in which video?', [{label: 'A new video', icon: 'plus', fn: () => res('new')}, ...L.slice(0, 5).map(x => ({label: `Add to “${x.name}”`, icon: 'play', fn: () => res(x.id)}))], () => res(null))); if (!to) return; await scvLeave(); return veOpen(to === 'new' ? {files: [file], as, new: true} : {files: [file], as, id: to}); } }
+  if (!(VE.ov && VE.ov.isConnected)) { const L = await veProjList(); if (L.length) { const to = await new Promise(res => menu('Put it in which video?', [{label: 'A new video', icon: 'plus', fn: () => res('new')}, ...L.slice(0, 5).map(x => ({label: `Add to “${x.name}”`, icon: 'play', fn: () => res(x.id)}))], () => res(null))); if (!to) return; await scvLeave(); return veOpen(to === 'new' ? {files: [file], as, new: true, ratio: await scvShape(file)} : {files: [file], as, id: to}); } await scvLeave(); return veOpen({files: [file], as, new: true, ratio: await scvShape(file)}); }
   await scvLeave(); await veOpen({files: [file], as}); if (VE.ov && VE.ov.isConnected && document.body.lastElementChild !== VE.ov) document.body.append(VE.ov); }
 const scvFile = (b, name) => b instanceof File ? b : new File([b], name + '.' + ((b.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/[;+].*/, '').replace('mpeg', 'mp3').replace(/^x-/, '')), {type: b.type});
-async function scvSendGo(t, src) { const k = sndKind(src.kind), name = String(src.name || 'Scaviar').replace(/\.(jpe?g|png|webp|gif|pdf|docx?|xlsx?|txt|mp4|webm|mov|mp3|wav|m4a|flac|heic)$/i, ''), work = async (f, msg = 'Getting it ready…') => { busy(msg); try { return await scvAs(src, f); } finally { busy(false); } };
+async function scvSendGo(t, src) { guideDone('send'); const k = sndKind(src.kind), name = String(src.name || 'Scaviar').replace(/\.(jpe?g|png|webp|gif|pdf|docx?|xlsx?|txt|mp4|webm|mov|mp3|wav|m4a|flac|heic)$/i, ''), work = async (f, msg = 'Getting it ready…') => { busy(msg); try { return await scvAs(src, f); } finally { busy(false); } };
   if (src.get && !src.blob) { busy('Opening it…'); try { src.blob = await src.get(); } finally { busy(false); } }
   if (t === 'pres') return scvToPres(await work('pics'), name);
   if (t === 'topres') { const H = await scvHtml(src); await scvLeave(); await scvLeaveMedia(); const d = h('div', {html: H.html}); return docsToSlides(d, name); }
@@ -9774,7 +9819,7 @@ function askMark(s, terms) { const frag = document.createDocumentFragment(); if 
 const ASK_KIND = {note: ['Note', 'pen'], doc: ['Doc', 'doc'], sheet: ['Sheet', 'table'], design: ['Design', 'design'], slides: ['Slides', 'slides'], video: ['Video', 'play']};
 /* the Home search box: names AND what's inside, plus Drive, plus "Ask Scaviar" */
 async function globalSearch(q) { const box = $('#hmSearch'); if (!box) return; const raw = q.trim(); q = raw.toLowerCase(); homeSearching(q); if (!q) { box.replaceChildren(); return; }
-  const my = ASK.seq = (ASK.seq || 0) + 1, {terms, hits} = await scvFindWork(raw); if (my !== ASK.seq) return;
+  const my = ASK.seq = (ASK.seq || 0) + 1, {terms, hits} = await scvFindWork(raw); if (my !== ASK.seq) return; if (hits.length) guideDone('find');
   const tw = terms.filter(w => w.length > 2), TP = tw.length ? TPLIDX().filter(x => tw.every(w => askNorm(x.n).includes(w))).slice(0, 6) : [], pbox = h('div', {}), folders = CATS.filter(c => terms.every(w => askNorm(c.name).includes(w))).slice(0, 4);
   if (!document.querySelector('#toolsBox .trow')) renderTools();
   const T = [...document.querySelectorAll('#toolsBox .trow')].map(r => ({el: r, t: r.textContent.toLowerCase() + ' ' + (r.dataset.kw || '')})).filter(x => x.t.includes(q)).slice(0, 6);
@@ -9822,8 +9867,8 @@ const FM_TPL = {
   'Sign-up sheet': () => fmNew({title: 'Sign-up sheet', color: '#6D28D9', qs: [fmQ('short', 'Full name', {req: true}), fmQ('email', 'Email'), fmQ('drop', 'Preferred schedule', {opts: ['Saturday morning', 'Saturday afternoon', 'Sunday morning']}), fmQ('choice', 'Have you joined before?', {opts: ['Yes', 'No']})]})};
 async function fmSave(f) { f.up = Date.now(); try { const L = (await DB.get('forms').catch(() => null)) || {}; L[f.id] = f; await DB.set('forms', L); } catch (e) {} if (!navigator.onLine) return; try { await api('formSave', {form: f}); f._synced = true; } catch (e) { f._synced = false; } }
 async function formsOpen() { $$('.fmov').forEach(o => o.remove()); const grid = h('div', {class: 'fmlist'});
-  const draw = async () => { let L = []; try { L = (await api('formList')).forms; } catch (e) { const loc = (await DB.get('forms').catch(() => null)) || {}; L = Object.values(loc).map(f => ({id: f.id, title: f.title, up: f.up, n: 0, open: f.open, color: f.color})); }
-    FM.list = L; grid.replaceChildren(...(L.length ? L.map(f => h('button', {class: 'fmcard', style: `--c:${f.color || '#5B3FD6'}`, onclick: () => fmEdit(f.id)}, h('b', {}, f.title), h('span', {}, `${f.n || 0} answer${f.n === 1 ? '' : 's'}${f.last ? ' · last ' + fmtShort(f.last) : ''}`), h('small', {class: f.open === false ? 'off' : 'on'}, f.open === false ? 'Not accepting answers' : 'Accepting answers'))) : [h('div', {class: 'vempty'}, h('div', {class: 'vshield big', html: ic('check')}), h('h3', {}, 'Make your first form'), h('p', {}, 'RSVPs, surveys, sign-ups, checklists. Share a link and the answers come back here.'), h('button', {class: 'btn p', onclick: () => start()}, 'Make a form'))])); };
+  const draw = async () => { let L = [], off = false; try { L = (await api('formList')).forms; } catch (e) { off = isNetErr(e); const loc = (await DB.get('forms').catch(() => null)) || {}; L = Object.values(loc).map(f => ({id: f.id, title: f.title, up: f.up, n: 0, open: f.open, color: f.color})); }
+    FM.list = L; grid.replaceChildren(...(L.length ? L.map(f => h('button', {class: 'fmcard', style: `--c:${f.color || '#5B3FD6'}`, onclick: () => fmEdit(f.id)}, h('b', {}, f.title), h('span', {}, `${f.n || 0} answer${f.n === 1 ? '' : 's'}${f.last ? ' · last ' + fmtShort(f.last) : ''}`), h('small', {class: f.open === false ? 'off' : 'on'}, f.open === false ? 'Not accepting answers' : 'Accepting answers'))) : off ? [h('div', {html: failBox({net: true})})] : [h('div', {class: 'vempty'}, h('div', {class: 'vshield big', html: ic('check')}), h('h3', {}, 'Make your first form'), h('p', {}, 'RSVPs, surveys, sign-ups, checklists. Share a link and the answers come back here.'), h('button', {class: 'btn p', onclick: () => start()}, 'Make a form'))])); };
   const start = () => menu('New form', [{label: '✨ Describe it — AI makes the form', icon: 'magic', fn: fmAI}, {label: 'Blank form', icon: 'plus', fn: () => fmEdit(null, fmNew())}, ...Object.keys(FM_TPL).map(k => ({label: k, icon: 'doc', fn: () => fmEdit(null, FM_TPL[k]())}))]);
   const ov = h('div', {class: 'ntov fmov'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => ov.remove()}), h('b', {}, 'Forms'), h('span', {style: 'flex:1'}), h('button', {class: 'btn sm p', onclick: start}, '+ New form')), h('div', {class: 'ntscroll'}, grid));
   document.body.append(ov); FM.draw = draw; await draw(); return ov; }
@@ -9997,7 +10042,7 @@ function renderLauncher() {
 }
 /* ===== Automatic error reports: a crash on the phone is remembered (same error = one entry with a count) and sent to the Scaviar folder in Drive ===== */
 const ERRQ = {k: 'scvErrQ', day: 'scvErrDay', max: 40};
-function errNote(m, s) { try { m = String(m || '').slice(0, 400); if (!m || /ResizeObserver loop|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|The user aborted|cancell?ed/i.test(m)) return;
+function errNote(m, s) { try { m = String(m || '').slice(0, 400); if (!m || /No internet connection|ResizeObserver loop|^Script error\.?$|Load failed|Failed to fetch|NetworkError|AbortError|The user aborted|cancell?ed/i.test(m)) return;
     const Q = JSON.parse(localStorage.getItem(ERRQ.k) || '[]'), w = (typeof CUR !== 'undefined' ? CUR : '') + (typeof TAB !== 'undefined' && CUR === 'main' ? '/' + TAB : ''), hit = Q.find(e => e.m === m && e.w === w);
     if (hit) hit.n = (hit.n || 1) + 1; else { const d = new Date().toISOString().slice(0, 10), day = JSON.parse(localStorage.getItem(ERRQ.day) || '{}'); if (day.d !== d) { day.d = d; day.n = 0; } if (day.n >= ERRQ.max) return; day.n++; localStorage.setItem(ERRQ.day, JSON.stringify(day));
       Q.push({t: new Date().toISOString(), m, s: String(s || '').split('\n').slice(0, 6).join('\n').slice(0, 800), w, v: document.lastModified, ua: navigator.userAgent.slice(0, 180), n: 1}); }
@@ -10945,6 +10990,11 @@ async function auBatch(files, chain, fmt, cat) { files = files || await vePick('
 const OFF = {idx: (() => { try { return JSON.parse(localStorage.getItem('off_idx') || '{}'); } catch (e) { return {}; } })()};
 function offIdxSave() { try { localStorage.setItem('off_idx', JSON.stringify(OFF.idx)); } catch (e) {} }
 const offHas = id => !!OFF.idx[id];
+/* the last files you opened (up to 30, 80 MB in all) stay on the phone, used only when there is no internet */
+const RECMAX = 30, RECBYTES = 80e6;
+function recKeepFile(id, blob) { try { if (!id || !blob || blob.size > 12e6 || offHas(id)) return; let I = lsJSON('rec_idx', []).filter(x => x[0] !== id); I.unshift([id, blob.size]); let sum = 0; const keep = []; for (const x of I) { sum += x[1]; if (keep.length < RECMAX && sum <= RECBYTES) keep.push(x); else DB.del('rec:' + x[0]).catch(() => {}); } localStorage.setItem('rec_idx', JSON.stringify(keep)); DB.set('rec:' + id, new Blob([blob], {type: blob.type})).catch(() => {}); } catch (e) {} }
+const recBlob = async id => { try { return (await DB.get('rec:' + id)) || null; } catch (e) { return null; } };
+function recForget() { lsJSON('rec_idx', []).forEach(x => DB.del('rec:' + x[0]).catch(() => {})); localStorage.removeItem('rec_idx'); }
 async function offBlob(id) { if (!OFF.idx[id]) return null; try { return await DB.get('off:' + id); } catch (e) { return null; } }
 async function offKeep(fs) { fs = fs.filter(f => f && f.id && !offHas(f.id)); if (!fs.length) return toast('Already on this phone', 1500); let n = 0, bytes = 0;
   for (const [i, f] of fs.entries()) { busy(`Saving for offline ${i + 1} of ${fs.length}…`, i / fs.length); try { const b = await fileBytes(f); await DB.set('off:' + f.id, new Blob([b], {type: b.type || f.mime})); OFF.idx[f.id] = {id: f.id, name: f.name, mime: f.mime, size: b.size, category: f.category, date: f.date, url: f.url, at: Date.now()}; n++; bytes += b.size; } catch (e) { console.warn('offline', e); } }
@@ -13444,7 +13494,7 @@ async function presPptx() { // PowerPoint file: every page as a full-quality sli
     await sendOrQueue('uploadFile', {name: D.name + '.pptx', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', category: cat, data: await bytesToB64(new Uint8Array(await blob.arrayBuffer()))}); busy(false); toast(`Saved ${D.pages.length} slides to Scaviar › ${cat}`, 2600); return blob; } catch (e) { busy(false); toast(e.message || 'Could not make the PowerPoint'); } }
 function presNew(direct) { // pick one of the ready decks (or the quick 4-slide one)
   if (direct !== true) { const CAT = {Start: ['✨ Magic Deck — from a topic (AI)', 'Quick 4-slide deck']}; PDECKS.forEach(d => (CAT[d[1]] = CAT[d[1]] || []).push(d[0]));
-    const thumb = n => { const dk = PDECKS.find(d => d[0] === n), c = document.createElement('canvas'); c.width = 320; c.height = 180; try { if (/^✨/.test(n)) { const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 320, 180); g.addColorStop(0, '#2B1E5C'); g.addColorStop(1, '#C2417B'); x.fillStyle = g; x.fillRect(0, 0, 320, 180); x.fillStyle = '#fff'; x.font = '800 30px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('✨ Magic Deck', 160, 92); x.font = '500 15px Montserrat, sans-serif'; x.fillText('Type a topic — get the slides', 160, 122); } else if (dk) { const s = deckSlide(dk, 0); s.els.forEach(dTextH); dDraw(c.getContext('2d'), {W: 1920, H: 1080, bg: s.bg, els: s.els}, 320 / 1920, {final: true}); } else { const x = c.getContext('2d'); x.fillStyle = '#F1E8D8'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#1D1F24'; x.font = '700 22px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('+ 4 slides', 160, 98); } } catch (e) {} return c; };
+    const thumb = n => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; return lazyDraw(c, () => thumbDraw(n, c)); }, thumbDraw = (n, c) => { const dk = PDECKS.find(d => d[0] === n); try { if (/^✨/.test(n)) { const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 320, 180); g.addColorStop(0, '#2B1E5C'); g.addColorStop(1, '#C2417B'); x.fillStyle = g; x.fillRect(0, 0, 320, 180); x.fillStyle = '#fff'; x.font = '800 30px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('✨ Magic Deck', 160, 92); x.font = '500 15px Montserrat, sans-serif'; x.fillText('Type a topic — get the slides', 160, 122); } else if (dk) { const s = deckSlide(dk, 0); s.els.forEach(dTextH); dDraw(c.getContext('2d'), {W: 1920, H: 1080, bg: s.bg, els: s.els}, 320 / 1920, {final: true}); } else { const x = c.getContext('2d'); x.fillStyle = '#F1E8D8'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#1D1F24'; x.font = '700 22px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillText('+ 4 slides', 160, 98); } } catch (e) {} return c; };
     const close = sheet(`Presentations · ${PDECKS.length} decks`, h('div', {}, h('div', {class: 'phstrip chips', style: 'margin-bottom:10px'}, dChip('Open a PowerPoint file', () => { close(); pptxOpen(); }, {icon: 'open', on: true})), tplPick(CAT, n => { close(); if (/^✨/.test(n)) return aiDeck(); const dk = PDECKS.find(d => d[0] === n); if (!dk) return presNew(true); const D = presFromDeck(dk); dOpen(D); DS.tab = 'pages'; dPanel(); toast(`${D.pages.length} slides ready — change any text, then tap Present`, 2800); }, () => 'slides', thumb))); return; }
   const pick = n => DTEMPLATES.find(t => t[0] === n); const t0 = pick('Presentation title'), D = t0 ? dNew(t0[1], t0) : dNew('slide');
   for (const n of ['Section slide', '3 key points']) { const t = pick(n); if (t) { const x = dNew(t[1], t); if (x.W === D.W) D.pages.push(x.pages[0]); } }
@@ -14043,7 +14093,7 @@ const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es =>
 function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
   const [, W, H] = DSIZES[t[1]], c = document.createElement('canvas'), k = size * 2 / Math.max(W, H);
   c.width = Math.round(W * k); c.height = Math.round(H * k);
-  const D0 = dPhFill(dNew(t[1], t), 500), draw = () => dDraw(c.getContext('2d'), D0, k); c._draw = () => { draw(); dFonts().then(draw); };
+  let D0 = null; const draw = () => dDraw(c.getContext('2d'), D0 || (D0 = dPhFill(dNew(t[1], t), 500)), k); c._draw = () => { draw(); dFonts().then(draw); };
   if (dTplIO) dTplIO.observe(c); else c._draw();
   return h('button', {class: 'dtpl', onclick: fn, style: `--s:${size}px`}, h('div', {class: 'dthumb'}, c), h('span', {}, t[0]), t[4] ? h('small', {class: 'dtst'}, t[4].n) : null);
 }
@@ -14433,7 +14483,7 @@ async function esRequests() {
     });
     box.append(list);
     if (!r.email) box.append(h('p', {class: 'dhint', style: 'color:var(--ink2);padding:14px 18px'}, 'You share the links yourself. To let Scaviar also email them, ', h('a', {href: '#', style: 'color:var(--gold);font-weight:600', onclick: e => { e.preventDefault(); serverUpdateHelp('Emailing signers'); }}, 'do the one-time server update'), '.'));
-  } catch (e) { box.innerHTML = emptyBox('close', 'Couldn\'t load', e.message); }
+  } catch (e) { box.innerHTML = failBox(e); }
 }
 async function esDetail(id) {
   busy('Opening…'); let r; try { r = await api('envOwner', {id}); } catch (e) { busy(false); return toast(e.message); } busy(false);
@@ -15332,7 +15382,7 @@ async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
   const RI = {'Default filter': ['palette', 'tg'], 'Auto-capture': ['camera', 'tb'], 'Straighten & un-curl pages': ['crop', 'tv'], 'Clean page edges': ['eraser', 'tt'], 'Batch mode (Docs)': ['pages', 'ta'], 'Grid lines': ['grid', 'ta'],
-    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'Drive storage': ['cloud', 'tg'], 'Work offline': ['check', 'tb'], 'Sign out': ['logout', 'tr']};
+    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'How Scaviar works': ['magic', 'tg'], 'Drive storage': ['cloud', 'tg'], 'Work offline': ['check', 'tb'], 'Sign out': ['logout', 'tr']};
   const ri = label => RI[label] ? h('i', {class:'ri ' + RI[label][1], html: ic(RI[label][0])}) : null;
   const sel = (label, key, opts) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('select', {'aria-label': label, onchange: e => { ST[key] = e.target.value; saveST(); }}, opts.map(([v, t]) => h('option', {value: v, selected: ST[key] === v}, t))), h('span', {class:'chev', html: ic('right')}));
   const tog = (label, key, defOn) => h('div', {class:'row'}, ri(label), h('span', {class:'l'}, label), h('label', {class:'tog'}, h('input', {type:'checkbox', checked: defOn ? ST[key] !== false : !!ST[key], onchange: e => { ST[key] = e.target.checked; saveST(); }}), h('span')));
@@ -15349,6 +15399,7 @@ async function renderMe() {
     grp('Account', [
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
       act('My signatures', null, openSigs),
+      act('How Scaviar works', null, guideAgain),
       act('Work offline', ST.offReady ? 'Ready ✓' : 'Get ready', offlineReady),
       act('Drive storage', h('span', {class:'v', id:'meStore'}, '…'), () => storageView()),
       act('Change password', null, changePassword),
@@ -17150,7 +17201,7 @@ function wire() {
   initDesign();
   initVault();
   $('#espBack').onclick = async () => { if (ES.fields.length && !await confirmBox('Leave without sending?', 'The boxes you placed will be lost.', 'Leave', true)) return; goHome(); };
-  $('#espNext').onclick = esNext;
+  $('#espNext').onclick = () => { $('#toast').classList.remove('on'); esNext(); };
   $('#espPages').addEventListener('pointerdown', e => { if (!e.target.closest('.esf') && ES.sel) { ES.sel = null; esRender(); } });
   $('#esrBack').onclick = () => goHome(); $('#esrNew').onclick = esignStart;
   // text
@@ -17166,7 +17217,7 @@ function wire() {
     const t = $('#ocrText').value; if (!t.trim()) { toast('No text to translate'); return; }
     busy('Translating…'); try { const r = await api('translate', {text: t, to: k}); $('#ocrText').value = r.text; $('#txTitle').textContent = 'Text · ' + l; } catch (e) { toast(isNetErr(e) ? 'Translation needs internet' : e.message); } busy(false);
   }})));
-  window.addEventListener('online', flushQueue);
+  window.addEventListener('online', () => { flushQueue(); netState(false); if (CUR === 'main' && ['home', 'files', 'photos'].includes(TAB) && !HQ && !document.querySelector('.veil.on')) tab(TAB); else if (CUR === 'esr') esRequests(); }); window.addEventListener('offline', () => netState(true, Date.now()));
   const pull = (hs, ptr, fn) => { let py = null, pd = 0, hit = false;
     hs.addEventListener('touchstart', e => { py = hs.scrollTop <= 0 ? e.touches[0].clientY : null; pd = 0; hit = false; }, {passive: true});
     hs.addEventListener('touchmove', e => { if (py == null) return; pd = Math.max(0, e.touches[0].clientY - py); ptr.style.transition = 'none'; ptr.style.height = Math.min(70, pd * .45) + 'px'; if (!hit && pd * .45 >= 52) { hit = true; buzz(8); } }, {passive: true});

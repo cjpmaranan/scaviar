@@ -20,7 +20,10 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE), saved = await c.match(key), before = saved && isPage ? saved.clone() : null; // own copy for comparing versions
     const fresh = u.searchParams.has('fresh');
-    const net = fetch(r.url, {cache: 'no-store', credentials: 'same-origin'}).then(async res => {
+    // ask "is my saved copy still the newest?" first: when it is, the site answers with a few bytes instead of the whole app (about 1 MB)
+    const tag = saved && !fresh && saved.headers.get('etag');
+    const net = fetch(r.url, Object.assign({cache: 'no-store', credentials: 'same-origin'}, tag ? {headers: {'If-None-Match': tag}} : {})).then(async res => {
+      if (res && res.status === 304) return saved;
       if (res && res.ok && res.type === 'basic') {
         if (isPage) await pageSaved(c, key, res.clone(), before); else await c.put(key, res.clone()).catch(() => {});
       }
