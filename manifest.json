@@ -3,7 +3,7 @@
   "short_name": "Scaviar",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F4F4F1",
+  "background_color": "#F3F4F6",
   "theme_color": "#16151B",
   "icons": [{"src": "icon.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
 }
