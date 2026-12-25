@@ -2060,6 +2060,52 @@ body,input,button,textarea,select{font-family:Onest,-apple-system,BlinkMacSystem
 .fdqw{background:var(--c-white);border:1px solid var(--c-line)}
 @media (min-width:1100px){#hmApps{padding:8px 16px 4px}#hmHi{padding:0 12px}.aphead{padding-left:4px;padding-right:4px}#main .nav button[data-t] span{padding:0!important;background:none!important;line-height:0}#main .nav button[data-t] span svg{display:block}.tabpane.lt .top{padding-left:16px;padding-right:12px}#main .ldrive{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #toolsBox .tfeat .tf i{background:var(--sheen),var(--c)!important;--c:var(--c-amber)!important}#toolsBox .tfeat .tf.tr i{--c:var(--c-danger)!important}
+/* ================= Round 58: Home, navigation, sign-in ================= */
+/* Home opens on the night of a caviar tin: greeting and search sit in it, everything you can touch is laid on top */
+#main .tabpane.home .top.stagebar,#main .tabpane.home.scrolled .top.stagebar{background:var(--c-ink)!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:16px;padding-right:8px}
+#main .stagebar .brand{color:var(--c-white);font-size:18px}#main .stagebar .brand img{box-shadow:none}#main .stagebar .ib{color:rgba(255,255,255,.8)}#main .stagebar .me-dot{box-shadow:0 0 0 1.5px var(--c-goldb)!important}
+.hmstage{background:linear-gradient(180deg,var(--c-ink) 0%,var(--c-n800) 100%);position:relative;padding:8px 16px 60px;border-radius:0 0 20px 20px}
+.hmstage:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:600px;background:var(--c-ink)}
+.hmstage .hmhello{padding:0 4px 16px;align-items:flex-end}.hmstage .hmhello h2{color:var(--c-white);font:700 28px/1.12 Onest,sans-serif;letter-spacing:-.035em}.hmstage .hmhello small{color:rgba(255,255,255,.65);padding-bottom:3px}
+.hmstage .hmsearch{margin:0;height:50px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--c-white)}.hmstage .hmsearch input{color:var(--c-white)}.hmstage .hmsearch input::placeholder{color:rgba(255,255,255,.65);opacity:1}.hmstage .hmsearch svg{color:rgba(255,255,255,.8)}.hmstage .hmsearch:focus-within{background:rgba(255,255,255,.14);border-color:var(--c-goldb)}
+.hmbody{position:relative;margin-top:-44px;padding-bottom:8px}
+#homeScroll.searching .hmstage{padding-bottom:18px}#homeScroll.searching .hmbody{margin-top:0}#homeScroll.searching #hmAlerts,#homeScroll.searching #draftBox,#homeScroll.searching #vaultBox{display:none}
+#homeScroll{background:var(--c-bg)}
+/* the newest piece of work */
+.cont{display:flex;align-items:center;margin:0 16px;padding:8px 4px 8px 8px;background:var(--c-white);border:1px solid var(--c-line);border-radius:20px;box-shadow:0 14px 28px -18px rgba(20,21,26,.5)}
+.conto{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;padding:0;text-align:left;color:var(--c-ink);font:inherit}.conto .lthumb{width:112px;height:84px;aspect-ratio:auto;flex:none;border-radius:12px}
+.contt{min-width:0;flex:1;display:block}.contt small{display:block;font-size:13px;color:var(--c-s);line-height:1.3}.contt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 16px/1.25 Onest,sans-serif;letter-spacing:-.01em;margin:3px 0}.contt em{display:block;font-style:normal;font-size:13px;color:var(--c-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont>.ib{color:var(--c-ink2)}.cont+.sec-h{margin-top:6px}
+.hmbody .guide,.hmbody .offline,.hmbody .vban,.hmbody .draft,.hmbody .hubpend{margin:0 16px 10px;width:calc(100% - 32px);box-shadow:none;border-radius:20px;border:1px solid var(--c-line);background:var(--c-white)}.hmbody #hmWork:not(:empty)~#hmGuide .guide,.hmbody #hmWork:not(:empty)~div>.vban,.hmbody #hmWork:not(:empty)~div>.draft{margin-top:12px;margin-bottom:0}
+.hmbody .draft{padding:10px 8px 10px 12px}
+/* apps: one card, three rows of five */
+#hmApps{padding:0!important;margin:14px 16px 0;background:var(--c-white);border:1px solid var(--c-line);border-radius:20px}.hmbody #hmWork:empty~#hmGuide:empty~#hmApps{margin-top:0}
+#hmApps .aphead{padding:6px 8px 0 16px}#hmApps .apgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 0;padding:0 6px 12px}#hmApps .apt{padding:8px 0 4px;min-height:78px;gap:6px}#hmApps .app-ic{width:48px;height:48px;border-radius:12px;box-shadow:none}#hmApps .app-ic svg{width:25px;height:25px}#hmApps .apn b{font:500 12px/1.2 Onest,sans-serif;white-space:nowrap}
+@media (max-width:1099px){#hmApps .apt[data-app="All tools"]{display:none}}@media (max-width:359px){#hmApps .apgrid{padding:0 2px 10px}#hmApps .app-ic{width:44px;height:44px}}
+@media (min-width:600px) and (max-width:1099px){#hmApps .apgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* recent files: shorter cards, so four fit where two did */
+#recent .gpage{aspect-ratio:4/3;box-shadow:none}#recent .gallery{gap:14px 12px}
+.gph.face{background:color-mix(in srgb,var(--c) 10%,#fff)!important;display:grid;place-items:center}.gph.face i{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--sheen),var(--c)}.gph.face i svg{width:27px;height:27px}
+#main .gcard .gpage .gtag{background:var(--c-white)!important;color:var(--c-ink2)!important;border:1px solid var(--c-line);border-radius:8px;font-weight:600;padding:2px 7px}
+/* bottom bar: nothing shows through or under it, and the pearl has a name */
+#main .nav{height:68px;background:var(--c-white);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 30px -12px rgba(20,21,26,.35)}
+.nav .fab{position:relative;justify-content:flex-end!important;padding-bottom:9px}.nav .fab .fabl{font:600 12px/1.2 Onest,sans-serif;color:var(--c-ink)}.nav .fab>span{width:56px!important;height:56px!important;margin-top:-30px;transform:none!important}.nav .fab:active>span{transform:scale(.94)!important}
+@media (max-width:1099px){#main:after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sb) + 92px);background:linear-gradient(180deg,rgba(243,244,246,0),var(--c-bg) 55%);pointer-events:none;z-index:4}#main:has(#fselBar):after{display:none}}
+/* sign-in: the whole screen is night, the form is one white card */
+#login .login{background:var(--night)!important;padding:0!important;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%}
+#login .lg-stage{flex:1;justify-content:center;background:none!important;margin:0;padding:calc(var(--st) + 36px) 24px 28px;border-radius:0}
+#login .lg-stage h2{font:700 28px/1.1 Onest,sans-serif!important;color:var(--c-white)}#login .lg-stage .sub{color:rgba(255,255,255,.8)!important;font-size:16px!important;margin:8px 0 0}
+.lgmark{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-bottom:22px}.lgmark .pearl{width:76px;height:76px;border-radius:50%;background:var(--caviar);box-shadow:var(--caviarsh)}.lgmark i{position:absolute;width:32px;height:32px;border:5px solid var(--c-goldb);border-right:0;border-bottom:0;border-radius:12px 0 0 0}.lgmark i:nth-child(1){left:6px;top:6px}.lgmark i:nth-child(2){right:6px;top:6px;transform:rotate(90deg)}.lgmark i:nth-child(3){right:6px;bottom:6px;transform:rotate(180deg)}.lgmark i:nth-child(4){left:6px;bottom:6px;transform:rotate(270deg)}
+.lg-card{background:var(--c-white);border-radius:20px 20px 0 0;padding:24px 24px calc(var(--sb) + 20px)}.lg-card h3{margin:0 0 16px;font:700 22px/1.2 Onest,sans-serif;letter-spacing:-.025em;color:var(--c-ink)}
+#login .lg-card .field,#login .lg-card .err,#login .lg-card .btn,#login .lg-card .foot{margin-left:0;margin-right:0}#login .lg-card .field{margin-bottom:14px}#login .lg-card .field>span:first-child{font-size:14px;font-weight:500;color:var(--c-ink2)}#login .lg-card .btn.full{width:100%;height:52px;font-size:16px;margin-top:2px}#login .lg-card .foot{padding:16px 0 0;margin-top:0;font-size:13px}#login .lg-card .field input{background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;height:52px}#login .lg-card .field input:focus{border-color:var(--c-ink);outline:none;background:var(--c-white)}
+#login .lg-card .field .lgpw{position:relative;display:block;padding:0;margin:0}#hmApps .aphead button{font-weight:600}.lgpw input{width:100%;padding-right:54px!important}.lgpw .ib{position:absolute;right:4px;top:4px;width:44px;height:44px;color:var(--c-s)}.lgpw .ib[aria-pressed=true]{color:var(--c-gold)}#login .err{min-height:20px;margin:0 0 10px;text-align:left;font-size:14px;color:var(--c-danger)}
+@media (max-height:640px){.lgmark{width:84px;height:84px;margin-bottom:10px}.lgmark .pearl{width:48px;height:48px}.lgmark i{width:22px;height:22px;border-width:4px}#login .lg-stage{padding:calc(var(--st) + 14px) 24px 14px}}
+@media (min-width:800px){#login .login{flex-direction:row;align-items:center;justify-content:center;gap:9vw;padding:0 6vw!important}#login .lg-stage{flex:0 1 auto;padding:0}.lg-card{width:400px;border-radius:20px;padding:32px}.lgmark{width:176px;height:176px}.lgmark .pearl{width:104px;height:104px}.lgmark i{width:42px;height:42px;border-width:6px}}
+/* computer */
+@media (min-width:1100px){#main .tabpane.home .top.stagebar{padding-left:28px}.hmstage{padding:4px 28px 64px;border-radius:0}.hmstage .hmhello{padding-left:0}.hmstage .hmsearch{max-width:640px;margin:0}.hmstage .hmhello{justify-content:flex-start;gap:16px}
+.cont,.hmbody .guide,.hmbody .offline,.hmbody .vban,.hmbody .draft,.hmbody .hubpend{margin-left:28px;margin-right:28px;width:auto;max-width:640px}#hmWork .lstrip{padding:0 28px 6px}#hmWork .sec-h,.hmbody>.sec-h{padding-left:28px!important;padding-right:28px!important}#hmApps{margin:16px 28px 0}#hmApps .apgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px;padding:4px 10px 12px}#hmApps .apt{flex-direction:row;text-align:left;border:0;background:none;padding:10px;min-height:64px;gap:12px;border-radius:12px}#hmApps .apt:hover{background:var(--c-bg);box-shadow:none}#hmApps .apn b{font-size:15px;font-weight:600}#recent .gallery{padding-left:28px;padding-right:28px}
+#main .nav{height:auto!important;box-shadow:none}#main .nav .fab{justify-content:center!important;padding-bottom:0!important}.nav .fab .fabl{display:none}#main .nav .fab::after{font-size:15px!important}#main .nav .fab>span{margin:0!important}}
+.lcard .ib{position:relative;overflow:visible}.lcard .ib:after{content:"";position:absolute;inset:-6px}.sec-h .lnk:after,.aphead button:after{content:"";position:absolute;inset:-8px -4px!important}.aphead button{position:relative}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2071,12 +2117,15 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <div class="lg-stage"><img class="brandmark" src="icon.png?v=4" alt=""><h2>Scaviar</h2><p class="sub">Make anything. Keep everything.</p></div>
-    <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" autocomplete="username"></label>
-    <label class="field"><span>Password</span><input id="lgPass" type="password" autocomplete="current-password"></label>
-    <div class="err" id="lgErr"></div>
-    <button class="btn p full" id="lgBtn">Sign in</button>
-    <p class="foot">Everything you make is saved only in your own Google Drive.</p>
+    <div class="lg-stage"><span class="lgmark" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="pearl"></span></span><h2>Scaviar</h2><p class="sub">Make anything. Keep everything.</p></div>
+    <form class="lg-card" id="lgForm" onsubmit="return false">
+      <h3 id="lgHi">Sign in</h3>
+      <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next"></label>
+      <label class="field"><span>Password</span><span class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" enterkeyhint="go"><button class="ib" type="button" id="lgEye" aria-label="Show password" aria-pressed="false" data-ic="eye"></button></span></label>
+      <div class="err" id="lgErr" role="alert"></div>
+      <button class="btn p full" id="lgBtn" type="button">Sign in</button>
+      <p class="foot">Everything you make is saved only in your own Google Drive.</p>
+    </form>
   </div>
 </section>
 
@@ -2086,18 +2135,16 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top stagebar"><div class="brand"><img src="icon.png?v=4" alt="">Scaviar</div><button class="ib" id="hmDrive" data-ic="folder" aria-label="Open Scaviar folder in Drive"></button><button class="me-dot" id="hmMe" aria-label="Me"></button></div>
     <div class="scroll" id="homeScroll">
       <div class="ptr" id="ptr"><span class="spin"></span></div>
-      <div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search everything" enterkeyhint="search"><button class="hmadv" type="button" aria-label="Search filters" title="Search your Drive with filters" onclick="advSearch({q: document.getElementById('q').value})" data-ic="tune"></button></div><div id="hmSearch"></div><div id="hmHi"></div><div id="hmHub"></div><div id="hmWork"></div><div id="hmGuide"></div><div id="hmApps"></div>
+      <div class="hmstage" id="hmStage"><div id="hmHi"></div><div class="search hmsearch"><span data-ic="search"></span><input id="q" type="search" placeholder="Search everything" enterkeyhint="search"><button class="hmadv" type="button" aria-label="Search filters" title="Search your Drive with filters" onclick="advSearch({q: document.getElementById('q').value})" data-ic="tune"></button></div></div>
+      <div class="hmbody"><div id="hmSearch"></div><div id="hmHub"></div><div id="hmWork"></div><div id="hmGuide"></div><div id="hmAlerts"></div><div id="draftBox"></div><div id="vaultBox"></div><div id="hmApps"></div>
       <section class="hm">
         <button class="scancard" id="heroScan" aria-label="Open the camera"><span class="sc-mark"><span class="pearl"></span></span><span class="sc-t"><b>Camera</b><small>Photos &amp; videos go straight to your Gallery in Drive</small></span><span class="sc-go" data-ic="right"></span></button>
         <div class="quick" id="quick"></div>
       </section>
-      <div id="hmAlerts"></div>
       <div class="sec-h hm-sh yfh"><span>Your files</span></div>
       <div class="stats" id="stats"></div>
-      <div id="draftBox"></div>
-      <div id="vaultBox"></div>
       <div class="sec-h"><span id="recentTitle">Recent</span><span class="sec-a"><button id="hmView" aria-label="Switch grid or list"></button><button id="hmRefresh" aria-label="Refresh"><span data-ic="refresh" style="width:18px;height:18px;display:inline-block"></span></button></span></div>
-      <div id="recent"></div>
+      <div id="recent"></div></div>
     </div>
   </div>
   <div class="tabpane lt" data-t="photos">
@@ -2123,7 +2170,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
   <nav class="nav">
     <button data-t="home"><span data-ic="home"></span>Home</button>
     <button data-t="photos"><span data-ic="photo"></span>Gallery</button>
-    <button class="fab" id="fab" aria-label="Create"><span><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#E4C377" stroke-width="13" stroke-linecap="round"><path d="M42 80V60a18 18 0 0 1 18-18h20"/><path d="M120 42h20a18 18 0 0 1 18 18v20"/><path d="M158 120v20a18 18 0 0 1-18 18h-20"/><path d="M80 158H60a18 18 0 0 1-18-18v-20"/></g><circle cx="100" cy="100" r="30" fill="#F3ECDF"/><ellipse cx="90" cy="89" rx="9" ry="7" fill="#fff"/></svg></span></button>
+    <button class="fab" id="fab" aria-label="Create"><span><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#E4C377" stroke-width="13" stroke-linecap="round"><path d="M42 80V60a18 18 0 0 1 18-18h20"/><path d="M120 42h20a18 18 0 0 1 18 18v20"/><path d="M158 120v20a18 18 0 0 1-18 18h-20"/><path d="M80 158H60a18 18 0 0 1-18-18v-20"/></g><circle cx="100" cy="100" r="30" fill="#F3ECDF"/><ellipse cx="90" cy="89" rx="9" ry="7" fill="#fff"/></svg></span><b class="fabl">Create</b></button>
     <button data-t="lib"><span data-ic="folder"></span>Library</button>
     <button data-t="tools"><span data-ic="apps"></span>Tools</button>
   </nav>
@@ -3758,15 +3805,16 @@ let CUR = '';
 function setSysColor(c) { $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c)); }
 function show(id) {
   if (CUR === 'cam' && id !== 'cam') stopCamera();
-  { const dk = id === 'cam' || id === 'crop'; setSysColor(dk ? '#000000' : '#F3F4F6'); document.documentElement.style.background = document.body.style.background = dk ? '#000' : ''; } // system bars go black with the camera and crop screens, like a real camera app (iPhone takes the status-bar colour from the page background)
+  { const dk = id === 'cam' || id === 'crop'; const nt = id === 'login' || (id === 'main' && TAB === 'home'); setSysColor(dk ? '#000000' : nt ? '#14151A' : '#F3F4F6'); document.documentElement.style.background = document.body.style.background = dk ? '#000' : nt ? '#14151A' : ''; } // system bars go black with the camera and crop screens, like a real camera app (iPhone takes the status-bar colour from the page background)
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   CUR = id; if (id !== 'design') { $$('.dzoom').forEach(e => e.remove()); DS.zoom = 1; }
 }
-let TAB = 'home';
+var TAB = 'home';
 function tab(t) {
   TAB = t; requestAnimationFrame(() => { const sc = $(`.tabpane[data-t="${t}"] .scroll`); if (sc) sc.dispatchEvent(new Event('scroll')); });
   $$('.tabpane').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'lib' && t === 'files')));
+  if (CUR === 'main') { const nt = t === 'home'; setSysColor(nt ? '#14151A' : '#F3F4F6'); document.documentElement.style.background = document.body.style.background = nt ? '#14151A' : ''; }
   if (t === 'home') loadHome();
   if (t === 'lib') renderLib();
   if (t === 'files') loadFiles();
@@ -3851,9 +3899,11 @@ function fileRow(f) {
   fselWire(row, f); if (FSEL.has(f.id)) row.classList.add('fsel'); return row;
 }
 function setViewIcon() { const b = $('#hmView'); if (b) b.innerHTML = ic(ST.view === 'list' ? 'apps' : 'doc'); }
+const KFILE = {PDF: ['doc', '#B3261E'], DOC: ['doc', '#2F6BED'], XLS: ['table', '#15803D'], PPT: ['slides', '#CF5B1A'], VID: ['play', '#E0484D'], AUD: ['music', '#D42A78'], JPG: ['photo', '#0B8F8C'], TXT: ['text', '#454A55'], ZIP: ['folder', '#454A55']};
+const fileFace = k => { const [i, c] = KFILE[k] || ['doc', '#454A55']; return h('div', {class: 'gph face t' + k, style: `--c:${c}`}, h('i', {html: ic(i)})); };
 function fileCard(f) { // gallery card: the page itself is the hero
   const k = kindOf(f.mime), th = THUMBS[f.id];
-  const pg = h('div', {class:'gpage'}, th ? h('img', {src: th, alt: '', loading: 'lazy'}) : h('div', {class:'gph t' + k}, h('b', {}, k)), h('span', {class:'gtag t' + k}, k));
+  const pg = h('div', {class:'gpage'}, th ? h('img', {src: th, alt: '', loading: 'lazy'}) : fileFace(k), h('span', {class:'gtag t' + k}, k));
   pg.dataset.tid = f.id;
   const card = h('div', {class:'gcard'}, h('button', {class:'gopen', onclick: () => fileView(f), 'aria-label': 'Open ' + f.name}, pg),
     h('div', {class:'gmeta'}, h('div', {class:'gtxt'}, h('b', {}, isStar(f) ? h('span', {class: 'fstar', 'aria-label': 'Starred'}, '★ ') : '', f.name), h('small', {}, [f.category, fmtShort(f.date)].filter(Boolean).join(', '), (f.tags || []).slice(0, 2).map(t => h('span', {class:'ftag'}, '#' + t)))),
@@ -8627,7 +8677,9 @@ async function renderLib() { const box = $('#libBox'); if (!box) return; const m
     V.length ? h('div', {class: 'lgrid'}, ...V.map(it => libCard(it))) : h('div', {class: 'plempty'}, h('i', {html: ic('apps')}), h('b', {}, q ? `Nothing you made matches “${q}”` : L.length ? 'Nothing here' : 'Everything you make shows up here'), h('span', {}, q ? 'Look in your photos, Drive files, tools and templates too.' : 'Designs, slides, documents, sheets, videos, notes, photos, sounds and PDFs, all in one place.'), h('button', {class: 'btn p', onclick: () => q ? searchAll($('#libQ').value.trim()) : createOpen()}, q ? 'Search everywhere' : 'Create something'))); }
 function libRefresh() { if (TAB === 'lib') renderLib(); if (TAB === 'home') renderWork(); }
 async function renderWork() { const box = $('#hmWork'); if (!box) return; const all = await libItems(); if (all.some(i => i.kind !== 'scan' && !i.tray)) guideDone('make'); const L = all.filter(i => i.kind !== 'scan' && !(i.hide && !(i.kind === 'photo' || i.kind === 'film'))).slice(0, 14);
-  box.replaceChildren(...(L.length ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work'), h('button', {class: 'lnk', onclick: () => tab('lib')}, 'See all')), h('div', {class: 'phstrip lstrip'}, ...L.map(it => libCard(it, true)))] : [])); }
+  const c = L[0], rest = L.slice(1);
+  box.replaceChildren(...(c ? [h('div', {class: 'cont'}, h('button', {class: 'conto', onclick: c.open, 'aria-label': `Continue ${c.name}`}, libThumb(c), h('span', {class: 'contt'}, h('small', {}, c.kind === 'photo' || c.kind === 'film' || c.kind === 'audio' || c.kind === 'pdf' ? 'Last made' : 'Pick up where you left off'), h('b', {}, c.name), h('em', {}, `${KINDS[c.kind][0]}${c.at ? ', ' + fmtShort(c.at).replace(/^T/, 't').replace(/^Y/, 'y') : ''}`))), h('button', {class: 'ib', 'aria-label': 'More for ' + c.name, html: ic('more'), onclick: () => itemMenu(c)})),
+    ...(rest.length ? [h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Your work'), h('button', {class: 'lnk', onclick: () => tab('lib')}, 'See all')), h('div', {class: 'phstrip lstrip'}, ...rest.map(it => libCard(it, true)))] : [])] : [])); }
 /* --- Create: everything you can make, with its templates, in one screen --- */
 const CTYPES = [['for', 'For you', 'magic'], ['design', 'Design', 'design'], ['slides', 'Presentation', 'slides'], ['doc', 'Document', 'doc'], ['sheet', 'Spreadsheet', 'table'], ['video', 'Video', 'play'], ['diagram', 'Mind map', 'apps'], ['note', 'Note', 'pen'], ['photo', 'Photo', 'photo'], ['audio', 'Audio', 'music'], ['scan', 'Scan & PDF', 'scan']];
 let CRT = 'for';
@@ -17201,9 +17253,9 @@ async function runExport(o, target) {
 /* ================= wiring ================= */
 function wire() {
   fillIcons();
-  $('#lgBtn').onclick = doLogin;
+  $('#lgBtn').onclick = doLogin; $('#lgEye').onclick = () => { const p = $('#lgPass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('#lgEye').setAttribute('aria-pressed', on); $('#lgEye').setAttribute('aria-label', on ? 'Hide password' : 'Show password'); p.focus(); };
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-  $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; tab(b.dataset.t); });
+  $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; const sc = $(`.tabpane[data-t="${b.dataset.t}"] .scroll`); if (b.dataset.t === TAB && sc && sc.scrollTop > 60) return sc.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); tab(b.dataset.t); });
   $('#fab').onclick = () => createOpen(); $('#crBack2').onclick = () => { show('main'); }; $('#libNew').onclick = () => createOpen(); let lq; $('#libQ').addEventListener('input', () => { clearTimeout(lq); lq = setTimeout(renderLib, 250); });
   $('#heroScan').onclick = () => camxOpen('photo');
   $('#hmRefresh').onclick = () => loadHome();
