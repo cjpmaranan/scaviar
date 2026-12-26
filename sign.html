@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sign document · Scaviar</title>
+<title>Sign document, Scaviar</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,24 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .center .retry{margin-top:8px;height:46px;padding:0 22px;border-radius:14px;border:0;background:#16151B;color:#fff;font:600 15px/1 inherit;cursor:pointer}
 .mtoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:#16151B;color:#F7F1E3;padding:11px 18px;border-radius:14px;font-size:14px;transition:.25s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
 .mtoast.on{opacity:1;transform:translateX(-50%)}
+
+/* Round 63: same look as the app */
+:root{--ink:#14151A;--ink2:#4A4F5B;--bg:#F3F4F6;--line:#DFE2E8;--s:#5F6470;--green:#15803D}
+body{-webkit-text-size-adjust:100%;font-size:16px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label:focus-within{outline-offset:2px}
+.bar{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:calc(var(--st) + 10px) 16px 10px}.bar img{width:34px;height:34px;border-radius:8px}.bar b{font-size:16px;font-weight:600;letter-spacing:-.01em}.bar small{color:var(--s);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.center h2{font-size:22px;letter-spacing:-.02em}.center p{line-height:1.5;color:var(--ink2)}.center .medal{background:var(--ink);box-shadow:none;color:#fff}.center .retry{border-radius:12px;height:50px;background:var(--ink)}
+.spin{border-color:var(--line);border-top-color:var(--ink)}.mtoast{background:var(--ink);border-radius:12px;z-index:99}
+
+.ask{position:fixed;inset:0;z-index:40;background:rgba(11,12,15,.45);display:flex;align-items:flex-end;justify-content:center}.ask .box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 18px calc(var(--sb) + 18px)}.ask h3{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}.ask p{color:var(--ink2);font-size:15px;line-height:1.45;margin-bottom:12px}.ask input,.ask textarea{width:100%;border:0;border-radius:12px;background:var(--bg);padding:14px;font:inherit;font-size:16px;color:inherit;margin-bottom:14px;resize:none}.ask .row{display:flex;gap:10px}@media(min-width:700px){.ask{align-items:center}.ask .box{border-radius:20px}}
+.note{border-radius:12px;padding:14px 16px;font-size:15px;background:#fff;border-color:var(--line)}.note.ok{background:#E7F5EC;border-color:#BFE3CC}.msg{font-style:normal;margin:10px 16px 0;padding:12px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--ink)}.msg small{display:block;color:var(--s);font-size:13px;margin-bottom:3px}
+.pages{padding-bottom:calc(var(--sb) + 220px)}.pg,.pg canvas{border-radius:8px}.pg{box-shadow:0 0 0 1px var(--line),0 12px 30px -18px rgba(11,12,15,.35)}
+.fld.mine{background:rgba(227,185,91,.3);box-shadow:inset 0 0 0 2px #B07F1E;color:#6B4A06;cursor:pointer}.fld.mine:after{content:"";position:absolute;inset:-8px 0}.fld.mine{overflow:visible}.fld.mine .tv{overflow:hidden}.fld.mine.done{background:rgba(21,128,61,.06);box-shadow:inset 0 0 0 1.5px rgba(21,128,61,.6)}.fld.other{color:#5F6470}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px #B07F1E,0 0 0 5px rgba(227,185,91,.4)}}
+.foot{padding:12px 16px calc(var(--sb) + 12px);box-shadow:none;border-top:1px solid var(--line)}.foot>*{max-width:640px;margin-left:auto;margin-right:auto}.prog{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;font-weight:500;color:var(--ink)}.prog i{flex:1;height:6px;border-radius:4px;background:var(--bg);overflow:hidden}.prog i u{display:block;height:100%;border-radius:4px;background:var(--green);transition:width .3s}
+.agree{font-size:14px;min-height:44px;align-items:center}.agree input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.btn{border-radius:12px;font-weight:600;background:none}.btn.g{background:var(--ink);color:#fff}.btn.p{background:var(--ink)}.btn.p:disabled{opacity:1;background:var(--line);color:#5F6470}.btn.o{background:var(--bg);box-shadow:none}.btn.x{background:#B3261E;color:#fff}.link{flex:none;padding:0 14px;height:50px;font-weight:500;color:#B3261E}
+.sheet{border-radius:20px 20px 0 0;padding-top:22px}.sheet h3{font-weight:600;letter-spacing:-.02em}.tabs{padding:4px;border-radius:12px;background:var(--bg);gap:4px}.tabs button{flex:1;height:40px;border-radius:8px;background:none;font-weight:500}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,12,15,.12)}.pad,.prev{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}.typed{border-radius:12px;border:0;background:var(--bg)}.hint{font-size:13px}
+.note,.msg{max-width:900px}@media(min-width:932px){.note,.msg{margin-left:auto;margin-right:auto}}.done h2{font-size:22px}.busy{background:rgba(243,244,246,.9)}
 </style>
 </head>
 <body>
@@ -81,12 +99,13 @@ const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/s
 function errBox(title, text, net) { const m = h('div', {class: 'medal'}); m.append(svgI(net ? 'M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z' : 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z')); const b = h('button', {class: 'retry', onclick: () => location.reload()}, 'Try again'); return h('div', {class: 'center'}, m, h('h2', {}, title), h('p', {style: 'color:var(--ink2);max-width:340px'}, text), net ? b : ''); }
 function mtoast(t) { let el = document.querySelector('.mtoast'); if (!el) { el = h('div', {class: 'mtoast'}); document.body.append(el); } el.textContent = t; el.classList.add('on'); clearTimeout(mtoast.t); mtoast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 function fail(msg) { const net = NETRX.test(msg || ''); const dn = $('#docName'); if (dn && /Loading/.test(dn.textContent)) dn.textContent = 'Scaviar e-sign'; $('#main').innerHTML = ''; $('#main').append(net ? errBox('Can\'t connect', 'Check your internet connection, then try again.', true) : errBox('This link isn\'t working', msg || 'Ask the sender for a new link.', false)); }
+function askBox({title, text, value = '', ph = '', ok = 'Save', long, danger}) { return new Promise(res => { const i = h(long ? 'textarea' : 'input', {placeholder: ph, rows: long ? 3 : null, 'aria-label': title}); i.value = value; const done = v => { el.remove(); res(v); }; const el = h('div', {class: 'ask', onclick: e => { if (e.target === el) done(null); }}, h('div', {class: 'box', role: 'dialog', 'aria-label': title}, h('h3', {}, title), text ? h('p', {}, text) : null, i, h('div', {class: 'row'}, h('button', {class: 'btn o', onclick: () => done(null)}, 'Cancel'), h('button', {class: 'btn ' + (danger ? 'x' : 'p'), onclick: () => done(i.value)}, ok)))); if (!long) i.onkeydown = e => { if (e.key === 'Enter') done(i.value); }; document.body.append(el); setTimeout(() => i.focus(), 60); }); }
 async function start() {
   if (!E || !T) return fail('This link is incomplete. Ask the sender to share it again.');
   let r; try { r = await api('envGet', {e: E, t: T}); } catch (e) { return fail(e.message); }
   Object.assign(S, {env: r.env, me: r.me, turn: r.turn, completed: r.completed, pdf: b64(r.pdf)});
   $('#docName').textContent = r.env.name; $('#from').textContent = `From ${r.env.sender}`;
-  document.title = `${r.env.name} · Sign with Scaviar`;
+  document.title = `${r.env.name}, sign with Scaviar`;
   await render();
 }
 async function render() {
@@ -95,8 +114,8 @@ async function render() {
   if (S.completed) m.append(h('div', {class: 'note ok'}, h('b', {}, 'Everyone has signed. '), 'This is the signed copy.'), h('div', {class: 'row', style: 'margin:12px 16px 0'}, h('button', {class: 'btn g', onclick: () => download(S.pdf, `${env.name} (signed).pdf`)}, 'Download signed PDF')));
   else if (me.status === 'signed') m.append(h('div', {class: 'note ok'}, h('b', {}, 'You signed this. '), 'You\'ll be able to download the finished copy from this same link once everyone has signed.'));
   else if (!S.turn) m.append(h('div', {class: 'note'}, h('b', {}, 'Not your turn yet. '), 'This document is signed in order. Open this link again after the people before you have signed.'));
-  else m.append(h('div', {class: 'note'}, `Hi ${me.name}, ${env.sender} asked you to sign. Tap each `, h('b', {}, 'gold box'), ' to fill it in, then tap Finish.'));
-  if (env.message && !S.completed) m.append(h('p', {class: 'msg'}, `“${env.message}”`));
+  else m.append(h('div', {class: 'note'}, `Hi ${me.name}. Tap each `, h('b', {}, 'gold box'), ' to fill it in, then tap Finish.'));
+  if (env.message && !S.completed) m.append(h('p', {class: 'msg'}, h('small', {}, `Message from ${env.sender}`), env.message));
   const box = h('div', {class: 'pages'}); m.append(box);
   const pdf = await pdfjsLib.getDocument({data: S.pdf.slice()}).promise;
   const W = Math.min(900, innerWidth - 20) * Math.min(2, devicePixelRatio || 1);
@@ -130,18 +149,18 @@ function footer() {
   const l = left(), agreeOn = f.querySelector('input') ? f.querySelector('input').checked : false; f.innerHTML = '';
   const chk = h('input', {type: 'checkbox'}); chk.checked = agreeOn;
   const fin = h('button', {class: 'btn p', onclick: finish}, 'Finish'); fin.disabled = !!l.length || !chk.checked; chk.onchange = () => fin.disabled = !!left().length || !chk.checked;
-  f.append(h('div', {class: 'prog'}, l.length ? `${l.length} box${l.length > 1 ? 'es' : ''} left to fill` : 'All boxes filled ✓'),
-    h('label', {class: 'agree'}, chk, h('span', {}, 'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.')),
-    h('div', {class: 'row'}, h('button', {class: 'btn o', style: 'flex:none;padding:0 16px', onclick: decline}, 'Decline'), l.length ? h('button', {class: 'btn g', onclick: () => { const t = document.querySelector(`[data-f="${l[0].id}"]`); t.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => fill(l[0]), 350); }}, 'Next box') : null, fin));
+  f.append(...[((all, got) => h('div', {class: 'prog'}, h('span', {}, l.length ? `${l.length} box${l.length > 1 ? 'es' : ''} left to fill` : 'All boxes filled'), h('i', {}, h('u', {style: `width:${all ? got / all * 100 : 100}%`}))))(S.env.fields.filter(x => x.s === S.me && x.req).length, S.env.fields.filter(x => x.s === S.me && x.req && S.vals[x.id]).length),
+    l.length ? null : h('label', {class: 'agree'}, chk, h('span', {}, 'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.')),
+    h('div', {class: 'row'}, h('button', {class: 'link', onclick: decline}, 'Decline'), l.length ? h('button', {class: 'btn g', onclick: () => { const t = document.querySelector(`[data-f="${l[0].id}"]`); t.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => fill(l[0]), 350); }}, l.length === S.env.fields.filter(x => x.s === S.me && x.req).length ? 'Start' : 'Next box') : fin)].filter(Boolean));
 }
 function fill(f) {
   if (f.type === 'sig' || f.type === 'init') return pad(f);
   if (f.type === 'check') { S.vals[f.id] = S.vals[f.id] ? '' : 'yes'; return refresh(); }
   if (f.type === 'date') return;
   if (f.type === 'attach') { const inp = h('input', {type: 'file', accept: 'image/*,application/pdf'}); inp.onchange = () => { const file = inp.files[0]; if (!file) return; // signer attachment (ID, proof of payment…)
-      if (file.size > 10 * 1024 * 1024) return alert('That file is over 10 MB. Please pick a smaller one.');
+      if (file.size > 10 * 1024 * 1024) return mtoast('That file is over 10 MB. Please pick a smaller one.');
       const rd = new FileReader(); rd.onload = () => { S.vals[f.id] = {name: file.name, mime: file.type || 'application/pdf', data: String(rd.result).split(',')[1]}; refresh(); }; rd.readAsDataURL(file); }; inp.click(); return; }
-  const v = prompt(f.label || LBL[f.type], S.vals[f.id] || ''); if (v != null) { S.vals[f.id] = v.trim(); refresh(); }
+  askBox({title: f.label || LBL[f.type], value: S.vals[f.id] || '', ph: f.type === 'name' ? 'Your full name' : 'Type here'}).then(v => { if (v != null) { S.vals[f.id] = v.trim(); refresh(); } });
 }
 function pad(f) {
   const isInit = f.type === 'init', me = S.env.signers[S.me];
@@ -154,7 +173,7 @@ function pad(f) {
   typed.oninput = upd;
   const veil = h('div', {class: 'veil', onclick: e => { if (e.target === veil) veil.remove(); }},
     h('div', {class: 'sheet'}, h('h3', {}, isInit ? 'Your initials' : 'Your signature'), tabs, drawBox, typeBox,
-      h('div', {class: 'row'}, h('button', {class: 'btn o', onclick: () => { strokes = []; redraw(); }}, 'Clear'), h('button', {class: 'btn p', onclick: adopt}, isInit ? 'Use these initials' : 'Use this signature'))));
+      h('div', {class: 'row'}, h('button', {class: 'btn o', style: 'flex:none', onclick: () => { strokes = []; redraw(); }}, 'Clear'), h('button', {class: 'btn p', onclick: adopt}, isInit ? 'Use these initials' : 'Use this signature'))));
   document.body.append(veil);
   const k = Math.min(3, devicePixelRatio || 1); c.width = c.clientWidth * k; c.height = c.clientHeight * k; const x = c.getContext('2d');
   function redraw() { x.clearRect(0, 0, c.width, c.height); x.strokeStyle = '#1D2B53'; x.lineCap = x.lineJoin = 'round'; for (const s of strokes) { x.beginPath(); for (let i = 0; i < s.length; i++) { const p = s[i]; x.lineWidth = p[2]; if (!i) x.moveTo(p[0], p[1]); else { const q = s[i - 1]; x.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } } if (s.length === 1) x.lineTo(s[0][0] + .1, s[0][1]); x.stroke(); } }
@@ -177,11 +196,11 @@ function pad(f) {
 }
 function download(u8, name) { const a = h('a', {href: URL.createObjectURL(new Blob([u8], {type: 'application/pdf'})), download: name}); document.body.append(a); a.click(); a.remove(); }
 async function decline() { // DocuSign-style "Decline to sign", with a reason the sender sees
-  const why = (prompt('Why are you declining to sign? ' + S.env.sender + ' will see this.') || '').trim(); if (!why) return;
+  const v = await askBox({title: 'Decline to sign?', text: `Tell ${S.env.sender} why. They will see this, and nothing gets signed.`, ph: 'Your reason', ok: 'Decline', long: true, danger: true}); if (v == null) return; const why = v.trim(); if (!why) return mtoast('Please type a reason first.');
   busy('Declining…');
   try { await api('envDecline', {e: E, t: T, reason: why}); busy(false); $('.foot') && $('.foot').remove();
     $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('h2', {}, 'You declined to sign'), h('p', {style: 'color:var(--ink2);max-width:340px'}, `${S.env.sender} was told, with your reason. Nothing was signed.`)));
-  } catch (e) { busy(false); alert(e.message); }
+  } catch (e) { busy(false); mtoast(NETRX.test(e.message) ? 'Can\'t connect. Check your internet and try again.' : e.message); }
 }
 async function finish() {
   busy('Signing…');

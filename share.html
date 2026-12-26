@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shared file · Scaviar</title>
+<title>Shared file, Scaviar</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png?v=4">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,6 +36,18 @@ button,input{font:inherit;border:0}
 .mtoast.on{opacity:1;transform:translateX(-50%)}
 .flist{max-width:760px;margin:0 auto;padding:12px 12px calc(var(--sb) + 30px)}.fgh{font-weight:650;color:var(--ink2);font-size:13px;padding:16px 6px 6px}.frow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:4px 0;border-radius:14px;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left}.frow .fic{font-size:22px}.frow .fnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}.frow small{color:var(--ink2)}
 .back{display:block;margin:12px auto 0;height:38px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;font-weight:600}
+
+/* Round 63: same look as the app */
+:root{--ink:#14151A;--ink2:#4A4F5B;--bg:#F3F4F6;--line:#DFE2E8;--s:#5F6470;--green:#15803D}
+body{-webkit-text-size-adjust:100%;font-size:16px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label:focus-within{outline-offset:2px}
+.bar{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:calc(var(--st) + 10px) 16px 10px}.bar img{width:34px;height:34px;border-radius:8px}.bar b{font-size:16px;font-weight:600;letter-spacing:-.01em}.bar small{color:var(--s);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.center h2{font-size:22px;letter-spacing:-.02em}.center p{line-height:1.5;color:var(--ink2)}.center .medal{background:var(--ink);box-shadow:none;color:#fff}.center .retry{border-radius:12px;height:50px;background:var(--ink)}
+.spin{border-color:var(--line);border-top-color:var(--ink)}.mtoast{background:var(--ink);border-radius:12px;z-index:99}
+.dl{height:44px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;white-space:nowrap}.lock{border-radius:50%;background:var(--ink);color:#fff}.pw{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;font-size:16px}.go{border-radius:12px;font-weight:600}.err{color:#B3261E}
+.pages canvas,.pages img{border-radius:8px;box-shadow:0 0 0 1px var(--line),0 12px 30px -18px rgba(11,12,15,.35)}.meta{color:var(--s)}
+.flist{padding-top:14px}.fgh{font-weight:600;font-size:14px;color:var(--s)}.frow{min-height:64px;border-radius:12px;margin:0 0 8px;padding:10px 14px 10px 10px}.frow .fic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--k,#5F6470);line-height:0;flex:none}.frow .fnm{font-weight:500;font-size:16px}.frow small{color:var(--s);font-size:13px}.back{height:44px;border-radius:12px}
+.drop h2{font-weight:600;letter-spacing:-.02em}.drop .who{border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}.pick{border:2px dashed #B4B9C4;border-radius:20px;padding:34px 16px}.pick b{font-weight:600;font-size:18px}.pick b:before{content:"";display:block;width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z'/%3E%3C/svg%3E") center/26px no-repeat}.pick.over{border-color:var(--ink);background:#fff}
+.uprow{border-radius:12px;min-height:56px}.upbar{background:var(--bg)}.upbar i{background:var(--green)}.uprow.ok small{color:var(--green)}.uprow.bad small{color:#B3261E}
 </style>
 </head>
 <body>
@@ -52,13 +64,14 @@ async function get(password, file) { if (password) PW = password;
   return r.json();
 }
 const fsz = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-const ficon = m => /^image\//.test(m) ? '🖼️' : /^video\//.test(m) ? '🎬' : /^audio\//.test(m) ? '🎵' : /pdf/.test(m) ? '📕' : /sheet|excel|csv/.test(m) ? '📗' : /word|document|text/.test(m) ? '📘' : /presentation|powerpoint/.test(m) ? '📙' : '📄';
-function showFolder(r) { FOLDER = r; $('#nm').textContent = r.name; document.title = r.name + ' · Scaviar';
-  const total = r.files.reduce((a, f) => a + (f.size || 0), 0); $('#sub').textContent = `Shared folder · ${r.files.length} file${r.files.length === 1 ? '' : 's'} · ${fsz(total)}${r.exp ? ' · link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
+const FK = [[/^image\//, '#0B8F8C', 'M21 19V5c0-1.100-.900-2-2-2H5c-1.100 0-2 .900-2 2v14c0 1.100.900 2 2 2h14c1.100 0 2-.900 2-2zM8.500 13.500l2.500 3.010L14.500 12l4.500 6H5l3.500-4.500z'], [/^video\//, '#E0484D', 'M8 5v14l11-7z'], [/^audio\//, '#D42A78', 'M12 3v10.550c-.590-.340-1.270-.550-2-.550-2.210 0-4 1.790-4 4s1.790 4 4 4 4-1.790 4-4V7h4V3h-6z'], [/pdf/, '#B3261E'], [/sheet|excel|csv/, '#15803D', 'M3 5v14h18V5H3zm6 12H5v-3h4v3zm0-5H5V9h4v3zm10 5h-8v-3h8v3zm0-5h-8V9h8v3z'], [/presentation|powerpoint/, '#CF5B1A', 'M21 3H3c-1.100 0-2 .900-2 2v12c0 1.100.900 2 2 2h5v2h8v-2h5c1.100 0 2-.900 2-2V5c0-1.100-.900-2-2-2zm0 14H3V5h18v12z'], [/word|document|text/, '#2F6BED']], FD = 'M14 2H6c-1.100 0-2 .900-2 2v16c0 1.100.900 2 2 2h12c1.100 0 2-.900 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.500L18.500 9H13z';
+const ficon = m => { const k = FK.find(x => x[0].test(m)) || [0, '#5F6470']; return h('span', {class: 'fic', style: '--k:' + k[1], html: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="${k[2] || FD}"/></svg>`}); };
+function showFolder(r) { FOLDER = r; $('#nm').textContent = r.name; document.title = r.name + ', Scaviar';
+  const total = r.files.reduce((a, f) => a + (f.size || 0), 0); $('#sub').textContent = `${r.files.length} file${r.files.length === 1 ? '' : 's'}, ${fsz(total)}${r.exp ? ', link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
   $('#dlBox').innerHTML = ''; if (r.download !== false && r.files.length) $('#dlBox').append(h('button', {class: 'dl', onclick: zipAll}, 'Download all'));
   main.innerHTML = ''; const list = h('div', {class: 'flist'}); main.append(list); if (!r.files.length) list.append(h('p', {class: 'meta'}, 'This folder is empty.'));
   const groups = {}; r.files.forEach(f => (groups[f.path] = groups[f.path] || []).push(f));
-  Object.keys(groups).sort().forEach(g => { if (g) list.append(h('div', {class: 'fgh'}, '📁 ' + g)); groups[g].sort((a, b) => a.name.localeCompare(b.name)).forEach(f => list.append(h('button', {class: 'frow', 'data-id': f.id, onclick: () => openOne(f)}, h('span', {class: 'fic'}, ficon(f.mime)), h('span', {class: 'fnm'}, f.name), h('small', {}, fsz(f.size || 0))))); }); }
+  Object.keys(groups).sort().forEach(g => { if (g) list.append(h('div', {class: 'fgh'}, g)); groups[g].sort((a, b) => a.name.localeCompare(b.name)).forEach(f => list.append(h('button', {class: 'frow', 'data-id': f.id, onclick: () => openOne(f)}, ficon(f.mime), h('span', {class: 'fnm'}, f.name), h('small', {}, fsz(f.size || 0))))); }); }
 async function openOne(f) { main.innerHTML = ''; main.append(h('div', {class: 'center'}, h('div', {class: 'spin'}), h('p', {}, 'Opening ' + f.name + '…')));
   const r = await get('', f.id).catch(() => ({ok: false, error: 'Connection problem'})); if (!r.ok) return msg('Can\'t open this', r.error); show(r, true); }
 async function zipAll() { const r = FOLDER; if (!r) return; const total = r.files.reduce((a, f) => a + (f.size || 0), 0); if (total > 300 * 1048576) return mtoast('Too big to download at once (over 300 MB) — open the files one by one');
@@ -82,8 +95,8 @@ function ask(name, wrong) {
 }
 async function show(r, inFolder) {
   const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), blob = new Blob([bytes], {type: r.mime}), url = URL.createObjectURL(blob);
-  $('#nm').textContent = r.name; document.title = r.name + ' · Scaviar';
-  $('#sub').textContent = `${r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB'}${r.exp ? ' · link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
+  $('#nm').textContent = r.name; document.title = r.name + ', Scaviar';
+  $('#sub').textContent = `${r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB'}${r.exp ? ', link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
   $('#dlBox').innerHTML = ''; $('#dlBox').append(h('button', {class: 'dl', onclick: () => { const a = h('a', {href: url, download: r.name}); document.body.append(a); a.click(); a.remove(); }}, 'Download'));
   main.innerHTML = ''; if (inFolder && FOLDER) main.append(h('button', {class: 'back', onclick: () => showFolder(FOLDER)}, '‹ Back to ' + FOLDER.name)); const box = h('div', {class: 'pages'}); main.append(box);
   if (r.download === false) $('#dlBox').innerHTML = '';
@@ -103,9 +116,9 @@ const DR = Q.get('d');
 async function dcall(action, o) { const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, s: DR, password: PW}, o))}); return r.json(); }
 const b64of = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 const DTYPES = {any: '', photo: 'image/*', video: 'video/*', media: 'image/*,video/*', pdf: 'application/pdf', doc: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf'};
-function showDrop(r) { $('#nm').textContent = r.title; document.title = r.title + ' · Scaviar'; $('#sub').textContent = `${r.owner} asks for files · they go to “${r.folder}”${r.exp ? ' · until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : ''}`;
-  const who = h('input', {class: 'who', placeholder: 'Your name (so they know who sent it)', autocomplete: 'name', value: localStorage.getItem('drop_who') || ''}), inp = h('input', {type: 'file', multiple: true, accept: DTYPES[r.types] || '', style: 'display:none'}), list = h('div', {style: 'display:flex;flex-direction:column;gap:8px'}), left = h('p', {class: 'meta', style: 'padding:0'}, `Up to ${r.maxMB} MB a file · ${r.left} more file${r.left === 1 ? '' : 's'} can be added`);
-  const pick = h('div', {class: 'pick', onclick: () => inp.click()}, h('b', {}, 'Choose files'), 'or drop them here — they upload straight away');
+function showDrop(r) { $('#nm').textContent = r.title; document.title = r.title + ', Scaviar'; $('#sub').textContent = `${r.owner} asks for files. They go to “${r.folder}”${r.exp ? ', until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : ''}`;
+  const who = h('input', {class: 'who', placeholder: 'Your name (so they know who sent it)', autocomplete: 'name', value: localStorage.getItem('drop_who') || ''}), inp = h('input', {type: 'file', multiple: true, accept: DTYPES[r.types] || '', style: 'display:none'}), list = h('div', {style: 'display:flex;flex-direction:column;gap:8px'}), left = h('p', {class: 'meta', style: 'padding:0'}, `Up to ${r.maxMB} MB a file. ${r.left} more file${r.left === 1 ? '' : 's'} can be added`);
+  const pick = h('div', {class: 'pick', onclick: () => inp.click()}, h('b', {}, 'Choose files'), 'They upload straight away');
   ['dragover', 'dragenter'].forEach(ev => pick.addEventListener(ev, e => { e.preventDefault(); pick.classList.add('over'); })); ['dragleave', 'drop'].forEach(ev => pick.addEventListener(ev, e => { e.preventDefault(); pick.classList.remove('over'); }));
   pick.addEventListener('drop', e => sendAll([...e.dataTransfer.files])); inp.onchange = () => { sendAll([...inp.files]); inp.value = ''; };
   async function sendAll(files) { localStorage.setItem('drop_who', who.value.trim()); for (const f of files) await sendOne(f); }
@@ -114,7 +127,7 @@ function showDrop(r) { $('#nm').textContent = r.title; document.title = r.title 
       const CH = 4 * 1048576; for (let start = 0; start < f.size;) { const part = new Uint8Array(await f.slice(start, start + CH).arrayBuffer()); let c = null; for (let tries = 0; tries < 3 && !(c && c.ok); tries++) c = await dcall('dropChunk', {key: s.key, start, data: b64of(part)}).catch(e => ({ok: false, error: e.message}));
         if (!c.ok) throw new Error(c.error); start += part.length; bar.style.width = Math.round(start / f.size * 100) + '%'; st.textContent = Math.round(start / f.size * 100) + '%'; if (c.done) break; }
       row.classList.add('ok'); st.textContent = '✓ Sent'; DROPDONE.push(f.name); } catch (e) { row.classList.add('bad'); st.textContent = e.message || 'Failed'; } }
-  main.innerHTML = ''; main.append(h('div', {class: 'drop'}, h('h2', {}, r.title), r.note ? h('p', {class: 'note'}, r.note) : null, who, pick, inp, left, list, h('p', {class: 'meta', style: 'padding:0'}, `You can only add files here — you can’t see ${r.owner}’s other files.`))); }
+  main.innerHTML = ''; main.append(h('div', {class: 'drop'}, h('h2', {}, r.title), r.note ? h('p', {class: 'note'}, r.note) : null, who, pick, inp, left, list, h('p', {class: 'meta', style: 'padding:0'}, `You can only add files here. You can’t see ${r.owner}’s other files.`))); }
 const DROPDONE = [];
 function askDrop(title, wrong) { $('#nm').textContent = title || 'Upload link'; main.innerHTML = ''; const pw = h('input', {class: 'pw', type: 'password', placeholder: 'Password', autocomplete: 'off', 'aria-label': 'Password'}), err = h('p', {class: 'err'}, wrong ? 'Wrong password, try again.' : '');
   const go = async () => { if (!pw.value) return; PW = pw.value; err.textContent = 'Checking…'; const r = await dcall('dropGet', {}).catch(() => ({ok: false, error: 'Connection problem'})); if (r.ok) showDrop(r); else if (r.error === 'PASSWORD') { err.textContent = 'Wrong password, try again.'; pw.select(); } else msg('Can\'t open this', r.error); };
