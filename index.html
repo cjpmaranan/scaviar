@@ -2333,6 +2333,36 @@ body:has(#esp.on) #toast{top:calc(env(safe-area-inset-top) + 124px)!important;bo
 @media (max-width:359px){.fmcolors .ntdot:after{inset:-9px}.fmcolors{row-gap:16px}}
 .esflt{margin:0;padding:4px 0 12px}
 
+/* ================= Round 64: Design and Slides editor ================= */
+#design.ink{background:var(--c-n950)}.dstage{background:var(--c-n950)}#design .top{border-bottom:1px solid rgba(255,255,255,.08)}.dname{font-size:16px;letter-spacing:-.01em}#design #dPlay{color:var(--c-goldb)}
+/* bottom bar: five tools and More, nothing hidden to the side */
+@media (max-width:999px),(max-height:559px){#dBar{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px 0;padding:6px 6px calc(var(--sb) + 6px);overflow:visible;-webkit-mask:none!important;mask:none!important}#design #dBar .tb{min-width:0;width:100%;height:54px;padding:6px 0;justify-content:center;font-size:12px;letter-spacing:-.01em;color:rgba(255,255,255,.8)}#design #dBar .tb.on{color:var(--c-goldb)}#dBar .tb{grid-column:span 5}#dBar .xt{display:none;grid-column:span 6}#dBar.more .xt{display:flex}#design #dMore.open{background:rgba(255,255,255,.08)!important;color:#fff}
+.dpanel{max-height:min(42vh,370px);padding:10px 0 10px;border-top:1px solid rgba(255,255,255,.08)}.dpanel.sel{max-height:236px;padding-top:0}.dpanel.sel.one{max-height:min(38vh,300px)}.dpanel.sel.tall{max-height:58vh}}
+@media (min-width:1000px) and (min-height:560px){#dMore,.dtall{display:none!important}#dPanel{border-top:0}}
+/* headings and tiles */
+.dhd{margin:16px 16px 10px;font:600 14px/1.3 Onest,sans-serif;color:#fff}.dpanel>.dhd:first-child{margin-top:4px}.dpanel .dhint{color:rgba(255,255,255,.65);margin-top:-4px}.dhd+.dhint{padding-top:0}
+.dtg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px}.dtg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.dtg.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.dtg.c6{grid-template-columns:repeat(3,minmax(0,1fr))}.dtg+.dtg{margin-top:6px}
+.phchip.dt{flex-direction:column;justify-content:center;gap:7px;height:auto;min-height:62px;padding:9px 4px 8px;border-radius:12px;white-space:normal;text-align:center;font:500 12px/1.2 Onest,sans-serif;color:rgba(255,255,255,.8);min-width:0;overflow-wrap:anywhere;word-break:normal}.phchip.dt span{width:22px;height:22px;flex:none}.phchip.dt span svg{width:22px;height:22px}.phchip.dt.on{color:var(--c-n950)}.phchip.dt.danger:not(.on){color:var(--c-rose)}
+.dts.phstrip.chips.d2{display:flex!important;gap:6px;padding:0 12px 4px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}.dts .phchip.dt{flex:0 0 86px}
+.dqb{position:sticky;top:0;z-index:4;background:var(--c-ink);margin-top:0;padding:4px 6px 4px 16px}.dqb:has(>.ib:first-child){padding-left:4px}.dpanel .dqb b{font-size:16px;color:#fff}.dpanel.sel .dgr{padding-bottom:12px}.dpanel.sel .dsub{padding-top:2px;padding-bottom:10px}#design .dqb .ib{color:rgba(255,255,255,.8)}
+.djump{position:sticky;top:-10px;z-index:4;background:var(--c-ink);padding:10px 12px 8px;margin-top:-10px;gap:6px}.djump .phchip{height:44px;border-radius:99px}
+/* text */
+.dtxv{display:grid;gap:8px;padding:0 12px}.dtxv .dtx{width:100%;height:56px;text-align:left;padding:0 18px}.dtx{border-radius:12px}
+/* category pills belong to the dark editor */
+#design .dcat{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border-color:transparent}#design .dcat.on{background:var(--c-goldb);color:var(--c-n950)}#design .dtsearch{border:0;background:rgba(255,255,255,.08);font-size:16px}#design .dtsearch::placeholder{color:rgba(255,255,255,.65)}.dpanel .gfxgrid,.dpanel .dicons{max-height:none;overflow:visible}.dpanel .gfxgrid{padding:2px 12px;grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.dshp span{color:rgba(255,255,255,.8)}.dpanel .phsl span{width:104px;font-size:14px;color:rgba(255,255,255,.8)}.dpanel .phsl b{font-size:14px}
+/* pages */
+.dpres{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 0}.dpres .btn{height:48px;gap:8px;background:rgba(255,255,255,.08);color:#fff;padding:0 8px;font-size:15px}.dpres .btn:first-child{background:var(--c-goldb);color:var(--c-n950)}.dpres svg{width:22px;height:22px}.dpage canvas{border-radius:8px}
+.drs{display:grid;place-items:center}.drs i{display:block;border-radius:4px;border:2px solid currentColor;box-sizing:border-box}.phchip.dt .drs{width:28px;height:28px}
+/* handles: small to look at, still big to touch */
+.dh{width:16px;height:16px;box-shadow:0 0 0 1.5px var(--c-goldb),0 1px 4px rgba(0,0,0,.35)}.dh::after{inset:-14px}.dh.nw{left:-11px;top:-11px;width:14px;height:14px}.dh.ne{right:-11px;top:-11px;width:14px;height:14px}.dh.sw{left:-11px;bottom:-11px;width:14px;height:14px}.dh.sc{right:-13px;bottom:-13px;width:18px;height:18px}.dh.wl{left:-9px;width:6px;height:24px;margin-top:-12px}.dh.wr{right:-9px;width:6px;height:24px;margin-top:-12px}.dh.ht{top:-9px;height:6px;width:24px;margin-left:-12px}.dh.hb{bottom:-9px;height:6px;width:24px;margin-left:-12px}
+.dh.rot{width:26px;height:26px;margin-left:-13px;top:-46px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2314151A'%3E%3Cpath d='M12 5V1L7 6l5 5V7c3.3 0 6 2.700 6 6s-2.700 6-6 6-6-2.700-6-6H4c0 4.400 3.600 8 8 8s8-3.600 8-8-3.600-8-8-8z'/%3E%3C/svg%3E") center/16px no-repeat}.dh.rot::before{display:none}.dsel{outline-offset:2px}.dsel.shorty[data-t=text] .nw,.dsel.shorty[data-t=text] .ne,.dsel.shorty[data-t=text] .sw{display:none}
+/* zoom and pages float quietly under the artwork */
+.dzoom,#design .dpgnav{background:var(--c-n800);border-color:transparent}#design .dpgnav span{cursor:pointer;min-height:40px;display:inline-flex;align-items:center;padding:0 2px}
+@media (max-width:359px){.dtg{padding:0 8px;gap:4px}#design #dBar .tb{font-size:12px;letter-spacing:-.03em}.dtg.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-height:640px) and (max-width:999px){.dpanel{max-height:36vh}.dpanel:has(+#dBar.more){max-height:26vh}.dpanel.sel{max-height:200px}}
+.dqb{flex-wrap:nowrap}
+
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2543,22 +2573,23 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
   <div class="dsbody" id="dsBody"></div>
 </section>
 <section id="design" class="screen ink">
-  <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="btn p sm" id="dSave">Save</button></div>
+  <div class="top"><button class="ib" id="dBack" data-ic="back" aria-label="Back to designs"></button><button class="dname" id="dName" aria-label="Rename design"></button><button class="ib" id="dUndo" data-ic="undo" aria-label="Undo"></button><button class="ib flipx" id="dRedo" data-ic="undo" aria-label="Redo"></button><button class="ib" id="dPlay" data-ic="play" aria-label="Present" style="display:none"></button><button class="btn p sm" id="dSave">Save</button></div>
   <div class="dstage" id="dStage"><div class="dwrap" id="dWrap"><canvas id="dCv"></canvas><div class="dgv" id="dGV"></div><div class="dgh" id="dGH"></div>
     <div class="dsel" id="dSel"><i class="dh rot" data-h="rot"></i><i class="dh nw" data-h="nw"></i><i class="dh ne" data-h="ne"></i><i class="dh sw" data-h="sw"></i><i class="dh sc" data-h="sc"></i><i class="dh ht" data-h="ht"></i><i class="dh wl" data-h="wl"></i><i class="dh wr" data-h="wr"></i><i class="dh hb" data-h="hb"></i></div></div></div>
   <div class="dpgnav" id="dPgNav"><button class="pv" aria-label="Previous page">‹</button><span></span><button class="nx" aria-label="Next page">›</button></div>
   <div class="phpanel dpanel" id="dPanel"></div>
   <div class="tbar" id="dBar">
     <button class="tb" data-p="templates"><span data-ic="design"></span>Templates</button>
-    <button class="tb on" data-p="text"><span data-ic="text"></span>Text</button>
+    <button class="tb" data-p="text"><span data-ic="text"></span>Text</button>
     <button class="tb" data-p="photos"><span data-ic="photo"></span>Photos</button>
     <button class="tb" data-p="elements"><span data-ic="shapes"></span>Elements</button>
-    <button class="tb" data-p="bg"><span data-ic="palette"></span>Background</button>
-    <button class="tb" data-p="layers"><span data-ic="layers"></span>Layers</button>
-    <button class="tb" data-p="pages"><span data-ic="doc"></span>Pages</button>
-    <button class="tb" data-p="resize"><span data-ic="tune"></span>Resize</button>
-    <button class="tb" data-p="draw"><span data-ic="pen"></span>Draw</button>
-    <button class="tb" data-p="brand"><span data-ic="star"></span>Brand</button>
+    <button class="tb" data-p="pages"><span data-ic="pages"></span>Pages</button>
+    <button class="tb" id="dMore" aria-expanded="false"><span data-ic="more"></span>More</button>
+    <button class="tb xt" data-p="bg"><span data-ic="palette"></span>Background</button>
+    <button class="tb xt" data-p="layers"><span data-ic="layers"></span>Layers</button>
+    <button class="tb xt" data-p="draw"><span data-ic="brush"></span>Draw</button>
+    <button class="tb xt" data-p="resize"><span data-ic="fitp"></span>Resize</button>
+    <button class="tb xt" data-p="brand"><span data-ic="star"></span>Brand</button>
   </div>
 </section>
 
@@ -6139,7 +6170,7 @@ function dRender() {
     if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
     dDraw(cv.getContext('2d'), D, vk * dpr, DS.mt != null ? {mt: DS.mt} : {});
     dOverlay(); try { dMpShow(DS.multi.length ? null : DS.sel); } catch (e) {}
-    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = innerWidth < 380 ? `${D.pi + 1} / ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}` : `Page ${D.pi + 1} of ${D.pages.length}${D.pages[D.pi].hid ? ' · hidden' : ''}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
+    const nav = $('#dPgNav'); nav.style.display = D.pages.length > 1 ? 'flex' : 'none'; if (D.pages.length > 1) { nav.querySelector('span').textContent = innerWidth < 380 ? `${D.pi + 1} / ${D.pages.length}${D.pages[D.pi].hid ? ', hidden' : ''}` : `Page ${D.pi + 1} of ${D.pages.length}${D.pages[D.pi].hid ? ', hidden' : ''}`; nav.querySelector('.pv').disabled = !D.pi; nav.querySelector('.nx').disabled = D.pi >= D.pages.length - 1; }
   });
 }
 function dOverlay() {
@@ -6165,7 +6196,7 @@ async function dPersist() {
   const J = dJSON(D); await DB.set('design:' + D.id, J).catch(() => {}); await DB.set('designs', list).catch(() => {}); try { await dVerSnap(D, J, meta.thumb); } catch (e) {}
 }
 function dOpen(D) {
-  dLink(D); Object.assign(DS, {D, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null});
+  dLink(D); Object.assign(DS, {D, sel: null, multi: [], picking: false, hist: [], fut: [], tab: 'text', sub: null, shut: !dIsWide() && D.pages.some(q => q.els.length) ? 'text' : null, moreT: false, tall: false});
   show('design'); $('#dName').textContent = D.name; dPanel(); dRender(); dGridShow();
   dFonts().then(() => { DS.D && D.pages.forEach(pg => pg.els.forEach(dTextH)); dRender(); });
 }
@@ -6210,7 +6241,27 @@ function dSwatches(get, set, allowNone) {
   return row;
 }
 function dAdd(e) { dPush(); e.id = did(); DS.D.els.push(e); dTextH(e); dSelect(e); dRender(); }
-function dPanel() {
+/* ===== Round 64: Design and Slides editor — tools as labelled tiles, grouped, everything reachable without sideways hunting ===== */
+Object.assign(ICON, {chu: 'M12 7.500l-6.500 6.500 1.600 1.600L12 10.700l4.900 4.900 1.600-1.600z', chd: 'M12 16.500l6.500-6.500-1.600-1.600L12 13.300 7.100 8.400 5.500 10z', grad: 'M4 4h16v5H4zM4 11h16v3H4zM4 16h16v2H4zM4 20h16v1H4z', outl: 'M4 4v16h16V4H4zm14 14H6V6h12v12z', curv: 'M12 5C6.500 5 2.700 9.200 2 15h2.600C5.200 10.600 8 7.500 12 7.500s6.800 3.100 7.400 7.500H22C21.300 9.200 17.500 5 12 5z', wavy: 'M2 11c2.500-4.500 5.500-4.500 8-1s4.500 3 6 0 4-3 6 0v4c-2-3-4.500-3-6 0s-3.500 3.500-6 0-5.500-3-8 1z', shad: 'M4 4h12v12H4zM18 8h2v12H8v-2h10z', corn: 'M4 20v-8c0-4.400 3.600-8 8-8h8v2.500h-8c-3 0-5.500 2.500-5.500 5.500v8z', fliph: 'M11 4v16H2zM13 4v16h9z', flipv: 'M4 11h16V2zM4 13h16v9z', refl: 'M5 3h14v8H5zM5 13h14v2H5zM7 17h10v1.500H7zM9 20h6v1H9z', blnd: 'M9 5a7 7 0 1 0 0 14A7 7 0 0 0 9 5zm6 0c-.800 0-1.500.100-2.200.300A9 9 0 0 1 18 12a9 9 0 0 1-5.200 6.700c.700.200 1.400.300 2.200.300a7 7 0 1 0 0-14z', pent: 'M12 2 22 9l-4 12H6L2 9z', thk: 'M3 9h18v6H3z', thn: 'M3 11h18v2H3z', selm: 'M3 3h8v8H3zm10 10h8v8h-8zM15 5h4v4h-4zM5 15h4v4H5z', devc: 'M7 2h10c1.100 0 2 .900 2 2v16c0 1.100-.900 2-2 2H7c-1.100 0-2-.900-2-2V4c0-1.100.900-2 2-2zm0 3v13h10V5z', fitp: 'M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z', dist: 'M2 4h2v16H2zM20 4h2v16h-2zM8 7h8v10H8z', abc: 'M3 17 7 6h2l4 11h-2.200l-.900-2.600H6.100L5.200 17zm3.700-4.400h2.600L8 8.700zM15 17V6h3.500c2 0 3 1.200 3 2.800 0 1-.500 1.900-1.300 2.300 1.100.400 1.800 1.400 1.800 2.700 0 1.900-1.300 3.200-3.500 3.200z', tile6: 'M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z'});
+const DTIC = {'Font': 'text', 'Size': 'fAa', 'Left': 'alL', 'Centre': 'alC', 'Right': 'alR', 'Justify': 'alJ', 'Bold': 'fB', 'Italic': 'fI', 'Underline': 'fU', 'ABC': 'abc', 'Gradient': 'grad', 'Outline': 'outl', 'Curve': 'curv', 'Warp': 'wavy', 'Shadow': 'shad', 'Corners': 'corn', 'Spacing': 'lsp', '• List': 'ulist', '1. List': 'olist', 'Sticker outline': 'star', 'Flip ↔': 'fliph', 'Flip ↕': 'flipv', 'Reflection': 'refl', 'Transparency & blend': 'blnd', 'Frame shape': 'pent', 'Border': 'outl', 'Mockup': 'devc', 'Crop': 'crop', 'Fit to photo': 'fitp', 'Restore original': 'undo', 'Select more': 'selm', 'Thicker': 'thk', 'Thinner': 'thn', 'Style & arrows': 'next', 'Trim': 'cut', 'Text colour': 'palette', 'Legend': 'ulist', 'Numbers': 'numbers', 'Grid lines': 'grid', 'Header row': 'table', 'Stripes': 'alJ', 'Bold first column': 'fB', 'Colour all': 'palette', 'Opacity all': 'blnd', 'Font all': 'text', 'Animate all': 'play', 'Align left': 'alL', 'Align centre': 'alC', 'Align right': 'alR', 'Align top': 'up', 'Align middle': 'align', 'Align bottom': 'down', 'Space evenly ↔': 'dist', 'Space evenly ↕': 'align', 'Group': 'layers', 'Ungroup': 'tile6', 'Move left': 'left', 'Move right': 'right', 'Done': 'check'};
+const DTGRP = [['', null], ['Effects', /^(Gradient|Outline|Effects|Photo in text|Curve|Warp|Shadow|Mockup|Sticker outline|Border|Frame shape|Corners|Photo style|Animate|Transparency|Reflection)/], ['Arrange', /^(Position|Forward|Back$|Align|Select more|Lock|Duplicate|Delete)/], ['Link and style', /^(Link|Copy style|Paste style|https?:|Page \d)/]];
+const dTile = b => { const t = b.textContent.trim(); b.classList.add('dt'); if (!b.querySelector('svg')) b.prepend(h('span', {html: ic(DTIC[t] || 'tune')})); return b; };
+const dTiles = (list, cls = '') => h('div', {class: 'dtg ' + cls}, list.filter(Boolean).map(dTile));
+const dHd = t => h('h4', {class: 'dhd'}, t);
+function dSelTools(chips, sub) { // everything you can do with the picked item: a grid in groups; with one tool open, a single row to hop between them
+  if (sub) { const st = h('div', {class: 'phstrip chips d2 dts'}, chips.map(dTile)); requestAnimationFrame(() => { const on = [...st.querySelectorAll('.phchip.on')].find(b => b.dataset.sub === sub); if (on) st.scrollTo({left: Math.max(0, on.offsetLeft - (st.clientWidth - on.offsetWidth) / 2), behavior: 'instant'}); }); return st; }
+  const G = DTGRP.map(() => []); chips.forEach(b => { const t = b.dataset.link ? 'Link' : b.textContent.trim(); let i = DTGRP.findIndex(([, r]) => r && r.test(t)); if (b.dataset.link) i = 3; G[i < 0 ? 0 : i].push(b); });
+  if (G[0].length < 4 && G[1].length) { G[0].push(...G[1]); G[1] = []; }
+  return h('div', {class: 'd2 dgr'}, ...G.flatMap((L, i) => L.length ? [DTGRP[i][0] ? dHd(DTGRP[i][0]) : null, dTiles(L)] : []).filter(Boolean)); }
+const dIsWide = () => matchMedia('(min-width:1000px) and (min-height:560px)').matches;
+function dPanel() { const box = $('#dPanel'), s = DS.sel, busy1 = !!(s || DS.multi.length), wide = dIsWide(), key = (s ? s.id : DS.multi.length ? 'm' : '') + '|' + DS.tab + '|' + (DS.sub || DS.msub || ''), top = DS._pk === key ? box.scrollTop : 0;
+  dPanelIn(); DS._pk = key;
+  const shut = !wide && !busy1 && DS.shut === DS.tab; if (DS.shut && DS.shut !== DS.tab) DS.shut = null;
+  box.style.display = shut ? 'none' : ''; box.classList.toggle('sel', busy1 && !(DS.tab === 'layers' && !DS.ledit)); box.classList.toggle('tall', !!DS.tall); box.classList.toggle('one', !!DS.sub); if (shut) $$('#dBar .tb.on').forEach(b => b.classList.remove('on'));
+  const bar = $('#dBar'), act = bar.querySelector('.tb.on'); if (act && act.classList.contains('xt')) DS.moreT = true; else if (act && DS._pt !== DS.tab) DS.moreT = false; DS._pt = DS.tab; bar.classList.toggle('more', !!DS.moreT); $('#dMore').classList.toggle('open', !!DS.moreT); $('#dMore').setAttribute('aria-expanded', String(!!DS.moreT));
+  if (DS.tab === 'elements' && !busy1) { const H = [...box.querySelectorAll('.dhd')]; box.prepend(h('div', {class: 'phstrip djump'}, H.map(e => h('button', {class: 'phchip', onclick: () => { box.scrollTo({top: box.scrollTop + e.getBoundingClientRect().top - box.getBoundingClientRect().top - 62, behavior: 'smooth'}); }}, e.textContent)))); }
+  if (top) box.scrollTop = top; const P = $('#dPlay'); if (P && DS.D) P.style.display = DS.D.pages.length > 1 || DS.D.pres ? '' : 'none'; }
+function dPanelIn() {
   if (DS.tab !== 'draw' || DS.sel || DS.multi.length) dDrawMode(false);
   const box = $('#dPanel'), s = DS.sel, D = DS.D; box.innerHTML = '';
   const dWide = matchMedia('(min-width:1000px) and (min-height:560px)').matches; $('#dBar').style.display = s && !dWide ? 'none' : ''; /* desktop: the add rail stays, like Canva */ $$('#dBar .tb').forEach(b => b.classList.toggle('on', b.dataset.p === DS.tab)); barShow($('#dBar'));
@@ -6221,31 +6272,28 @@ function dPanel() {
   const W = D.W, H = D.H, sc = Math.min(W, H) / 1080;
   if (DS.tab === 'text') {
     const add = (label, size, font, o = {}) => h('button', {class: 'dtx', style: `font:${o.italic ? 'italic ' : ''}${o.weight || 400} ${Math.min(30, size * .32)}px "${font}";${o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o.upper ? 'text-transform:uppercase;' : ''}`, onclick: () => { const w = W * .8, sz = size * sc; const e = DTX(o.text || label, (W - w) / 2, 0, w, sz, font, o); dTextH(e); e.y = (H - e.h) / 2; dAdd(e); }}, label);
-    box.append(h('div', {class: 'phstrip dtxs'},
-      add('Add a heading', 96, DM8, {weight: 800}), add('Add a subheading', 56, DM8, {weight: 600}), add('Add body text', 40, 'Onest', {text: 'Add your text here'}),
+    box.append(h('div', {class: 'dtxv'}, add('Add a heading', 96, DM8, {weight: 800}), add('Add a subheading', 56, DM8, {weight: 600}), add('Add body text', 40, 'Onest', {text: 'Add your text here'})), dHd('Styles'), h('div', {class: 'phstrip dtxs'},
       add('SALE', 260, 'Bebas Neue', {lh: .95}), add('Elegant', 150, 'Great Vibes'), add('Quote', 72, 'Playfair Display', {italic: true, text: 'Your quote here'}),
       add('Handwritten', 96, 'Caveat', {weight: 700}), add('Spaced', 48, DM8, {weight: 600, ls: 300, upper: true}), add('Classic', 110, 'DM Serif Display')));
     const combo = (name, parts) => h('button', {class: 'dtx dcombo', onclick: () => { dPush(); let y = H * .38, last; for (const [txt, size, font, o] of parts) { const w = W * .8, e = DTX(txt, (W - w) / 2, y, w, size * sc, font, o || {}); e.id = did(); DS.D.els.push(e); dTextH(e); y += e.h + size * sc * .25; last = e; } dSelect(last); dRender(); dPanel(); }},
-      ...parts.map(([txt, size, font, o]) => h('span', {style: `display:block;font:${(o && o.italic) ? 'italic ' : ''}${(o && o.weight) || 400} ${Math.min(22, size * .2)}px "${font}";${o && o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o && o.upper ? 'text-transform:uppercase;' : ''}line-height:1.15`}, txt)), h('small', {style: 'display:block;opacity:.6;margin-top:4px;font-size:12px'}, name));
-    box.append(h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Font pairings'), h('div', {class: 'phstrip dtxs'},
+      ...parts.map(([txt, size, font, o]) => h('span', {style: `display:block;font:${(o && o.italic) ? 'italic ' : ''}${(o && o.weight) || 400} ${Math.max(12, Math.min(22, size * .2))}px "${font}";${o && o.ls ? `letter-spacing:${o.ls / 1000}em;` : ''}${o && o.upper ? 'text-transform:uppercase;' : ''}line-height:1.15`}, txt)), h('small', {style: 'display:block;opacity:.6;margin-top:4px;font-size:12px'}, name));
+    box.append(dHd('Font pairings'), h('div', {class: 'phstrip dtxs'},
       combo('Modern', [['Big News', 110, DM8, {weight: 800}], ['Something exciting is coming', 40, 'Onest']]),
       combo('Elegant', [['Save the Date', 120, 'Great Vibes'], ['February 14, 2027', 40, 'Cormorant Garamond', {weight: 700, upper: true, ls: 200}]]),
       combo('Bold sale', [['MEGA SALE', 150, 'Anton'], ['Up to 50% off this weekend', 44, DM8, {weight: 600}]]),
       combo('Editorial', [['The Weekly Edit', 96, 'Playfair Display', {weight: 700}], ['Stories, ideas and inspiration', 38, 'Montserrat', {upper: true, ls: 150}]]),
       combo('Friendly', [['Hello there!', 110, 'Caveat', {weight: 700}], ['Thanks for stopping by', 42, 'Poppins']]),
-      combo('Poster', [['LIVE MUSIC', 140, 'Bebas Neue', {ls: 40}], ['Friday 8 PM · Free entry', 42, DM8, {weight: 700}]])));
+      combo('Poster', [['LIVE MUSIC', 140, 'Bebas Neue', {ls: 40}], ['Friday 8 PM, free entry', 42, DM8, {weight: 700}]])));
     box.append(h('div', {class: 'phstrip chips', style: 'padding-top:8px'}, dChip('Magic Write', () => { const el = DS.sel && DS.sel.t === 'text' ? DS.sel : null; aiWrite({text: el ? el.text : '', kind: 'design', onReplace: el ? t => { dPush(); el.text = t; dTextH(el); dRender(); dDirty(); } : null, onInsert: t => { const D = DS.D; dAdd(DTX(t, D.W * .1, el ? Math.min(D.H * .85, el.y + (el.h || el.size * 1.3) + 20) : D.H * .4, D.W * .8, Math.round(Math.min(D.W, D.H) / 16), (el && el.font) || 'Montserrat', {weight: 600})); dDirty(); }}); }, {icon: 'magic'}), dChip('Find & replace', dFindReplace, {icon: 'search'})));
   } else if (DS.tab === 'photos') {
     const addImg = cam => dPickImage((src, w0, h0) => { const k = Math.min(W * .7 / w0, H * .7 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); }, cam);
-    box.append(h('div', {class: 'phstrip chips', style: 'padding-bottom:6px'}, dChip('AI picture — describe it', () => aiImageTool({ratio: W > H * 1.3 ? 'wd' : H > W * 1.4 ? 'st' : H > W * 1.1 ? 'pt' : 'sq', onPick: (src, w0, h0) => { const k = Math.min(W * .8 / w0, H * .8 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); dDirty(); }}), {icon: 'magic', on: true})));
-    box.append(h('div', {class: 'phrow'}, dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps'}),
-      dChip('Add a video clip', () => dAddVideo(), {icon: 'film'}), dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})),
-      h('p', {class: 'dhint'}, 'Tip: tap a photo frame in a template, then Replace.'),
-      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Free stock photos — free for any use, no credit needed'), stockBrowser(it => stockAdd(it)));
+    box.append(dTiles([dChip('Add from phone', () => addImg(false), {icon: 'photo'}), dChip('Take a photo', () => addImg(true), {icon: 'camera'}), dChip('AI picture', () => aiImageTool({ratio: W > H * 1.3 ? 'wd' : H > W * 1.4 ? 'st' : H > W * 1.1 ? 'pt' : 'sq', onPick: (src, w0, h0) => { const k = Math.min(W * .8 / w0, H * .8 / h0); dAdd(DIM((W - w0 * k) / 2, (H - h0 * k) / 2, w0 * k, h0 * k, {src})); dDirty(); }}), {icon: 'magic'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['image'], 'Photos you made in Scaviar'); if (!it || !it.blob) return; const c = await blobToCanvas(it.blob, 1800), k = Math.min(W * .7 / c.width, H * .7 / c.height); dAdd(DIM((W - c.width * k) / 2, (H - c.height * k) / 2, c.width * k, c.height * k, {src: c.toDataURL(/png/.test(it.blob.type) ? 'image/png' : 'image/jpeg', .9)})); }, {icon: 'apps'}),
+      dChip('Add a video clip', () => dAddVideo(), {icon: 'film'}), dChip('Empty photo frame', () => dAdd(DIM(W * .2, H * .2, W * .6, W * .6 > H * .6 ? H * .6 : W * .6, {r: 0})), {icon: 'crop'})], 'c3'),
+      dHd('Free photos'), h('p', {class: 'dhint'}, 'Free for any use, no credit needed.'), stockBrowser(it => stockAdd(it)));
   } else if (DS.tab === 'draw') {
     if (!DS.pen) { const b = DS.D.bg || {}, bc = b.type === 'grad' ? dMix(b.c1, b.c2 || b.c1, .5) : b.c1 || '#FFFFFF'; DS.pen = {kind: 'pen', color: dLum(bc) < .35 ? '#FFFFFF' : '#1D1F24', size: 1}; } // ink that shows on this design
     const P = DS.pen, kinds = [['pen', 'Pen'], ['marker', 'Marker'], ['hl', 'Highlighter']];
-    box.append(h('p', {class: 'dhint'}, 'Draw with your finger on the design. Each stroke can be moved or deleted later.'),
+    box.append(dHd('Draw with your finger'),
       h('div', {class: 'phrow'}, ...kinds.map(([k, l]) => dChip(l, () => { P.kind = k; if (k === 'hl' && NEUTRAL(P.color)) P.color = '#FFE066'; dPanel(); }, {on: P.kind === k, icon: k === 'hl' ? 'hl' : 'pen'}))),
       h('div', {class: 'phrow'}, ...[['S', .6], ['M', 1], ['L', 1.8], ['XL', 3]].map(([l, v]) => dChip(l, () => { P.size = v; dPanel(); }, {on: P.size === v}))),
       dSwatches(() => P.color, v => { P.color = v || '#1D1F24'; }, false), h('button', {class: 'btn full', style: 'margin-top:12px;background:#E3B95B;color:#14151A;font-weight:700', onclick: () => { DS.tab = 'elements'; dPanel(); }}, 'Done drawing'));
@@ -6258,7 +6306,7 @@ function dPanel() {
     cin.onchange = () => { if (!B.colors.includes(cin.value.toUpperCase())) B.colors.push(cin.value.toUpperCase()); B.colors = B.colors.slice(-8); saveBrand(); dPanel(); };
     const fsel = (k, lab) => { const sl = h('select', {style: 'flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);padding:0 10px;font:inherit;font-size:13px;background:rgba(255,255,255,.08);color:#fff', onchange: e => { B[k] = e.target.value; saveBrand(); }}, h('option', {value: ''}, `${lab}: not set`), ...DFONTS.map(f => h('option', {value: f, selected: B[k] === f, style: `font-family:'${f}'`}, `${lab}: ${f}`))); return sl; };
     const logo = B.logo ? h('img', {src: B.logo, alt: 'Logo', style: 'height:54px;max-width:120px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0/12px 12px;padding:4px'}) : null;
-    box.append(h('p', {class: 'dhint'}, 'Your brand kit: saved colours, fonts and logo, ready in every design.'),
+    box.append(dHd('Your brand kit'),
       h('p', {class: 'lbl', style: 'margin:6px 2px'}, 'Brand colours (tap one to remove)'), cols,
       h('p', {class: 'lbl', style: 'margin:10px 2px 6px'}, 'Brand fonts'), h('div', {style: 'display:flex;gap:8px;margin-bottom:8px'}, fsel('head', 'Headings'), fsel('body', 'Body')),
       h('p', {class: 'lbl', style: 'margin:10px 2px 6px'}, 'Logo'), h('div', {style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'}, logo,
@@ -6268,7 +6316,7 @@ function dPanel() {
   } else if (DS.tab === 'elements') {
     const m = Math.min(W, H) * .4, cx = (W - m) / 2, cy = (H - m) / 2;
     const sh = (label, svg, fn) => h('button', {class: 'dshp', 'aria-label': label, onclick: fn, html: `<svg viewBox="0 0 40 40">${svg}</svg><span>${label}</span>`});
-    box.append(h('div', {class: 'phstrip'},
+    box.append(dHd('Shapes'), h('div', {class: 'phstrip'},
       sh('Square', '<rect x="6" y="6" width="28" height="28" fill="currentColor"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '#9C7A3C'}))),
       sh('Rounded', '<rect x="6" y="6" width="28" height="28" rx="8" fill="currentColor"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '#9C7A3C', r: m * .18}))),
       sh('Circle', '<circle cx="20" cy="20" r="14" fill="currentColor"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '#9C7A3C'}))),
@@ -6279,34 +6327,34 @@ function dPanel() {
       sh('Frame', '<rect x="7" y="7" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DRC(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       sh('Ring', '<circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="3"/>', () => dAdd(DEP(cx, cy, m, m, {fill: '', stroke: '#9C7A3C', sw: Math.max(3, m * .02)}))),
       ...DPOLYS.map(([k, l]) => { const c2 = document.createElement('canvas'); c2.width = c2.height = 80; const x2 = c2.getContext('2d'); x2.translate(40, 40); dPolyPath(x2, k, 56, k === 'arrowR' || k === 'ribbon' ? 34 : 56); x2.fillStyle = '#E4C98E'; x2.fill(); const b = h('button', {class: 'dshp', 'aria-label': l, onclick: () => dAdd({t: 'poly', kind: k, x: cx, y: k === 'arrowR' || k === 'ribbon' ? (H - m * .6) / 2 : cy, w: m, h: k === 'arrowR' || k === 'ribbon' ? m * .6 : m, fill: '#9C7A3C', stroke: '', sw: 0, rot: 0, op: 1})}, c2, h('span', {}, l)); return b; })),
-      h('p', {class: 'dhint'}, 'Graphics'), gfxBrowser(dAddGfx, true),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Decorations'), h('div', {class: 'phstrip'}, DDECO.map(d => h('button', {class: 'dshp', 'aria-label': d[1], onclick: () => dAddDeco(d), html: `<img src="${dDecoSrc(d, '#E4C377')}" alt="" style="width:40px;height:34px;object-fit:contain"><span>${d[1]}</span>`}))),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Photo grids'),
+      dHd('Graphics'), gfxBrowser(dAddGfx, true),
+      dHd('Decorations'), h('div', {class: 'phstrip'}, DDECO.map(d => h('button', {class: 'dshp', 'aria-label': d[1], onclick: () => dAddDeco(d), html: `<img src="${dDecoSrc(d, '#E4C377')}" alt="" style="width:40px;height:34px;object-fit:contain"><span>${d[1]}</span>`}))),
+      dHd('Photo grids'),
       h('div', {class: 'phstrip'}, DGRIDS.map(([name, cells]) => h('button', {class: 'dshp', 'aria-label': name, onclick: () => dAddGrid(cells), html: `<svg viewBox="0 0 40 40">${cells.map(([cx, cy, cw, ch]) => `<rect x="${4 + cx * 32 + 1}" y="${4 + cy * 32 + 1}" width="${cw * 32 - 2}" height="${ch * 32 - 2}" rx="2" fill="currentColor"/>`).join('')}</svg><span>${name}</span>`}))),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Frames — drop a photo into a shape'),
+      dHd('Photo frames'),
       h('div', {class: 'phstrip'}, [['circle', 'Circle'], ['heart', 'Heart'], ['star5', 'Star'], ['arch', 'Arch'], ['blob', 'Blob'], ['hexagon', 'Hexagon']].map(([k, l]) => h('button', {class: 'dshp', 'aria-label': l + ' frame', onclick: () => { const D = DS.D, z = Math.min(D.W, D.H) * .5, hh = k === 'arch' ? z * 1.3 : z; dAdd(DIM((D.W - z) / 2, (D.H - hh) / 2, z, hh, {mask: k})); toast('Tap Add photo to fill the frame', 2000); },
         html: (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const x = cv.getContext('2d'); x.translate(32, 32); dPolyPath(x, k, 52, k === 'arch' ? 56 : 52); x.fillStyle = '#E4C377'; x.fill(); return `<img src="${cv.toDataURL()}" alt="" style="width:34px;height:34px"><span>${l}</span>`; })()}))),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Data & codes'),
-      h('div', {class: 'phrow'}, dChip('Chart', () => dAddChart2('column'), {icon: 'numbers'}), dChip('Line chart', () => dAddChart2('line'), {icon: 'numbers'}), dChip('Pie chart', () => dAddChart2('doughnut'), {icon: 'numbers'}), dChip('Table', () => dAddTable2(), {icon: 'table'}), dChip('QR code', dAddQR, {icon: 'qr'})),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Stickers'),
+      dHd('Charts and codes'),
+      dTiles([dChip('Chart', () => dAddChart2('column'), {icon: 'cht'}), dChip('Line chart', () => dAddChart2('line'), {icon: 'wavy'}), dChip('Pie chart', () => dAddChart2('doughnut'), {icon: 'clock'}), dChip('Table', () => dAddTable2(), {icon: 'table'}), dChip('QR code', dAddQR, {icon: 'qr'})], 'c5'),
+      dHd('Stickers'),
       h('div', {class: 'dicons'}, DSTICKERS.map(em => h('button', {class: 'dico', 'aria-label': 'Sticker ' + em, style: 'font-size:26px;line-height:1', onclick: () => { const z = Math.min(W, H) * .2; dAdd(DTX(em, (W - z * 1.4) / 2, (H - z) / 2, z * 1.4, z, 'Onest')); }}, em))),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Icons'),
+      dHd('Icons'),
       h('div', {class: 'dicons'}, [...Object.keys(DICON), ...DICON_FROM_APP].map(n => h('button', {class: 'dico', 'aria-label': n, html: `<svg viewBox="0 0 24 24"><path d="${iconPath(n)}"/></svg>`, onclick: () => { const z = Math.min(W, H) * .22; dAdd({t: 'icon', name: n, x: (W - z) / 2, y: (H - z) / 2, w: z, h: z, fill: '#1D1F24', rot: 0, op: 1}); }}))));
   } else if (DS.tab === 'bg') {
     const b = D.bg;
-    ap(box, dSwatches(() => b.type === 'solid' ? b.c1 : '', v => { dSetBg(D, {type: 'solid', c1: v || '#FFFFFF'}); }),
+    ap(box, dHd('Colour'), dSwatches(() => b.type === 'solid' ? b.c1 : '', v => { dSetBg(D, {type: 'solid', c1: v || '#FFFFFF'}); }),
       h('div', {class: 'phstrip dsw'}, DGRADS.map(([a, z, ang]) => h('button', {class: 'swt grad' + (b.type === 'grad' && b.c1 === a && b.c2 === z ? ' on' : ''), style: `background:linear-gradient(${ang}deg,${a},${z})`, 'aria-label': 'Gradient', onclick: () => { dPush(); dSetBg(D, {type: 'grad', c1: a, c2: z, angle: ang}); dRender(); dPanel(); }}))),
       h('div', {class: 'phrow'}, dChip('Photo background', () => dPickImage(src => { dPush(); dSetBg(D, {type: 'image', src, c1: '#000000', dim: 0}); dRender(); dPanel(); }), {icon: 'photo'}),
         b.type === 'grad' ? dChip('Flip gradient', () => { dPush(); b.angle = ((b.angle ?? 180) + 180) % 360; dRender(); }, {icon: 'rotr'}) : null),
       b.type === 'image' ? dSlider('Darken', () => b.dim || 0, v => b.dim = v, 0, 80) : null,
       b.type === 'grad' ? h('div', {class: 'phstrip chips'}, dChip('Linear', () => { dPush(); b.radial = false; dRender(); dPanel(); }, {on: !b.radial}), dChip('Radial glow', () => { dPush(); b.radial = true; dRender(); dPanel(); }, {on: !!b.radial})) : null,
-      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Mesh gradients'),
+      dHd('Mesh gradients'),
       h('div', {class: 'phstrip dsw'}, DMESH.map(([n, cols]) => h('button', {class: 'swt grad' + (b.type === 'mesh' && b.cols && b.cols.join() === cols.join() ? ' on' : ''), title: n, 'aria-label': n + ' mesh gradient', style: `background:radial-gradient(circle at 10% 10%,${cols[1]},transparent 60%),radial-gradient(circle at 90% 20%,${cols[2]},transparent 60%),radial-gradient(circle at 30% 95%,${cols[3]},transparent 60%),${cols[0]}`, onclick: () => { dPush(); dSetBg(D, {type: 'mesh', c1: cols[0], cols: cols.slice(), tex: b.tex}); dRender(); dPanel(); }}))),
-      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Texture & pattern'),
+      dHd('Texture and pattern'),
       h('div', {class: 'phstrip'}, [['', 'None'], ...DTEX].map(([k, l]) => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#2A2C33'; x.fillRect(0, 0, 64, 64); if (k) dTexture(x, {W: 64, H: 64}, {c1: '#2A2C33', tex: {kind: k, op: 70, col: '#E4C377'}});
         return h('button', {class: 'dshp' + ((b.tex && b.tex.kind || '') === k ? ' on' : ''), onclick: () => { dPush(); b.tex = k ? Object.assign({op: 35}, b.tex || {}, {kind: k}) : null; dRender(); dPanel(); }}, h('img', {src: cv.toDataURL(), alt: '', style: 'width:40px;height:40px;border-radius:8px'}), h('span', {}, l)); })),
       b.tex ? dSlider('Strength', () => b.tex.op ?? 35, v => b.tex.op = v, 5, 100) : null, b.tex ? h('div', {}, h('p', {class: 'dhint'}, 'Pattern colour'), dSwatches(() => b.tex.col || '', v => { b.tex.col = v || ''; }, true)) : null,
-      h('p', {class: 'dhint', style: 'padding-top:10px'}, 'Colours in this design — tap one to change it everywhere'), dPaletteEdit(D),
+      dHd('Colours in this design'), h('p', {class: 'dhint'}, 'Tap one to change it everywhere.'), dPaletteEdit(D),
       h('div', {class: 'phstrip chips'}, dChip(DS.grid ? 'Hide grid' : 'Show grid & safe area', () => { DS.grid = !DS.grid; dGridShow(); dPanel(); }, {on: !!DS.grid})));
   } else if (DS.tab === 'layers') {
     dLayersPanel(box);
@@ -6314,26 +6362,25 @@ function dPanel() {
     const strip = h('div', {class: 'phstrip dpages'});
     D.pages.forEach((pg, i) => { const c = document.createElement('canvas'), k = 120 / Math.max(D.W, D.H); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, i), k); strip.append(h('button', {class: 'dpage' + (i === D.pi ? ' on' : '') + (pg.hid ? ' hid' : ''), onclick: () => dGoPage(i), title: pg.hid ? 'Hidden page' : ''}, c, h('span', {}, String(i + 1)), pg.hid ? h('em', {}, 'Hidden') : null)); });
     strip.append(h('button', {class: 'dpage add', onclick: () => { dPush(); D.pages.splice(D.pi + 1, 0, {bg: JSON.parse(JSON.stringify(D.bg)), els: []}); dGoPage(D.pi + 1); }}, h('span', {html: ic('plus')}), 'Add page'));
-    box.append(strip, h('div', {class: 'phstrip chips'},
-      dChip('Present', () => dPresent(), {icon: 'slides'}), dChip('Grid view', () => dPageGrid(), {icon: 'grid'}), dChip('Design check', () => dCheckPanel(), {icon: 'check'}), dChip('Turn into a document', () => dToDoc(), {icon: 'doc'}), dChip(D.pages[D.pi].hid ? 'Show page' : 'Hide page', () => dHidePage(D.pi, !D.pages[D.pi].hid), {icon: 'eye', on: !!D.pages[D.pi].hid}),
+    box.append(strip, h('div', {class: 'dpres'}, h('button', {class: 'btn', onclick: () => dPresent(D.pi), html: ic('play') + 'Present'}), h('button', {class: 'btn', onclick: () => dPresenter(D.pi), html: ic('slides') + 'Presenter view'})), dHd('This page'), dTiles([ dChip(D.pages[D.pi].hid ? 'Show page' : 'Hide page', () => dHidePage(D.pi, !D.pages[D.pi].hid), {icon: 'eye', on: !!D.pages[D.pi].hid}),
       dChip('Duplicate page', () => { dPush(); const cp = JSON.parse(JSON.stringify(D.pages[D.pi])); dConnCopy(cp.els.map(e => { const o = {id: e.id}; e.mid = e.mid || e.id; e.id = did(); return [o, e]; })); D.pages.splice(D.pi + 1, 0, cp); dGoPage(D.pi + 1); }, {icon: 'copy'}),
       D.pi > 0 ? dChip('Move left', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi - 1, 0, pg); dGoPage(D.pi - 1); }) : null,
       D.pi < D.pages.length - 1 ? dChip('Move right', () => { dPush(); const [pg] = D.pages.splice(D.pi, 1); D.pages.splice(D.pi + 1, 0, pg); dGoPage(D.pi + 1); }) : null,
-      D.pages.length > 1 ? dChip('Delete page', async () => { if (!await confirmBox(`Delete page ${D.pi + 1}?`, 'You can undo.', 'Delete', true)) return; dPush(); D.pages.splice(D.pi, 1); dGoPage(Math.min(D.pi, D.pages.length - 1)); }, {icon: 'trash', danger: true}) : null));
+      D.pages.length > 1 ? dChip('Delete page', async () => { if (!await confirmBox(`Delete page ${D.pi + 1}?`, 'You can undo.', 'Delete', true)) return; dPush(); D.pages.splice(D.pi, 1); dGoPage(Math.min(D.pi, D.pages.length - 1)); }, {icon: 'trash', danger: true}) : null]));
     const P = D.pages[D.pi], setAll = (k, v) => { dPush(); D.pages.forEach(pg => pg[k] = v); dPanel(); toast('Applied to all ' + D.pages.length + ' pages', 1400); };
-    box.append(h('p', {class: 'dhint', style: 'padding-top:8px'}, `Transition into page ${D.pi + 1}`), h('div', {class: 'phstrip chips'}, PTR.map(([k, l]) => dChip(l, () => { dPush(); P.tr = k; dPanel(); }, {on: (P.tr || D.tr || 'fade') === k})), dChip('Use on all pages', () => setAll('tr', P.tr || 'fade'), {icon: 'copy'})),
-      h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Animation when the page appears'), h('div', {class: 'phstrip chips'}, PANIM.map(([k, l]) => dChip(l, () => { dPush(); P.anim = k; dPanel(); }, {on: (P.anim || D.panim || 'mix') === k})), dChip('Use on all pages', () => setAll('anim', P.anim || 'mix'), {icon: 'copy'})),
-      dSlider('Seconds on this page (video)', () => P.dur || 4, v => P.dur = v, 2, 15, .5, v => v + ' s'),
-      h('div', {class: 'phstrip chips'}, dChip('Present', () => dPresent(D.pi), {icon: 'slides', on: true}), dChip('Presenter view', () => dPresenter(D.pi), {icon: 'slides'}), dChip('Speaker notes', async () => { const v = await dialog({title: `Notes for page ${D.pi + 1}`, input: true, value: P.notes || '', ok: 'Save'}); if (v != null) { dPush(); P.notes = v.trim(); } }, {icon: 'edit'}), dChip('Save as video', () => presVideo(), {icon: 'play'}), dChip('PowerPoint file', () => presPptx(), {icon: 'slides'})));
+    box.append(dHd(`Transition into page ${D.pi + 1}`), h('div', {class: 'phstrip chips'}, PTR.map(([k, l]) => dChip(l, () => { dPush(); P.tr = k; dPanel(); }, {on: (P.tr || D.tr || 'fade') === k})), dChip('Use on all pages', () => setAll('tr', P.tr || 'fade'), {icon: 'copy'})),
+      dHd('How items appear'), h('div', {class: 'phstrip chips'}, PANIM.map(([k, l]) => dChip(l, () => { dPush(); P.anim = k; dPanel(); }, {on: (P.anim || D.panim || 'mix') === k})), dChip('Use on all pages', () => setAll('anim', P.anim || 'mix'), {icon: 'copy'})),
+      dSlider('Seconds in video', () => P.dur || 4, v => P.dur = v, 2, 15, .5, v => v + ' s'),
+      dHd('Whole design'), dTiles([dChip('Grid view', () => dPageGrid(), {icon: 'grid'}), dChip('Design check', () => dCheckPanel(), {icon: 'check'}), dChip('Turn into a document', () => dToDoc(), {icon: 'doc'}), dChip('Speaker notes', async () => { const v = await dialog({title: `Notes for page ${D.pi + 1}`, input: true, value: P.notes || '', ok: 'Save'}); if (v != null) { dPush(); P.notes = v.trim(); } }, {icon: 'edit'}), dChip('Save as video', () => presVideo(), {icon: 'play'}), dChip('PowerPoint file', () => presPptx(), {icon: 'slides'})], 'c3'));
   } else if (DS.tab === 'resize') {
     DS.rsel = DS.rsel || [];
-    box.append(h('p', {class: 'dhint'}, DS.rmode === 'fit' ? 'Resize this design: everything is scaled and centred for you.' : '✨ Magic resize: backgrounds stretch, bands span, and each item moves to the same place in the new shape.'), h('div', {class: 'phstrip chips'}, dChip('Magic (re-arrange)', () => { DS.rmode = 'smart'; dPanel(); }, {on: (DS.rmode || 'smart') === 'smart'}), dChip('Keep layout (scale & centre)', () => { DS.rmode = 'fit'; dPanel(); }, {on: DS.rmode === 'fit'})), h('div', {class: 'phstrip chips'}, dChip('Custom size…', () => dCustomSize(k => dResize(k), {W: D.W, H: D.H}), {icon: 'edit', on: /^c\d/.test(D.size || '')}), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, w, hh]]) => dChip(`${label}`, () => dResize(k), {on: D.size === k}))),
-      h('p', {class: 'dhint', style: 'padding-top:8px'}, 'Copy & resize — keep this one and make copies in other sizes (tick as many as you like)'),
+    box.append(h('p', {class: 'dhint'}, DS.rmode === 'fit' ? 'Everything is scaled and centred for you.' : 'Backgrounds stretch and each item moves to the same place in the new shape.'), h('div', {class: 'phstrip chips'}, dChip('Magic (re-arrange)', () => { DS.rmode = 'smart'; dPanel(); }, {on: (DS.rmode || 'smart') === 'smart'}), dChip('Keep layout (scale & centre)', () => { DS.rmode = 'fit'; dPanel(); }, {on: DS.rmode === 'fit'})), dHd('New size'), h('div', {class: 'dtg c3 drz'}, dTile(dChip('Custom size…', () => dCustomSize(k => dResize(k), {W: D.W, H: D.H}), {icon: 'edit', on: /^c\d/.test(D.size || '')})), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, w, hh]]) => { const b = dChip(`${label}`, () => dResize(k), {on: D.size === k}), z = 26 / Math.max(w, hh); b.classList.add('dt'); b.prepend(h('span', {class: 'drs'}, h('i', {style: `width:${w * z}px;height:${hh * z}px`}))); return b; })),
+      dHd('Make copies in other sizes'), h('p', {class: 'dhint'}, 'Keeps this one. Tick as many as you like.'),
       h('div', {class: 'phstrip chips'}, Object.entries(DSIZES).filter(([k]) => k !== D.size && !/^c\d/.test(k)).map(([k, [label]]) => dChip(label, () => { const i = DS.rsel.indexOf(k); i >= 0 ? DS.rsel.splice(i, 1) : DS.rsel.push(k); dPanel(); }, {on: DS.rsel.includes(k), icon: DS.rsel.includes(k) ? 'check' : null}))),
       h('div', {class: 'phstrip chips'}, dChip(DS.rsel.length ? `Make ${DS.rsel.length} cop${DS.rsel.length > 1 ? 'ies' : 'y'}` : 'Tick sizes above', () => { const k = DS.rsel.slice(); DS.rsel = []; dCopyResize(k); }, {on: !!DS.rsel.length, icon: 'copy'})));
   } else if (DS.tab === 'templates') {
-    box.append(h('p', {class: 'dhint'}, 'Styles — restyle this whole design in one tap'), h('div', {class: 'phstrip'}, DSTYLES.map((st, i) => h('button', {class: 'dstyle', onclick: () => { dPush(); dRestyle(DS.D, i); toast(st.n + ' applied — tap again for another, or Undo'); }},
-      h('div', {class: 'dsw4'}, ...[st.light, ...st.a, st.dark].map(c => h('i', {style: `background:${c}`}))), h('b', {style: `font-family:'${st.head}'`}, 'Aa'), h('span', {}, st.n)))), h('p', {class: 'dhint', style: 'padding-top:6px'}, 'Templates'));
+    box.append(dHd('Restyle in one tap'), h('div', {class: 'phstrip'}, DSTYLES.map((st, i) => h('button', {class: 'dstyle', onclick: () => { dPush(); dRestyle(DS.D, i); toast(st.n + ' applied — tap again for another, or Undo'); }},
+      h('div', {class: 'dsw4'}, ...[st.light, ...st.a, st.dark].map(c => h('i', {style: `background:${c}`}))), h('b', {style: `font-family:'${st.head}'`}, 'Aa'), h('span', {}, st.n)))), dHd('Templates'));
     const grid = h('div', {});
     const pick = (async t => { if (DS.D.els.length && !await confirmBox('Use this template?', 'It replaces what is on this page. You can undo.', 'Use template')) return; dPush(); const n = dNew(t[1], t); if (n.size !== DS.D.size) dScalePages(DS.D, n.size); DS.D.pages[DS.D.pi] = n.pages[0]; dLink(DS.D); if (/^(Instagram|Story|Portrait|Facebook|YouTube|Presentation|A4|Invitation|Business)/.test(DS.D.name)) { DS.D.name = n.name; $('#dName').textContent = n.name; } dSelect(null); dRender(); });
     box.append(dTplBrowser(pick, 92, true));
@@ -9073,7 +9120,7 @@ function renderCreate() { const body = $('#crBody'), tabs = $('#crTabs'); if (!b
     out.push(shelf('Presentations', 'slides', PDECKS.slice(0, 10).map(pvDeck)));
     out.push(shelf('Spreadsheets', 'sheet', Object.entries(SHCAT).flatMap(([c, L]) => L.filter(n => !/^Blank/.test(n)).slice(0, 2)).slice(0, 10).map(pvSheet)));
     out.push(sec('More', grid(cTile('Mind map & charts', 'From an outline', 'apps', () => createOpen('diagram')), cTile('Teleprompter', 'Read while recording', 'camera', () => tpOpen()), cTile('Audio → Video', 'Moving bars', 'music', () => avOpen()), cTile('Edit a photo', 'Looks & retouch', 'photo', () => photoOpen()), cTile('Sign & send', 'E-signatures', 'sign', () => esRequests()), cTile('Vault', 'IDs & expiry reminders', 'shield', () => vaultOpen()), cTile('All tools', 'Every tool', 'apps', () => { goHome(); tab('tools'); })))); }
-  else if (CRT === 'design') { out.push(sec('Start blank', h('div', {class: 'phstrip dsizes'}, h('button', {class: 'dsize dcust', onclick: () => dCustomSize(k => dOpen(dNew(k)))}, h('i', {class: 'dcusti'}), h('b', {}, 'Custom size'), h('small', {}, 'px · in · cm · mm')), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }))), mine('design', 'Your designs'), sec(`${DTEMPLATES.length} templates`, dTplBrowser(t => dOpen(dNew(t[1], t)), 240, false, true))); }
+  else if (CRT === 'design') { out.push(sec('Start blank', h('div', {class: 'phstrip dsizes'}, h('button', {class: 'dsize dcust', onclick: () => dCustomSize(k => dOpen(dNew(k)))}, h('i', {class: 'dcusti'}), h('b', {}, 'Custom size'), h('small', {}, 'px, in, cm, mm')), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }))), mine('design', 'Your designs'), sec(`${DTEMPLATES.length} templates`, dTplBrowser(t => dOpen(dNew(t[1], t)), 240, false, true))); }
   else if (CRT === 'slides') { out.push(sec('Start', grid(cTile('Blank deck', '', 'plus', () => presNew(true), '#CF5B1A'), cTile('Magic Deck from a topic', '', 'magic', () => aiDeck(), '#7A4DF5'), cTile('Open a PowerPoint', '', 'open', () => pptxOpen(), '#1D1F26'))), mine('slides', 'Your presentations')); const C = {}; PDECKS.forEach(d => (C[d[1]] = C[d[1]] || []).push(d)); Object.entries(C).forEach(([c, L]) => out.push(shelf(c, null, L.map(pvDeck)))); }
   else if (CRT === 'doc') { out.push(sec('Start', grid(cTile('Blank document', '', 'plus', () => docsOpen({tpl: 'Blank document'}), '#2F6BED'), cTile('Open a Word file', '', 'open', () => docsOpen({file: true}), '#1D1F26'), cTile('From scanned text', '', 'scan', () => docsOpen({scan: true}), '#B86F0C'))), mine('doc', 'Your documents'));
     Object.entries(DOCCAT).forEach(([cat, names]) => out.push(shelf(cat === 'Start' ? 'Basics' : cat, null, names.filter(n => n !== 'Blank document').map(pvDoc)))); }
@@ -13850,8 +13897,9 @@ function dLayersPanel(box) {
     any ? dChip(DS.lmulti ? 'Done' : 'Select several', () => { DS.lmulti = !DS.lmulti; dPanel(); }, {on: !!DS.lmulti}) : null,
     D.els.some(e => e.hide) ? dChip('Show all', () => { dPush(); D.els.forEach(e => e.hide = false); dRender(); dPanel(); }, {icon: 'eye'}) : null,
     D.els.some(e => e.lock) ? dChip('Unlock all', () => { dPush(); D.els.forEach(e => e.lock = false); dOverlay(); dPanel(); }, {icon: 'unlock'}) : null,
-    dChip('Find & replace', dFindReplace, {icon: 'search'}), dChip('Translate design', dTranslate, {icon: 'translate'}), dChip('Bulk create from a list', () => dBulkCreate(), {icon: 'table'}), dChip('Design check', () => dCheckPanel(), {icon: 'check'}), dChip('Turn into a document', () => dToDoc(), {icon: 'doc'}));
-  box.append(bar);
+    null);
+  const tools = dTiles([dChip('Find & replace', dFindReplace, {icon: 'search'}), dChip('Translate design', dTranslate, {icon: 'translate'}), dChip('Bulk create from a list', () => dBulkCreate(), {icon: 'table'}), dChip('Design check', () => dCheckPanel(), {icon: 'check'}), dChip('Turn into a document', () => dToDoc(), {icon: 'doc'})], 'c3');
+  if (any) box.append(bar);
   if (M.length) { // what you can do with the selected layer(s)
     const one = M.length === 1 ? M[0] : null, grouped = M.length > 1 && M.every(e => e.gid && e.gid === M[0].gid);
     box.append(h('div', {class: 'dlact'},
@@ -13878,7 +13926,7 @@ function dLayersPanel(box) {
     const handle = h('span', {class: 'dlh', title: 'Drag to reorder', 'aria-label': 'Drag to reorder', html: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'});
     const row = h('div', {class: 'dlr' + (on ? ' on' : '') + (u.every(e => e.hide) ? ' off' : '') + (isG ? ' grp' : ''), 'data-u': ui, onclick: ev => pick(ev, u), ondblclick: () => !isG && dRenameSel(u[0])},
       handle, isG ? h('button', {class: 'ib dlc', 'aria-label': open ? 'Collapse group' : 'Expand group', html: ic(open ? 'down' : 'next'), onclick: ev => { ev.stopPropagation(); DS.lcol[u[0].gid] = open; dPanel(); }}) : null,
-      h('span', {class: 'dlt'}, dThumb(u)), h('span', {class: 'dlnm'}, isG ? `Group · ${u.length} items` : dLayerName(u[0]), u[0].op != null && u[0].op < 1 && !isG ? h('small', {}, ` ${Math.round(u[0].op * 100)}%`) : null),
+      h('span', {class: 'dlt'}, dThumb(u)), h('span', {class: 'dlnm'}, isG ? `Group of ${u.length}` : dLayerName(u[0]), u[0].op != null && u[0].op < 1 && !isG ? h('small', {}, ` ${Math.round(u[0].op * 100)}%`) : null),
       lock(u), eye(u));
     L.append(row);
     if (open) u.slice().reverse().forEach(e => L.append(h('div', {class: 'dlr sub' + (S.has(e) && !on ? ' on' : '') + (e.hide ? ' off' : ''), onclick: ev => { ev.stopPropagation(); if (ev.shiftKey || ev.ctrlKey || ev.metaKey || DS.lmulti) return pick(ev, [e]); dSelect(e); }, ondblclick: () => dRenameSel(e)},
@@ -13892,7 +13940,7 @@ function dLayersPanel(box) {
       handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', upf); handle.addEventListener('pointercancel', upf); });
   });
   if (any) L.append(h('div', {class: 'dlr bgrow', onclick: () => { const b = $('#dBar .tb[data-p="bg"]'); b && b.click(); }}, h('span', {class: 'dlh'}), h('span', {class: 'dlt'}, dThumb(null, 44, true)), h('span', {class: 'dlnm'}, 'Background'), h('small', {class: 'dlbg'}, 'Change')));
-  box.append(L, h('p', {class: 'dhint', style: 'padding-top:6px'}, matchMedia('(pointer:fine)').matches ? 'Drag ⠿ to reorder · Shift/Ctrl-click to select several · double-click to rename · right-click the page for more' : 'Drag ⠿ to reorder · “Select several” to pick more than one · double-tap a name to rename'));
+  box.append(L, h('p', {class: 'dhint', style: 'padding-top:6px'}, matchMedia('(pointer:fine)').matches ? 'Drag ⠿ to reorder · Shift/Ctrl-click to select several · double-click to rename · right-click the page for more' : 'Drag ⠿ to reorder · “Select several” to pick more than one · double-tap a name to rename'), dHd('Whole design'), tools);
 }
 function dHitAny(p) { const D = DS.D; for (let i = D.els.length - 1; i >= 0; i--) { const e = D.els[i]; if (e.hide) continue; dTextH(e); const a = -(e.rot || 0) * Math.PI / 180, dx = p[0] - e.x - e.w / 2, dy = p[1] - e.y - e.h / 2, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), pad = 6 / DS.vk; if (Math.abs(lx) <= e.w / 2 + pad && Math.abs(ly) <= Math.max(e.h / 2, 14 / DS.vk) + pad) return e; } return null; }
 /* right-click menu on the page (desktop), like Canva / Photoshop */
@@ -14025,19 +14073,19 @@ function dMultiPanel(box) {
   if (DS.picking) box.append(h('p', {class: 'dhint'}, `${M.length} selected. Tap more items on the page, or tap Done.`));
   const al = [['l', 'Left'], ['ch', 'Centre'], ['r', 'Right'], ['t', 'Top'], ['cv', 'Middle'], ['b', 'Bottom']];
   if (M.length > 1 && !DS.picking) { const ms = DS.msub, recol = (e, v) => { if (e.t === 'text' || e.t === 'line' || e.t === 'path') e.color = v; else if (e.svg && (e.svg.set === 'dc' || e.svg.set === 'tb' || e.svg.set === 'ic')) { e.svg = Object.assign({}, e.svg, {color: v}); e.src = e.svg.set === 'dc' ? dDecoSrc(DDECO.find(d => d[0] === e.svg.name), v) : gfxSrc(e.svg.set, e.svg.body, e.svg.W, e.svg.H, v); } else if (e.t !== 'image') e.fill = v; };
-    const tabs = h('div', {class: 'phstrip chips'}, ...[['mcol', 'Colour all'], ['mop', 'Opacity all'], ['mfont', 'Font all'], ['manim', 'Animate all']].map(([k2, l]) => dChip(l, () => { DS.msub = ms === k2 ? null : k2; dPanel(); }, {on: ms === k2})));
-    box.append(h('p', {class: 'dhint'}, `${M.length} items selected — edit them together`), tabs);
+    const tabs = dTiles([['mcol', 'Colour all'], ['mop', 'Opacity all'], ['mfont', 'Font all'], ['manim', 'Animate all']].map(([k2, l]) => dChip(l, () => { DS.msub = ms === k2 ? null : k2; dPanel(); }, {on: ms === k2})));
+    box.append(h('div', {class: 'dqb'}, h('b', {}, `${M.length} items`), h('button', {class: 'dqd', onclick: () => { DS.multi = []; DS.msub = null; dSelect(null); dRender(); }}, 'Close')), tabs);
     if (ms === 'mcol') box.append(dSwatches(() => '', v => { if (v) M.forEach(e => recol(e, v)); }));
     if (ms === 'mop') box.append(dSlider('Opacity', () => Math.round((M[0].op ?? 1) * 100), v => M.forEach(e => e.op = v / 100), 5, 100));
     if (ms === 'mfont') box.append(dFontPicker(null, f => { dPush(); M.filter(e => e.t === 'text').forEach(e => { const f0 = e.font; e.font = f; dKeepFit(e, f0); }); dRender(); dFontLoad(f).then(() => dRender()); }));
     if (ms === 'manim') box.append(h('div', {class: 'phstrip chips'}, [['', 'Page default'], ['fade', 'Fade'], ['rise', 'Rise'], ['pop', 'Pop'], ['drop', 'Drop'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['spin', 'Spin']].map(([k2, l]) => dChip(l, () => { dPush(); M.forEach(e => e.anim = k2); toast('Set — pick "My mix" when you Animate'); }))));
   }
-  box.append(h('div', {class: 'phstrip chips'}, al.map(([k, l]) => dChip('Align ' + l.toLowerCase(), () => { if (M.length < 2) return; dPush(); dAlign(M, k, false); dRender(); }))),
-    h('div', {class: 'phstrip chips'}, DS.picking ? dChip('Done', () => { DS.picking = false; dPanel(); dOverlay(); }, {on: true}) : null,
+  box.append(...(M.length > 1 && !DS.picking ? [dHd('Line up'), dTiles(al.map(([k, l]) => dChip('Align ' + l.toLowerCase(), () => { if (M.length < 2) return; dPush(); dAlign(M, k, false); dRender(); })), 'c6')] : []),
+    dTiles([DS.picking ? dChip('Done', () => { DS.picking = false; dPanel(); dOverlay(); }, {on: true}) : null,
       M.length > 2 ? dChip('Space evenly ↔', () => { dPush(); dDistribute(M, true); dRender(); }) : null, M.length > 2 ? dChip('Space evenly ↕', () => { dPush(); dDistribute(M, false); dRender(); }) : null, M.length > 1 && !DS.picking ? dChip('Tidy up', () => { dPush(); dTidy(M); dRender(); dOverlay(); toast(`Tidied into ${DTIDY.last.rows} row${DTIDY.last.rows > 1 ? 's' : ''} with even gaps`, 1600); }, {icon: 'grid'}) : null, M.length === 2 && !DS.picking && M.every(e => e.t !== 'line') ? dChip('Connect with arrow', () => { DS.multi = []; dConnect(M[0], M[1]); toast('Connected — move either one and the arrow follows', 2000); }, {icon: 'link'}) : null,
       grouped ? dChip('Ungroup', () => { dPush(); M.forEach(e => delete e.gid); DS.multi = []; dPanel(); dOverlay(); dRender(); }) : dChip('Group', () => { if (M.length < 2) return; dPush(); const g = 'g' + Date.now().toString(36); M.forEach(e => e.gid = g); DS.picking = false; dPanel(); toast('Grouped. Tap any of them to move them together.', 2000); }),
       dChip('Duplicate', () => { dPush(); const g = M[0].gid ? 'g' + Date.now().toString(36) : null, copies = M.map(e => Object.assign(JSON.parse(JSON.stringify(e)), {id: did(), x: e.x + 30, y: e.y + 30}, g ? {gid: g} : {})); dConnCopy(M.map((e, i) => [e, copies[i]])); D.els.push(...copies); DS.multi = copies; dRender(); dPanel(); }, {icon: 'copy'}),
-      dChip('Delete', () => { dPush(); D.els.splice(0, D.els.length, ...D.els.filter(e => !M.includes(e))); DS.multi = []; DS.picking = false; dPanel(); dOverlay(); dRender(); }, {icon: 'trash', danger: true})));
+      dChip('Delete', () => { dPush(); D.els.splice(0, D.els.length, ...D.els.filter(e => !M.includes(e))); DS.multi = []; DS.picking = false; dPanel(); dOverlay(); dRender(); }, {icon: 'trash', danger: true})]));
 }
 /* Background Remover (no AI): automatic cut-out (plain backdrops → edge flood fill, busy photos → OpenCV GrabCut),
    then Erase / Restore brushes and Smart Keep / Smart Remove strokes that re-run GrabCut — like Canva Pro's editor */
@@ -14378,11 +14426,11 @@ async function gfxOnline(q) { const key = q.toLowerCase(); if (gfxOnline.c[key])
     out.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)); return (gfxOnline.c[key] = out); } catch (e) { return []; } }
 gfxOnline.c = {};
 function gfxBrowser(onPick, dark) {
-  let cat = 'Popular', q = '', tok = 0, shown = 60, items = []; const grid = h('div', {class: 'gfxgrid'}), chips = h('div', {class: 'phstrip dcats'}), more = h('button', {class: 'dcat', style: 'margin:8px auto;display:block', onclick: () => { shown += 90; paint(); }}, 'Show more');
-  const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: 'Search 8,900+ graphics and 200,000+ free icons (e.g. coffee, aircon, house)', oninput: () => { clearTimeout(inp._t); inp._t = setTimeout(() => { q = inp.value.trim(); load(); }, 250); }});
+  let cat = 'Popular', q = '', tok = 0, N0 = dark ? 30 : 60, shown = N0, items = []; const grid = h('div', {class: 'gfxgrid'}), chips = h('div', {class: 'phstrip dcats'}), more = h('button', {class: 'dcat', style: 'margin:8px auto;display:block', onclick: () => { shown += 90; paint(); }}, 'Show more');
+  const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: 'Search 200,000+ graphics and icons', oninput: () => { clearTimeout(inp._t); inp._t = setTimeout(() => { q = inp.value.trim(); load(); }, 250); }});
   const paint = () => { grid.replaceChildren(...items.slice(0, shown).map(it => { const im = h('img', {alt: it.name.replace(/-/g, ' '), loading: 'lazy', src: gfxSrc(it.set, it.body, it.W, it.H, dark ? '#FFFFFF' : '#1D1F24')}); return h('button', {class: 'gfxi' + (it.set === 'tb' || it.set === 'ic' ? ' line' : ''), title: it.name.replace(/^[a-z0-9-]+:/, '').replace(/-/g, ' '), onclick: () => onPick(it)}, im); }));
     more.style.display = items.length > shown ? '' : 'none'; if (!items.length) grid.append(h('p', {class: 'dhint', style: 'grid-column:1/-1;padding:16px 4px'}, q ? 'Nothing found — try a simpler word (in English).' : 'Loading…')); };
-  const load = async () => { const my = ++tok; shown = 60; items = []; paint(); try { const r = await gfxItems(cat, q); if (my !== tok) return; items = r; paint(); if (q && q.length >= 2) gfxOnline(q).then(more => { if (my !== tok || !more.length) return; items = items.concat(more); shown = Math.max(shown, Math.min(items.length, 120)); paint(); }); } catch (e) { grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:16px 4px'}, 'Graphics need the internet the first time. Connect and try again.')); } };
+  const load = async () => { const my = ++tok; shown = N0; items = []; paint(); try { const r = await gfxItems(cat, q); if (my !== tok) return; items = r; paint(); if (q && q.length >= 2) gfxOnline(q).then(more => { if (my !== tok || !more.length) return; items = items.concat(more); shown = Math.max(shown, Math.min(items.length, 120)); paint(); }); } catch (e) { grid.replaceChildren(h('p', {class: 'dhint', style: 'padding:16px 4px'}, 'Graphics need the internet the first time. Connect and try again.')); } };
   GFXCATS.forEach(c => chips.append(h('button', {class: 'dcat' + (c === cat ? ' on' : ''), onclick: e => { cat = c; q = ''; inp.value = ''; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); load(); }}, c)));
   load(); return h('div', {}, inp, chips, grid, more);
 }
@@ -14476,7 +14524,7 @@ function dSelPanel(box, s) {
   const D = DS.D, idx = D.els.indexOf(s), sub = DS.sub, set = (k, v) => s[k] = v;
   const dupIt = () => { const c = JSON.parse(JSON.stringify(s)); c.x += 30; c.y += 30; delete c.cn; delete c.p1; delete c.p2; dAdd(c); }, delIt = () => { dPush(); D.els.splice(idx, 1); dSelect(null); dRender(); };
   const tog = (k, label, icon) => dChip(label, () => { dPush(); s[k] = !s[k]; dRender(); dPanel(); }, {on: !!s[k], icon});
-  const subChip = (k, label, icon) => dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon});
+  const subChip = (k, label, icon) => { const b = dChip(label, () => { DS.sub = DS.sub === k ? null : k; dPanel(); }, {on: sub === k, icon}); b.dataset.sub = k; return b; };
   const area = h('div', {class: 'dsub'});
   dDataSubs(area, s, sub);
   if (sub === 'stext' && DSHAPES.includes(s.t)) dShapeTextPanel(area, s); if (sub === 'conn' && s.cn) dConnPanel(area, s);
@@ -14574,7 +14622,7 @@ function dSelPanel(box, s) {
     s.src && !s.mock ? dChip('Remove background', () => dBgEditor(s), {icon: 'magic'}) : null, s.src && !s.mock ? dChip('Magic Grab', () => dMagicGrab(s), {icon: 'magic'}) : null, s.orig ? dChip('Restore original', () => { dPush(); s.src = s.orig; delete s.orig; dRender(); dPanel(); }) : null,
     s.src ? dChip('Fit to photo', async () => { const im = await dImgP(s.src, s.look); if (!im) return; dPush(); const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = Math.sqrt(s.w * s.h / (im.width * im.height)); s.w = im.width * a; s.h = im.height * a; s.x = cx - s.w / 2; s.y = cy - s.h / 2; dRender(); }) : null);
   const STYK = {text: ['font', 'weight', 'italic', 'upper', 'ul', 'color', 'fill2', 'gang', 'stroke', 'osw', 'fx', 'fxc', 'shadow', 'ls', 'lh', 'align', 'op'], image: ['look', 'adj', 'r', 'mask', 'stroke', 'sw', 'dash', 'dsh', 'op'], shape: ['fill', 'fill2', 'gang', 'stroke', 'sw', 'dash', 'r', 'dsh', 'op'], chart: ['pal', 'ink', 'font', 'legend', 'vals', 'grid', 'op'], table: ['sty', 'cols', 'font', 'size', 'r', 'align', 'head', 'zebra', 'bold1', 'op']}, styT = e => e.t === 'text' ? 'text' : e.t === 'image' ? 'image' : e.t === 'chart' || e.t === 'table' ? e.t : 'shape';
-  chips.push(subChip('pos', 'Position', 'move'), dChip(s.link ? '🔗 ' + dLinkLabel(s.link).slice(0, 22) : 'Link', () => dLinkMenu(DS.multi.length ? DS.multi : [s]), {icon: 'link', on: !!s.link}), dChip('Copy style', () => { const t = styT(s); DS.styleClip = {t, v: JSON.parse(JSON.stringify(Object.fromEntries(STYK[t].map(k => [k, s[k]]))))}; toast('Style copied — select another item and tap Paste style', 2200); dPanel(); }, {icon: 'copy'}),
+  chips.push(subChip('pos', 'Position', 'move'), (b => { b.dataset.link = 1; return b; })(dChip(s.link ? dLinkLabel(s.link).slice(0, 22) : 'Link', () => dLinkMenu(DS.multi.length ? DS.multi : [s]), {icon: 'link', on: !!s.link})), dChip('Copy style', () => { const t = styT(s); DS.styleClip = {t, v: JSON.parse(JSON.stringify(Object.fromEntries(STYK[t].map(k => [k, s[k]]))))}; toast('Style copied — select another item and tap Paste style', 2200); dPanel(); }, {icon: 'copy'}),
     DS.styleClip && DS.styleClip.t === styT(s) ? dChip('Paste style', () => { dPush(); const v = JSON.parse(JSON.stringify(DS.styleClip.v)); if (s.t === 'text' && v.font !== s.font) { const f0 = s.font; Object.assign(s, v); dKeepFit(s, f0); } else Object.assign(s, v); if (s.t === 'image' && s.mask && Math.abs(s.w - s.h) > 2 && !['arch', 'blob'].includes(s.mask)) { const z = Math.min(s.w, s.h); s.x += (s.w - z) / 2; s.y += (s.h - z) / 2; s.w = s.h = z; } dRender(); dPanel(); toast('Style pasted'); }, {icon: 'magic'}) : null,
     subChip('anim', 'Animate', 'play'), subChip('blend', 'Transparency & blend'), s.t !== 'line' && s.t !== 'path' ? subChip('refl', 'Reflection') : null,
     dChip('Forward', () => { if (idx < D.els.length - 1) { dPush(); D.els.splice(idx, 1); D.els.splice(idx + 1, 0, s); dRender(); dPanel(); } }, {icon: 'up'}),
@@ -14584,11 +14632,8 @@ function dSelPanel(box, s) {
     dChip('Lock', () => { dPush(); s.lock = true; dSelect(null); dRender(); toast('Locked. Unlock it from Layers.', 2000); }, {icon: 'lock'}),
     dChip('Duplicate', dupIt, {icon: 'copy'}),
     dChip('Delete', delIt, {icon: 'trash', danger: true}));
-  const strip = h('div', {class: 'phstrip chips' + (sub ? '' : ' d2')}, chips.filter(Boolean));
-  strip.addEventListener('scroll', () => { DS._cs = {id: s.id, s, x: strip.scrollLeft}; }, {passive: true});
-  const kept = DS._cs && DS._cs.s === s ? DS._cs.x : 0;
-  ap(box, h('div', {class: 'dqb'}, h('b', {}, DQN[s.t] || 'Item'), h('button', {class: 'ib', 'aria-label': 'Duplicate item', html: ic('copy'), onclick: dupIt}), h('button', {class: 'ib', 'aria-label': 'Delete item', html: ic('trash'), onclick: delIt}), h('button', {class: 'dqd', onclick: () => { DS.sub = null; dSelect(null); dRender(); dPanel(); }}, 'Done')), area, strip);
-  if (kept) strip.scrollTo({left: kept, behavior: 'instant'}); /* the tools stay where you left them after each tap */
+  const list = chips.filter(Boolean), cur = sub && list.find(b => b.dataset.sub === sub), title = cur ? cur.textContent.trim() : DQN[s.t] || 'Item';
+  ap(box, h('div', {class: 'dqb'}, sub ? h('button', {class: 'ib', 'aria-label': 'Back to all tools', html: ic('back'), onclick: () => { DS.sub = null; dPanel(); }}) : null, h('b', {}, title), h('button', {class: 'ib dtall', 'aria-label': DS.tall ? 'Smaller panel' : 'Bigger panel', html: ic(DS.tall ? 'chd' : 'chu'), onclick: () => { DS.tall = !DS.tall; dPanel(); dRender(); }}), h('button', {class: 'ib', 'aria-label': 'Duplicate item', html: ic('copy'), onclick: dupIt}), h('button', {class: 'ib', 'aria-label': 'Delete item', html: ic('trash'), onclick: delIt}), h('button', {class: 'dqd', onclick: () => { DS.sub = null; dSelect(null); dRender(); dPanel(); }}, 'Done')), area, dSelTools(list, sub));
 }
 const dTplIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { dTplIO.unobserve(e.target); e.target._draw && e.target._draw(); } }), {rootMargin: '300px', scrollMargin: '300px'}) : null;
 function dTplCard(t, fn, size = 150) { // thumbnails draw only when scrolled into view (200+ templates stay fast)
@@ -14671,15 +14716,15 @@ async function dSave() {
   DS.sel = null; DS.multi = []; dOverlay(); dPanel();
   const n = dShown(DS.D).pages.length, many = n > 1 ? ` (${n} images)` : '';
   const fmt = await new Promise(res => menu('Save design', [
-    {label: `Save to Drive as PNG${many || ' (best for posts)'}`, icon: 'cloud', fn: () => res('png')},
-    {label: `Save to Drive as PDF${n > 1 ? ` (${n} pages)` : ' (best for printing)'}`, icon: "doc", fn: () => res("pdf")},
-    {label: `Save to Drive as JPG${many || ' (smaller file)'}`, icon: 'cloud', fn: () => res('jpg')},
-    {label: `Save to Drive as print-ready PDF (bleed + crop marks)`, icon: 'doc', fn: () => res('print')},
-    {label: `Save to Drive as transparent PNG${many || ' (no background — for logos, stickers)'}`, icon: 'cloud', fn: () => res('pngt')},
-    {label: `Save to Drive as SVG — real text, every item its own layer${n > 1 ? ` (${n} files)` : ''}`, icon: 'cloud', fn: () => res('svg')},
-    {label: 'Animate → video (for stories and reels)', icon: 'magic', fn: () => res('anim')},
-    ...(n > 1 ? [{label: `Presentation video — all ${n} pages with transitions`, icon: 'play', fn: () => res('deckvid')}] : []), {label: 'PowerPoint (.pptx)', icon: 'slides', fn: () => res('pptx')},
-    {label: 'Share / Save to Photos', icon: 'share', fn: () => res('share')}, {label: 'Send to… (video, photo, slides, sign)', icon: 'swap', fn: () => res('send')}, {label: 'Show it in a mockup (phone, laptop, poster…)', icon: 'photo', fn: () => res('mock')}, {label: 'Version history — restore an earlier version', icon: 'clock', fn: () => res('hist')}], () => res(null)));
+    {label: `Save to Drive as PNG${many || ' (best for posts)'}`, icon: 'cloud', pri: true, fn: () => res('png')},
+    {label: `PDF${n > 1 ? ` (${n} pages)` : ' (for printing)'}`, icon: "doc", top: true, fn: () => res("pdf")},
+    {label: `JPG${many || ' (smaller file)'}`, icon: 'photo', top: true, fn: () => res('jpg')},
+    {label: `Print-ready PDF (bleed + crop marks)`, icon: 'doc', fn: () => res('print')},
+    {label: `Transparent PNG${many || ' (for logos and stickers)'}`, icon: 'eraser', fn: () => res('pngt')},
+    {label: `SVG, every item its own layer${n > 1 ? ` (${n} files)` : ''}`, icon: 'layers', fn: () => res('svg')},
+    {label: 'Animate as a video (for stories and reels)', icon: 'magic', fn: () => res('anim')},
+    ...(n > 1 ? [{label: `Presentation video, all ${n} pages with transitions`, icon: 'play', fn: () => res('deckvid')}] : []), {label: 'PowerPoint (.pptx)', icon: 'slides', fn: () => res('pptx')},
+    {label: 'Share / Save to Photos', icon: 'share', top: true, fn: () => res('share')}, {label: 'Send to… (video, photo, slides, sign)', icon: 'swap', fn: () => res('send')}, {label: 'Show it in a mockup (phone, laptop, poster…)', icon: 'photo', fn: () => res('mock')}, {label: 'Version history, restore an earlier version', icon: 'clock', fn: () => res('hist')}], () => res(null)));
   if (fmt === 'mock') { const mk = await mockupPick(); if (!mk) return; await dFonts(); const D = DS.D, k = Math.min(2, 1600 / Math.max(D.W, D.H)), c = mkCv(Math.round(D.W * k), Math.round(D.H * k)); dDraw(c.getContext('2d'), dPageView(D, D.pi), k, {final: true}); return photoEdit(mockupMake(c, mk), D.name + ' mockup'); }
   if (fmt === 'send') { await dPersist(); const D = JSON.parse(dJSON(DS.D)), deck = D.pres || (D.pages.length > 1 && D.W > D.H); if (DS.D.pi && !deck) D.pages.unshift(...D.pages.splice(DS.D.pi, 1)); return scvSendTo({kind: deck ? 'slides' : 'design', id: D.id, name: D.name, D}); }
   if (!fmt) return; if (fmt === 'hist') return dVersions(); if (fmt === 'anim') return dAnimate(); if (fmt === 'deckvid') return presVideo(); if (fmt === 'pptx') return presPptx();
@@ -14697,7 +14742,7 @@ async function dSave() {
 /* --- start screen --- */
 async function designHome() {
   show('dstart'); const body = $('#dsBody'); body.innerHTML = ''; body.scrollTop = 0;
-  const sizes = h('div', {class: 'phstrip dsizes'}, h('button', {class: 'dsize dcust', onclick: () => dCustomSize(k => dOpen(dNew(k)))}, h('i', {class: 'dcusti'}), h('b', {}, 'Custom size'), h('small', {}, 'px · in · cm · mm')), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }));
+  const sizes = h('div', {class: 'phstrip dsizes'}, h('button', {class: 'dsize dcust', onclick: () => dCustomSize(k => dOpen(dNew(k)))}, h('i', {class: 'dcusti'}), h('b', {}, 'Custom size'), h('small', {}, 'px, in, cm, mm')), ...Object.entries(DSIZES).filter(([k]) => !/^c\d/.test(k)).map(([k, [label, W, H]]) => { const s = 46 / Math.max(W, H); return h('button', {class: 'dsize', onclick: () => dOpen(dNew(k))}, h('i', {style: `width:${W * s}px;height:${H * s}px`}), h('b', {}, label), h('small', {}, `${W} × ${H}`)); }));
   body.append(h('h3', {class: 'dsh'}, 'Start blank'), sizes, h('div', {class: 'phstrip chips', style: 'margin-top:10px'}, dChip('Mind map & diagrams', () => diagStart(), {icon: 'apps'})));
   const list = (await DB.get('designs').catch(() => null)) || [];
   if (list.length) body.append(h('h3', {class: 'dsh'}, 'Your designs'), h('div', {class: 'phstrip dmine'}, list.map(m => h('div', {class: 'dtpl'},
@@ -14735,7 +14780,8 @@ function initDesign() {
   $('#dRedo').onclick = () => { if (!DS.fut.length) return; DS.hist.push(dJSON(DS.D)); dRestore(DS.fut.pop()); };
   $('#dSave').onclick = dSave;
   $('#dName').onclick = async () => { const v = await dialog({title: 'Design name', input: true, value: DS.D.name, ok: 'Rename'}); if (v && v.trim()) { DS.D.name = v.trim(); $('#dName').textContent = DS.D.name; dDirty(); } };
-  $$('#dBar .tb').forEach(b => b.onclick = () => { DS.tab = b.dataset.p; if (DS.tab !== 'layers' && (DS.sel || DS.multi.length)) { DS.sel = null; DS.multi = []; dRender(); } dPanel(); });
+  $('#dMore').onclick = () => { DS.moreT = !DS.moreT; const a = $('#dBar .tb.on.xt'); if (!DS.moreT && a) { DS.shut = DS.tab; } dPanel(); if (!DS.moreT) { $('#dBar').classList.remove('more'); } dRender(); }; $('#dPlay').onclick = () => dPresent(DS.D.pi); $('#dPgNav span').onclick = () => { DS.sel = null; DS.multi = []; DS.tab = 'pages'; DS.shut = null; dPanel(); dRender(); };
+  $$('#dBar .tb[data-p]').forEach(b => b.onclick = () => { if (!dIsWide() && !DS.sel && !DS.multi.length && b.dataset.p === DS.tab) { DS.shut = DS.shut === DS.tab ? null : DS.tab; dPanel(); dRender(); return; } DS.shut = null; if (!b.classList.contains('xt')) DS.moreT = false; DS.tab = b.dataset.p; if (DS.tab !== 'layers' && (DS.sel || DS.multi.length)) { DS.sel = null; DS.multi = []; dRender(); } dPanel(); });
   addEventListener('resize', () => CUR === 'design' && dRender());
   if (window.ResizeObserver) { new ResizeObserver(() => CUR === 'design' && dRender()).observe($('#dStage')); new ResizeObserver(() => { if (CUR === 'photo' && PH && PH.s && PH.img) try { phRender(); } catch (e) {} }).observe($('#phStage')); } // panels opening/closing resize the canvas area
   const wrap = $('#dWrap'), P = new Map(); let G = null;
