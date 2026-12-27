@@ -2517,6 +2517,13 @@ select{-webkit-appearance:none;appearance:none}
 select:not(.row select):not([multiple]):not([size]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%238B919D' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;padding-right:30px!important}
 .dpanel select{background-color:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding-left:12px;border:0}
 
+/* ===== Round 70: unfinished work on Home ===== */
+.keptbox{margin:12px 16px 0;padding:14px 4px 6px;background:var(--c-white);border:1px solid var(--c-line);border-radius:20px}.keptbox h3{margin:0 12px 4px;font:700 18px/1.2 var(--serif);color:var(--c-ink)}
+.keptbox .draft{margin:0;width:auto;max-width:none;border:0;border-radius:0;background:none;padding:8px 4px 8px 12px}.keptbox .draft+.draft{border-top:1px solid var(--c-line)}
+.kpi,.keptbox .draft img{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:none}.keptbox .draft img{border:1px solid var(--c-line)}.keptbox{margin-bottom:12px}.kpi{display:grid;place-items:center;background:var(--goldbg);color:var(--gold)}.kpi svg{width:22px;height:22px}.draft.kept .finfo{min-width:0}.draft.kept .finfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.keptmore{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold)}
+@media (min-width:1100px){.keptbox{margin:12px 28px 0;max-width:640px}}
+
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -3063,10 +3070,14 @@ async function apiNet(action, data = {}) {
   if (!j.ok) throw new Error(j.error || 'Server error');
   return j;
 }
-async function sendOrQueue(action, payload) {
-  try { return await api(action, payload); }
-  catch (e) { if (isNetErr(e)) { await DB.qAdd({action, payload, at: Date.now()}); return {ok:true, queued:true}; } throw e; }
+const LIVEQ = new Set(); /* uploads this session is doing right now */
+async function sendOrQueue(action, payload) { /* the file is written to the phone first, then sent: closing the app in the middle of an upload loses nothing */
+  let q = null; if (action === 'uploadFile' || action === 'saveDoc') { try { q = await DB.qAdd({action, payload, at: Date.now(), pre: 1}); LIVEQ.add(q); } catch (e) { q = null; } }
+  try { const r = await api(action, payload); if (q != null) await DB.qDel(q).catch(() => {}); return r; }
+  catch (e) { if (isNetErr(e)) { if (q == null) await DB.qAdd({action, payload, at: Date.now()}); return {ok:true, queued:true}; } if (q != null && !/sign in/i.test(e.message || '')) await DB.qDel(q).catch(() => {}); throw e; }
+  finally { if (q != null) LIVEQ.delete(q); }
 }
+async function qAlready(it) { /* the app closed during the upload: did Drive get it after all? */ if (!it.pre || it.action !== 'uploadFile') return false; try { const r = await api('list', {category: it.payload.category}); return (r.files || []).some(f => f.name === it.payload.name && +new Date(f.date) >= it.at - 90000); } catch (e) { if (isNetErr(e)) throw e; return false; } }
 let flushing = false; const UPP = {name: '', f: 0};
 let flushAgain = false;
 async function flushQueue() {
@@ -3074,7 +3085,7 @@ async function flushQueue() {
   flushing = true;
   try {
     const items = await DB.qAll(); let sent = 0;
-    for (const it of items) { try { if (it.action === '__blob') { const P = it.payload; if (P.blob && P.blob.size > 5e6) P.onProgress = f => { UPP.name = P.name; UPP.f = f; toast(`Uploading ${P.name} to ${P.category}… ${Math.round(f * 100)}%`, 3000); }; await uploadBlob(P); UPP.f = 0; } else await api(it.action, it.payload); await DB.qDel(it.id); sent++; } catch (e) { if (!isNetErr(e) && it.action === '__blob' && /not right|too large|empty/i.test(e.message)) { await DB.qDel(it.id); continue; } break; } }
+    for (const it of items) { if (LIVEQ.has(it.id) || it.bad) continue; try { if (await qAlready(it)) { await DB.qDel(it.id); continue; } if (it.action === '__blob') { const P = it.payload; if (P.blob && P.blob.size > 5e6) P.onProgress = f => { UPP.name = P.name; UPP.f = f; toast(`Uploading ${P.name} to ${P.category}… ${Math.round(f * 100)}%`, 3000); }; await uploadBlob(P); UPP.f = 0; } else await api(it.action, it.payload); await DB.qDel(it.id); sent++; } catch (e) { if (!isNetErr(e) && it.action === '__blob' && /not right|too large|empty/i.test(e.message)) { await DB.qDel(it.id); continue; } if (isNetErr(e) || /sign in/i.test(e.message || '')) break; it.tries = (it.tries || 0) + 1; if (it.tries >= 4) it.bad = String(e.message || e).slice(0, 120); await DB.qPut(it).catch(() => {}); } } /* one file Drive refuses no longer holds up the others */
     if (sent) { toast(`${sent} pending upload${sent > 1 ? 's' : ''} saved to Drive`); if ($('#main').classList.contains('on')) { if (TAB === 'photos') plLoad(true); else loadHome(); } }
   } finally { flushing = false; if (flushAgain) { flushAgain = false; setTimeout(flushQueue, 60); } }
 }
@@ -3141,6 +3152,7 @@ const DB = {
   tx2(k, v) { return this.put('kv', (s, x) => s.put(x, k), v); },
   del(k) { return this.tx('kv', 'readwrite', s => s.delete(k)); },
   qAdd(v) { return this.put('queue', (s, x) => s.add(x), v); },
+  qPut(v) { return this.put('queue', (s, x) => s.put(x), v); },
   qAll() { return this.tx('queue', 'readonly', s => s.getAll()).then(L => L.map(v => this.unpack(v))); },
   qDel(id) { return this.tx('queue', 'readwrite', s => s.delete(id)); }
 };
@@ -4239,6 +4251,7 @@ function drawWM(c, text, op) {
 let draftT;
 function saveDraftSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 700); }
 async function saveDraft() {
+  draftT = 0;
   try {
     if (!DOC.pages.length) { await DB.del('draft'); return; }
     for (const p of DOC.pages) if (!p.orig && p._origP) await p._origP;
@@ -4258,6 +4271,77 @@ async function clearDoc() {
   clearTimeout(draftT); await DB.del('draft').catch(() => {});
 }
 
+/* ===== Round 70: never lose work. Unfinished photo, sound, PDF, signing and Vault work is kept on the phone while you edit,
+   recordings are kept while they run, and Home shows what is waiting. Nothing here goes to Drive. ===== */
+const KP = {id: {}, prev: null, src: new WeakMap(), t: {}, busy: {}, again: {}, gone: new Set(), live: new Set(), flush: [], chain: Promise.resolve()};
+const keepList = async () => (await DB.get('keeplist').catch(() => null)) || [];
+const keepIdx = fn => (KP.chain = KP.chain.then(async () => { const L = fn(await keepList()); if (L) await DB.set('keeplist', L); }).catch(() => {})); /* one change at a time */
+async function keepDrop(id) { if (!id) return; KP.gone.add(id); const r = await DB.get('keep:' + id).catch(() => null); await keepIdx(L => L.filter(x => x.id !== id)); for (const k of (r && r.srcs) || []) await DB.del(k).catch(() => {}); await DB.del('keep:' + id).catch(() => {}); }
+function keepDone(kind) { /* saved, sent or thrown away: the kept copy goes */ clearTimeout(KP.t[kind]); const id = KP.id[kind]; KP.id[kind] = null; const K = KEEPS[kind]; if (K.done) K.done(); return keepDrop(id); }
+function keepSoon(kind, ms = 900) { if (!KEEPS[kind].on()) return; clearTimeout(KP.t[kind]); KP.t[kind] = setTimeout(() => keepNow(kind), ms); }
+function keepNow(kind) { clearTimeout(KP.t[kind]); const K = KEEPS[kind]; if (!K.on()) return KP.busy[kind] || Promise.resolve(false);
+  if (KP.busy[kind]) { KP.again[kind] = 1; return KP.busy[kind].then(() => KP.again[kind] ? keepNow(kind) : true); } KP.again[kind] = 0;
+  const id = KP.id[kind] || (KP.id[kind] = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), r = K.pack(); /* everything is read now; only the writing waits */
+  return KP.busy[kind] = (async () => { try { const srcs = [];
+    for (const [o, make] of r.src || []) { let k = KP.src.get(o); if (!k || k.id !== id) { const v = await make(); k = {id, key: 'keepsrc:' + id + ':' + Math.random().toString(36).slice(2, 9)}; await DB.set(k.key, v); KP.src.set(o, k); } srcs.push(k.key); }
+    if (KP.gone.has(id)) { for (const k of srcs) await DB.del(k).catch(() => {}); return false; }
+    const old = await DB.get('keep:' + id).catch(() => null), meta = {id, kind, name: r.name, sub: r.sub || '', thumb: r.thumb || '', at: Date.now()};
+    await DB.set('keep:' + id, Object.assign({data: r.data, srcs}, meta)); await keepIdx(L => { L = L.filter(x => x.id !== id); L.unshift(meta); return L; });
+    for (const k of (old && old.srcs) || []) if (!srcs.includes(k)) await DB.del(k).catch(() => {});
+    if (KP.gone.has(id)) { KP.gone.delete(id); await keepDrop(id); return false; } return true; } catch (e) { errNote('keep ' + kind + ': ' + (e && e.message || e), e && e.stack); return false; } finally { KP.busy[kind] = null; } })(); }
+const keepOn = (el, fn) => { KP.flush = KP.flush.filter(x => x[0].isConnected); KP.flush.push([el, fn]); }; /* editors that save themselves after a pause: save now */
+function keepAll() { Object.keys(KEEPS).forEach(k => { try { keepNow(k); } catch (e) {} }); KP.flush.forEach(([el, fn]) => { if (el.isConnected) try { fn(); } catch (e) {} });
+  if (dSaveT) { dPersist(); } if (veSaveT) { veSaveNow(); } if (draftT) { clearTimeout(draftT); saveDraft(); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepAll(); }); addEventListener('pagehide', keepAll); document.addEventListener('freeze', keepAll);
+const keptToast = () => toast('Kept on this phone. Continue it from Home', 2600);
+const smallThumb = (c, w = 200) => { try { const k = Math.min(1, w / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .72); } catch (e) { return ''; } };
+const plainJ = o => { try { return o == null ? null : JSON.parse(JSON.stringify(o)); } catch (e) { return null; } };
+const pcmOut = b => { const f = b.length * b.numberOfChannels < 16e6, ch = []; for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c); if (f) ch.push(x.slice()); else { const y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) y[i] = Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))); ch.push(y); } } return {sr: b.sampleRate, n: b.length, ch}; };
+const pcmIn = o => { const b = auAC().createBuffer(o.ch.length, o.n, o.sr); o.ch.forEach((y, c) => { const x = b.getChannelData(c); if (y instanceof Float32Array) x.set(y); else for (let i = 0; i < y.length; i++) x[i] = y[i] / 32767; }); return b; };
+const auSig = () => JSON.stringify([AU.mainVol, AU.mainPan, AU.mainMute, AU.mainSolo, AU.tracks.map(t => [t.id, t.off, t.vol, t.pan, t.mute, t.solo, t.buf && t.buf.length]), (AU.marks || []).length, AU.envOn]);
+const KEEPS = {
+  photo: {label: 'photo edit', icon: 'photo',
+    on: () => CUR === 'photo' && !!PH.full && !!PH.s && (PH.hist.length > 0 || (PH.bakes || []).length > 0) && !(PH.okS === JSON.stringify(PH.s) && PH.okF === PH.full),
+    done: () => { PH.okS = PH.s ? JSON.stringify(PH.s) : ''; PH.okF = PH.full; },
+    pack: () => { const full = PH.full, d = PH.tiny ? PH.tiny.getContext('2d').getImageData(0, 0, PH.tiny.width, PH.tiny.height).data : [0, 0, 0, 255]; let clear = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; }
+      return {name: PH.name, sub: 'Photo edit', thumb: smallThumb($('#phCv')), data: {s: plainJ(PH.s), hist: PH.hist.slice(-20), name: PH.name, srcId: PH.srcId, bytes: PH.srcBytes || null}, src: [[full, () => canvasToBlob(full, clear ? 'image/png' : 'image/jpeg', .96)]]}; },
+    open: async (r, S) => { const c = await blobToCanvas(S[0]); photoEdit(c, r.data.name); Object.assign(PH, {s: Object.assign({}, PDEF, r.data.s), hist: r.data.hist && r.data.hist.length ? r.data.hist : [JSON.stringify(PDEF)], srcId: r.data.srcId, srcBytes: r.data.bytes}); KP.id.photo = r.id; KP.src.set(c, {id: r.id, key: r.srcs[0]}); phPanel('looks'); phRender(); }},
+  audio: {label: 'sound edit', icon: 'music',
+    on: () => !!(AU.ov && AU.ov.isConnected && AU.buf) && (AU.hist.length > 0 || AU.tracks.length > 0 || !!AU.recd) && !(AU.okB === AU.buf && AU.okG === auSig()),
+    done: () => { AU.okB = AU.buf; AU.okG = AU.buf ? auSig() : ''; },
+    pack: () => { const b = AU.buf, T = AU.tracks.slice(); return {name: AU.name || 'Audio', sub: `Sound edit ${auFmt(b.duration).split('.')[0]}`, data: {name: AU.name, marks: plainJ(AU.marks), env: plainJ(AU.env), envOn: AU.envOn, tk: plainJ(AU.tk), m: [AU.mainVol, AU.mainPan, AU.mainMute, AU.mainSolo], tracks: T.map(t => { const o = {}; for (const k in t) if (k !== 'buf' && (typeof t[k] !== 'object' || !t[k])) o[k] = t[k]; return o; })}, src: [b, ...T.map(t => t.buf)].map(x => [x, async () => pcmOut(x)])}; },
+    open: async (r, S) => { await auOpen(); const d = r.data; Object.assign(AU, {name: d.name, marks: d.marks || [], env: d.env, envOn: !!d.envOn, tk: d.tk, mainVol: d.m[0], mainPan: d.m[1], mainMute: d.m[2], mainSolo: d.m[3], recd: true}); const B = S.map(pcmIn); B.forEach((b, i) => KP.src.set(b, {id: r.id, key: r.srcs[i]})); AU.tracks = d.tracks.map((t, i) => Object.assign({}, t, {buf: B[i + 1]})); KP.id.audio = r.id; auSet(B[0]); const t = $('.aued b'); if (t) t.textContent = AU.name; auPanel(); }},
+  pdf: {label: 'PDF edit', icon: 'doc',
+    on: () => !!(PE && PE.ov && PE.ov.isConnected && PE.dirty),
+    pack: () => ({name: PE.name, sub: 'PDF edit', thumb: PE.cv ? smallThumb(PE.cv) : '', data: {name: PE.name, cat: PE.cat, nid: PE.nid, cur: PE.cur, pages: JSON.stringify(PE.pages)}, src: PE.src.map(s => [s, async () => new Blob([s.bytes], {type: 'application/pdf'})])}),
+    open: async (r, S) => { await loadScript(LIBS.pdflib); const src = []; for (const b of S) src.push(await peLoadSrc(b)); PE = {src, pages: JSON.parse(r.data.pages), name: r.data.name, cat: r.data.cat, cur: 0, tool: 'edit', hist: [], fut: [], thumbs: {}, nid: r.data.nid, k: 1, selOp: null, dirty: true}; src.forEach((s, i) => KP.src.set(s, {id: r.id, key: r.srcs[i]})); KP.id.pdf = r.id; peBuild(); await peShow(Math.min(r.data.cur || 0, PE.pages.length - 1)); }},
+  esign: {label: 'signing request', icon: 'sign',
+    on: () => CUR === 'esp' && !!ES.pdf && ES.fields.length > 0,
+    pack: () => { const u = ES.pdf; return {name: ES.name, sub: 'Signing request, not sent', thumb: '', data: {name: ES.name, signers: plainJ(ES.signers), fields: plainJ(ES.fields)}, src: [[u, async () => u.slice()]]}; },
+    open: async (r, S) => { ES.signers = r.data.signers; await esignLoad(S[0], r.data.name); ES.fields = r.data.fields; KP.src.set(ES.pdf, {id: r.id, key: r.srcs[0]}); KP.id.esign = r.id; esRender(); }},
+  vault: {label: 'Vault item', icon: 'shield',
+    on: () => { const e = VS.edit; return CUR === 'vedit' && !!e && !!(String(e.title || '').trim() || e.number || e.notes || (e.photos || []).length) && vSigOf(e) !== VS.sig0; },
+    pack: () => { const e = VS.edit, src = [], ph = (e.photos || []).map(p => { const o = Object.assign({}, p); delete o.full; if (p.full) { o.fullAt = src.length; src.push([p.full, () => canvasToBlob(p.full, 'image/jpeg', .94)]); } return o; }); return {name: localStorage.getItem('ms_vpin') ? 'Vault item' : e.title || 'Vault item', sub: 'Vault item, not saved yet', data: {e: plainJ(Object.assign({}, e, {photos: ph})), isNew: VS.isNew}, src}; },
+    open: async (r, S) => { await vaultOpen(); if (CUR !== 'vault') return false; const e = r.data.e; for (const p of e.photos || []) if (p.fullAt != null) { p.full = await blobToCanvas(S[p.fullAt]); KP.src.set(p.full, {id: r.id, key: r.srcs[p.fullAt]}); delete p.fullAt; } VS.edit = e; VS.isNew = r.data.isNew; VS.sig0 = ''; KP.id.vault = r.id; show('vedit'); $('#veTitle').textContent = VS.isNew ? 'New item' : 'Edit item'; vForm(); }}
+};
+const vSigOf = e => JSON.stringify([e.kind, e.title, e.number, e.issued, e.expiry, e.months, e.remind, e.notes, (e.photos || []).length]);
+/* a recording is written to the phone every couple of seconds, so a closed app or a dead battery keeps what was recorded */
+function recSafe(rec, name, type) { const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t0 = Date.now(), srcs = []; let part = [], last = Date.now(), run = Promise.resolve(), n = 0; KP.live.add(id);
+  const put = () => { if (!part.length) return; const b = new Blob(part, {type: part[0].type}), key = 'keepsrc:' + id + ':' + n++; part = []; last = Date.now(); srcs.push(key); const meta = {id, kind: 'rec', name, sub: `Recording, ${auFmt((Date.now() - t0) / 1000).split('.')[0]}`, thumb: '', at: Date.now()};
+    run = run.then(async () => { if (KP.gone.has(id)) return; await DB.set(key, b); await DB.set('keep:' + id, Object.assign({data: {type: rec.mimeType || b.type || type}, srcs: srcs.slice()}, meta)); await keepIdx(L => { L = L.filter(x => x.id !== id); L.unshift(meta); return L; }); }).catch(() => {}); };
+  rec.addEventListener('dataavailable', e => { if (e.data && e.data.size) part.push(e.data); if (Date.now() - last > 1400 && rec.state === 'recording') put(); });
+  const hide = () => { if (document.hidden && rec.state === 'recording') { try { rec.requestData(); } catch (e) {} setTimeout(put, 60); } }; document.addEventListener('visibilitychange', hide);
+  rec.addEventListener('stop', () => { document.removeEventListener('visibilitychange', hide); setTimeout(() => run.then(() => { KP.live.delete(id); return keepDrop(id); }), 15000); }); return rec; }
+async function keepOpen(id) { const r = await DB.get('keep:' + id).catch(() => null); if (!r) { await keepDrop(id); return toast('That work is no longer on this phone'); }
+  busy('Opening your work…'); const S = []; try { for (const k of r.srcs || []) { const v = await DB.get(k); if (!v) { if (r.kind === 'rec') break; throw new Error('part missing'); } S.push(v); } } catch (e) { busy(false); return toast('Part of that work could not be read. It is still kept', 2800); }
+  try { if (r.kind === 'rec') { const type = (r.data.type || S[0].type || 'video/mp4').split(';')[0], vid = /^video/.test(type), f = new File(S, `${r.name}.${/mp4/.test(type) ? vid ? 'mp4' : 'm4a' : 'webm'}`, {type}); await scvPut(f, {name: r.name, from: 'Recording', kind: vid ? 'video' : 'audio'}); await keepDrop(id); busy(false); renderDraftBanner(); return scvSendTo({kind: vid ? 'video' : 'audio', name: r.name, blob: f}); }
+    KP.gone.delete(id); const ok = await KEEPS[r.kind].open(r, S); busy(false); if (ok !== false) toast('Your work is back', 1600); } catch (e) { busy(false); errNote('keep open ' + r.kind + ': ' + (e && e.message || e), e && e.stack); toast('That work could not be opened. It is still kept', 2800); } }
+const KEEPIC = {rec: 'mic'};
+async function renderKept(box) { const my = renderKept.n = (renderKept.n || 0) + 1, now = Date.now(); let L = await keepList(); if (my !== renderKept.n) return; const old = L.filter((x, i) => i >= 20 || now - x.at > 90 * 864e5); if (old.length) for (const x of old) keepDrop(x.id); L = L.filter(x => !old.includes(x) && !KP.live.has(x.id));
+  box.querySelectorAll('.keptbox').forEach(e => e.remove()); if (!L.length) return; const show3 = renderKept.all ? L : L.slice(0, 3);
+  box.append(h('div', {class: 'keptbox'}, h('h3', {}, 'Not finished yet'), ...show3.map(x => h('div', {class: 'draft kept', 'data-keep': x.id}, x.thumb ? h('img', {src: x.thumb, alt: ''}) : h('i', {class: 'kpi', html: ic(KEEPS[x.kind] ? KEEPS[x.kind].icon : 'mic')}), h('div', {class: 'finfo'}, h('b', {}, x.name), h('div', {class: 'fmeta'}, `${x.sub}, ${fmtShort(x.at).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}`)), h('button', {class: 'btn p sm', onclick: () => keepOpen(x.id)}, 'Continue'),
+    h('button', {class: 'ib', 'aria-label': 'Delete ' + x.name, html: ic('trash'), onclick: async () => { if (await confirmBox('Delete this unfinished work?', `“${x.name}” is only on this phone. It cannot be brought back.`, 'Delete', true)) { await keepDrop(x.id); renderDraftBanner(); } }}))), ...(L.length > 3 && !renderKept.all ? [h('button', {class: 'keptmore', onclick: () => { renderKept.all = 1; renderDraftBanner(); }}, `Show ${L.length - 3} more`)] : []))); }
+
 /* ================= navigation ================= */
 let CUR = '';
 const thGet = () => { try { return localStorage.getItem('scv_theme') || 'auto'; } catch (e) { return 'auto'; } }, thDark = () => document.documentElement.classList.contains('dk'), thApply = () => { const m = thGet(), d = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); if (d === thDark()) return; document.documentElement.classList.toggle('dk', d); setSysColor(SYSC); }, thSet = m => { try { localStorage.setItem('scv_theme', m); } catch (e) {} thApply(); };
@@ -4267,6 +4351,7 @@ function setSysColor(c) { SYSC = c; if (c === '#F3F4F6' && thDark()) c = '#0F101
 function show(id) {
   if (CUR === 'cam' && id !== 'cam') stopCamera();
   { const dk = id === 'cam' || id === 'crop'; const nt = id === 'login' || id === 'create' || (id === 'main' && TAB === 'home'); setSysColor(dk ? '#000000' : nt ? '#14151A' : '#F3F4F6'); document.documentElement.style.background = document.body.style.background = dk ? '#000' : nt ? '#14151A' : ''; } // system bars go black with the camera and crop screens, like a real camera app (iPhone takes the status-bar colour from the page background)
+  if (CUR !== id) { const k = {photo: 'photo', esp: 'esign', vedit: 'vault'}[CUR]; if (k) keepNow(k); }
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   CUR = id; if (id !== 'design') { $$('.dzoom').forEach(e => e.remove()); DS.zoom = 1; }
 }
@@ -4370,11 +4455,11 @@ function busyNote(b, msg, pct) { /* under the message: how far, how long, or why
   if (pct == null) return; if (!busy._p0 || pct < busy._p0[1]) busy._p0 = [now, pct]; const [t0, p0] = busy._p0, el = (now - t0) / 1000, left = pct - p0 > .04 && el > 3 ? el * (1 - pct) / (pct - p0) : 0;
   s.textContent = pct > 0 ? `${Math.min(100, Math.round(pct * 100))}%` + (left > 4 ? left < 55 ? `, about ${Math.ceil(left / 5) * 5} seconds left` : `, about ${Math.ceil(left / 60)} minute${left > 60 ? 's' : ''} left` : '') : ''; }
 function renderDraftBanner() {
-  const box = $('#draftBox'); box.innerHTML = '';
+  const box = $('#draftBox'); box.innerHTML = ''; renderKept(box);
   if (!DOC.pages.length) return;
   const p = DOC.pages[0];
   box.append(h('div', {class:'draft'}, h('img', {src: p.url || ''}),
-    h('div', {class:'finfo'}, h('b', {}, 'Unsaved scan'), h('div', {class:'fmeta'}, `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''} · not in Drive yet`)),
+    h('div', {class:'finfo'}, h('b', {}, 'Unsaved scan'), h('div', {class:'fmeta'}, `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''}, not in Drive yet`)),
     h('button', {class:'btn p sm', onclick: () => { show('doc'); renderDoc(); }}, 'Continue'),
     h('button', {'aria-label': 'Delete', class:'ib', html: ic('trash'), onclick: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); renderDraftBanner(); } }})));
 }
@@ -4704,6 +4789,7 @@ function photoOpen(cam) {
   inp.click();
 }
 function photoEdit(full, name, srcBlob) {
+  if (CUR === 'photo') keepNow('photo'); KP.prev = KP.id.photo; KP.id.photo = null; PH.bakes = []; PH.okS = ''; PH.okF = null;
   PH.srcBytes = null; if (srcBlob && /jpe?g/i.test(srcBlob.type || '')) srcBlob.arrayBuffer().then(b => { PH.srcBytes = new Uint8Array(b); }).catch(() => {}); /* for keeping the date and camera info when saving */
   PH.srcId = (typeof PLX !== 'undefined' && PLX.editSrc) || null; if (typeof PLX !== 'undefined') PLX.editSrc = null;
   Object.assign(PH, {depth: null, depthHow: null, full, name: (name || 'Photo').replace(/\.[a-z0-9]+$/i, ''), s: Object.assign({}, PDEF), hist: [], fut: [], view: {z: 1, x: 0, y: 0}, panel: 'looks', tool: 'exposure', cmp: false, li: -1, band: 'red', cch: 'rgb', pick: false, clip: false, myOn: null, csrc: null, coff: null, setSrc: false, lastPick: null}); $('#phCv').classList.remove('picking'); plxLoad().catch(() => {}); for (const k in PHC) delete PHC[k];
@@ -4833,7 +4919,7 @@ function phGeometry(src, s, o = {}) { // rotate / flip / straighten → perspect
 }
 let phT = 0;
 function phRender(fast) { // fast = small copy while a slider is moving, full preview when let go
-  cancelAnimationFrame(phT);
+  keepSoon('photo'); cancelAnimationFrame(phT);
   phT = requestAnimationFrame(() => {
     const base = PH.cmp ? (fast ? PH.lo : PH.prev) : phHealed(fast ? 'lo' : 'prev', PH.s.heal), cv = $('#phCv'), src = PH.cmp ? base : phDevelop(base, PH27.pcView && PH.panel === 'pcolor' ? Object.assign({}, PH.s, {pcv: 1}) : PH.s, document.createElement('canvas'));
     const whole = PH_WHOLE.includes(PH.panel); // painting tools work on the whole, uncropped photo
@@ -4973,12 +5059,12 @@ async function phSave() {
     let out = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s); out = await phWmApply(out, phWmGet());
     const enc = await phEncode(out, SO), blob = enc.blob, name = `${PH.name} edited ${stampText().replace(':', '.')}.${enc.ext}`; PH.lastSave = {ext: enc.ext, W: enc.W, H: enc.H, size: blob.size}; scvPut(blob, {name: PH.name + ' edited', from: 'Photo', kind: 'image'}).catch(() => {});
     if (choice === 'send') { busy(false); return scvSendBlob(new File([blob], name, {type: enc.mime}), {name: PH.name + ' edited', from: 'Photo', kind: 'image'}); }
-    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: enc.mime}); giveFiles(f); return; }
+    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: enc.mime}); giveFiles(f); keepDone('photo'); return; }
     busy(false); const cat = await pickCategory(defaultCat('image')); if (!cat) return;
     const src = PH.srcId && PL.items.find(f => f.id === PH.srcId); busy('Uploading…'); const r = await sendOrQueue('uploadFile', {name, mime: enc.mime, category: cat, description: src ? 'Taken: ' + Math.round(src.date) : undefined, data: await blobToB64(blob)});
     if (r.file && r.file.id && PH.srcId) { plVerAdd(r.file.id, PH.srcId, PH.s); r.file.taken = src ? Math.round(src.date) : r.file.taken; PL.items.unshift(r.file); PL._normN = -1; }
     if (r.file && r.file.id) { const t = await blobToCanvas(blob, 160); THUMBS[r.file.id] = t.toDataURL('image/jpeg', .7); DB.set('thumbs', THUMBS).catch(() => {}); }
-    busy(false); toast(r.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat} (${out.width}×${out.height})`, 2800);
+    keepDone('photo'); busy(false); toast(r.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat} (${out.width}×${out.height})`, 2800);
   } catch (e) { busy(false); toast(e.message); }
 }
 /* ===== Photo editor, pro tools: spot healing, selective (radial & brush) edits, colour mixer (HSL), curves ===== */
@@ -5225,8 +5311,8 @@ function initPhotoCrop() {
 function initPhoto() {
   initPhotoPro(); initPhotoCrop(); $('#phRedo').onclick = phRedo;
   $$('#phBar .tb').forEach(b => b.onclick = () => phPanel(b.classList.contains('xt') && b.classList.contains('on') && !dIsWide() ? 'more' : b.dataset.p));
-  $('#phBack').onclick = async () => { if ((PH.hist.length || (PH.bakes && PH.bakes.length)) && !await confirmBox('Leave without saving?', 'Your edits to this photo will be lost.', 'Leave', true)) return; goHome(); };
-  $('#phUndo').onclick = () => { if (!PH.hist.length) { const b = PH.bakes && PH.bakes.pop(); if (!b) return; const bakes = PH.bakes, name = PH.name, pn = PH.panel; photoEdit(b.full, name); PH.s = b.s; PH.hist = b.hist; PH.bakes = bakes; phPanel(pn); phRender(); return; } (PH.fut = PH.fut || []).push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.hist.pop()); phPanel(PH.panel); phRender(); };
+  $('#phBack').onclick = () => { const k = KEEPS.photo.on(); if (k) keepNow('photo').then(ok => { if (ok) renderDraftBanner(); }); goHome(); if (k) keptToast(); };
+  $('#phUndo').onclick = () => { if (!PH.hist.length) { const b = PH.bakes && PH.bakes.pop(); if (!b) return; const bakes = PH.bakes, name = PH.name, pn = PH.panel; photoEdit(b.full, name); KP.id.photo = KP.prev; PH.s = b.s; PH.hist = b.hist; PH.bakes = bakes; phPanel(pn); phRender(); return; } (PH.fut = PH.fut || []).push(JSON.stringify(PH.s)); PH.s = JSON.parse(PH.hist.pop()); phPanel(PH.panel); phRender(); };
   $('#phSave').onclick = phSave;
   const c = $('#phCmp'), on = v => { PH.cmp = v; c.classList.toggle('g', v); phRender(); };
   c.addEventListener('pointerdown', () => on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => c.addEventListener(e, () => PH.cmp && on(false)));
@@ -6476,7 +6562,7 @@ function dRestore(json) { const selId = DS.sel && DS.sel.id; DS.D = dLink(JSON.p
 let dSaveT = 0;
 function dDirty() { clearTimeout(dSaveT); dSaveT = setTimeout(dPersist, 800); }
 async function dPersist() {
-  clearTimeout(dSaveT); const D = DS.D; if (!D) return; D.at = Date.now(); try { dUfEmbed(D); } catch (e) {}
+  clearTimeout(dSaveT); dSaveT = 0; const D = DS.D; if (!D) return; D.at = Date.now(); try { dUfEmbed(D); } catch (e) {}
   const k = 260 / Math.max(D.W, D.H), c = document.createElement('canvas'); c.width = Math.round(D.W * k); c.height = Math.round(D.H * k); dDraw(c.getContext('2d'), dPageView(D, 0), k, {final: true});
   const list = (await DB.get('designs').catch(() => null)) || [], meta = {id: D.id, name: D.name, W: D.W, H: D.H, at: D.at, thumb: c.toDataURL('image/jpeg', .8), pages: D.pages.length, pres: !!D.pres};
   const i = list.findIndex(x => x.id === D.id); if (i >= 0) list[i] = meta; else list.unshift(meta);
@@ -6758,7 +6844,7 @@ async function veProjMeta(P) { const L = await veProjList(), i = L.findIndex(x =
 async function veProjDelete(id) { await DB.del('vproj:' + id).catch(() => {}); const L = (await veProjList()).filter(x => x.id !== id); await DB.set('vprojlist', L); }
 async function veProjCopy(id) { const j = await DB.get('vproj:' + id); if (!j) return; const p = JSON.parse(j); p.id = 'v' + Date.now().toString(36); p.name = (p.name || 'My video') + ' (copy)'; p.at = Date.now(); await DB.set('vproj:' + p.id, JSON.stringify(p)); const L = await veProjList(), src = L.find(x => x.id === id) || {}; L.unshift(Object.assign({}, src, {id: p.id, name: p.name, at: p.at})); await DB.set('vprojlist', L); }
 async function veProjRename(id, name) { const j = await DB.get('vproj:' + id); if (j) { const p = JSON.parse(j); p.name = name; await DB.set('vproj:' + id, JSON.stringify(p)); } const L = await veProjList(), m = L.find(x => x.id === id); if (m) { m.name = name; await DB.set('vprojlist', L); } if (VE.P && VE.P.id === id) VE.P.name = name; }
-let veSaveT = 0; async function veSaveNow() { clearTimeout(veSaveT); if (!VE.P) return; try { if (!VE.P.id) VE.P.id = 'v' + Date.now().toString(36); VE.P.at = Date.now(); await DB.set('vproj:' + VE.P.id, JSON.stringify(VE.P)); if (VE.P.clips.length) await veProjMeta(VE.P); for (const [mid, m] of Object.entries(VE.M)) if (!m.saved) { await DB.set('vmedia:' + mid, {blob: m.blob, kind: m.kind, name: m.name, dur: m.dur}); m.saved = true; } } catch (e) {} }
+let veSaveT = 0; async function veSaveNow() { clearTimeout(veSaveT); veSaveT = 0; if (!VE.P) return; try { if (!VE.P.id) VE.P.id = 'v' + Date.now().toString(36); VE.P.at = Date.now(); await DB.set('vproj:' + VE.P.id, JSON.stringify(VE.P)); if (VE.P.clips.length) await veProjMeta(VE.P); for (const [mid, m] of Object.entries(VE.M)) if (!m.saved) { await DB.set('vmedia:' + mid, {blob: m.blob, kind: m.kind, name: m.name, dur: m.dur}); m.saved = true; } } catch (e) {} }
 function veSaveSoon() { clearTimeout(veSaveT); veSaveT = setTimeout(veSaveNow, 1200); }
 async function veAddMedia(files) { const added = [];
   for (const f of files) { const kind = /^video\//.test(f.type) ? 'video' : /^image\//.test(f.type) ? 'image' : /^audio\//.test(f.type) ? 'audio' : null; if (!kind) continue; const mid = veId(), url = URL.createObjectURL(f), m = {blob: f, url, kind, name: f.name || kind};
@@ -6952,7 +7038,7 @@ async function veAddAudio() { const src = (await scvList()).some(x => x.kind ===
   if (!isFinite(el.duration) || !el.duration) return toast('Could not read that audio file'); VE.M[mid] = {blob: f, url, kind: 'audio', name: f.name || 'Music', dur: el.duration}; vePush(); const a = {id: veId(), mid, t0: 0, in: 0, out: Math.min(el.duration, Math.max(VE.total, 1)), vol: 80, fin: 0, fout: 2}; VE.P.audio.push(a); VE.sel = {type: 'audio', id: a.id}; veChanged(); vePanel(); toast('Music added. It fades out at the end.', 2200); }
 async function veVoice() { if (!navigator.mediaDevices || !window.MediaRecorder) return toast('This browser can\'t record audio');
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); } catch (e) { return toast('Allow the microphone to record a voice-over'); }
-  const t0 = VE.t, mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '', rec = new MediaRecorder(stream, mime ? {mimeType: mime} : {}), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const t0 = VE.t, mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '', rec = recSafe(new MediaRecorder(stream, mime ? {mimeType: mime} : {}), 'Voice recording', mime), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
   const lab = h('b', {}, 'Recording… 0.0 s'), stop = h('button', {class: 'btn p', onclick: () => rec.state !== 'inactive' && rec.stop()}, 'Stop'), box = h('div', {class: 'vevo'}, h('i', {class: 'vedot'}), lab, stop); VE.ov.append(box);
   const done = new Promise(r => rec.onstop = r); rec.start(200); const s0 = performance.now(); if (!VE.playing && VE.L.length) { VE.exporting = 'silent'; vePlay(); } const iv = setInterval(() => lab.textContent = `Recording… ${((performance.now() - s0) / 1000).toFixed(1)} s`, 100);
   await done; clearInterval(iv); stream.getTracks().forEach(t => t.stop()); box.remove(); VE.exporting = null; if (VE.playing) vePlay(); const blob = new Blob(ch, {type: (mime || 'audio/webm').split(';')[0]}), dur = (performance.now() - s0) / 1000;
@@ -7083,7 +7169,7 @@ function auJoin(...bs) { bs = bs.filter(x => x && x.length > 1); if (!bs.length)
 const auSel = () => { const b = AU.buf, sr = b.sampleRate; let a = Math.round((AU.s0 ?? 0) * sr), z = Math.round((AU.s1 ?? 0) * sr); if (a > z) [a, z] = [z, a]; return z - a > sr * .01 ? [a, z] : [0, b.length]; };
 const auHasSel = () => AU.s0 != null && AU.s1 != null && Math.abs(AU.s1 - AU.s0) > .01;
 function auPush() { AU.hist.push(AU.buf); if (AU.hist.length > 15) AU.hist.shift(); AU.fut = []; }
-function auSet(b, keepSel) { AU.buf = b; if (!keepSel) AU.s0 = AU.s1 = null; AU.cur = Math.min(AU.cur || 0, b.duration); auPeaks(); auDraw(); auMeter(b); auInfo(); if (AU.empty && AU.empty.style.display !== 'none') { auPanel(); requestAnimationFrame(auDraw); } }
+function auSet(b, keepSel) { AU.buf = b; keepSoon('audio', 1500); if (!keepSel) AU.s0 = AU.s1 = null; AU.cur = Math.min(AU.cur || 0, b.duration); auPeaks(); auDraw(); auMeter(b); auInfo(); if (AU.empty && AU.empty.style.display !== 'none') { auPanel(); requestAnimationFrame(auDraw); } }
 async function auApply(fn, label) { // run an effect on the selection (or everything), with undo
   if (!AU.buf) return; if (AU.playing) auStop(); const [a, z] = auSel(); busy(label + '…'); await new Promise(r => setTimeout(r, 30));
   try { AU.note = ''; const seg = auSlice(AU.buf, a, z), out = await fn(seg); auPush(); auSet(auJoin(auSlice(AU.buf, 0, a), out, auSlice(AU.buf, z, AU.buf.length)), true); if (auHasSel()) { AU.s0 = a / AU.buf.sampleRate; AU.s1 = (a + out.length) / AU.buf.sampleRate; } auDraw(); busy(false); const none = /^no /i.test(AU.note) && !/changed/.test(AU.note); /* the effect found nothing to fix: say so instead of “Repaired — no clipping found” */ toast((none ? AU.note.charAt(0).toUpperCase() + AU.note.slice(1) + ', nothing changed' : AU.noteOnly ? AU.note.charAt(0).toUpperCase() + AU.note.slice(1) : label + (AU.note ? ' — ' + AU.note : '')) + (auHasSel() ? ' (selection)' : ''), AU.note ? 3200 : 1200); AU.note = ''; AU.noteOnly = false; } catch (e) { busy(false); toast(e.message || 'Could not apply ' + label); } }
@@ -7144,13 +7230,13 @@ function auStop() { if (AU.src) { try { AU.src.stop(); } catch (e) {} AU.src = n
 function auPlay(selOnly) { if (AU.playing) { auStop(); return; } const ac = auAC(), b = AU.buf; let a = AU.cur || 0, z = b.duration; if ((selOnly || auHasSel()) && auHasSel()) { a = Math.min(AU.s0, AU.s1); z = Math.max(AU.s0, AU.s1); } if (a >= z - .02) a = 0;
   const s = ac.createBufferSource(); s.buffer = b; s.loop = !!AU.loop; if (AU.loop) { s.loopStart = a; s.loopEnd = z; } s.connect(ac.destination); s.start(0, a, AU.loop ? undefined : z - a); AU.src = s; AU.playing = true; AU.pb.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'; const t0 = ac.currentTime;
   s.onended = () => { if (AU.src === s) { auStop(); auDraw(); } }; const tick = () => { if (!AU.playing) return; let t = a + (ac.currentTime - t0); if (AU.loop) t = a + ((ac.currentTime - t0) % (z - a)); AU.cur = Math.min(z, t); const vis = b.duration / AU.zoom; if (AU.cur > AU.view + vis * .92 || AU.cur < AU.view) AU.view = Math.max(0, AU.cur - vis * .1); auDraw(); auInfo(); AU.raf = requestAnimationFrame(tick); }; tick(); }
-async function auLoad(blob, name) { busy('Opening audio…'); try { const buf = await auAC().decodeAudioData(await blob.arrayBuffer()); AU.name = (name || 'Audio').replace(/\.[a-z0-9]+$/i, ''); AU.marks = []; AU.env = null; AU.envOn = false; AU.tk = null; AU.hist = []; AU.fut = []; AU.zoom = 1; AU.view = 0; AU.cur = 0; busy(false); auSet(buf); $('.aued b') && ($('.aued b').textContent = AU.name); } catch (e) { busy(false); toast('Could not read the sound in that file'); } }
+async function auLoad(blob, name) { busy('Opening audio…'); try { const buf = await auAC().decodeAudioData(await blob.arrayBuffer()); if (AU.ov) keepNow('audio'); KP.id.audio = null; AU.recd = false; AU.okB = null; AU.tracks = AU.tracks || []; AU.name = (name || 'Audio').replace(/\.[a-z0-9]+$/i, ''); AU.marks = []; AU.env = null; AU.envOn = false; AU.tk = null; AU.hist = []; AU.fut = []; AU.zoom = 1; AU.view = 0; AU.cur = 0; busy(false); auSet(buf); $('.aued b') && ($('.aued b').textContent = AU.name); } catch (e) { busy(false); toast('Could not read the sound in that file'); } }
 async function auRecord(asTrack) { if (!navigator.mediaDevices || !window.MediaRecorder) return toast('This browser can\'t record');
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); } catch (e) { return toast('Allow the microphone to record'); }
-  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '', rec = new MediaRecorder(stream, mime ? {mimeType: mime} : {}), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '', rec = recSafe(new MediaRecorder(stream, mime ? {mimeType: mime} : {}), 'Voice recording', mime), ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data);
   const ac = auAC(), an = ac.createAnalyser(), srcN = ac.createMediaStreamSource(stream); an.fftSize = 1024; srcN.connect(an); const lvl = h('i', {class: 'aulvl'}), lab = h('b', {}, 'Recording 0.0 s'), box = h('div', {class: 'vevo'}, h('i', {class: 'vedot'}), lab, lvl, h('button', {class: 'btn p', onclick: () => rec.state !== 'inactive' && rec.stop()}, 'Stop')); (AU.ov || document.body).append(box);
   const done = new Promise(r => rec.onstop = r), t0 = performance.now(); rec.start(200); const arr = new Float32Array(1024); const iv = setInterval(() => { an.getFloatTimeDomainData(arr); let p = 0; for (const v of arr) p = Math.max(p, Math.abs(v)); lvl.style.setProperty('--l', Math.min(1, p * 1.4)); lab.textContent = `Recording ${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 80);
-  await done; clearInterval(iv); stream.getTracks().forEach(t => t.stop()); srcN.disconnect(); box.remove(); const blob = new Blob(ch, {type: (mime || 'audio/webm').split(';')[0]}), nb = await auAC().decodeAudioData(await blob.arrayBuffer()).catch(() => null); if (!nb) return toast('Recording failed');
+  await done; clearInterval(iv); stream.getTracks().forEach(t => t.stop()); srcN.disconnect(); box.remove(); const blob = new Blob(ch, {type: (mime || 'audio/webm').split(';')[0]}), nb = await auAC().decodeAudioData(await blob.arrayBuffer()).catch(() => null); if (!nb) return toast('Recording failed'); AU.recd = true;
   if (asTrack === true && AU.buf) { AU.tracks.push({id: 'k' + Date.now().toString(36), name: 'Recording ' + (AU.tracks.length + 1), buf: nb, off: AU.cur || 0, vol: 100, pan: 0}); AU.sub = 'tracks'; auPanel(); toast('Recorded as a new track', 1400); return; }
   if (AU.buf) { auPush(); const at = Math.round((AU.cur || 0) * AU.buf.sampleRate); auSet(auJoin(auSlice(AU.buf, 0, at), nb, auSlice(AU.buf, at, AU.buf.length))); toast('Recording inserted at the playhead', 1500); } else { AU.name = 'Recording'; AU.hist = []; AU.fut = []; AU.zoom = 1; AU.view = 0; AU.cur = 0; auSet(nb); } }
 function auWav(b) { const ch = b.numberOfChannels, n = b.length, sr = b.sampleRate, buf = new ArrayBuffer(44 + n * ch * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -7164,11 +7250,11 @@ async function auExport() { if (!AU.buf) return toast('Open or record a sound fi
   if (f === 'send') return scvSendBlob(file, {name: AU.name, from: 'Audio', kind: 'audio'}); await scvPut(file, {name: AU.name, from: 'Audio', kind: 'audio'});
   menu('Your audio is ready', [{label: 'Save to Drive', icon: 'cloud', fn: () => scvDo('drive', file, {name})}, {label: 'Share or save to phone', icon: 'share', fn: () => scvDo('share', file, {name})}, {label: 'Send to… (video, words)', icon: 'swap', fn: () => scvSendTo({kind: 'audio', name: AU.name, blob: file})}]); }
 async function auOpen(file) {
-  $$('.aued').forEach(e => e.remove()); Object.assign(AU, {buf: null, hist: [], fut: [], zoom: 1, view: 0, cur: 0, s0: null, s1: null, loop: false, noise: null, sub: 'edit', tracks: [], mainVol: 100, mainPan: 0, mainMute: false, mainSolo: false});
+  if (AU.ov) keepNow('audio'); KP.id.audio = null; $$('.aued').forEach(e => e.remove()); Object.assign(AU, {recd: false, okB: null, okG: '', buf: null, hist: [], fut: [], zoom: 1, view: 0, cur: 0, s0: null, s1: null, loop: false, noise: null, sub: 'edit', tracks: [], mainVol: 100, mainPan: 0, mainMute: false, mainSolo: false});
   AU.cv = h('canvas', {class: 'aucv'}); AU.lab = h('span', {class: 'vetime'}, '0:00.00'); AU.pb = h('button', {class: 'vebtn play', 'aria-label': 'Play', html: ic('play'), onclick: () => AU.buf ? auPlay() : toast('Open or record a sound first')}); AU.panel = h('div', {class: 'vepanel aupanel'});
   if (window.ResizeObserver) { const cv = AU.cv; let sz = ''; new ResizeObserver(() => { const k = cv.clientWidth + 'x' + cv.clientHeight; if (cv === AU.cv && AU.buf && cv.clientHeight && k !== sz) { sz = k; auDraw(); } }).observe(cv); } /* the wave is redrawn whenever its space changes, never stretched */
   const empty = h('div', {class: 'auempty'}, h('b', {}, 'Record or open a sound'), h('div', {class: 'austart'}, h('button', {class: 'phchip aurec', onclick: () => auRecord()}, h('span', {html: ic('mic')}), 'Record'), dTiles([dChip('Open a file', async () => { const fs = await vePick('audio/*,video/*', false); fs[0] && auLoad(fs[0], fs[0].name); }, {icon: 'open'}), dChip('AI voice from text', () => auTTS(), {icon: 'person'}), dChip('Process many files', () => auBatch(), {icon: 'pages'}), dChip('Sound effects', () => auSfx(), {icon: 'bell'}), dChip('Beat maker', () => auBeatMaker(), {icon: 'grid'}), dChip('From Scaviar', async () => { const it = await scvPickFromTray(['audio', 'video']); it && it.blob && auLoad(it.blob, it.name); }, {icon: 'apps'})], 'c3')));
-  const ov = h('div', {class: 'ved aued'}, h('div', {class: 'vetop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { if (AU.buf && AU.hist.length && !await confirmBox('Leave the audio editor?', 'Export first if you want to keep your changes.', 'Leave')) return; auStop(); ov.remove(); removeEventListener('keydown', AU.key); AU.ov = null; }}), h('b', {}, 'Audio'), h('span', {style: 'flex:1'}),
+  const ov = h('div', {class: 'ved aued'}, h('div', {class: 'vetop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { const kp = KEEPS.audio.on(); if (kp) { keepNow('audio').then(ok => { if (ok) renderDraftBanner(); }); keptToast(); } auStop(); ov.remove(); removeEventListener('keydown', AU.key); AU.ov = null; }}), h('b', {}, 'Audio'), h('span', {style: 'flex:1'}),
       h('button', {class: 'ib', 'aria-label': 'Undo', html: ic('undo'), onclick: () => { if (!AU.hist.length) return; AU.fut.push(AU.buf); auSet(AU.hist.pop()); if (AU.sub === 'text') auPanel(); }}), h('button', {class: 'ib', 'aria-label': 'Redo', html: ic('undo'), style: 'transform:scaleX(-1)', onclick: () => { if (!AU.fut.length) return; AU.hist.push(AU.buf); auSet(AU.fut.pop()); if (AU.sub === 'text') auPanel(); }}), h('button', {class: 'phchip on', onclick: auExport}, 'Export')),
     h('div', {class: 'auwave'}, AU.cv, empty), h('div', {class: 'vebot'}, h('div', {class: 'vectr'}, AU.lab, h('span', {style: 'flex:1'}), h('button', {class: 'vebtn', 'aria-label': 'Back to start', html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>', onclick: () => { AU.cur = 0; AU.view = 0; auDraw(); auInfo(); }}), AU.pb, h('button', {class: 'vebtn', 'aria-label': 'Record', html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#EF4444"/></svg>', onclick: () => auRecord()}), h('span', {style: 'flex:1'}), h('button', {class: 'vebtn', 'aria-label': 'Loop', html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>', onclick: ev => { AU.loop = !AU.loop; ev.currentTarget.style.color = AU.loop ? '#E4C377' : ''; }})), AU.panel));
   document.body.append(ov); AU.ov = ov; AU.empty = empty;
@@ -7212,7 +7298,7 @@ function auTidy(P) { if (P.querySelector(':scope>.autabs')) return; const wide =
   const xt = AUTABS.findIndex(t => t[0] === key) > 5, bar = h('div', {class: 'vgbar autabs', role: 'group', 'aria-label': 'Audio tools'}, AUTABS.filter((t, i) => wide ? t[0] !== 'all' : i < 5 || (xt ? t[0] === key : t[0] === 'all')).map(([k, l, icn]) => h('button', {class: 'vgb' + (k === key ? ' on' : '') + (xt && k === key && !wide ? ' xs' : ''), 'data-s': k, 'aria-pressed': String(k === key), onclick: () => { AU.sub = k === key && xt && !wide ? 'all' : k; auPanel(); }}, h('span', {html: ic(icn)}), k === 'tracks' && AU.tracks.length ? `Tracks (${AU.tracks.length + 1})` : l)));
   if (wide) P.prepend(bar); else P.append(bar); if (AU._pt && AU._pt[0] === key) P.scrollTop = AU._pt[1]; else P.scrollTop = 0; }
 const auAllPanel = P => P.append(h('div', {class: 'dtg c3'}, AUTABS.slice(6).map(([k, l, icn]) => dTile(dChip(l, () => { AU.sub = k; auPanel(); }, {icon: icn})))));
-function auPanel() { const P = AU.panel; if (!P) return; if (P.firstChild) AU._pt = [AU._psub, P.scrollTop]; AU._psub = AU.sub; queueMicrotask(() => { if (P.isConnected && P === AU.panel) auTidy(P); }); P.innerHTML = ''; AU.empty && (AU.empty.style.display = AU.buf ? 'none' : ''); if (!AU.buf) return; const sub = AU.sub, hs = auHasSel(), ch = (l, fn, o = {}) => dChip(l, fn, o), row = (...k) => h('div', {class: 'phstrip chips'}, ...k.filter(Boolean));
+function auPanel() { const P = AU.panel; if (!P) return; if (AU.tracks && AU.tracks.length) keepSoon('audio', 1500); if (P.firstChild) AU._pt = [AU._psub, P.scrollTop]; AU._psub = AU.sub; queueMicrotask(() => { if (P.isConnected && P === AU.panel) auTidy(P); }); P.innerHTML = ''; AU.empty && (AU.empty.style.display = AU.buf ? 'none' : ''); if (!AU.buf) return; const sub = AU.sub, hs = auHasSel(), ch = (l, fn, o = {}) => dChip(l, fn, o), row = (...k) => h('div', {class: 'phstrip chips'}, ...k.filter(Boolean));
   if (sub === 'all') { auAllPanel(P); return; }
   P.append(hs ? h('div', {class: 'dqb ausel'}, h('b', {}, `${Math.abs(AU.s1 - AU.s0).toFixed(1)} s selected`), ...[['Cut', () => auEdit('cut')], ['Delete', () => auEdit('del')], ['Keep only', () => auEdit('trim')], ['Clear', () => { AU.s0 = AU.s1 = null; auDraw(); auInfo(); auPanel(); }]].map(([l, fn]) => h('button', {class: 'dqd', onclick: fn}, l))) : h('div', {class: 'dqb ausel none'}, h('span', {}, 'Whole sound. Drag on the wave to pick a part.')));
   if (sub === 'tracks') auTracksPanel(P, row, ch);
@@ -7471,7 +7557,7 @@ async function fxEnhance(s) { // AI super-resolution 2× (Swin2SR, free, on the 
 async function phBake(label, fx) { // apply an effect to the photo as it looks now (all edits included), undo-able
   busy(label + '…', 0); await new Promise(r => setTimeout(r, 40)); const pn = PH.panel;
   try { let base = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s); if (Math.max(base.width, base.height) > 3000) { const k = 3000 / Math.max(base.width, base.height), b2 = mkCv(base.width * k, base.height * k); b2.getContext('2d').drawImage(base, 0, 0, b2.width, b2.height); base = b2; }
-    const out = await fx(base); busy(false); if (!out) return; const bakes = PH.bakes || [], prev = {full: PH.full, s: PH.s, hist: PH.hist, label}; bakes.push(prev); if (bakes.length > 8) bakes.shift(); const name = PH.name; photoEdit(out, name); PH.bakes = bakes; PH.name = name; phPanel(pn || 'fx'); toast(label + ' — Undo brings it back', 1500); }
+    const out = await fx(base); busy(false); if (!out) return; const bakes = PH.bakes || [], prev = {full: PH.full, s: PH.s, hist: PH.hist, label}; bakes.push(prev); if (bakes.length > 8) bakes.shift(); const name = PH.name; photoEdit(out, name); KP.id.photo = KP.prev; PH.bakes = bakes; keepSoon('photo'); PH.name = name; phPanel(pn || 'fx'); toast(label + ' — Undo brings it back', 1500); }
   catch (e) { busy(false); toast((e && e.message) || 'Could not apply ' + label); } }
 async function phLayers() { // Photoshop / Picsart-style layers: the photo becomes the bottom layer of a design the same size, then add text, stickers, cut-outs, shapes, more photos on top
   busy('Opening layers…'); try { let c = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s); const k = Math.min(1, 2400 / Math.max(c.width, c.height)); if (k < 1) { const c2 = mkCv(c.width * k, c.height * k); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); c = c2; }
@@ -7683,7 +7769,7 @@ function docsEditor(doc) { const ov = offShell('Docs', 'docs'); OFX.doc = doc; i
   const page = h('div', {class: 'dpage-ed', contenteditable: 'true', spellcheck: 'true', html: doc.html}), nameB = h('button', {class: 'offname'}, doc.name), wc = h('button', {class: 'offwc', title: 'Word count and statistics', onclick: e => docStatsDialog(page, e.currentTarget)});
   let rng = null, dock = null; const back = () => { const s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { page.focus({preventScroll: true}); return; } page.focus({preventScroll: true}); if (rng && page.contains(rng.startContainer)) { s.removeAllRanges(); s.addRange(rng); } }, seen = () => { if (!page.isConnected) return document.removeEventListener('selectionchange', seen); const s = getSelection(); if (s.rangeCount && page.contains(s.anchorNode)) { rng = s.getRangeAt(0).cloneRange(); dock && dock.state(); } }; document.addEventListener('selectionchange', seen);
   const cmd = (c, v) => { back(); document.execCommand(c, false, v); upd(); dock && dock.state(); }; dchipWire(page, () => upd());
-  let saveT = 0; const upd = () => { setTimeout(() => { docsFootnoteRenum(page); docsPageLines(doc, page, wc); }, 0); const t = page.innerText.trim(); wc.textContent = `${t ? t.split(/\s+/).length : 0} words`; clearTimeout(saveT); saveT = setTimeout(() => { doc.html = page.innerHTML; offSave('doc', doc); docsSnap(doc, doc.html); docsFit(page); }, 700); };
+  let saveT = 0; const upd = () => { setTimeout(() => { docsFootnoteRenum(page); docsPageLines(doc, page, wc); }, 0); const t = page.innerText.trim(); wc.textContent = `${t ? t.split(/\s+/).length : 0} words`; clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; doc.html = page.innerHTML; offSave('doc', doc); docsSnap(doc, doc.html); docsFit(page); }, 700); }; keepOn(ov, () => { if (saveT) { clearTimeout(saveT); saveT = 0; doc.html = page.innerHTML; offSave('doc', doc); } });
   page.addEventListener('input', upd); page.addEventListener('beforeinput', e => docsSuggestInput(e, doc, page, upd));
   const tb = (icon, label, fn, txt) => h('button', {class: 'offb', title: label, 'aria-label': label, onmousedown: e => e.preventDefault(), onclick: fn, html: txt || ic(icon)});
   const sel = (label, opts, fn) => { const s = h('select', {class: 'offsel', 'aria-label': label}, ...opts.map(([v, l]) => h('option', {value: v}, l))); s.onchange = () => { fn(s.value); s.selectedIndex = 0; }; return s; };
@@ -7881,7 +7967,7 @@ async function sheetsOpen(start) {
   else { const cells = {}; (SHTPL[start.tpl] || []).forEach((r, i) => r.forEach((v, j) => { if (v !== '') cells[i + ',' + j] = Object.assign({v}, i === 0 && start.tpl !== 'Loan calculator' ? {b: 1, bg: '#EFEAE0'} : {}); })); if (start.tpl === 'Budget') for (let r = 1; r <= 6; r++) for (const c of [1, 2, 3]) (cells[r + ',' + c] = cells[r + ',' + c] || {v: ''}).f = 'peso'; wb = {id: nid(), name: start.tpl === 'Blank sheet' ? 'Untitled spreadsheet' : start.tpl, sheets: [{name: 'Sheet1', cells, cw: {}}]}; if (start.tpl !== 'Blank sheet') try { shDesign(wb.sheets[0], start.tpl); } catch (e) {} }
   if (!wb) return toast('That spreadsheet could not be opened'); sheetsEditor(wb); }
 function sheetsEditor(wb) { window.SHWB = wb; const SHX = {}; const ov = offShell('Sheets', 'sheets'); let si = 0, sel = {r: 0, c: 0, r2: 0, c2: 0}, editing = false; const S = () => wb.sheets[si], ROWS = () => Math.max(60, ...Object.keys(S().cells).map(k => +k.split(',')[0] + 20)), COLS = () => Math.max(26, ...Object.keys(S().cells).map(k => +k.split(',')[1] + 4)) /* A–Z like Google Sheets */;
-  const hist = [], fut = [], push = () => { hist.push(JSON.stringify(wb.sheets)); fut.length = 0; if (hist.length > 60) hist.shift(); }, step = d => { const a = d < 0 ? hist : fut, b = d < 0 ? fut : hist; if (!a.length) return toast(d < 0 ? 'Nothing to undo' : 'Nothing to redo', 1000); b.push(JSON.stringify(wb.sheets)); wb.sheets = JSON.parse(a.pop()); si = Math.min(si, wb.sheets.length - 1); render(); saved(); }; let saveT = 0; const saved = () => { clearTimeout(saveT); saveT = setTimeout(() => offSave('sheet', wb), 600); };
+  const hist = [], fut = [], push = () => { hist.push(JSON.stringify(wb.sheets)); fut.length = 0; if (hist.length > 60) hist.shift(); }, step = d => { const a = d < 0 ? hist : fut, b = d < 0 ? fut : hist; if (!a.length) return toast(d < 0 ? 'Nothing to undo' : 'Nothing to redo', 1000); b.push(JSON.stringify(wb.sheets)); wb.sheets = JSON.parse(a.pop()); si = Math.min(si, wb.sheets.length - 1); render(); saved(); }; let saveT = 0; const saved = () => { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; offSave('sheet', wb); }, 600); }; setTimeout(() => keepOn(ov, () => { if (saveT) { clearTimeout(saveT); saveT = 0; offSave('sheet', wb); } }), 0);
   const fx = h('input', {class: 'shfx', placeholder: 'Type a value or a formula like =SUM(B2:B9)', spellcheck: 'false'}), ref = h('span', {class: 'shref'}, 'A1'), grid = h('div', {class: 'shgrid'}), tabs = h('div', {class: 'shtabs'}), nameB = h('button', {class: 'offname'}, wb.name), stat = h('span', {class: 'shstat'});
   const cell = (r, c) => S().cells[r + ',' + c]; const setV = (r, c, v) => { const k = r + ',' + c, o = S().cells[k] || {}; if ((v === '' || v == null) && Object.keys(o).length <= 1) delete S().cells[k]; else S().cells[k] = Object.assign(o, {v: v === '' ? '' : (typeof v === 'string' && v[0] !== '=' && v.trim() !== '' && !isNaN(+v.replace(/,/g, '')) ? +v.replace(/,/g, '') : v)}); };
   const selCells = () => { const out = []; for (let r = Math.min(sel.r, sel.r2); r <= Math.max(sel.r, sel.r2); r++) for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) out.push([r, c]); return out; };
@@ -8776,9 +8862,9 @@ async function tpOpen() { if (!navigator.mediaDevices || !navigator.mediaDevices
   const recBtn = h('button', {class: 'tprec', 'aria-label': 'Start recording', onclick: () => rec && rec.state === 'recording' ? stop() : start()});
   const start = async () => { if (!stream) await cam(); if (!stream) return; for (const n of [3, 2, 1]) { cd.textContent = n; cd.classList.add('on'); await new Promise(r => setTimeout(r, 800)); } cd.classList.remove('on'); if (gone) return;
     const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || ''; chunks = [];
-    try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 8e6} : {}); } catch (e) { rec = new MediaRecorder(stream); }
+    try { rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 8e6, videoKeyFrameIntervalDuration: 2000} : {}); } catch (e) { rec = new MediaRecorder(stream); }
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; rec.onstop = () => { ov.classList.remove('rec'); recBtn.setAttribute('aria-label', 'Start recording'); clock.textContent = ''; if (gone || !chunks.length) return; const type = (rec.mimeType || mime || 'video/mp4').split(';')[0]; vidDeliver(new Blob(chunks, {type}), `Teleprompter ${stampText().replace(':', '.')}.${/mp4/.test(type) ? 'mp4' : 'webm'}`); };
-    rec.start(1000); tStart = Date.now(); ov.classList.add('rec'); recBtn.setAttribute('aria-label', 'Stop recording'); off = 0; scrolling = true; last = performance.now(); paint(); };
+    recSafe(rec, 'Teleprompter video', mime); rec.start(1000); tStart = Date.now(); ov.classList.add('rec'); recBtn.setAttribute('aria-label', 'Stop recording'); off = 0; scrolling = true; last = performance.now(); paint(); };
   const stop = () => { scrolling = false; if (rec && rec.state !== 'inactive') rec.stop(); paint(); };
   const close = () => { gone = true; cancelAnimationFrame(raf); if (rec && rec.state !== 'inactive') { chunks = []; rec.stop(); } if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); };
   const editScript = () => { const ta = h('textarea', {class: 'dgta', rows: 12}); ta.value = P.text; const c = sheet('Your script', h('div', {class: 'ttsbox', style: 'display:flex;flex-direction:column;gap:10px'}, h('p', {class: 'dhint'}, 'Paste or type what you want to say, or start from a template. It scrolls from the top when you start recording.'), h('div', {class: 'phstrip chips'}, ...Object.keys(TPSCRIPTS).map(k => dChip(k, () => { ta.value = TPSCRIPTS[k]; }))), ta, h('button', {class: 'btn p', onclick: () => { P.text = ta.value.trim() || P.text; off = 0; keep(); paint(); c(); }}, 'Use this script'))); };
@@ -8947,10 +9033,10 @@ async function camxOpen(mode) { if (!navigator.mediaDevices || !navigator.mediaD
       await save(blob, `IMG_${camStamp()}.jpg`); if (CX.loc) getGps(); } finally { CX.busy = false; } };
   const video = async () => { if (!CX.stream) return; if (CX.rec && CX.rec.state === 'recording') { CX.rec.stop(); return; } if (CX.timer && !await countdown()) return;
     const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-    try { CX.rec = new MediaRecorder(CX.stream, mime ? {mimeType: mime, videoBitsPerSecond: 10e6} : {}); } catch (e) { return say('This phone can\'t record video here'); }
+    try { CX.rec = new MediaRecorder(CX.stream, mime ? {mimeType: mime, videoBitsPerSecond: 10e6, videoKeyFrameIntervalDuration: 2000} : {}); } catch (e) { return say('This phone can\'t record video here'); }
     CX.chunks = []; CX.rec.ondataavailable = e => { if (e.data && e.data.size) CX.chunks.push(e.data); };
     CX.rec.onstop = () => { ov.classList.remove('rec'); clock.textContent = ''; shutter.setAttribute('aria-label', 'Start recording'); if (!CX.chunks.length) return; const type = (CX.rec.mimeType || mime || 'video/mp4').split(';')[0]; save(new Blob(CX.chunks, {type}), `VID_${camStamp()}.${/mp4/.test(type) ? 'mp4' : 'webm'}`); CX.chunks = []; };
-    CX.rec.start(1000); t0 = Date.now(); ov.classList.add('rec'); shutter.setAttribute('aria-label', 'Stop recording'); };
+    recSafe(CX.rec, 'Camera video', mime); CX.rec.start(1000); t0 = Date.now(); ov.classList.add('rec'); shutter.setAttribute('aria-label', 'Stop recording'); };
   const shoot = () => CX.mode === 'video' ? video() : photo();
   const tick = () => { if (gone) return; if (CX.rec && CX.rec.state === 'recording') { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); } raf = requestAnimationFrame(tick); };
   const close = () => { const recOn = CX.rec && CX.rec.state === 'recording'; if (recOn) CX.rec.stop(); gone = true; cancelAnimationFrame(raf); setTimeout(() => { if (CX.stream) CX.stream.getTracks().forEach(t => t.stop()); CX.stream = null; }, recOn ? 1200 : 0); ov.remove(); if (CX.shots) { CX.shots = 0; setTimeout(() => (TAB === 'photos' ? plLoad(true) : TAB === 'home' ? loadHome() : 0), 2500); } };
@@ -9189,7 +9275,7 @@ function ntRecord() { return new Promise(async res => { let stream; try { stream
   const bars = [...lvl.children], buf = new Uint8Array(32); const tick = () => { const s = (Date.now() - t0) / 1000; time.textContent = ntDur(s); if (an) { an.getByteFrequencyData(buf); bars.forEach((b, i) => { b.style.height = (6 + buf[(i % 16) + 1] / 255 * 38) + 'px'; }); } if (Date.now() - t0 > MAX) stop(true); else raf = requestAnimationFrame(tick); };
   let ended = false; const stop = ok => { if (ended) return; ended = true; keep = false; cancelAnimationFrame(raf); try { sr && sr.stop(); } catch (e) {} rec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); try { ac && ac.close(); } catch (e) {} ov.remove(); if (!ok) return res(null); const blob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/webm'}); if (blob.size < 800) { toast('That was too short to keep', 1600); return res(null); }
       const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); res({k: 'aud', src, dur: Math.round((Date.now() - t0) / 100) / 10, txt: (txt + ' ' + live).trim(), lang}); }; try { rec.stop(); } catch (e) { rec.onstop(); } };
-  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; recSafe(rec, 'Voice note', mime);
   const ov = h('div', {class: 'ntrec'}, h('div', {class: 'ntrcard'}, h('div', {class: 'ntrdot'}), time, lvl, tx, h('div', {class: 'ntracts'}, langB, h('span', {style: 'flex:1'}), h('button', {class: 'btn sm', onclick: () => stop(false)}, 'Cancel'), h('button', {class: 'btn sm p', onclick: () => stop(true)}, 'Done'))));
   document.body.append(ov); rec.start(1000); startSR(); tick(); }); }
 /* ---------- list of notes ---------- */
@@ -9229,7 +9315,7 @@ async function notesOpen() { $$('.ntov').forEach(o => o.remove()); await ntLoad(
 /* ---------- one note ---------- */
 function ntEdit(n0, isNew) { const n = JSON.parse(JSON.stringify(n0)); ntMedia(n); let saved = !isNew; $$('.nted').forEach(o => o.remove());
   const save = () => { const empty = !n.t.trim() && !(n.b || '').trim() && !(n.items && n.items.some(i => i.x.trim())) && !n.media.length && !n.rem; if (empty && !saved) return; saved = true; ntSave(n); if (NT.draw) NT.draw(); };
-  let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(save, 500); };
+  let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; save(); }, 500); }; setTimeout(() => { const o = $('.nted'); if (o) keepOn(o, () => { if (saveT) { clearTimeout(saveT); saveT = 0; save(); } }); }, 0);
   const title = h('input', {class: 'ntt', placeholder: 'Title', value: n.t, oninput: e => { n.t = e.target.value; soon(); }}), area = h('div', {class: 'ntarea'}), labs = h('div', {class: 'ntlab'}), remBox = h('div', {}), mediaBox = h('div', {class: 'ntmedia'}), audBox = h('div', {class: 'ntauds'});
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
   /* checklist: drag the handle to reorder, ticked items go to the bottom */
@@ -9846,7 +9932,7 @@ async function peStart() { menu('Edit a PDF', [{label: 'Pick a PDF from this pho
   {label: 'A PDF in your Drive', icon: 'cloud', fn: () => { tab('files'); toast('Open a PDF, then tap “Edit text & pages”', 3200); }}]); }
 async function peLoadSrc(blob) { const pj = await needPdfJs(); const bytes = new Uint8Array(await blob.arrayBuffer()); const doc = await pj.getDocument({data: bytes.slice()}).promise; return {bytes, doc, pg: {}, lines: {}}; }
 async function peOpen(blob, name = 'Document.pdf', cat) {
-  busy('Opening the PDF…'); let src; try { await loadScript(LIBS.pdflib); src = await peLoadSrc(blob); } catch (e) { busy(false); return toast(/password/i.test(e.message || e.name) ? 'This PDF is locked — unlock it first (Tools › PDF › Remove password)' : 'Could not open this PDF: ' + e.message, 3500); } busy(false);
+  if (PE) keepNow('pdf'); KP.id.pdf = null; busy('Opening the PDF…'); let src; try { await loadScript(LIBS.pdflib); src = await peLoadSrc(blob); } catch (e) { busy(false); return toast(/password/i.test(e.message || e.name) ? 'This PDF is locked — unlock it first (Tools › PDF › Remove password)' : 'Could not open this PDF: ' + e.message, 3500); } busy(false);
   PE = {src: [src], pages: [], name: String(name).replace(/\.pdf$/i, ''), cat, cur: 0, tool: 'edit', hist: [], fut: [], thumbs: {}, nid: 1, k: 1, selOp: null};
   for (let i = 0; i < src.doc.numPages; i++) PE.pages.push({id: PE.nid++, s: 0, i, rot: 0, ops: []});
   peBuild(); await peShow(0); }
@@ -9864,7 +9950,7 @@ async function peLines(p) { if (p.blank) return []; const S = PE.src[p.s]; if (S
   out.forEach((L, j) => { L.text = L.text.replace(/\s+/g, ' ').trim(); L.id = j; let nm = ''; try { nm = (pg.commonObjs.has(L.f) && pg.commonObjs.get(L.f).name) || ''; } catch (e) {} L.bold = /bold|black|heavy|semibold|demi/i.test(nm); L.ital = /italic|oblique/i.test(nm);
     L.font = /courier|mono/i.test(nm) || /mono/i.test(L.fam) ? 'Courier' : /times|serif|roman|garamond|georgia|cambria|book/i.test(nm) && !/sans/i.test(nm) || (/^serif$/i.test(L.fam) && !/sans/i.test(nm)) ? 'Times' : 'Helvetica'; });
   return S.lines[p.i] = out.filter(L => L.text); }
-function pePush() { PE.hist.push(JSON.stringify(PE.pages)); if (PE.hist.length > 40) PE.hist.shift(); PE.fut = []; PE.dirty = true; }
+function pePush() { PE.hist.push(JSON.stringify(PE.pages)); if (PE.hist.length > 40) PE.hist.shift(); PE.fut = []; PE.dirty = true; keepSoon('pdf', 1200); }
 function peRect(vp, r) { const a = vp.convertToViewportPoint(r[0], r[1]), b = vp.convertToViewportPoint(r[2], r[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])]; }
 function peLineRect(L) { return [L.x0 - L.z * .08, L.y - L.z * .28, L.x1 + L.z * .08, L.y + L.z * .92]; }
 function peBuild() { $$('.peov').forEach(e => e.remove());
@@ -10036,14 +10122,14 @@ async function peSave(only) { if (PE.editing) PE.editing.blur(); const hid = PE.
   if (where === 'flat' && !only) toast('Covered text is erased — it can\'t be copied or searched any more', 2600);
   if (where === 'send') return scvSendTo({kind: 'pdf', name: name.replace(/\.pdf$/, ''), blob});
   if (where === 'share') { const file = new File([blob], name, {type: 'application/pdf'}); giveFiles(file); return; }
-  busy('Uploading…'); try { const u = await sendOrQueue('uploadFile', {name, mime: 'application/pdf', category: cat, data: await bytesToB64(bytes)}); busy(false); if (!only) PE.dirty = false; peSub(); toast(u.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat}`, 2600); reloadLists && reloadLists(); } catch (e) { busy(false); toast(e.message); } }
+  busy('Uploading…'); try { const u = await sendOrQueue('uploadFile', {name, mime: 'application/pdf', category: cat, data: await bytesToB64(bytes)}); busy(false); if (!only) { PE.dirty = false; keepDone('pdf'); } peSub(); toast(u.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat}`, 2600); reloadLists && reloadLists(); } catch (e) { busy(false); toast(e.message); } }
 async function peFlatten(bytes, only) { /* white-out only covers words; this redraws each page that has covered text as a picture so the words are really gone */ const list = (only || PE.pages.map((_, i) => i)).map(i => PE.pages[i]), pj = await needPdfJs(), src = await pj.getDocument({data: bytes.slice()}).promise, {PDFDocument} = PDFLib, keep = await PDFDocument.load(bytes), out = await PDFDocument.create();
   for (let i = 0; i < list.length; i++) { busy(`Erasing covered text… page ${i + 1} of ${list.length}`, i / list.length); const P = list[i];
     if (!P.ops.some(o => o.k === 'white' || o.k === 'edit')) { const [cp] = await out.copyPages(keep, [i]); out.addPage(cp); continue; }
     const pg = await src.getPage(i + 1), v1 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 200 / 72}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: x, viewport: vp}).promise;
     const jb = await canvasToBlob(c, 'image/jpeg', .88), im = await out.embedJpg(new Uint8Array(await jb.arrayBuffer())), np = out.addPage([v1.width, v1.height]); np.drawImage(im, {x: 0, y: 0, width: v1.width, height: v1.height}); }
   return out.save({useObjectStreams: true}); }
-async function peClose() { if (PE.dirty && !await confirmBox('Leave the PDF editor?', 'Your changes are not saved yet.', 'Leave')) return; removeEventListener('keydown', PE.key); removeEventListener('resize', PE.rs); PE.ov.remove(); PE = null; }
+async function peClose() { if (PE.editing) PE.editing.blur(); if (PE.dirty) { keepNow('pdf').then(ok => { if (ok) renderDraftBanner(); }); keptToast(); } removeEventListener('keydown', PE.key); removeEventListener('resize', PE.rs); PE.ov.remove(); PE = null; }
 
 /* ===== Deck styles (like Canva / Keynote themes): each is a whole visual system — fonts, backgrounds, headings, cards, markers, page frame and its own title/section/closing slides — not a colour swap ===== */
 const SW_ = 1920, SH_ = 1080;
@@ -10745,7 +10831,7 @@ async function fmAI() { const d = await dialog({title: '✨ Make a form with AI'
     if (!f.qs.length) throw new Error('The AI form came back empty — try describing it again'); fmEdit(null, f); toast('✨ Form ready — change anything, then Share', 2200); } catch (e) { busy(false); toast(e.message, 2600); } }
 async function fmEdit(id, fresh) { busy(id ? 'Opening the form…' : false); let f = fresh;
   if (!f) { const loc = ((await DB.get('forms').catch(() => null)) || {})[id]; try { f = (await api('formLoad', {id})).form; if (loc && loc._synced === false && (loc.up || 0) > (f.up || 0)) f = loc; } catch (e) { f = loc; } } busy(false); if (!f) return toast('Couldn’t open that form', 1800);
-  $$('.fmed').forEach(o => o.remove()); let tab = 'qs', resp = null, saveT = 0, cur = null; const soon = () => { clearTimeout(saveT); saveT = setTimeout(() => fmSave(f), 1000); };
+  $$('.fmed').forEach(o => o.remove()); let tab = 'qs', resp = null, saveT = 0, cur = null; const soon = () => { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; fmSave(f); }, 1000); }; setTimeout(() => { const o = $('.fmed'); if (o) keepOn(o, () => { if (saveT) { clearTimeout(saveT); saveT = 0; fmSave(f); } }); }, 0);
   const body = h('div', {class: 'ntscroll fmbody'}), tabs = h('div', {class: 'phstrip chips fmtabs'});
   const tb = (k, l) => dChip(l, () => { tab = k; draw(); }, {on: tab === k});
   const inp = (v, ph, on, cls = 'fmin', multi) => { const e = h(multi ? 'textarea' : 'input', {class: cls, placeholder: ph, oninput: ev => { on(ev.target.value); soon(); }, rows: multi ? 2 : null}); e.value = v || ''; return e; };
@@ -15249,11 +15335,12 @@ async function esignLoad(u8, name) {
   const lib = await needPdfJs(), pdf = await lib.getDocument({data: u8.slice()}).promise;
   ES.pages = [];
   for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), v0 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 1100 / v0.width}); const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: x, viewport: vp}).promise; ES.pages.push(c.toDataURL('image/jpeg', .85)); }
-  Object.assign(ES, {pdf: u8, name, fields: [], sel: null, cur: 0, signers: ES.signers.length ? ES.signers : [{name: ST.myName || (AUTH && AUTH.username ? AUTH.username.replace(/^\w/, c => c.toUpperCase()) : 'Me'), email: ST.myEmail || ''}]});
+  KP.id.esign = null; Object.assign(ES, {pdf: u8, name, fields: [], sel: null, cur: 0, signers: ES.signers.length ? ES.signers : [{name: ST.myName || (AUTH && AUTH.username ? AUTH.username.replace(/^\w/, c => c.toUpperCase()) : 'Me'), email: ST.myEmail || ''}]});
   show('esp'); esRender();
   if (ES.signers.length === 1) toast('Add the people who will sign, then add their boxes', 2600);
 }
 function esRender() {
+  keepSoon('esign');
   const s = $('#espSigners'); s.innerHTML = '';
   ES.signers.forEach((p, i) => s.append(h('button', {class: 'eschip' + (i === ES.cur ? ' on' : ''), style: `--c:${SCOL[i]}`, onclick: () => { if (ES.cur === i) return esPerson(i); ES.cur = i; esRender(); }}, h('i', {class: 'esav', style: `--c:${SCOL[i]}`}, initials(p.name || String(i + 1))), h('span', {}, p.name || 'Person ' + (i + 1)), ES.fields.some(f => f.s === i && (f.type === 'sig' || f.type === 'init')) ? h('u', {html: ic('check'), title: 'Has a place to sign'}) : null)));
   s.append(h('button', {class: 'eschip add', onclick: () => esPerson(-1)}, h('i', {class: 'esav', html: ic('plus')}), h('span', {}, 'Add person')));
@@ -15331,7 +15418,7 @@ async function esNext() {
         return; }
       try {
         const r = await api('envCreate', {name: ES.name, pdf: await bytesToB64(ES.pdf), pages: ES.pages.length, signers: ES.signers, fields: ES.fields.map(({id, s, page, x, y, w, h: hh, type, req}) => ({id, s, page, x, y, w, h: hh, type, req})), order: ord.checked, message: msg.value.trim(), sender: ST.myName, senderEmail: ST.myEmail});
-        busy(false); goHome(); esLinks(ES.name, r.links.map(l => Object.assign(l, {url: l.url + apiParam()})), r.emailed);
+        keepDone('esign'); ES.fields = []; busy(false); goHome(); esLinks(ES.name, r.links.map(l => Object.assign(l, {url: l.url + apiParam()})), r.emailed);
       } catch (e) { busy(false); toast(e.message, 3500); }
     }}, 'Send')));
 }
@@ -15828,10 +15915,10 @@ function vView(src, title) {
 /* --- add / edit --- */
 function vEdit(it) {
   VS.edit = it ? JSON.parse(JSON.stringify(it)) : {id: 'v' + Date.now().toString(36), kind: 'id', title: '', number: '', issued: '', expiry: '', months: '', remind: 60, notes: '', photos: [], drive: true};
-  VS.isNew = !it; show('vedit'); $('#veTitle').textContent = it ? 'Edit item' : 'New item'; vForm();
+  VS.isNew = !it; KP.id.vault = null; VS.sig0 = vSigOf(VS.edit); show('vedit'); $('#veTitle').textContent = it ? 'Edit item' : 'New item'; vForm();
 }
 function vForm() {
-  const e = VS.edit, K = VKINDS[e.kind], f = $('#veBody'); f.innerHTML = '';
+  const e = VS.edit, K = VKINDS[e.kind], f = $('#veBody'); f.innerHTML = ''; f.oninput = () => keepSoon('vault'); keepSoon('vault');
   const field = (label, input, hint) => h('label', {class: 'vf'}, h('span', {}, label), input, hint ? h('small', {}, hint) : null);
   const inp = (k, o = {}) => { const i = h('input', Object.assign({value: e[k] || ''}, o)); i.oninput = () => { e[k] = i.value; if (k === 'issued' || k === 'expiry' || k === 'months') vExpHint(); }; return i; };
   f.append(h('div', {class: 'phstrip vkinds'}, Object.entries(VKINDS).map(([k, v]) => h('button', {class: 'vchip' + (e.kind === k ? ' on' : ''), onclick: () => { if (e.kind === k) return; e.kind = k; e.remind = e.title === 'Passport' ? 180 : v[4]; vForm(); }}, v[1]))));
@@ -15960,7 +16047,7 @@ async function vSave() {
   busy(false);
   e.photos.forEach(p => delete p.full);
   const i = VS.items.findIndex(x => x.id === e.id); if (i >= 0) VS.items[i] = e; else VS.items.push(e);
-  e.at = Date.now(); await vStore(); show('vault'); vRender();
+  e.at = Date.now(); await vStore(); keepDone('vault'); VS.edit = null; show('vault'); vRender();
   const st = vStatus(e); toast(`${e.title} saved${st.k === 'none' ? '' : ' · ' + st.text.replace(/^./, c => c.toLowerCase())}`, 2600);
 }
 /* --- reminders: calendar, badge, alerts, home banner --- */
@@ -16031,7 +16118,7 @@ function initVault() {
   $('#vBack').onclick = () => goHome();
   $('#vAdd').onclick = () => vEdit(null);
   $('#vMore').onclick = vMenu;
-  $('#veBack').onclick = () => { show('vault'); vRender(); };
+  $('#veBack').onclick = () => { const k = KEEPS.vault.on(); if (k) keepNow('vault').then(ok => { if (ok) renderDraftBanner(); }); show('vault'); vRender(); if (k) keptToast(); };
   $('#veSave').onclick = vSave;
   document.addEventListener('visibilitychange', () => { if (document.hidden) VS.hiddenAt = Date.now(); else if (VS.hiddenAt && Date.now() - VS.hiddenAt > 5 * 60000 && localStorage.getItem('ms_vpin')) { VS.unlocked = 0; if (CUR === 'vault' || CUR === 'vedit') goHome(); } });
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}); } catch (e) {}
@@ -16276,7 +16363,7 @@ async function renderMe() {
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Straighten & un-curl pages', 'straight', true), tog('Clean page edges', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
-      act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', () => { flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
+      act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', async () => { for (const it of await DB.qAll().catch(() => [])) if (it.bad) { delete it.bad; it.tries = 0; await DB.qPut(it).catch(() => {}); } flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
       act('My signatures', null, openSigs),
       act('How Scaviar works', null, guideAgain),
       act('Work offline', ST.offReady ? 'Ready' : 'Get ready', offlineReady),
@@ -18079,7 +18166,7 @@ function wire() {
   initPhoto();
   initDesign();
   initVault();
-  $('#espBack').onclick = async () => { if (ES.fields.length && !await confirmBox('Leave without sending?', 'The boxes you placed will be lost.', 'Leave', true)) return; goHome(); };
+  $('#espBack').onclick = () => { const k = KEEPS.esign.on(); if (k) keepNow('esign').then(ok => { if (ok) renderDraftBanner(); }); goHome(); if (k) keptToast(); };
   $('#espNext').onclick = () => { $('#toast').classList.remove('on'); esNext(); };
   $('#espPages').addEventListener('pointerdown', e => { if (!e.target.closest('.esf') && ES.sel) { ES.sel = null; esRender(); } });
   $('#esrBack').onclick = () => goHome(); $('#esrNew').onclick = esignStart;
