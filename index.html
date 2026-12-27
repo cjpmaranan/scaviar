@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2511,6 +2511,12 @@ body:has(#vault.on) .sdb[data-p=Vault],body:has(#esr.on) .sdb[data-p=Signing],bo
 .lchips:not(:has(button:nth-child(2))){display:none}
 #plSelBar b{white-space:nowrap}
 
+/* ===== Round 69: ready sheet, Safari details ===== */
+.rdy{display:grid;justify-items:center;gap:8px;text-align:center;padding:4px 0 8px}.rdy>img{max-width:100%;max-height:34vh;border-radius:12px}.rdy>i{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold)}.rdy>i svg{width:30px;height:30px}.rdy b{font-size:16px;overflow-wrap:anywhere}.rdy small{color:var(--c-s);font-size:13px;margin-bottom:6px}.rdyt{margin:0 0 8px;padding:12px;border-radius:12px;background:var(--c-fill);font-size:14px;line-height:1.45;overflow-wrap:anywhere;max-height:30vh;overflow:auto;user-select:text;-webkit-user-select:text;width:100%;text-align:left}.rdy .btn{text-decoration:none}
+select{-webkit-appearance:none;appearance:none}
+select:not(.row select):not([multiple]):not([size]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%238B919D' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;padding-right:30px!important}
+.dpanel select{background-color:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding-left:12px;border:0}
+
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2961,7 +2967,26 @@ function fmtDate(t) { const d = new Date(t); return d.toLocaleDateString(undefin
 function pad(n) { return String(n).padStart(2, '0'); }
 function autoName() { const d = new Date(); return `Scaviar ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}`; }
 function cleanName(s) { return String(s || '').replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || autoName(); }
-async function copyText(s) { try { await navigator.clipboard.writeText(s); toast('Copied'); } catch (e) { const t = h('textarea', {}, s); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); toast('Copied'); } }
+/* ===== Round 69: giving a file, a link or a page to the phone. iPhone allows Share, Copy and Open only right after a tap;
+   when the work took longer than that, a sheet with the finished file waits for the tap instead of doing nothing ===== */
+const STANDALONE = () => navigator.standalone === true || matchMedia('(display-mode:standalone)').matches;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent);
+const tapStill = () => !navigator.userActivation || navigator.userActivation.isActive;
+const canGive = L => { try { return !!(navigator.canShare && navigator.canShare({files: L})); } catch (e) { return false; } };
+function dlFiles(L) { L.forEach((f, i) => setTimeout(() => { const u = URL.createObjectURL(f), a = h('a', {href: u, download: f.name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 60000); }, i * 350)); }
+async function giveFiles(L, how) { /* how: 'save' puts it on this device; anything else opens the share sheet */
+  L = [].concat(L).map(f => f instanceof File ? f : new File([f], 'Scaviar.' + ((f.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/;.*/, '')), {type: f.type}));
+  const share = canGive(L); if (!share || how === 'save' && !isIOS()) return dlFiles(L);
+  if (tapStill()) { try { await navigator.share({files: L}); return; } catch (e) { if (e && e.name === 'AbortError') return; if (!/NotAllowed|InvalidState/.test(e && e.name || '')) { if (!STANDALONE()) return dlFiles(L); } } }
+  readySheet(L); }
+function readySheet(L) { const f = L[0], n = L.length, pic = /^image\//.test(f.type), u = pic ? URL.createObjectURL(f) : '', go = async () => { try { await navigator.share({files: L}); close(); } catch (e) { if (e && e.name !== 'AbortError') { close(); dlFiles(L); } } };
+  const close = sheet('Ready', h('div', {class: 'rdy'}, pic ? h('img', {src: u, alt: ''}) : h('i', {html: ic(/pdf/.test(f.type) ? 'doc' : /^video/.test(f.type) ? 'play' : /^audio/.test(f.type) ? 'music' : 'doc')}), h('b', {}, n > 1 ? `${n} files` : f.name), h('small', {}, fmtSize(L.reduce((a, x) => a + x.size, 0))),
+    h('button', {class: 'btn p full', onclick: go}, 'Share or save'), isIOS() && STANDALONE() ? null : h('button', {class: 'btn o full', onclick: () => { close(); dlFiles(L); }}, 'Download')), () => u && URL.revokeObjectURL(u)); return close; }
+async function putText(s) { try { await navigator.clipboard.writeText(s); return true; } catch (e) {} const t = h('textarea', {readonly: true, style: 'position:fixed;top:0;left:0;opacity:0;font-size:16px'}, s); document.body.append(t); t.focus({preventScroll: true}); t.setSelectionRange(0, s.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; }
+async function copyText(s) { if (await putText(s)) return toast('Copied'); linkSheet(s); }
+function linkSheet(s, title) { const web = /^https?:/.test(s), close = sheet(title || (web ? 'Your link' : 'Your text'), h('div', {class: 'rdy'}, h('p', {class: 'rdyt'}, s), h('button', {class: 'btn p full', onclick: async () => { if (await putText(s)) { close(); toast('Copied'); } else toast('Press and hold the text to copy it'); }}, 'Copy'), navigator.share ? h('button', {class: 'btn o full', onclick: () => navigator.share(web ? {url: s} : {text: s}).then(close, () => {})}, 'Share') : null)); }
+async function giveLink(url, title, msg) { /* a link that was just made: copied when the phone allows it, and always shown */ const ok = tapStill() && await putText(url); if (ok) toast(msg || 'Copied'); if (navigator.share && tapStill()) { try { await navigator.share({title, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } if (!ok) linkSheet(url, title); }
+function openPage(url, name) { const w = window.open(url, '_blank'); if (w || !isIOS()) return w; const close = sheet('Ready', h('div', {class: 'rdy'}, h('i', {html: ic('open')}), h('b', {}, name || 'Your file is ready'), h('a', {class: 'btn p full', href: url, target: '_blank', rel: 'noopener', onclick: () => setTimeout(() => close(), 300)}, 'Open'))); return null; }
 const ICNAME = {back: 'Back', close: 'Close', check: 'Done', more: 'More options', left: 'Previous', right: 'Next', undo: 'Undo', copy: 'Copy', grid: 'Grid lines', gallery: 'Choose from photos', flashoff: 'Flash'};
 function fillIcons(root = document) { root.querySelectorAll('[data-ic]').forEach(e => { if (!e.dataset.done) { e.innerHTML = ic(e.dataset.ic); e.dataset.done = 1; } if (e.tagName === 'BUTTON' && !e.textContent.trim() && !e.title && !e.getAttribute('aria-label') && ICNAME[e.dataset.ic]) e.setAttribute('aria-label', ICNAME[e.dataset.ic]); /* icon-only buttons get a spoken name */ }); }
 
@@ -3086,22 +3111,42 @@ const DB = {
       let r; try { r = indexedDB.open('myscan', 1); } catch (e) { rej(e); return; }
       const tm = setTimeout(() => rej(new Error('Phone storage is not responding')), 6000); r.onblocked = () => {}; // iPhone home-screen apps can leave storage hanging: give up instead of waiting forever
       r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('queue', {keyPath:'id', autoIncrement:true}); };
-      r.onsuccess = () => { clearTimeout(tm); res(r.result); }; r.onerror = () => { clearTimeout(tm); rej(r.error); };
+      r.onsuccess = () => { clearTimeout(tm); const d = r.result; d.onclose = d.onversionchange = () => { if (this.db === d) { this.db = null; this._p = null; } try { d.close(); } catch (e) {} }; res(d); }; r.onerror = () => { clearTimeout(tm); rej(r.error); };
     });
     try { this.db = await this._p; } catch (e) { this._p = null; throw e; } // a failed try can be retried later
     return this.db;
   },
-  async tx(store, mode, fn) {
+  async tx(store, mode, fn, again) {
     const d = await this.open();
-    return new Promise((res, rej) => { const t = d.transaction(store, mode); const r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
+    try { return await new Promise((res, rej) => { const t = d.transaction(store, mode), bad = () => rej(t.error || new Error('Phone storage stopped')); let r; t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = bad; r = fn(t.objectStore(store)); }); }
+    catch (e) { // iPhone closes storage while the app is in the background: open it again and repeat the step once
+      if (again || !/InvalidState|UnknownError|TransactionInactive|connection|lost|closed|closing|stopped/i.test((e && e.name || '') + ' ' + (e && e.message || '')) || /quota/i.test(e && e.name || '')) throw e;
+      try { d.close(); } catch (x) {} if (this.db === d) { this.db = null; this._p = null; } return this.tx(store, mode, fn, true); }
   },
-  get(k) { return this.tx('kv', 'readonly', s => s.get(k)); },
-  set(k, v) { return this.tx('kv', 'readwrite', s => s.put(v, k)); },
+  async pack(v, n = 0) { // files as plain bytes, for browsers that refuse to keep files (Safari private tabs, some iPhone versions)
+    if (v instanceof Blob) return {__file: 1, type: v.type, name: v.name, lm: v.lastModified, buf: await v.arrayBuffer()};
+    if (!v || typeof v !== 'object' || n > 6 || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v;
+    if (Array.isArray(v)) return Promise.all(v.map(x => this.pack(x, n + 1)));
+    const o = {}; for (const k of Object.keys(v)) o[k] = await this.pack(v[k], n + 1); return o; },
+  unpack(v, n = 0) { if (!v || typeof v !== 'object' || n > 6 || v instanceof Blob || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v;
+    if (v.__file) return v.name ? new File([v.buf], v.name, {type: v.type, lastModified: v.lm}) : new Blob([v.buf], {type: v.type});
+    for (const k of Object.keys(v)) { const x = this.unpack(v[k], n + 1); if (x !== v[k]) v[k] = x; } return v; },
+  hasFile(v, n = 0) { return v instanceof Blob || !!v && typeof v === 'object' && n < 6 && !ArrayBuffer.isView(v) && !(v instanceof ArrayBuffer) && Object.values(v).some(x => x && typeof x === 'object' && this.hasFile(x, n + 1)); },
+  async put(store, fn, v) { const f = this.hasFile(v);
+    if (f && this.bytes) v = await this.pack(v);
+    try { return await this.tx(store, 'readwrite', s => fn(s, v)); }
+    catch (e) { if (f && !this.bytes && !/quota/i.test(e && e.name || '')) { const p = await this.pack(v), r = await this.tx(store, 'readwrite', s => fn(s, p)); this.bytes = true; return r; } throw e; } },
+  get(k) { return this.tx('kv', 'readonly', s => s.get(k)).then(v => this.unpack(v)); },
+  async set(k, v) { try { return await this.tx2(k, v); } catch (e) { dbFail(k, e); throw e; } },
+  tx2(k, v) { return this.put('kv', (s, x) => s.put(x, k), v); },
   del(k) { return this.tx('kv', 'readwrite', s => s.delete(k)); },
-  qAdd(v) { return this.tx('queue', 'readwrite', s => s.add(v)); },
-  qAll() { return this.tx('queue', 'readonly', s => s.getAll()); },
+  qAdd(v) { return this.put('queue', (s, x) => s.add(x), v); },
+  qAll() { return this.tx('queue', 'readonly', s => s.getAll()).then(L => L.map(v => this.unpack(v))); },
   qDel(id) { return this.tx('queue', 'readwrite', s => s.delete(id)); }
 };
+/* work that could not be kept on this phone is never lost in silence */
+function dbFail(k, e) { if (!/^(doc|sheet|design|designs|note|notes|vproj|vmedia|tray|draft|forms|vault|rec)(:|$)|^(docs|sheets|nt)/.test(k)) return; const now = Date.now(); if (now - (dbFail.t || 0) < 20000) return; dbFail.t = now;
+  toast(/quota|full/i.test((e && e.name || '') + (e && e.message || '')) ? 'This phone is out of space, so your last change is not saved here. Save it to Drive now' : 'Your last change could not be kept on this phone. Save it to Drive now', 5200); try { errNote('Not saved on phone: ' + k.split(':')[0] + ' ' + (e && (e.name + ' ' + e.message) || ''), ''); } catch (x) {} }
 
 /* ================= libraries ================= */
 const _ld = {};
@@ -4348,7 +4393,7 @@ async function loadHome() {
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? 'Files in your Drive' : 'Recent';
   if (!AUTH) return;
-  renderStats(); renderSide();
+  renderStats(); renderSide(); if (!loadHome.keep) { loadHome.keep = 1; try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {} } /* ask the phone not to clear Scaviar's storage */
   const hq = HQ, my = loadHome.n = (loadHome.n || 0) + 1, sig = r => JSON.stringify(r.files.map(f => [f.id, f.name, f.date, f.category, f.tags])); let shown = '';
   const paint = r => { if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } const s = sig(r); if (s === shown) return; shown = s; renderFiles(box, r.files, HQ ? ['search', `No Drive files match “${HQ}”`, 'Try another word from the file name or the text inside.'] : ['scan', 'No files yet', 'What you scan, make and upload shows up here.', 'scan'], !HQ); };
   const old = HQ ? null : await apiSaved('list', {q: '', limit: 60}); if (my !== loadHome.n) return; if (old) paint(old.r); else box.innerHTML = skeleton(4);
@@ -4928,7 +4973,7 @@ async function phSave() {
     let out = phGeometry(phDevelop(phHealed('full', PH.s.heal), PH.s, document.createElement('canvas')), PH.s); out = await phWmApply(out, phWmGet());
     const enc = await phEncode(out, SO), blob = enc.blob, name = `${PH.name} edited ${stampText().replace(':', '.')}.${enc.ext}`; PH.lastSave = {ext: enc.ext, W: enc.W, H: enc.H, size: blob.size}; scvPut(blob, {name: PH.name + ' edited', from: 'Photo', kind: 'image'}).catch(() => {});
     if (choice === 'send') { busy(false); return scvSendBlob(new File([blob], name, {type: enc.mime}), {name: PH.name + ' edited', from: 'Photo', kind: 'image'}); }
-    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: enc.mime}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(f), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
+    if (choice === 'share') { busy(false); const f = new File([blob], name, {type: enc.mime}); giveFiles(f); return; }
     busy(false); const cat = await pickCategory(defaultCat('image')); if (!cat) return;
     const src = PH.srcId && PL.items.find(f => f.id === PH.srcId); busy('Uploading…'); const r = await sendOrQueue('uploadFile', {name, mime: enc.mime, category: cat, description: src ? 'Taken: ' + Math.round(src.date) : undefined, data: await blobToB64(blob)});
     if (r.file && r.file.id && PH.srcId) { plVerAdd(r.file.id, PH.srcId, PH.s); r.file.taken = src ? Math.round(src.date) : r.file.taken; PL.items.unshift(r.file); PL._normN = -1; }
@@ -6406,7 +6451,7 @@ function dRender() {
   if (!DS.D || CUR !== 'design') return;
   cancelAnimationFrame(dT);
   dT = requestAnimationFrame(() => {
-    const D = DS.D, st = $('#dStage'), cv = $('#dCv');
+    const D = DS.D, st = $('#dStage'), cv = $('#dCv'); if (!D) return; /* the design was closed before this frame */
     const mg = DS.rulers ? 64 : 28, fit = Math.min((st.clientWidth - mg) / D.W, (st.clientHeight - mg - DBARH) / D.H), vk = fit * (DS.zoom || 1); DS.vk = vk; DS.fit = fit;
     const cw = Math.round(D.W * vk), chh = Math.round(D.H * vk), dpr = Math.min(3, devicePixelRatio || 1, 8192 / Math.max(cw, chh, 1)); st.classList.toggle('zoomed', (DS.zoom || 1) > 1.001); try { dZoomBar(); } catch (e) {} try { dRulers(); } catch (e) {}
     $('#dWrap').style.width = cw + 'px'; $('#dWrap').style.height = chh + 'px';
@@ -6698,7 +6743,7 @@ function veSync(now, playing) { // keep each video element at the right moment
     if (playing && now >= o.t0) { if (v.paused) { v.currentTime = want; v.play().catch(() => {}); } else if (Math.abs(v.currentTime - want) > .35) v.currentTime = want; } else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > .04) v.currentTime = want; } }
   for (const a of VE.P.audio) { const el = VE.ael[a.id]; if (!el) continue; const st = a.t0, en = a.t0 + (a.out - a.in), on = now >= st && now < en; if (VE.agn[a.id]) { let g = veTk('audio').mute ? 0 : (a.vol ?? 100) / 100 * veEnv(a, now - st); if (!a.rec && !a.voice && !a.sfx) g *= veDuckAt(now); if (a.fin) g *= Math.min(1, (now - st) / a.fin); if (a.fout) g *= Math.min(1, (en - now) / a.fout); VE.agn[a.id].gain.value = Math.max(0, g); }
     if (playing && on) { const want = a.in + now - st; if (el.paused) { el.currentTime = want; el.play().catch(() => {}); } else if (Math.abs(el.currentTime - want) > .35) el.currentTime = want; } else if (!el.paused) el.pause(); } }
-function veAudioCtx() { if (!VE.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VE.ac = new AC(); VE.mix = VE.ac.createGain(); VE.mix.connect(VE.ac.destination); } if (VE.ac.state === 'suspended') VE.ac.resume().catch(() => {}); return VE.ac; }
+function veAudioCtx() { if (!VE.ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VE.ac = new AC(); VE.mix = VE.ac.createGain(); VE.mix.connect(VE.ac.destination); } if (VE.ac.state !== 'running') VE.ac.resume().catch(() => {}); return VE.ac; }
 function veRoute(el, map, id) { const ac = veAudioCtx(); if (!ac || map[id]) return; try { const s = ac.createMediaElementSource(el), g = ac.createGain(); s.connect(g); g.connect(VE.mix); map[id] = g; } catch (e) {} }
 function veEnsureEls() { VE.P.ovl = VE.P.ovl || []; VE.oel = VE.oel || {}; for (const o of VE.P.ovl) { if (o.kind !== 'video' || VE.oel[o.id]) continue; const m = VE.M[o.mid]; if (!m) continue; const v = document.createElement('video'); v.src = m.url; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.addEventListener('seeked', () => !VE.playing && veDraw()); v.addEventListener('loadeddata', () => !VE.playing && veDraw()); VE.oel[o.id] = v; }
   for (const c of VE.P.clips) { if (c.kind !== 'video' || VE.el[c.id]) continue; const m = VE.M[c.mid]; if (!m) continue; const v = document.createElement('video'); v.src = m.url; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.setAttribute('playsinline', ''); v.addEventListener('seeked', () => !VE.playing && veDraw()); v.addEventListener('loadeddata', () => !VE.playing && veDraw()); VE.el[c.id] = v; }
@@ -6726,7 +6771,7 @@ async function veThumbs(mid) { const m = VE.M[mid]; if (!m || m.kind !== 'video'
   for (let i = 0; i < n; i++) { await new Promise(r => { v.onseeked = r; v.currentTime = Math.min(m.dur - .05, (i + .5) / n * m.dur); setTimeout(r, 1500); }); try { x.drawImage(v, i * ww, 0, ww, hh); } catch (e) {} }
   m.thumb = c.toDataURL('image/jpeg', .7); m.tw = ww; veTimeline(); }
 function veNewClip(mid) { const m = VE.M[mid]; return m.kind === 'image' ? {id: veId(), mid, kind: 'image', dur: 3, kb: true, fit: 'fill', filt: 'none', tr: 'none'} : {id: veId(), mid, kind: 'video', in: 0, out: m.dur, speed: 1, vol: 100, fit: 'fill', filt: 'none', tr: 'none'}; }
-function vePick(accept, multi = true) { return new Promise(res => { const inp = h('input', {type: 'file', accept, multiple: multi, style: 'display:none'}); inp.onchange = () => { res([...inp.files]); inp.remove(); }; document.body.append(inp); inp.click(); setTimeout(() => { if (!inp.files || !inp.files.length) {} }, 0); }); }
+function vePick(accept, multi = true) { return new Promise(res => { const inp = h('input', {type: 'file', accept, multiple: multi, style: 'display:none'}); const end = () => { res([...inp.files]); inp.remove(); }; inp.onchange = inp.oncancel = end; document.body.append(inp); inp.click(); }); }
 async function veImport(atEnd = true) { const src = (await scvList()).some(x => x.kind === 'image' || x.kind === 'video') ? await new Promise(res => menu('Add clips', [{label: 'From my phone', icon: 'gallery', fn: () => res('phone')}, {label: 'From Scaviar — things I made (designs, photos, cut-outs, videos)', icon: 'apps', fn: () => res('tray')}], () => res(null))) : 'phone'; if (!src) return;
   if (src === 'tray') { const it = await scvPickFromTray(['image', 'video'], 'Add to my video'); if (it && it.blob) veAddFiles([new File([it.blob], it.name + '.' + (it.blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg'), {type: it.blob.type})], 'clip'); return; }
   const fs = await vePick('video/*,image/*'); if (!fs.length) return; busy('Adding…'); const ids = await veAddMedia(fs); busy(false); if (!ids.length) return; vePush();
@@ -6941,7 +6986,7 @@ async function veCapSrt() { const fs = await vePick('.srt,.vtt,text/vtt,applicat
   const cues = []; txt.replace(/\r/g, '').split(/\n\n+/).forEach(b => { const L = b.split('\n'), k = L.findIndex(l => l.includes('-->')); if (k < 0) return; const [a, c] = L[k].split('-->'); const text = L.slice(k + 1).join('\n').replace(/<[^>]+>/g, '').trim(); if (text) cues.push([tm(a), tm(c.split(' ').filter(Boolean)[0]), text]); });
   if (!cues.length) return toast('No captions found in that file'); vePush(); VE.P.texts = VE.P.texts.filter(t => !t.cap); cues.forEach(([a, b, text]) => VE.P.texts.push({id: veId(), text, t0: a, t1: b, x: .5, y: .8, size: .058, font: 'Montserrat', weight: 800, color: '#FFFFFF', style: 'caption', anim: 'none', cap: true, w: .82})); veChanged(); vePanel(); toast(cues.length + ' captions loaded', 1600); }
 function veCapExport() { const f = t => { const ms = Math.round(t * 1000), hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60, r = ms % 1000; return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')},${String(r).padStart(3, '0')}`; };
-  const s2 = VE.P.texts.filter(t => t.cap).sort((a, b) => a.t0 - b.t0).map((t, i) => `${i + 1}\n${f(t.t0)} --> ${f(t.t1)}\n${t.text}\n`).join('\n'), blob = new Blob([s2], {type: 'application/x-subrip'}), a = h('a', {href: URL.createObjectURL(blob), download: 'captions.srt'}); document.body.append(a); a.click(); a.remove(); }
+  const s2 = VE.P.texts.filter(t => t.cap).sort((a, b) => a.t0 - b.t0).map((t, i) => `${i + 1}\n${f(t.t0)} --> ${f(t.t1)}\n${t.text}\n`).join('\n'), blob = new Blob([s2], {type: 'application/x-subrip'}), f2 = new File([blob], 'captions.srt', {type: 'application/x-subrip'}); giveFiles(f2, 'save'); }
 function vePreviewFull() { const c = VE.cv; c.classList.toggle('full'); VE.ov.classList.toggle('vefull'); if (!VE.playing) vePlay(); }
 async function veExport() { if (!VE.L.length) return toast('Add a clip first'); if (VE.playing) vePlay();
   const RT = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream; if (!RT) return toast('This browser can\'t make videos — try Chrome or Safari 15+');
@@ -6992,7 +7037,7 @@ async function scvDo(t, blob, it = {}) { const name = (it.name || 'Scaviar').rep
   else if (t === 'pres') { const c = await blobToCanvas(blob, 2400), src = c.toDataURL('image/jpeg', .9); if (!(DS.D && DS.D.name && /Presentation/.test(DS.D.name))) presNew(true); const D = DS.D; dPush(); D.pages.push({bg: {type: 'solid', c1: '#000000'}, els: [Object.assign(DIM(0, 0, D.W, D.H, {src}), {id: did()})], tr: 'fade', anim: 'zoom'}); dGoPage(D.pages.length - 1); show('design'); toast('Added as a new slide', 1400); }
   else if (t === 'pdf') { freshDoc(() => importImages('doc', {files: [file]})); }
   else if (t === 'text') { busy('Reading text…', 0); OCRV.smart = true; try { const r = await ocrBlob(blob, pr => busy('Reading text…', pr)); busy(false); openText(r.text, {back: goHome}); } catch (e) { busy(false); toast(e.message); } finally { OCRV.smart = false; } }
-  else if (t === 'share') { if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); } }
+  else if (t === 'share') { giveFiles(file); }
   else if (t === 'drive') { const cat = await pickCategory(defaultCat(it.kind || (/^video/.test(blob.type) ? 'video' : /^audio/.test(blob.type) ? 'audio' : /^image/.test(blob.type) ? 'image' : 'doc'))); if (!cat) return; busy('Saving…'); try { const r = await sendOrQueue('uploadFile', {name: file.name, mime: blob.type, category: cat, data: await bytesToB64(new Uint8Array(await blob.arrayBuffer()))}); busy(false); toast(r && r.queued ? 'Saved offline — uploads when you are back online' : `Saved to Scaviar › ${cat}`, 2400); } catch (e) { busy(false); toast(e.message); } } }
 async function scvSendBlob(blob, o) { const it = await scvPut(blob, o); return scvOpenIn(it); }
 async function scvPickFromTray(kinds, title = 'From Scaviar') { // pick something made in another tool
@@ -7030,7 +7075,7 @@ async function aiTranscribe(samples, lang, onP) { const asr = await aiWhisper(on
   return (r.chunks || []).map(c => ({t0: c.timestamp[0] ?? 0, t1: c.timestamp[1] ?? ((c.timestamp[0] ?? 0) + 2), text: String(c.text || '').trim()})).filter(c => c.text); }
 /* ===== Audio Editor (Audacity / Audition-style): record · cut/copy/paste · trim · fades · normalize · EQ presets · compressor · noise reduction · AI voice clean · reverb · echo · speed · reverse · WAV/MP3 export ===== */
 const AU = {};
-const auAC = () => { if (!AU.ac) { const A = window.AudioContext || window.webkitAudioContext; AU.ac = new A(); } if (AU.ac.state === 'suspended') AU.ac.resume().catch(() => {}); return AU.ac; };
+const auAC = () => { if (!AU.ac) { const A = window.AudioContext || window.webkitAudioContext; AU.ac = new A(); } if (AU.ac.state !== 'running') AU.ac.resume().catch(() => {}); return AU.ac; };
 const auFmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
 function auMk(ch, len, sr) { return auAC().createBuffer(Math.max(1, ch), Math.max(1, len), sr); }
 function auSlice(b, a, z) { a = Math.max(0, Math.min(b.length, a)); z = Math.max(a, Math.min(b.length, z)); const o = auMk(b.numberOfChannels, z - a, b.sampleRate); for (let c = 0; c < b.numberOfChannels; c++) o.copyToChannel(b.getChannelData(c).subarray(a, z), c); return o; }
@@ -7289,7 +7334,7 @@ async function plMulti(k) { const fs = PL.items.filter(f => PL.sel.has(f.id)); i
   if (k === 'move') { const c = await pickCategory(fs[0].category); if (!c) return; busy('Moving…'); for (const f of fs) { try { if (f.category !== c) { await api('move', {id: f.id, category: c}); f.category = c; } } catch (e) {} } busy(false); done(); toast('Moved to ' + c, 1500); return; }
   if (k === 'fav') { const on = !fs.every(plFav); busy('Saving…'); for (const f of fs) { try { const tags = new Set(f.tags || []); on ? tags.add('Favourite') : tags.delete('Favourite'); const r = await api('setTags', {id: f.id, tags: [...tags]}); f.tags = r.file ? r.file.tags : [...tags]; } catch (e) {} } busy(false); done(); toast(on ? 'Added to Favourites' : 'Removed from Favourites', 1400); return; }
   const blobs = async () => { const out = []; for (const [i, f] of fs.entries()) { busy(`Getting ${i + 1} of ${fs.length}…`, i / fs.length); try { out.push(new File([await plBlob(f)], f.name, {type: f.mime})); } catch (e) {} } busy(false); return out; };
-  if (k === 'share') { const files = await blobs(); if (navigator.canShare && navigator.canShare({files})) navigator.share({files}).catch(() => {}); else files.forEach(f => { const a = h('a', {href: URL.createObjectURL(f), download: f.name}); document.body.append(a); a.click(); a.remove(); }); done(); return; }
+  if (k === 'share') { const files = await blobs(); giveFiles(files); done(); return; }
   if (k === 'make') { const what = await new Promise(res => menu(`Make something with ${fs.length} item${fs.length > 1 ? 's' : ''}`, [{label: 'A highlight movie (automatic: title, music, transitions)', icon: 'play', fn: () => res('movie')}, {label: 'A video (slideshow / edit)', icon: 'play', fn: () => res('video')}, {label: 'A PDF document', icon: 'doc', fn: () => res('pdf')}, {label: 'A collage', icon: 'collage', fn: () => res('collage')}, {label: 'A presentation (one per slide)', icon: 'slides', fn: () => res('pres')}, {label: 'An animated GIF', icon: 'play', fn: () => res('gif')}, {label: 'An HDR photo (same scene, different exposures)', icon: 'sun', fn: () => res('hdr')}, {label: 'A panorama (left to right)', icon: 'photo', fn: () => res('pano')}], () => res(null))); if (!what) return; if (what === 'gif') { done(); return plGif(fs); } if (what === 'movie') { const al = PL.ualb && PLX.albums && PLX.albums[PL.ualb]; done(); return plMovie(fs, al ? al.n : null); } const files = await blobs(); if (!files.length) return; done();
     if (what === 'hdr') return hdrTool(files.filter(f => /^image\//.test(f.type) || isRaw(f))); if (what === 'pano') return panoTool(files.filter(f => /^image\//.test(f.type) || isRaw(f)));
     if (what === 'video') return veOpen({files, as: 'clip'}); if (what === 'pdf' || what === 'collage') return freshDoc(() => importImages('doc', {files: files.filter(f => /^image\//.test(f.type)), then: what === 'collage' ? () => DOC.pages.length > 1 && collageMenu() : null}));
@@ -7304,7 +7349,7 @@ async function plView(L, i) { $$('.plview').forEach(e => e.remove()); let cur = 
   const stage = h('div', {class: 'plvs'}), cap = h('div', {class: 'plvc'}), favB = h('button', {class: 'ib', 'aria-label': 'Favourite'}), film = h('div', {class: 'plvf'}); let verB = null;
   const close = () => { if (dead) return; dead = true; panes.forEach(p => p.url && URL.revokeObjectURL(p.url)); ov.remove(); removeEventListener('keydown', key); removeEventListener('resize', rs); };
   const act = (l, i2, fn) => h('button', {class: 'plva', onclick: fn}, h('i', {html: ic(i2)}), h('span', {}, l));
-  const cut = async () => { if (isV(f())) return toast('Cut-out works on photos'); const b = await plFileOf(f()); close(); bgRemoveWith(b); }, dl = async () => { const ff = f(), a = h('a', {href: URL.createObjectURL(await plFileOf(ff)), download: ff.name}); document.body.append(a); a.click(); a.remove(); };
+  const cut = async () => { if (isV(f())) return toast('Cut-out works on photos'); const b = await plFileOf(f()); close(); bgRemoveWith(b); }, dl = async () => { const ff = f(); giveFiles(new File([await plFileOf(ff)], ff.name, {type: ff.mime}), 'save'); };
   const del = async () => { if (!await confirmBox('Delete this?', 'It goes to your Google Drive trash for 30 days.', 'Delete', true)) return; const ff = f(); try { await api('trash', {id: ff.id}); PL.items = PL.items.filter(x => x.id !== ff.id); L.splice(cur, 1); const p = panes.get(ff.id); if (p) { p.el.remove(); panes.delete(ff.id); } if (!L.length) { close(); plRender(); return; } cur = Math.min(cur, L.length - 1); show1(); plRender(); toast('Moved to Drive trash', 1300); } catch (e) { toast(e.message); } };
   const ov = h('div', {class: 'plview'}, stage, h('div', {class: 'plvt'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: () => close()}), cap, favB, h('button', {class: 'ib', 'aria-label': 'Info', html: ic('info'), onclick: () => plInfo(f())})),
     h('button', {class: 'plvn prev', 'aria-label': 'Previous photo', html: ic('left'), onclick: () => go(-1)}), h('button', {class: 'plvn next', 'aria-label': 'Next photo', html: ic('right'), onclick: () => go(1)}),
@@ -7349,7 +7394,7 @@ function plInfo(f) { const m = f.meta || {}, pl = plPlace(f), up = f._d0 || f.cr
     row(/^video\//.test(f.mime) ? 'play' : 'photo', f.name, [m.w && m.h ? `${m.w} × ${m.h}` + (mp >= .1 ? ` (${mp >= 10 ? Math.round(mp) : mp.toFixed(1)} MP)` : '') : '', m.dur ? Math.round(m.dur / 1000) + ' s' : '', size, ((f.mime || '').split('/')[1] || '').toUpperCase()].filter(Boolean).join(', ')),
     row('folder', f.category || 'Scaviar', 'Drive folder', ['Move', 'Move to another folder'], async () => { const c = await pickCategory(f.category); if (!c || c === f.category) return; try { await api('move', {id: f.id, category: c}); f.category = c; toast('Moved to ' + c); plRender(); } catch (e) { toast(e.message); } }), albs.length ? row('collage', albs.join(', '), albs.length > 1 ? 'Your albums' : 'Your album') : null,
     f.taken && up && Math.abs(up - f.taken) > 864e5 ? row('cloud', 'Added to Drive ' + new Date(up).toLocaleDateString(undefined, {dateStyle: 'medium'})) : null,
-    h('div', {class: 'plib'}, m.lat != null ? h('button', {class: 'btn', onclick: () => window.open(`https://www.google.com/maps?q=${m.lat},${m.lng}`, '_blank')}, 'Open map') : null, h('button', {class: 'btn', onclick: () => window.open(f.url, '_blank')}, 'Open in Drive'), h('button', {class: 'btn p', onclick: async () => { const a = h('a', {href: URL.createObjectURL(await plFileOf(f)), download: f.name}); document.body.append(a); a.click(); a.remove(); }}, 'Download')))); }
+    h('div', {class: 'plib'}, m.lat != null ? h('button', {class: 'btn', onclick: () => window.open(`https://www.google.com/maps?q=${m.lat},${m.lng}`, '_blank')}, 'Open map') : null, h('button', {class: 'btn', onclick: () => window.open(f.url, '_blank')}, 'Open in Drive'), h('button', {class: 'btn p', onclick: async () => { giveFiles(new File([await plFileOf(f)], f.name, {type: f.mime}), 'save'); }}, 'Download')))); }
 function plInit() { const pane = $('.tabpane[data-t="photos"]'); if (!pane || pane._init) return; pane._init = true;
   const q = h('input', {type: 'search', placeholder: 'Search photos', 'aria-label': 'Search photos: a thing, a place, a month, words in the picture', enterkeyhint: 'search'}); let qt = 0; q.oninput = () => { PL.q = q.value.trim(); if (!PL.q) PL.ai = null; plRender(); clearTimeout(qt); if (PL.q.length >= 3) qt = setTimeout(() => plAiSearch(PL.q), 900); }; q.addEventListener('keydown', e => { if (e.key === 'Enter' && PL.q) { clearTimeout(qt); plAiSearch(PL.q); q.blur(); } });
   pane.querySelector('.ltitle').after(h('div', {class: 'search tsearch'}, h('span', {html: ic('search')}), q), h('div', {class: 'phstrip tjump', id: 'plChips'}), h('div', {class: 'plcount', id: 'plCount'}));
@@ -8804,7 +8849,7 @@ async function avRender(buf, o, {t0, len}) { const [, , W, H] = AVSZ[o.sz], c = 
   const vs = c.captureStream(30), mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
   const rec = new MediaRecorder(new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]), mime ? {mimeType: mime, videoBitsPerSecond: 8e6} : {}), chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; const done = new Promise(r => { rec.onstop = r; });
-  avDraw(x, W, H, o, B[0], 0, len); if (ac.state === 'suspended') await ac.resume().catch(() => {}); rec.start(1000); const at = ac.currentTime + .05; src.start(at, t0, len);
+  avDraw(x, W, H, o, B[0], 0, len); if (ac.state !== 'running') await ac.resume().catch(() => {}); rec.start(1000); const at = ac.currentTime + .05; src.start(at, t0, len);
   await new Promise(res => { const tick = () => { const t = Math.max(0, ac.currentTime - at); if (t >= len) return res(); const f = Math.min(B.length - 1, Math.floor(t * 30)); avDraw(x, W, H, o, B[f], t, len); busy(`Making your video… ${Math.round(t / len * 100)}%`, t / len); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   avDraw(x, W, H, o, B[B.length - 1], len, len); await new Promise(r => setTimeout(r, 150)); rec.stop(); await done; ac.close && ac.close(); busy(false);
   const type = (rec.mimeType || mime || 'video/webm').split(';')[0]; return vidDeliver(new Blob(chunks, {type}), `${o.title || 'Audio'} video.${/mp4/.test(type) ? 'mp4' : 'webm'}`); }
@@ -9068,7 +9113,7 @@ async function ntSync(loud) { if (NT.syncing || !AUTH) return; if (!navigator.on
   catch (e) { if (loud) toast(isNetErr(e) ? 'Offline — will sync later' : e.message, 2200); } finally { NT.syncing = false; } }
 function ntText(n) { return [n.t, n.items ? n.items.map(i => (i.d ? '☑ ' : '☐ ') + i.x).join('\n') : n.b, ...(n.media || []).filter(m => m.k === 'aud' && m.txt).map(m => '🎙 ' + m.txt)].filter(Boolean).join('\n\n'); }
 function ntHtml(n) { const e = s => String(s || '').replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])); return (n.t ? `<h1>${e(n.t)}</h1>` : '') + (n.media || []).filter(m => m.k !== 'aud').map(m => `<p><img src="${m.src}" style="max-width:100%"></p>`).join('') + (n.items ? `<ul>${n.items.map(i => `<li>${i.d ? '☑' : '☐'} ${e(i.x)}</li>`).join('')}</ul>` : String(n.b || '').split('\n').map(l => `<p>${e(l) || '<br>'}</p>`).join('')); }
-function ntDl(blob, name) { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+function ntDl(blob, name) { giveFiles(new File([blob], name, {type: blob.type}), 'save'); }
 const ntDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 /* ---------- reminders ---------- */
 function ntRemText(r) { if (!r) return ''; const d = new Date(r.at), now = new Date(), tm = d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}), day0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = Math.round((day0(d) - day0(now)) / 864e5);
@@ -9990,7 +10035,7 @@ async function peSave(only) { if (PE.editing) PE.editing.blur(); const hid = PE.
   const name = (PE.name + (only ? ` - page ${only[0] + 1}` : '') + (PE.dirty && !only ? ' (edited)' : '')).replace(/[\\/:*?"<>|]/g, '') + '.pdf', blob = new Blob([bytes], {type: 'application/pdf'}); scvPut(blob, {name, from: 'PDF editor', kind: 'pdf'}).catch(() => {});
   if (where === 'flat' && !only) toast('Covered text is erased — it can\'t be copied or searched any more', 2600);
   if (where === 'send') return scvSendTo({kind: 'pdf', name: name.replace(/\.pdf$/, ''), blob});
-  if (where === 'share') { const file = new File([blob], name, {type: 'application/pdf'}); if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
+  if (where === 'share') { const file = new File([blob], name, {type: 'application/pdf'}); giveFiles(file); return; }
   busy('Uploading…'); try { const u = await sendOrQueue('uploadFile', {name, mime: 'application/pdf', category: cat, data: await bytesToB64(bytes)}); busy(false); if (!only) PE.dirty = false; peSub(); toast(u.queued ? 'Saved offline — uploads when you\'re back online' : `Saved to Scaviar › ${cat}`, 2600); reloadLists && reloadLists(); } catch (e) { busy(false); toast(e.message); } }
 async function peFlatten(bytes, only) { /* white-out only covers words; this redraws each page that has covered text as a picture so the words are really gone */ const list = (only || PE.pages.map((_, i) => i)).map(i => PE.pages[i]), pj = await needPdfJs(), src = await pj.getDocument({data: bytes.slice()}).promise, {PDFDocument} = PDFLib, keep = await PDFDocument.load(bytes), out = await PDFDocument.create();
   for (let i = 0; i < list.length; i++) { busy(`Erasing covered text… page ${i + 1} of ${list.length}`, i / list.length); const P = list[i];
@@ -10542,7 +10587,7 @@ function aiImageTool(o = {}) { /* o.onPick(src, w, h) — when used inside a des
       {label: 'Use in a new design', icon: 'design', fn: () => { close(); const k = st.ratio === 'st' ? 'story' : st.ratio === 'wd' ? 'yt' : st.ratio === 'pt' ? 'portrait' : 'post', D = dNew(k); D.pages[0].els = [Object.assign(DIM(0, 0, D.W, D.H, {src}), {id: did()})]; dLink(D); dOpen(D); toast('Add text on top — it’s your design now', 2200); }},
       {label: 'Edit as a photo', icon: 'photo', fn: async () => { close(); const c = await blobToCanvas(await (await fetch(src)).blob(), 2000); photoEdit(c, 'AI picture'); }},
       {label: 'Send to… (video, document, slides)', icon: 'swap', fn: async () => { close(); scvSendTo({kind: 'image', name: 'AI picture', thumb: src, get: async () => (await fetch(src)).blob()}); }},
-      {label: 'Share or save to phone', icon: 'share', fn: async () => { const b = await (await fetch(src)).blob(), f = new File([b], 'ai-picture.jpg', {type: 'image/jpeg'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else ntDl(b, 'ai-picture.jpg'); }}]); };
+      {label: 'Share or save to phone', icon: 'share', fn: async () => { const b = await (await fetch(src)).blob(), f = new File([b], 'ai-picture.jpg', {type: 'image/jpeg'}); giveFiles(f); }}]); };
   const go = async () => { const p = q.value.trim(); if (!p) return q.focus(); const [, , w, hh] = AI_RATIOS.find(r => r[0] === st.ratio), full = p + (st.style ? ', ' + AI_STYLE_TXT[st.style] : '');
     grid.style.setProperty('--ar', `${w}/${hh}`); grid.replaceChildren(...[0, 1, 2, 3].map(() => h('div', {class: 'aiicell load'}, h('i', {class: 'aispin'})))); genB.disabled = true; let done = 0, okN = 0;
     await Promise.all([0, 1, 2, 3].map(async i => { const cell = grid.children[i]; try { const src = await aiImg(full, w, hh); okN++; cell.classList.remove('load'); cell.replaceChildren(h('button', {class: 'aiiimg', 'aria-label': 'Use this picture', onclick: () => use(src, w, hh)}, h('img', {src, alt: p}))); } catch (e) { cell.classList.remove('load'); cell.classList.add('err'); cell.replaceChildren(h('span', {}, 'Busy — try again')); } done++; }));
@@ -10752,7 +10797,7 @@ async function fmEdit(id, fresh) { busy(id ? 'Opening the form…' : false); let
         h('div', {class: 'fmset'}, h('div', {}, h('b', {}, 'Close automatically on'), h('input', {type: 'date', class: 'fmin', value: f.close ? new Date(f.close).toISOString().slice(0, 10) : '', onchange: e => { f.close = e.target.value ? new Date(e.target.value + 'T23:59:59').getTime() : 0; soon(); }}))),
         h('div', {class: 'fmset'}, h('div', {style: 'flex:1'}, h('b', {}, 'Thank-you message'), inp(f.thanks, 'Shown after someone answers', v => { f.thanks = v; }, 'fmin', true)))),
       h('button', {class: 'btn', style: 'margin:6px 0 20px;color:var(--c-danger)', onclick: async () => { if (!await confirmBox('Delete this form?', 'The form and all its answers are removed. Uploaded files stay in Drive › Forms.', 'Delete', true)) return; try { await api('formDelete', {id: f.id}); } catch (e) {} const L = (await DB.get('forms').catch(() => null)) || {}; delete L[f.id]; await DB.set('forms', L); ed.remove(); FM.draw && FM.draw(); toast('Form deleted', 1400); }}, 'Delete form')); };
-  const ed = h('div', {class: 'nted fmed'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { clearTimeout(saveT); await fmSave(f); ed.remove(); FM.draw && FM.draw(); }}), h('b', {class: 'fmttl', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.title), h('button', {class: 'ib', 'aria-label': 'Preview', html: ic('eye'), onclick: async () => { await fmSave(f); window.open(fmUrl(f.id), '_blank'); }}), h('button', {class: 'btn sm p', onclick: share}, 'Share')), tabs, body);
+  const ed = h('div', {class: 'nted fmed'}, h('div', {class: 'nttop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: async () => { clearTimeout(saveT); await fmSave(f); ed.remove(); FM.draw && FM.draw(); }}), h('b', {class: 'fmttl', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.title), h('button', {class: 'ib', 'aria-label': 'Preview', html: ic('eye'), onclick: async () => { await fmSave(f); openPage(fmUrl(f.id), f.title); }}), h('button', {class: 'btn sm p', onclick: share}, 'Share')), tabs, body);
   document.body.append(ed); draw(); if (fresh) fmSave(f); return ed; }
 async function fmOpenFromUrl(url) { const m = /#form=([\w-]+)/.exec(url || location.hash); if (!m || !AUTH) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} await formsOpen(); const ed = await fmEdit(m[1]); if (ed) { const c = [...ed.querySelectorAll('.fmtabs .phchip')][1]; c && c.click(); } }
 async function qrSvg(text) { await loadScript(LIBS.qrgen); const q = qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make(); return q.createSvgTag(6, 12); }
@@ -10855,10 +10900,9 @@ const APPS = [
 function appIcon(icon, color, cls = '') { const i = h('i', {class: 'app-ic ' + cls, html: ic(icon)}); i.style.setProperty('--c', color); return i; }
 function renderLauncher() {
   const box = $('#hmApps'); if (!box) return;
-  const hr = new Date().getHours(), part = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const nm = ((AUTH && AUTH.name) || '').trim(), first = nm && nm.toLowerCase() !== String((AUTH && AUTH.username) || '').toLowerCase() ? nm.split(/\s+/)[0] : ''; const nTools = document.querySelectorAll('#toolsBox .trow').length;
+  const nTools = document.querySelectorAll('#toolsBox .trow').length;
   const day = new Date().toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'});
-  $('#hmHi').replaceChildren(h('div', {class: 'hmhello'}, h('h2', {}, first ? `${part}, ${first}` : part), h('small', {}, day)));
+  $('#hmHi').replaceChildren(h('div', {class: 'hmhello'}, h('h2', {}, 'What will you make?'), h('small', {}, day)));
   box.replaceChildren(
     h('div', {class: 'aphead'}, h('h3', {}, 'Apps'), h('button', {onclick: () => tab('tools')}, 'All tools')),
     h('div', {class: 'apgrid'}, APPS.map(([n, i, c, d, fn, cls]) => h('button', {class: 'apt', 'data-app': n, onclick: fn},
@@ -11736,7 +11780,7 @@ async function veExtractAudio(c) { if (!c || c.kind !== 'video') return; busy('T
     for (let ch = 0; ch < buf.numberOfChannels; ch++) b.copyToChannel(buf.getChannelData(ch).subarray(s0, s1), ch);
     let blob, ext = 'm4a'; try { blob = await auM4a(b); } catch (e) { blob = auWav(b); ext = 'wav'; } busy(false); scvPut(blob, {name: 'Sound from video', from: 'Video', kind: 'audio'}).catch(() => {}); const name = `Sound ${stampText().replace(':', '.')}.${ext}`; VE.lastAudio = {blob, ext, dur: b.duration};
     menu('The sound is ready', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('audio')); if (!cat) return; try { const u = await keepAndUpload(blob, name, cat); if (window._vidCover) { const cb = window._vidCover; window._vidCover = null; keepAndUpload(cb, name.replace(/\.[a-z0-9]+$/i, '') + ' cover.jpg', cat).catch(() => {}); } toast(u.queued ? 'Kept on your phone — uploads when you are back online' : `Saved to ${cat}`, 2400); } catch (e) { toast(e.message); } }},
-      {label: 'Open in the Audio editor', icon: 'music', fn: () => auOpen(new File([blob], name, {type: blob.type}))}, {label: 'Send to… (words, moving bars)', icon: 'swap', fn: () => scvSendTo({kind: 'audio', name: 'Sound from video', blob})}, {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); } }}]); return VE.lastAudio; }
+      {label: 'Open in the Audio editor', icon: 'music', fn: () => auOpen(new File([blob], name, {type: blob.type}))}, {label: 'Send to… (words, moving bars)', icon: 'swap', fn: () => scvSendTo({kind: 'audio', name: 'Sound from video', blob})}, {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); giveFiles(f); }}]); return VE.lastAudio; }
   catch (e) { busy(false); toast(e.message || 'Could not take out the sound'); } }
 const veFpsPref = () => { try { return +localStorage.getItem('ve_fps') || 30; } catch (e) { return 30; } };
 /* ===== Audio R17: volume line (envelope), markers + split into files, Match EQ, tempo & key, process many files ===== */
@@ -11835,7 +11879,7 @@ async function folderFiles(path, depth = 0) { /* every file in this folder and i
 async function zipFiles(fs, name) { if (!fs.length) return toast('Nothing to download'); const tot = fs.reduce((a, f) => a + (+f.size || 0), 0); if (tot > 400 * 1048576) return toast('Too big for one ZIP (over 400 MB) — pick fewer files', 3000);
   await loadScript(LIBS.jszip); const z = new JSZip(), seen = new Set(); try { for (const [i, f] of fs.entries()) { busy(`Adding ${i + 1} of ${fs.length} to the ZIP…`, i / fs.length); const b = await fileBytes(f); let p = (f.rel ? f.rel + '/' : '') + f.name, k = 1; while (seen.has(p)) p = (f.rel ? f.rel + '/' : '') + f.name.replace(/(\.[^.]+)?$/, ` (${++k})$1`); seen.add(p); z.file(p, b); }
     busy('Making the ZIP…'); const blob = await z.generateAsync({type: 'blob', compression: 'DEFLATE', compressionOptions: {level: 5}}, m => busy(`Making the ZIP… ${Math.round(m.percent)}%`, m.percent / 100)); busy(false); window._lastZip = blob;
-    const file = new File([blob], (name || 'Scaviar files') + '.zip', {type: 'application/zip'}); menu(`${fs.length} files in one ZIP (${fmtSize(blob.size)})`, [{label: 'Download', icon: 'download', fn: () => { const a = h('a', {href: URL.createObjectURL(file), download: file.name}); document.body.append(a); a.click(); a.remove(); }}, {label: 'Share', icon: 'share', fn: () => scvDo('share', file, {name: file.name})}]); return blob; }
+    const file = new File([blob], (name || 'Scaviar files') + '.zip', {type: 'application/zip'}); menu(`${fs.length} files in one ZIP (${fmtSize(blob.size)})`, [{label: 'Download', icon: 'download', fn: () => { giveFiles(file, 'save'); }}, {label: 'Share', icon: 'share', fn: () => scvDo('share', file, {name: file.name})}]); return blob; }
   catch (e) { busy(false); toast('Could not make the ZIP: ' + (e.message || e)); } }
 async function folderZip(path) { busy('Listing the folder…'); let fs = []; try { fs = await folderFiles(path); } catch (e) { busy(false); return toast(e.message); } busy(false); return zipFiles(fs, fpLeaf(path)); }
 async function folderOffline(path) { busy('Listing the folder…'); let fs = []; try { fs = await folderFiles(path); } catch (e) { busy(false); return toast(e.message); } busy(false); return offKeep(fs); }
@@ -11847,7 +11891,7 @@ async function uploadFolderFiles(fs, base = FCAT) { fs = fs.filter(f => !/(^|\/)
   busy(false); toast(`Uploaded ${ok} file${ok > 1 ? 's' : ''} into ${dirs.size} folder${dirs.size > 1 ? 's' : ''} — same layout as on your device`, 2800); if (typeof loadFiles === 'function') loadFiles(); return {ok, folders: [...dirs]}; }
 function folderShare(path) { let days = 7, dl = true; const pw = h('input', {class: 'in', type: 'text', placeholder: 'Password (optional)', autocomplete: 'off'}), opt = (k, list) => h('div', {class: 'phstrip chips'}, list.map(([v, l]) => h('button', {class: 'phchip' + ((k === 'd' ? days : dl) === v ? ' on' : ''), onclick: e => { if (k === 'd') days = v; else dl = v; e.target.parentNode.querySelectorAll('.phchip').forEach(b => b.classList.toggle('on', b === e.target)); }}, l)));
   const close = sheet('Share “' + fpLeaf(path) + '”', h('div', {class: 'vform', style: 'padding:0'}, h('p', {class: 'dhint', style: 'padding:0 0 8px'}, 'Anyone with the link sees the files in this folder and its subfolders — nothing else in your Drive.'), h('div', {class: 'dhint', style: 'padding:0'}, 'Link works for'), opt('d', [[1, '1 day'], [7, '7 days'], [30, '30 days'], [0, 'Always']]), h('div', {class: 'dhint', style: 'padding:8px 0 0'}, 'They can'), opt('l', [[true, 'View and download'], [false, 'View only']]), pw,
-    h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: async () => { busy('Making the link…'); try { const r = await api('shareCreate', {folder: path, days, password: pw.value, download: dl}); busy(false); close(); if (!r.ok) return toast(r.error || 'Could not make the link'); const url = appBase() + 'share.html?s=' + r.tok + apiParam(); FSHARE.last = url; copyText(url); toast('Folder link copied — paste it anywhere', 2400); if (navigator.share) navigator.share({title: fpLeaf(path), url}).catch(() => {}); } catch (e) { busy(false); toast(e.message); } }}, 'Make the link'))); }
+    h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: async () => { busy('Making the link…'); try { const r = await api('shareCreate', {folder: path, days, password: pw.value, download: dl}); busy(false); close(); if (!r.ok) return toast(r.error || 'Could not make the link'); const url = appBase() + 'share.html?s=' + r.tok + apiParam(); FSHARE.last = url; giveLink(url, fpLeaf(path), 'Folder link copied. Paste it anywhere'); } catch (e) { busy(false); toast(e.message); } }}, 'Make the link'))); }
 const FSHARE = {};
 /* ===== Documents R19: suggesting mode (track changes), mail merge, citations + bibliography, PDF bookmarks ===== */
 const sgWho = () => (AUTH && (AUTH.name || AUTH.username)) || 'Me';
@@ -12380,7 +12424,7 @@ function dropDialog(path) { path = path || FCAT || 'Uploads'; let days = 7, type
     h('div', {class: 'dhint', style: 'padding:8px 0 0'}, 'They can send'), opt(() => types, v => types = v, [['any', 'Any file'], ['media', 'Photos & videos'], ['photo', 'Photos only'], ['doc', 'Documents'], ['pdf', 'PDFs only']]),
     h('div', {class: 'dhint', style: 'padding:8px 0 0'}, 'Biggest file'), opt(() => maxMB, v => maxMB = v, [[25, '25 MB'], [100, '100 MB'], [500, '500 MB'], [2048, '2 GB']]),
     h('div', {class: 'dhint', style: 'padding:8px 0 0'}, 'Link works for'), opt(() => days, v => days = v, [[1, '1 day'], [7, '7 days'], [30, '30 days'], [0, 'Always']]), h('label', {class: 'dhint', style: 'display:flex;gap:8px;align-items:center;padding:8px 0'}, 'Up to', mx, 'files in total'), pw,
-    h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: async () => { busy('Making the link…'); try { const r = await api('dropCreate', {folder: path, title: title.value.trim() || 'Send me your files', note: note.value.trim(), days, types, maxMB, maxFiles: +mx.value || 200, password: pw.value}); busy(false); if (!r.ok) return toast(r.error || 'Could not make the link'); const url = appBase() + 'share.html?d=' + r.tok + apiParam(); DROP.last = url; copyText(url); toast('Upload link copied — send it to anyone', 2600); if (navigator.share) navigator.share({title: r.drop.title, url}).catch(() => {}); draw(); } catch (e) { busy(false); toast(e.message); } }}, 'Make the upload link'), listBox)); draw(); return close; }
+    h('button', {class: 'btn p full', style: 'margin-top:12px', onclick: async () => { busy('Making the link…'); try { const r = await api('dropCreate', {folder: path, title: title.value.trim() || 'Send me your files', note: note.value.trim(), days, types, maxMB, maxFiles: +mx.value || 200, password: pw.value}); busy(false); if (!r.ok) return toast(r.error || 'Could not make the link'); const url = appBase() + 'share.html?d=' + r.tok + apiParam(); DROP.last = url; giveLink(url, r.drop.title, 'Upload link copied. Send it to anyone'); draw(); } catch (e) { busy(false); toast(e.message); } }}, 'Make the upload link'), listBox)); draw(); return close; }
 const DROP = {};
 /* --- Locked folder: photos and videos hidden from the Gallery, search and Files, kept encrypted in Drive (AES-256, key from your PIN — not even Drive can see them) --- */
 const LK = {key: null, idx: null, timer: 0}, LKDIR = '.Locked', LKMAGIC = [83, 67, 86, 76, 49];
@@ -12417,7 +12461,7 @@ async function lkMoveOut(it, cat) { busy('Unlocking…'); try { const f = await 
 async function lkScreen() { if (!LK.key && !await lkUnlock()) return; const grid = h('div', {class: 'lkgrid'}), sub = h('small', {}), add = async () => { const fs = await vePick('image/*,video/*', true); if (!fs.length) return; await lkMoveIn(fs.map(f => ({blob: f, name: f.name, mime: f.type, date: f.lastModified}))); draw(); };
   const draw = () => { lkArm(); const L = LK.idx.items; sub.textContent = `${L.length} item${L.length === 1 ? '' : 's'} · encrypted with your PIN · locks after 5 minutes`; grid.replaceChildren(...L.map(it => h('button', {class: 'lkt', onclick: () => view(it)}, it.thumb ? h('img', {src: it.thumb, alt: it.name}) : h('span', {}, it.name), /^video\//.test(it.mime) ? h('i', {html: ic('play')}) : null))); if (!L.length) grid.append(h('p', {class: 'dhint', style: 'grid-column:1/-1;text-align:center;padding:40px 10px'}, 'Nothing here yet. Add photos from your phone, or press and hold photos in the Gallery, then More, then Move to Locked folder.')); };
   const view = async it => { busy('Opening…'); let f; try { f = await lkOpenItem(it); } catch (e) { busy(false); return toast('Couldn’t open it'); } busy(false); const u = URL.createObjectURL(f), media = /^video\//.test(f.type) ? h('video', {src: u, controls: true, autoplay: true, playsinline: true, class: 'lkm'}) : h('img', {src: u, class: 'lkm', alt: f.name});
-    const vo = h('div', {class: 'lkview'}, media, h('div', {class: 'phstrip chips'}, dChip('Close', () => { vo.remove(); URL.revokeObjectURL(u); }, {icon: 'close'}), dChip('Move out to Gallery', async () => { vo.remove(); await lkMoveOut(it); draw(); }, {icon: 'undo'}), dChip('Save to phone', () => { const a = h('a', {href: u, download: f.name}); document.body.append(a); a.click(); a.remove(); }, {icon: 'download'}), dChip('Delete for good', async () => { if (!await confirmBox('Delete for good?', 'It can’t be brought back.', 'Delete', true)) return; busy('Deleting…'); try { await api('trash', {id: it.id}); await api('deleteForever', {id: it.id}); } catch (e) {} LK.idx.items = LK.idx.items.filter(x => x !== it); await lkSaveIdx(); busy(false); vo.remove(); draw(); }, {icon: 'trash'}))); ov.append(vo); LK.viewing = f; };
+    const vo = h('div', {class: 'lkview'}, media, h('div', {class: 'phstrip chips'}, dChip('Close', () => { vo.remove(); URL.revokeObjectURL(u); }, {icon: 'close'}), dChip('Move out to Gallery', async () => { vo.remove(); await lkMoveOut(it); draw(); }, {icon: 'undo'}), dChip('Save to phone', () => { giveFiles(new File([f], f.name, {type: f.type}), 'save'); }, {icon: 'download'}), dChip('Delete for good', async () => { if (!await confirmBox('Delete for good?', 'It can’t be brought back.', 'Delete', true)) return; busy('Deleting…'); try { await api('trash', {id: it.id}); await api('deleteForever', {id: it.id}); } catch (e) {} LK.idx.items = LK.idx.items.filter(x => x !== it); await lkSaveIdx(); busy(false); vo.remove(); draw(); }, {icon: 'trash'}))); ov.append(vo); LK.viewing = f; };
   const ov = h('div', {class: 'lkov'}, h('div', {class: 'lkhead'}, h('div', {}, h('b', {}, 'Locked folder'), sub), dChip('Add photos', add, {icon: 'plus', on: true}), dChip('Lock now', lkLock, {icon: 'lock'})), grid); document.body.append(ov); draw(); return ov; }
 /* --- Advanced search (Google Drive's search filters): words, type, date, size and folder together --- */
 async function advSearch(pre = {}) { let type = pre.type || '', when = pre.when || '', size = pre.size || ''; const q = h('input', {class: 'in', type: 'search', placeholder: 'Words in the name or inside the file (optional)', value: pre.q || ''}), cat = h('select', {class: 'in'}, h('option', {value: ''}, 'All folders'), ...(CATS || []).map(c => h('option', {value: c.name || c}, c.name || c))), res = h('div', {class: 'advres'}), cnt = h('p', {class: 'dhint'});
@@ -13517,7 +13561,7 @@ function veCoverPanel(P, chip, row) { const C = VE.P.cover, img = h('img', {clas
   P.append(img, h('p', {class: 'dhint'}, `Frame at ${veFmt(C.t)}${C.title ? ', “' + C.title + '”' : ''}. It is saved next to your video in Drive.`),
     row(chip('Use the frame at the playhead', () => { vePush(); C.t = VE.t; vePanel(); }, {icon: 'photo'}), chip(C.title ? 'Edit title' : 'Add a title', async () => { const v = await dialog({title: 'Cover title', input: true, value: C.title || '', ok: 'Done'}); if (v != null) { vePush(); C.title = v.trim().slice(0, 70); vePanel(); } }, {icon: 'text', on: !C.title})),
     row(...VCOVS.map(([k, l]) => chip(l, () => { vePush(); C.sty = k; vePanel(); }, {on: (C.sty || 'big') === k}))), row(...[['#FFD23F', 'Yellow'], ['#E62117', 'Red'], ['#2EE59D', 'Green'], ['#5AC8FA', 'Blue'], ['#FFFFFF', 'White']].map(([c, l]) => chip(l, () => { vePush(); C.col = c; vePanel(); }, {on: (C.col || '#FFD23F') === c}))),
-    row(chip('Save cover picture', async () => { const b = await veCoverBlob(); if (!b) return; const name = `Cover ${stampText().replace(':', '.')}.jpg`; menu('Cover picture', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('image')); if (!cat) return; await keepAndUpload(b, name, cat); toast('Cover saved to ' + cat, 1600); }}, {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([b], name, {type: 'image/jpeg'}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(b), download: name}); document.body.append(a); a.click(); a.remove(); } }}]); }, {icon: 'download', on: true}), chip('Remove cover', () => { vePush(); delete VE.P.cover; vePanel(); }, {icon: 'trash', danger: true}))); }
+    row(chip('Save cover picture', async () => { const b = await veCoverBlob(); if (!b) return; const name = `Cover ${stampText().replace(':', '.')}.jpg`; menu('Cover picture', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('image')); if (!cat) return; await keepAndUpload(b, name, cat); toast('Cover saved to ' + cat, 1600); }}, {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([b], name, {type: 'image/jpeg'}); giveFiles(f); }}]); }, {icon: 'download', on: true}), chip('Remove cover', () => { vePush(); delete VE.P.cover; vePanel(); }, {icon: 'trash', danger: true}))); }
 
 /* ===== Round 35 — Audio (vs Adobe Audition, Audacity, iZotope Ozone, Descript) ===== */
 const auCopyChs = b => [...Array(b.numberOfChannels).keys()].map(c => Float32Array.from(b.getChannelData(c)));
@@ -14307,7 +14351,7 @@ async function presVideo() { // the whole deck as one video, with the transition
   rec.stop(); await done; ov.remove(); const blob = new Blob(chunks, {type: mime.split(';')[0]}); return vidDeliver(blob, `${D.name}.${/mp4/.test(mime) ? 'mp4' : 'webm'}`); }
 function vidDeliver(blob, name) { window._lastVid = blob; scvPut(blob, {name: name.replace(/\.[a-z0-9]+$/i, ''), from: 'Video', kind: 'video'}).catch(() => {});
   menu('Your video is ready', [{label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('video')); if (!cat) return; try { const u = await keepAndUpload(blob, name, cat); if (window._vidCover) { const cb = window._vidCover; window._vidCover = null; keepAndUpload(cb, name.replace(/\.[a-z0-9]+$/i, '') + ' cover.jpg', cat).catch(() => {}); } toast(u.queued ? 'Kept on your phone — uploads when you are back online' : `Uploading to ${cat} — you can keep working`, 2600); } catch (e) { busy(false); toast(e.message); } }},
-    {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); } }},
+    {label: 'Share or save to phone', icon: 'share', fn: () => { const f = new File([blob], name, {type: blob.type}); giveFiles(f); }},
     {label: 'Preview', icon: 'eye', fn: () => vidPreview(blob)},
     {label: 'Send to… (another video, audio, words)', icon: 'swap', fn: () => scvSendTo({kind: 'video', name: name.replace(/\.[a-z0-9]+$/i, ''), blob: new File([blob], name, {type: blob.type})})}]); return blob; }
 async function presPptx() { // PowerPoint file: every page as a full-quality slide (opens in PowerPoint, Keynote, Google Slides)
@@ -15008,7 +15052,7 @@ async function dSave() {
   try {
     const rs = await dExport(fmt === 'share' ? 'png' : fmt), st = stampText().replace(':', '.'), nm = r => `${DS.D.name}${r.page ? ' - p' + r.page : ''} ${st}.${r.ext}`;
     busy(false);
-    if (fmt === 'share') { const files = rs.map(r => new File([r.blob], nm(r), {type: r.mime})); if (navigator.canShare && navigator.canShare({files})) navigator.share({files}).catch(() => {}); else files.forEach(f => { const a = h('a', {href: URL.createObjectURL(f), download: f.name}); document.body.append(a); a.click(); a.remove(); }); return; }
+    if (fmt === 'share') { const files = rs.map(r => new File([r.blob], nm(r), {type: r.mime})); giveFiles(files); return; }
     const cat = await pickCategory(CATS.find(c => c.name === 'Designs') ? 'Designs' : defaultCat()); if (!cat) return;
     const list = (await DB.get('designs')) || [], m = list.find(x => x.id === DS.D.id); let q = 0;
     for (const [i, r] of rs.entries()) { busy(`Uploading ${i + 1}/${rs.length}…`, i / rs.length); const up = await sendOrQueue('uploadFile', {name: nm(r), mime: r.mime, category: cat, data: await blobToB64(r.blob)}); if (up.queued) q++; else if (up.file && up.file.id && m && i === 0) { THUMBS[up.file.id] = m.thumb; DB.set('thumbs', THUMBS).catch(() => {}); } }
@@ -15334,7 +15378,7 @@ async function esDetail(id) {
 const ESIGN_FMT = t => t ? new Date(t).toLocaleString(undefined, {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
 async function esFinish(id) { // everyone signed but the last signer's phone didn't upload the copy: make it here
   busy('Making the signed copy…');
-  try { await loadScript(LIBS.pdflib); await loadScript(LIBS.esign); const r = await api('envOwner', {id, pdf: true}); const out = await ESIGN.build(Uint8Array.from(atob(r.env.pdf), c => c.charCodeAt(0)), r.env); const f = await api('envFinalize', {id, pdf: await bytesToB64(out)}); busy(false); toast('Signed copy saved to Scaviar › Signed', 2600); if (f.url) window.open(f.url, '_blank'); esRequests(); }
+  try { await loadScript(LIBS.pdflib); await loadScript(LIBS.esign); const r = await api('envOwner', {id, pdf: true}); const out = await ESIGN.build(Uint8Array.from(atob(r.env.pdf), c => c.charCodeAt(0)), r.env); const f = await api('envFinalize', {id, pdf: await bytesToB64(out)}); busy(false); toast('Signed copy saved to Scaviar › Signed', 2600); if (f.url) openPage(f.url, 'Signed copy'); esRequests(); }
   catch (e) { busy(false); toast(e.message); }
 }
 
@@ -15387,7 +15431,7 @@ function officeToPdf(given) {
       const blob = new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], {type: 'application/pdf'}), file = new File([blob], r.name, {type: 'application/pdf'});
       menu(`${r.name} is ready`, [
         {label: 'Save to Drive', icon: 'cloud', fn: async () => { const cat = await pickCategory(defaultCat('doc')); if (!cat) return; busy('Uploading…'); try { const u = await sendOrQueue('uploadFile', {name: r.name, mime: 'application/pdf', category: cat, data: r.data}); busy(false); toast(u.queued ? 'Saved offline — uploads when online' : `Saved to Scaviar › ${cat}`); } catch (e) { busy(false); toast(e.message); } }},
-        {label: 'Share / Save to Files', icon: 'share', fn: () => navigator.canShare && navigator.canShare({files: [file]}) ? navigator.share({files: [file]}).catch(() => {}) : (() => { const a = h('a', {href: URL.createObjectURL(file), download: r.name}); document.body.append(a); a.click(); a.remove(); })()},
+        {label: 'Share / Save to Files', icon: 'share', fn: () => giveFiles(file)},
         {label: 'Send to… (sign, edit, slides)', icon: 'swap', fn: () => scvSendTo({kind: 'pdf', name: r.name.replace(/\.pdf$/i, ''), blob: file})},
         {label: 'Open as pages (edit, sign, mark up)', icon: 'doc', fn: () => freshDoc(async () => { busy('Opening…'); const ps = await pdfToPages(file); for (const p of ps) { addPage(p); await renderPage(p); } DOC.name = r.name.replace(/\.pdf$/, ''); busy(false); saveDraftSoon(); show('doc'); renderDoc(); })}]);
     } catch (e) { busy(false); if (/NEEDS_UPDATE|needs the one-time/.test(e.message)) serverUpdateHelp('Word, Excel and PowerPoint to PDF'); else toast(e.message, 3500); }
@@ -15488,7 +15532,7 @@ async function fillFormFile(f, made = 0) {
         h('div', {style: 'display:flex;gap:10px'}, h('button', {class: 'btn o', style: 'flex:1', onclick: () => out('share')}, 'Share'), h('button', {class: 'btn p', style: 'flex:2', onclick: () => out('drive')}, 'Save to Drive'))));
       async function out(where) {
         busy('Filling…'); try { rows.forEach(r => r.get()); const helv = await doc.embedFont(PDFLib.StandardFonts.Helvetica); form.updateFieldAppearances(helv); if (flat.checked) form.flatten(); const u8 = await doc.save(), name = f.name.replace(/\.pdf$/i, '') + ' (filled).pdf';
-          if (where === 'share') { busy(false); const file = new File([u8], name, {type: 'application/pdf'}); if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file]}).catch(() => {}); else { const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click(); a.remove(); } return; }
+          if (where === 'share') { busy(false); const file = new File([u8], name, {type: 'application/pdf'}); giveFiles(file); return; }
           busy(false); const cat = await pickCategory(defaultCat('doc')); if (!cat) return; busy('Uploading…'); const u = await sendOrQueue('uploadFile', {name, mime: 'application/pdf', category: cat, data: await bytesToB64(u8)}); busy(false); close(); toast(u.queued ? 'Saved offline' : `Saved to Scaviar › ${cat}`); } catch (e) { busy(false); toast(e.message); } }
     } catch (e) { busy(false); toast(/encrypt/i.test(e.message) ? 'This PDF is locked. Remove its password first.' : 'Couldn\'t read that PDF: ' + e.message, 3500); }
 }
@@ -15936,7 +15980,7 @@ function vCalendar(items) {
   const file = new File([ics], name, {type: 'text/calendar'});
   const it0 = items.length === 1 ? items[0] : null, ex0 = it0 && vExpiry(it0), rd = ex0 && vAdd(ex0, -(it0.remind || 30));
   menu(`${ev.length / 13} reminder${ev.length > 13 ? 's' : ''}`, [
-    {label: 'Add to phone Calendar', icon: 'event', fn: () => { const a = h('a', {href: URL.createObjectURL(file), download: name}); document.body.append(a); a.click(); a.remove(); }},
+    {label: 'Add to phone Calendar', icon: 'event', fn: () => { giveFiles(file, 'save'); }},
     it0 && rd >= vToday() ? {label: 'Add to Google Calendar', icon: 'event', fn: () => open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Renew ${it0.title} (expires ${vFmt(ex0)})`)}&dates=${d8(rd)}/${d8(vAdd(rd, 1))}&details=${encodeURIComponent('From Scaviar Vault')}`, '_blank')} : null,
     navigator.canShare && navigator.canShare({files: [file]}) ? {label: 'Share calendar file', icon: 'share', fn: () => navigator.share({files: [file]}).catch(() => {})} : null]);
 }
@@ -16741,7 +16785,7 @@ function scanQRVideo(v) {
 }
 function qrActions(data) { // one-tap actions for the common QR kinds (contact, call, email, text, map, event)
   const B = (t, fn, p) => h('button', {class: 'btn sm ' + (p ? 'p' : 'o'), onclick: fn}, t), row = (...b) => h('div', {style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px'}, ...b.filter(Boolean)), m = (re) => data.match(re);
-  const dl = (txt, name, type) => { const a = h('a', {href: URL.createObjectURL(new Blob([txt], {type})), download: name}); document.body.append(a); a.click(); a.remove(); };
+  const dl = (txt, name, type) => { giveFiles(new File([txt], name, {type}), 'save'); };
   if (/^BEGIN:VCARD/i.test(data) || /^MECARD:/i.test(data)) { const g = k => { const r = data.match(new RegExp('(?:^|\\n|;)' + k + '[^:]*:([^\\n;]*)', 'i')); return r ? r[1].trim() : ''; }; const nm = g('FN') || g('N').replace(/,/g, ' '), tel = g('TEL'), em = g('EMAIL');
     const vcf = /^MECARD:/i.test(data) ? `BEGIN:VCARD\nVERSION:3.0\nFN:${nm}\nTEL:${tel}\nEMAIL:${em}\nEND:VCARD` : data;
     return h('div', {}, h('p', {class: 'lbl'}, 'Contact'), h('p', {style: 'font-size:17px;font-weight:600;margin-bottom:10px'}, nm || 'Contact card'), row(B('Save contact', () => dl(vcf, (nm || 'contact') + '.vcf', 'text/vcard'), 1), tel && B('Call', () => location.href = 'tel:' + tel), em && B('Email', () => location.href = 'mailto:' + em))); }
@@ -16764,8 +16808,8 @@ async function qrMake() { // make your own QR: link/text, Wi-Fi or contact → P
   [['link', 'Link / text'], ['wifi', 'Wi-Fi'], ['contact', 'Contact']].forEach(([k, l]) => seg.append(h('button', {type: 'button', class: k === kind ? 'on' : '', onclick: e => { kind = k; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); form(); }}, l)));
   busy('Opening…'); try { await loadScript(LIBS.qrgen); } catch (e) { busy(false); return toast('Couldn\'t load the QR maker — check your connection'); } busy(false);
   const save = async share => { const c = make(1200); if (!c) return toast('Fill in the details first'); const b = await canvasToBlob(c, 'image/png'), file = new File([b], 'QR code.png', {type: 'image/png'});
-    if (share && navigator.canShare && navigator.canShare({files: [file]})) return navigator.share({files: [file]}).catch(() => {});
-    const a = h('a', {href: URL.createObjectURL(b), download: 'QR code.png'}); document.body.append(a); a.click(); a.remove(); toast('QR code saved'); };
+    if (share) return giveFiles(file);
+    giveFiles(new File([b], 'QR code.png', {type: 'image/png'}), 'save'); };
   sheet('Make a QR code', h('div', {}, seg, body, prev, h('div', {style: 'display:flex;gap:10px'}, h('button', {class: 'btn o', style: 'flex:1', onclick: () => save(false)}, 'Save image'), h('button', {class: 'btn p', style: 'flex:1', onclick: () => save(true)}, 'Share'))));
   form();
 }
@@ -17933,8 +17977,8 @@ async function runExport(o, target) {
       const files = outs.map(f => new File([f.blob], f.name, {type: f.mime}));
       const body = h('div', {}, h('p', {style:'margin-bottom:14px;color:var(--ink2)'}, `${files.length} file${files.length > 1 ? 's' : ''} ready.`),
         h('div', {style:'display:flex;gap:10px'},
-          navigator.canShare && navigator.canShare({files}) && h('button', {class:'btn p', style:'flex:1', onclick: () => navigator.share({files}).catch(() => {})}, 'Share / Save to Files'),
-          h('button', {class:'btn o', style:'flex:1', onclick: () => files.forEach(f => { const a = h('a', {href: URL.createObjectURL(f), download: f.name}); document.body.append(a); a.click(); a.remove(); })}, 'Download')));
+          navigator.canShare && navigator.canShare({files}) && h('button', {class:'btn p', style:'flex:1', onclick: () => giveFiles(files)}, 'Share / Save to Files'),
+          h('button', {class:'btn o', style:'flex:1', onclick: () => giveFiles(files, 'save')}, 'Download')));
       sheet('Ready to share', body);
       return;
     }
