@@ -2458,6 +2458,59 @@ html.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) c
 @media (min-width:1000px) and (min-height:560px){.aued{grid-template-rows:auto minmax(0,1fr)!important}.aued .vebot{min-height:0;overflow:hidden}.aued .aupanel.vpz{min-height:0;overflow-y:auto}.aued .auwave{min-height:0}}
 @media (max-width:359px){.dqb.ausel .dqd{padding:0 4px}}
 
+/* ===== Round 68: movement, loading, empty screens, computer and tablet layout ===== */
+@keyframes openFrom{from{clip-path:inset(var(--ot,8%) var(--or,6%) var(--ob,8%) var(--ol,6%) round 20px);opacity:.2}45%{opacity:1}to{clip-path:inset(0 0 0 0 round 0px)}}
+@keyframes backIn{from{opacity:.35;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes tabIn{from{opacity:.25;transform:translateX(var(--tx,0px))}to{opacity:1;transform:none}}
+@keyframes tapPop{40%{transform:scale(1.14)}}
+.screen.on,.ntov,.nted,.offed,.peov,.plview,.vview,.ved{animation:openFrom .3s cubic-bezier(.2,.8,.2,1)}
+.goback .screen.on{animation:backIn .24s cubic-bezier(.2,.8,.2,1)}
+#main.screen.on,#login.screen.on{animation:fadeIn .2s ease}.goback #main.screen.on{animation:backIn .24s cubic-bezier(.2,.8,.2,1)}
+#cam.screen.on{animation:camIn .32s cubic-bezier(.2,.8,.2,1)}
+.tabpane.on{animation:none}.tabpane.on>.scroll{animation:tabIn .24s cubic-bezier(.2,.8,.2,1)}
+.nav button[data-t].on span{animation:tapPop .3s ease}
+.sheet .sh{touch-action:none}
+.fresh>*{animation:fadeUp .28s ease both}
+.empty>*,.vempty>*,.plempty>*{animation:fadeUp .32s ease both}.empty>*:nth-child(2),.vempty>*:nth-child(2),.plempty>*:nth-child(2){animation-delay:.04s}.empty>*:nth-child(n+3),.vempty>*:nth-child(n+3),.plempty>*:nth-child(n+3){animation-delay:.08s}
+#toast.ok:before{content:"";display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;background:var(--c-goldb);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round' d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+#toast.ok.on:before{animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+/* loading: the shape of what is coming */
+.skl{display:grid;gap:10px;padding:4px 16px}.sheet .skl{padding:4px 0 8px}.skl .skel{height:68px;border:0;border-radius:12px}
+.skgw .skg{display:grid;gap:8px;align-content:start}.skg>*{display:block;border-radius:4px;background:linear-gradient(90deg,var(--skel1) 0%,var(--skel2) 50%,var(--skel1) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite}.skg i{aspect-ratio:1/1;border-radius:12px}.skg b{height:12px;width:72%}.skg s{height:12px;width:44%}
+#busyS{display:block;color:var(--c-s);font-size:13px;line-height:1.4;font-weight:400;margin-top:10px}#busyS:empty{display:none}
+.empty .btn,.plempty .btn,.vempty .btn{width:auto;min-width:148px;margin-top:6px;padding:0 20px}.sheet .empty{padding:12px 8px 8px}.tplgrid>.empty,.offtpl>.empty,.vlist>.empty{grid-column:1/-1}
+/* sign-in on tablets and computers */
+@media (min-width:800px){.login{max-width:none}.lg-card{flex:none}}
+/* tablet and computer: windows, not phone sheets */
+@media (min-width:760px){.sheet:before{display:none}.veil .sheet{transform:translateY(14px) scale(.98);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .16s ease}.veil.on .sheet{transform:none;opacity:1}
+.sheet:has(.offstart){max-width:min(980px,calc(100vw - 48px));height:86vh}.offstart .tplgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#text .txwrap{width:100%;max-width:820px;margin-inline:auto}
+.esflt{padding-inline:16px}}
+.keyl p{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0;border-bottom:1px solid var(--line);font-size:15px;color:var(--c-ink)}.keyl kbd{min-width:32px;padding:4px 8px;border-radius:8px;background:var(--c-fill);font:600 14px/1.4 Onest,sans-serif;text-align:center}.keyl small{display:block;padding-top:14px;font-size:13px;line-height:1.45;color:var(--c-s)}
+.sbar,.dropz{display:none}
+@media (min-width:1100px){
+.sbar{display:flex;flex-direction:column;position:fixed;left:0;top:332px;bottom:0;width:236px;z-index:21;padding:0 14px 12px;border-right:1px solid var(--line)}
+.sdl{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;border-top:1px solid var(--line);padding-top:4px}.sdl::-webkit-scrollbar{display:none}
+.sbar h4{margin:10px 10px 4px;font-size:13px;font-weight:600;color:var(--c-s)}.sdg{display:grid;grid-template-columns:1fr 1fr}
+.sdb{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px;border-radius:12px;font-size:14px;font-weight:500;color:var(--c-ink);text-align:left}.sdb .app-ic{width:24px;height:24px;border-radius:8px;flex:none}.sdb .app-ic svg{width:15px;height:15px}.sdb:hover,.sdme:hover{background:var(--c-bg)}
+.sdme{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 8px;margin-top:8px;border-radius:12px;text-align:left}.sdme .me-dot{flex:none;font-style:normal}.sdme span{min-width:0}.sdme b,.sdme small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.sdme b{font-size:14px;font-weight:600;color:var(--c-ink)}.sdme small{font-size:12px;color:var(--c-s)}
+/* places keep the side menu */
+body:has(:is(#create,#vault,#esr,#dstart).on) #main{display:flex!important;animation:none!important}
+:is(#create,#vault,#esr,#dstart).screen.on{left:236px}body:has(#main.on,#create.on,#vault.on,#esr.on,#dstart.on) :is(.ntov,.nted){left:236px}
+:is(#create,#vault,#esr,#dstart).screen.on,.ntov{animation:fadeIn .18s ease}
+body:has(:is(#create,#vault,#esr,#dstart).on,.ntov) #main .nav button[data-t].on{background:none!important;color:var(--ink2)!important}
+body:has(#vault.on) .sdb[data-p=Vault],body:has(#esr.on) .sdb[data-p=Signing],body:has(#dstart.on) .sdb[data-p=Design],body:has(.ntov:not(.fmov)) .sdb[data-p=Notes],body:has(.fmov) .sdb[data-p=Forms]{background:var(--goldbg)}
+.tabpane.on>.scroll{animation:fadeIn .16s ease}
+/* home: first steps beside the apps; settings in two columns */
+.hmbody:has(.guide){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.hmbody:has(.guide)>*{grid-column:1/-1}.hmbody:has(.guide)>:is(#hmAlerts,#draftBox,#vaultBox){order:1}.hmbody:has(.guide)>#hmGuide{grid-column:1;order:2}.hmbody:has(.guide)>#hmApps{grid-column:2;order:2;margin-left:0}.hmbody:has(.guide)>#hmApps~*{order:3}.hmbody .guide{margin:16px 20px 0 28px;max-width:none}.hmbody:has(.guide) #hmApps .apgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#homeScroll.searching .hmbody{display:block}
+#meBox{column-count:2;column-gap:20px}#meBox>*{break-inside:avoid}#meBox>.me-hero,#meBox>.meq{column-span:all}
+}
+.dropz{display:grid;place-items:center;position:fixed;inset:12px;z-index:170;border:3px dashed var(--c-goldb);border-radius:20px;background:rgba(0,0,0,.8);pointer-events:none;animation:fadeIn .15s ease}.dropz div{display:grid;justify-items:center;gap:8px;text-align:center;color:#fff}.dropz i{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:var(--c-goldb);color:#14151A}.dropz i svg{width:28px;height:28px}.dropz b{font-size:22px}.dropz span{font-size:15px;color:rgba(255,255,255,.8)}
+@media (prefers-reduced-motion:reduce){.screen.on,.ntov,.nted,.offed,.peov,.plview,.vview,.ved,.tabpane.on>.scroll,.nav button[data-t].on span,.fresh>*,.empty>*,.vempty>*,.plempty>*,#toast.ok.on:before,.dropz,.skg>*,.skel{animation:none!important}}
+.lchips:not(:has(button:nth-child(2))){display:none}
+#plSelBar b{white-space:nowrap}
+
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -2519,6 +2572,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
     <div class="top"><h1>Me</h1></div>
     <div class="scroll"><h2 class="ltitle">Me</h2><div id="meBox"></div></div>
   </div>
+  <aside class="sbar" id="side" aria-label="Apps and places"></aside>
   <nav class="nav">
     <button data-t="home"><span data-ic="home"></span>Home</button>
     <button data-t="photos"><span data-ic="photo"></span>Gallery</button>
@@ -2715,7 +2769,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 <!-- TEXT (OCR) -->
 <section id="text" class="screen">
   <div class="top"><button class="ib" id="txBack" data-ic="back"></button><h1 id="txTitle">Text</h1><button class="ib g" id="txCopy" data-ic="copy"></button></div>
-  <div class="txwrap"><textarea id="ocrText" spellcheck="false" aria-label="Text from the scan (you can edit it)"></textarea><div class="txcount" id="txCount"></div></div>
+  <div class="txwrap"><textarea id="ocrText" spellcheck="false" placeholder="Type or paste text here. Then translate it, share it or save it as a document." aria-label="Text from the scan (you can edit it)"></textarea><div class="txcount" id="txCount"></div></div>
   <div class="tbar">
     <button class="tb" id="txTrans"><span data-ic="translate"></span>Translate</button>
     <button class="tb" id="txOrig"><span data-ic="undo"></span>Original</button>
@@ -2728,7 +2782,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 
 <input type="file" id="fileImp" accept="image/*,application/pdf,.pdf" multiple hidden>
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
-<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT">Working…</div><div class="bar" id="busyBar"><i></i></div><button class="btn" id="busyX" type="button" hidden>Cancel</button></div></div>
+<div id="busy"><div class="bx"><div class="spin"></div><div id="busyT" role="status">Working…</div><div class="bar" id="busyBar"><i></i></div><small id="busyS"></small><button class="btn" id="busyX" type="button" hidden>Cancel</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -2890,13 +2944,14 @@ function tidyMsgStop(m) { return /⏹ Stopped/.test(m) ? 'Stopped. Nothing more 
 function tidyMsg(msg) { /* people see plain language, never library errors, web addresses or code */ if (typeof msg !== 'string' || !msg) return msg; { const st = tidyMsgStop(msg); if (st) return st; } const kind = (msg.match(/\b(PowerPoint|Word|Excel|ZIP|PDF)\b/) || [])[1];
   for (const [re, f] of TIDY) if (re.test(msg)) { const pre = msg.split(/:\s+/)[0]; const nice = f(kind && kind !== 'PDF' ? kind : ''); return msg.includes(': ') && pre.length < 60 && !re.test(pre) && !/^(Could ?n[o’']t|Couldn’t)/i.test(nice) ? pre.replace(/^Could not /, 'Couldn’t ') + '. ' + nice : nice; }
   return msg.replace(/\s*(see )?https?:\/\/\S+/gi, '').replace(/\s+at\s+\S+\s*\(.*$/s, '').replace(/\s{2,}/g, ' ').trim().slice(0, 180); }
-function toast(msg, ms = 2400) { msg = tidyMsg(msg); if (busy._sa && Date.now() - busy._sa < 2000) { busy._sa = 0; msg = 'Stopped. Nothing more was changed.'; } /* the first message after Cancel says so, whatever the task's own error text */ const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+const plain = s => typeof s === 'string' ? s.replace(/^✨ /, '').replace(/ (?:—|·) /g, ', ') : s; /* menus read as plain sentences */
+function toast(msg, ms = 2400) { msg = tidyMsg(msg); if (typeof msg === 'string') msg = msg.replace(/ — (.)/g, (m, c) => '. ' + c.toUpperCase()); if (busy._sa && Date.now() - busy._sa < 2000) { busy._sa = 0; msg = 'Stopped. Nothing more was changed.'; } /* the first message after Cancel says so, whatever the task's own error text */ const t = $('#toast'); t.classList.remove('act'); t.textContent = msg; t.classList.toggle('ok', /^(Saved|Copied|Added|Sent|Restored|Moved|Uploaded|Exported|Shared|Renamed|Backed up|Replaced)\b|\bsaved( to [^.]*)?$/.test(msg)); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function busy(msg, pct) {
   const b = $('#busy');
   if (msg === false) { busy._hold = true; clearTimeout(busy._t); busy._t = setTimeout(() => b.classList.remove('on'), 220); return; } /* a stop request survives this: a stopped task whose helper clears the cover still stops at its next step */ /* a short hold: a task with several steps keeps one steady spinner instead of flickering off between steps (taps could slip through mid-task) */
   if (busy.stop && (!b.classList.contains('on') || busy._hold) && !pct) { busy.stop = false; clearTimeout(busy._f); } /* the cover was already put away: a new task starting (no progress yet) runs normally */
   if (busy.stop && pct != null) { busy._sa = Date.now(); throw new Error('⏹ Stopped'); } /* Cancel was pressed: a task that reports progress stops at its next step, through its own error handling */
-  busy._hold = false; clearTimeout(busy._t); b.classList.add('on'); $('#busyT').textContent = msg;
+  busyNote(b, msg, pct); busy._hold = false; clearTimeout(busy._t); b.classList.add('on'); $('#busyT').textContent = msg;
   const bar = $('#busyBar'), x = $('#busyX');
   if (pct == null) bar.style.display = 'none'; else { bar.style.display = 'block'; bar.firstChild.style.width = Math.round(pct * 100) + '%'; }
   if (x && !busy.stop) { x.hidden = pct == null; x.onclick = () => { busy.stop = true; x.hidden = true; $('#busyT').textContent = 'Stopping…'; clearTimeout(busy._f); busy._f = setTimeout(() => { if (busy.stop) b.classList.remove('on'); }, 4000); /* a slow step: give the screen back now; the task still stops at its next step */ }; }
@@ -2918,14 +2973,14 @@ function sheet(title, body, onClose) {
   const sh = h('div', {class:'sheet'}, h('div', {class:'sh'}, h('span', {}, title), h('button', {'aria-label': 'Close', class:'ib', html: ic('close'), onclick: () => close(true)})), h('div', {class:'sb'}, body));
   veil.append(sh); veil._dismiss = () => close(true);
   veil.addEventListener('click', e => { if (e.target === veil) close(true); });
-  document.body.append(veil);
+  document.body.append(veil); sheetDrag(sh, () => close(true));
   requestAnimationFrame(() => { if (!shut) veil.classList.add('on'); });
   return close;
 }
 function menu(title, items, onDismiss, head) {
   let close, chosen = false;
   const row = it => h('button', {class:'mi' + (it.danger ? ' danger' : '') + (it.top ? ' mq' : ''), onclick: () => { chosen = true; close(); it.fn && it.fn(); }},
-    it.img ? h('img', {src: it.img}) : h('span', {html: ic(it.icon || 'check')}), h('span', {}, it.label)), L = items.filter(Boolean), T = L.filter(i => i.top), P = L.filter(i => i.pri), G = L.filter(i => i.tile);
+    it.img ? h('img', {src: it.img}) : h('span', {html: ic(it.icon || 'check')}), h('span', {}, plain(it.label))), L = items.filter(Boolean), T = L.filter(i => i.top), P = L.filter(i => i.pri), G = L.filter(i => i.tile);
   const box = h('div', {}, head || '', P.map(i => { const b = row(i); b.classList.add('mpri'); return b; }), T.length ? h('div', {class: 'mtop'}, T.map(row)) : null, G.length ? h('div', {class: 'mtiles'}, G.map(i => { const b = row(i); b.classList.add('mt'); if (i.col) b.style.setProperty('--c', i.col); return b; })) : null, L.filter(i => !i.top && !i.pri && !i.tile).map(row));
   close = sheet(title, box, () => { if (!chosen && onDismiss) onDismiss(); });
   return close;
@@ -4172,6 +4227,7 @@ function show(id) {
 }
 var TAB = 'home';
 function tab(t) {
+  { const O = ['home', 'photos', 'lib', 'files', 'tools', 'me'], a = O.indexOf(TAB), b = O.indexOf(t); document.documentElement.style.setProperty('--tx', a === b ? '0px' : b > a ? '18px' : '-18px'); }
   TAB = t; requestAnimationFrame(() => { const sc = $(`.tabpane[data-t="${t}"] .scroll`); if (sc) sc.dispatchEvent(new Event('scroll')); });
   $$('.tabpane').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   $$('.nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t || (b.dataset.t === 'lib' && t === 'files')));
@@ -4184,6 +4240,47 @@ function tab(t) {
   if (t === 'photos') { plInit(); plChips(); plLoad(); }
 }
 function goHome() { show('main'); tab('home'); }
+
+/* ===== Round 68: movement, computer layout ===== */
+/* where the last tap was: the next screen grows out of it; after a Back button it slides back instead */
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,a,[role=button],.frow,.gcard,.lcard'), d = document.documentElement; if (!b) return; const r = b.getBoundingClientRect(), s = d.style;
+  d.classList.toggle('goback', /^(Back|Close)$/.test(b.getAttribute('aria-label') || ''));
+  s.setProperty('--ot', Math.max(0, r.top) + 'px'); s.setProperty('--ol', Math.max(0, r.left) + 'px'); s.setProperty('--or', Math.max(0, innerWidth - r.right) + 'px'); s.setProperty('--ob', Math.max(0, innerHeight - r.bottom) + 'px'); }, true);
+function sheetDrag(sh, close) { /* the grey handle does what it promises: pull the sheet down to close it */
+  const hd = sh.querySelector('.sh'); let y0 = null, dy = 0, t0 = 0;
+  hd.addEventListener('pointerdown', e => { if (e.target.closest('button,input') || innerWidth >= 760) return; y0 = e.clientY; dy = 0; t0 = Date.now(); hd.setPointerCapture(e.pointerId); sh.style.transition = 'none'; });
+  hd.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; sh.style.transition = ''; if (dy > 110 || dy > 36 && dy / (Date.now() - t0) > .5) { sh.style.transform = 'translateY(105%)'; close(); } else sh.style.transform = ''; };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
+/* computer: every app one click away, beside the page */
+const SIDE = [['Make', ['Docs', 'Sheets', 'Slides', 'Design', 'Photo', 'Video', 'Audio', 'PDF']], ['Keep', ['Notes', 'Forms', 'Vault', 'Signing']]];
+const PLACES = {Vault: ['Vault', 'shield', '#454A55', '', () => vaultOpen()], Signing: ['Signing', 'sign', '#454A55', '', () => esRequests()]};
+function renderSide() { const box = $('#side'); if (!box) return; const nm = (AUTH && (AUTH.name || AUTH.username)) || '';
+  box.replaceChildren(h('div', {class: 'sdl'}, ...SIDE.flatMap(([t, L]) => [h('h4', {}, t), h('div', {class: 'sdg'}, L.map(n => { const a = PLACES[n] || APPS.find(x => x[0] === n); return h('button', {class: 'sdb', 'data-p': n, onclick: () => { placeLeave(true); a[4](); }}, appIcon(a[1], a[2]), h('span', {}, n)); }))])),
+    h('button', {class: 'sdme', onclick: () => { placeLeave(); tab('me'); }}, h('i', {class: 'me-dot'}, (nm || '?')[0].toUpperCase()), h('span', {}, h('b', {}, nm), h('small', {}, 'Settings and storage')))); }
+function placeLeave(stay) { /* leave Notes, Forms, Vault, Signing, Design or Create the way their own Back button does (notes save themselves) */
+  if (!dIsWide()) return; $$('.nted,.ntov').reverse().forEach(o => { const b = o.isConnected && o.querySelector('.nttop .ib,button[aria-label=Close],button[aria-label=Back]'); if (b) b.click(); }); if (!stay && CUR !== 'main' && /^(vault|esr|dstart|create)$/.test(CUR)) show('main'); }
+/* computer: keys, files dropped on the window, pasted pictures, right-click */
+const kFree = () => dIsWide() && !$('.veil,.modal.on,#busy.on') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable;
+const atPlace = () => ['main', 'create', 'vault', 'esr', 'dstart'].includes(CUR) && !$('.ved,.offed,.nted,.peov,.plview,.fvov,.vview,.plss,.tpov,.cxov');
+const KEYS = [['/', 'Search', () => { const q = $$('input[type=search]').filter(i => i.offsetParent && !i.closest('.veil')).pop(); if (q) q.focus(); else { tab('home'); show('main'); $('#q').focus(); } }], ['C', 'Create something new', () => { placeLeave(true); createOpen('for'); }], ['1', 'Home', () => $('.nav [data-t=home]').click()], ['2', 'Gallery', () => $('.nav [data-t=photos]').click()], ['3', 'Library', () => $('.nav [data-t=lib]').click()], ['4', 'Tools', () => $('.nav [data-t=tools]').click()], ['?', 'Show this list', () => keysHelp()]];
+function keysHelp() { sheet('Keyboard shortcuts', h('div', {class: 'keyl'}, ...KEYS.map(([k, l]) => h('p', {}, h('span', {}, l), h('kbd', {}, k))), h('p', {}, h('span', {}, 'Close a window'), h('kbd', {}, 'Esc')), h('small', {}, 'You can also drop files anywhere on the page, paste a picture, and right-click a file for its menu.'))); }
+document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !kFree() || !atPlace()) return; const k = KEYS.find(x => x[0] === (e.key.length === 1 ? e.key.toUpperCase() : e.key)); if (k) { e.preventDefault(); k[2](); } });
+async function filesIn(fs) { /* dropped or pasted files: say what they are, offer what fits */
+  fs = [...fs].slice(0, 60); if (!fs.length) return; const is = r => fs.every(f => r.test(f.type) || r.test(f.name)), f = fs[0], one = fs.length === 1, base = f.name.replace(/\.[a-z0-9]+$/i, ''), pics = is(/^image\/|\.hei[cf]$/i), vids = is(/^video\//i), T = [], tile = (label, icon, fn) => T.push({label, icon, fn, tile: true});
+  if (one && /\.(docx?|txt|md|html?)$/i.test(f.name)) return docsOpen({file: f}); if (one && /\.(xlsx?|csv|ods)$/i.test(f.name)) return sheetsOpen({file: f});
+  const media = is(/^(image|video)\//i); if (media) T.push({label: one ? 'Save to my Gallery' : `Save all ${fs.length} to my Gallery`, icon: 'cloud', pri: true, fn: () => plUpload('Gallery', fs)});
+  if (pics) { tile('Scan to PDF', 'scan', () => freshDoc(() => importImages('doc', {files: fs}))); tile('Make a video', 'play', () => veOpen({files: fs})); if (one) tile('Edit the photo', 'photo', () => scvDo('photo', f, {name: base})); }
+  else if (vids) { tile('Edit the video', 'play', () => veOpen({files: fs})); }
+  if (one && /^audio\//.test(f.type)) return auOpen(f); if (one && /pdf$/i.test(f.type || f.name)) return scvSendTo({kind: 'pdf', name: base, blob: f});
+  if (!media) T.push({label: one ? 'Save to Drive' : `Save all ${fs.length} to Drive`, icon: 'cloud', pri: true, fn: async () => { const cat = await pickCategory(defaultCat('doc')); if (!cat) return; let ok = 0; for (const [i, x] of fs.entries()) { busy(`Saving ${i + 1} of ${fs.length}…`, i / fs.length); try { await sendOrQueue('uploadFile', {name: x.name, mime: x.type || 'application/octet-stream', category: cat, data: await bytesToB64(new Uint8Array(await x.arrayBuffer()))}); ok++; } catch (e) {} } busy(false); toast(ok === fs.length ? `Saved to ${cat}` : `${ok} of ${fs.length} saved. Try the rest again.`); reloadLists(); }});
+  menu(one ? f.name : `${fs.length} files`, T); }
+{ let n = 0, el = null; const has = e => [...((e.dataTransfer || {}).types || [])].includes('Files') && atPlace() && !$('.veil,.modal.on'), off = () => { n = 0; if (el) { el.remove(); el = null; } };
+  addEventListener('dragenter', e => { if (!has(e)) return; e.preventDefault(); n++; if (!el) { el = h('div', {class: 'dropz'}, h('div', {}, h('i', {html: ic('plus')}), h('b', {}, 'Drop to add to Scaviar'), h('span', {}, 'Photos, videos, PDFs, Word, Excel or sound'))); document.body.append(el); } });
+  addEventListener('dragover', e => { if (el) e.preventDefault(); }); addEventListener('dragleave', () => { if (el && --n <= 0) off(); });
+  addEventListener('drop', e => { if (!el) return; e.preventDefault(); const fs = [...e.dataTransfer.files]; off(); filesIn(fs); });
+  addEventListener('paste', e => { const fs = [...((e.clipboardData || {}).files || [])]; if (!fs.length || e.defaultPrevented || !kFree() || !atPlace()) return; e.preventDefault(); filesIn(fs); });
+  document.addEventListener('contextmenu', e => { if (e.defaultPrevented || (e.pointerType ? e.pointerType !== 'mouse' : !matchMedia('(pointer:fine)').matches)) return; const c = e.target.closest('.lcard,.gcard,.frow,.cont'), b = c && c.querySelector('button[aria-label^="More"]'); if (b) { e.preventDefault(); b.click(); } }); }
 
 /* ================= home ================= */
 const QUICK = [
@@ -4215,9 +4312,18 @@ async function renderAlerts() { // things that need you: signatures waiting (Vau
     if (w.length) box.append(h('button', {class: 'vban wait', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `Waiting for ${w.length} signature${w.length > 1 ? 's' : ''}`), h('small', {}, w.slice(0, 2).map(e => e.name).join(', ') + (w.length > 2 ? ` and ${w.length - 2} more` : ''))), h('span', {class: 'vgo', html: ic('next')})));
   } catch (e) {}
 }
-const failBox = e => isNetErr(e) ? emptyBox('cloud', 'You\'re offline', 'This opens here once it has loaded with internet. It will load by itself when you\'re back online.') : emptyBox('close', 'Couldn\'t load', e.message);
-const emptyBox = (icon, title, text) => `<div class="empty"><i class="pearl"><span>${ic(icon)}</span></i><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
-const skeleton = n => `<div class="list">${'<div class="skel"></div>'.repeat(n)}</div>`;
+const EMPTYACT = {retry: ['Try again', () => tab(TAB)], scan: ['Scan a paper', () => startScan('doc')], add: ['Add files', () => $('#fNew').click()], files: ['Open my files', () => { FCAT = null; tab('files'); }], clear: ['Clear search', () => { const q = $('#q'); q.value = ''; q.dispatchEvent(new Event('input')); }]};
+const failBox = (e, act = 'retry') => isNetErr(e) ? emptyBox('cloud', 'You\'re offline', 'This opens here once it has loaded with internet. It will load by itself when you\'re back online.', act) : emptyBox('close', 'Couldn\'t load', e.message, act);
+const emptyBox = (icon, title, text, act) => `<div class="empty"><i class="pearl"><span>${ic(icon)}</span></i><b>${esc(title)}</b><span>${esc(text)}</span>${act ? `<button class="btn p" data-eact="${act}">${esc(EMPTYACT[act][0])}</button>` : ''}</div>`;
+const dEmpty = (icon, title, text, label, fn) => { const b = h('div', {html: emptyBox(icon, title, text)}).firstChild; if (label) b.append(h('button', {class: 'btn p', onclick: fn}, label)); return b; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-eact]'); if (b) EMPTYACT[b.dataset.eact][1](); });
+const skelRows = n => `<div class="skl" role="status" aria-label="Loading">${'<div class="skel"></div>'.repeat(n)}</div>`; /* rows shaped like what is coming */
+const skeleton = n => ST.view === 'list' || CUR !== 'main' ? skelRows(n) : `<div class="gallery skgw" role="status" aria-label="Loading">${'<div class="skg"><i></i><b></b><s></s></div>'.repeat(dIsWide() ? 10 : n + 2)}</div>`;
+const swapIn = box => { box.classList.add('fresh'); setTimeout(() => box.classList.remove('fresh'), 400); };
+function busyNote(b, msg, pct) { /* under the message: how far, how long, or why it is slow */
+  const s = $('#busyS'), now = Date.now(); if (!b.classList.contains('on') || busy._hold && pct == null) { busy._t0 = now; busy._p0 = null; clearTimeout(busy._sl); s.textContent = ''; busy._sl = setTimeout(() => { if (b.classList.contains('on') && !busy._hold && !s.textContent) s.textContent = 'Still working. Big files and slow internet take longer.'; }, 6000); }
+  if (pct == null) return; if (!busy._p0 || pct < busy._p0[1]) busy._p0 = [now, pct]; const [t0, p0] = busy._p0, el = (now - t0) / 1000, left = pct - p0 > .04 && el > 3 ? el * (1 - pct) / (pct - p0) : 0;
+  s.textContent = pct > 0 ? `${Math.min(100, Math.round(pct * 100))}%` + (left > 4 ? left < 55 ? `, about ${Math.ceil(left / 5) * 5} seconds left` : `, about ${Math.ceil(left / 60)} minute${left > 60 ? 's' : ''} left` : '') : ''; }
 function renderDraftBanner() {
   const box = $('#draftBox'); box.innerHTML = '';
   if (!DOC.pages.length) return;
@@ -4242,9 +4348,9 @@ async function loadHome() {
   const box = $('#recent');
   $('#recentTitle').textContent = HQ ? 'Files in your Drive' : 'Recent';
   if (!AUTH) return;
-  renderStats();
+  renderStats(); renderSide();
   const hq = HQ, my = loadHome.n = (loadHome.n || 0) + 1, sig = r => JSON.stringify(r.files.map(f => [f.id, f.name, f.date, f.category, f.tags])); let shown = '';
-  const paint = r => { if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } const s = sig(r); if (s === shown) return; shown = s; renderFiles(box, r.files, HQ ? ['search', `No Drive files match “${HQ}”`, 'Try another word from the file name or the text inside.'] : ['scan', 'No files yet', 'What you scan, make and upload shows up here.'], !HQ); };
+  const paint = r => { if (!HQ) { const wk = Date.now() - 7 * 86400000; WEEKN = r.files.filter(f => f.date >= wk).length; renderStats(); } const s = sig(r); if (s === shown) return; shown = s; renderFiles(box, r.files, HQ ? ['search', `No Drive files match “${HQ}”`, 'Try another word from the file name or the text inside.'] : ['scan', 'No files yet', 'What you scan, make and upload shows up here.', 'scan'], !HQ); };
   const old = HQ ? null : await apiSaved('list', {q: '', limit: 60}); if (my !== loadHome.n) return; if (old) paint(old.r); else box.innerHTML = skeleton(4);
   if (!HQ) api('categories').then(r => { CATS = r.categories || CATS; saveCats(); renderStats(); }).catch(() => {});
   try { const r = await api('list', {q: HQ, limit: 60}); if (hq !== HQ || my !== loadHome.n) return; paint(r); if (!HQ && !r._off) guideStart(r.files.length); }
@@ -4289,6 +4395,7 @@ async function fetchThumbs(files) { // Google's own previews for files saved ear
 let LASTFILES = [];
 function renderFiles(box, files, empty, group) {
   LASTFILES = files;
+  if (box.querySelector('.skel,.skg')) swapIn(box);
   if (files.length && ST.view !== 'list') { box.replaceChildren(h('div', {class:'gallery'}, (FCAT ? files : files.slice(0, 60)).map(fileCard))); fetchThumbs(files); return; }
   if (files.length) fetchThumbs(files);
   if (!files.length) { box.innerHTML = emptyBox(...empty); return; }
@@ -7187,7 +7294,7 @@ async function plMulti(k) { const fs = PL.items.filter(f => PL.sel.has(f.id)); i
     if (what === 'hdr') return hdrTool(files.filter(f => /^image\//.test(f.type) || isRaw(f))); if (what === 'pano') return panoTool(files.filter(f => /^image\//.test(f.type) || isRaw(f)));
     if (what === 'video') return veOpen({files, as: 'clip'}); if (what === 'pdf' || what === 'collage') return freshDoc(() => importImages('doc', {files: files.filter(f => /^image\//.test(f.type)), then: what === 'collage' ? () => DOC.pages.length > 1 && collageMenu() : null}));
     if (what === 'pres') { presNew(true); const D = DS.D; for (const f of files.filter(f => /^image\//.test(f.type))) { const c = await blobToCanvas(f, 2400); D.pages.push({bg: {type: 'solid', c1: '#000000'}, els: [Object.assign(DIM(0, 0, D.W, D.H, {src: c.toDataURL('image/jpeg', .9)}), {id: did()})], tr: 'fade', anim: 'zoom'}); } dGoPage(1); show('design'); } } }
-async function plUpload(album) { const fs = await vePick('image/*,video/*'); if (!fs.length) return; const cat = typeof album === 'string' ? album : PL.album || 'Gallery';
+async function plUpload(album, files) { const fs = files || await vePick('image/*,video/*'); if (!fs.length) return; const cat = typeof album === 'string' ? album : PL.album || 'Gallery';
   if (!CATS.find(c => c.name === cat)) { try { await api('addCategory', {name: cat}); CATS.push({name: cat}); saveCats(); } catch (e) {} }
   let ok = 0, big = 0, conv = 0; for (let [i, f] of fs.entries()) { busy(`Backing up ${i + 1} of ${fs.length}…`, i / fs.length); try { let taken = await mediaTaken(f); if (isHeic(f)) { busy(`Converting iPhone photo ${i + 1} of ${fs.length}…`, i / fs.length); try { f = await heicToJpeg(f, f.name); conv++; } catch (e) {} } taken = taken || f.lastModified || Date.now(); const desc = 'Taken: ' + taken; const r = f.size > 5e6 ? await keepAndUpload(f, f.name || 'Video', cat, {description: desc}) : await sendOrQueue('uploadFile', {name: f.name || 'Photo', mime: f.type, category: cat, description: desc, data: await bytesToB64(new Uint8Array(await f.arrayBuffer()))}); ok++; if (r && r.file) r.file.taken = taken;
     if (r && r.file) { PL.items.unshift(r.file); PL._normN = -1; if (/^image\//.test(f.type)) { try { THUMBS[r.file.id] = (await blobToCanvas(f, 260)).toDataURL('image/jpeg', .7); } catch (e) {} } else { const t = await scvVideoThumb(f); if (t) THUMBS[r.file.id] = t; } } } catch (e) { toast(e.message); break; } }
@@ -8833,7 +8940,7 @@ async function changePassword() { const o = await ask('Current password', {type:
 function tplPick(CAT, onPick, icon, thumb) { let cat = 'All', q = ''; const grid = h('div', {class: thumb ? 'tplgrid' : 'offtpl'}), chips = h('div', {class: 'phstrip dcats'}), all = [...new Set(Object.values(CAT).flat())];
   const inp = h('input', {type: 'search', class: 'dtsearch', placeholder: `Search ${all.length} templates`, oninput: () => { q = inp.value.trim().toLowerCase(); draw(); }});
   const draw = () => { const L = (cat === 'All' ? all : CAT[cat]).filter(n => !q || (n + ' ' + Object.keys(CAT).filter(c => CAT[c].includes(n)).join(' ')).toLowerCase().includes(q));
-    grid.replaceChildren(...L.map(n => thumb ? h('button', {class: 'tplcard', onclick: () => onPick(n)}, thumb(n), h('span', {}, n)) : h('button', {class: 'offt', onclick: () => onPick(n)}, h('i', {html: ic(icon(n))}), h('span', {}, n)))); if (!L.length) grid.append(h('p', {class: 'dhint'}, 'No templates match. Try another word.')); };
+    grid.replaceChildren(...L.map(n => thumb ? h('button', {class: 'tplcard', onclick: () => onPick(n)}, thumb(n), h('span', {}, n)) : h('button', {class: 'offt', onclick: () => onPick(n)}, h('i', {html: ic(icon(n))}), h('span', {}, n)))); if (!L.length) grid.append(dEmpty('search', 'No templates match', 'Try another word, or see them all.', 'Show all', () => { q = inp.value = ''; draw(); })); };
   ['All', ...Object.keys(CAT)].forEach(c => chips.append(h('button', {class: 'dcat' + (c === cat ? ' on' : ''), onclick: e => { cat = c; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); }}, c)));
   draw(); return h('div', {class: 'tplpick'}, inp, chips, grid); }
 /* ===== More templates: video styles, diagram examples, teleprompter scripts ===== */
@@ -10956,7 +11063,7 @@ let FLIST = null; const FDS = {q: '', sort: localStorage.getItem('fd_sort') || '
 function fdShown() { let L = (FLIST || []).slice(); const q = FDS.q.trim().toLowerCase(); if (q) { const ws = q.split(/\s+/); L = L.filter(f => ws.every(w => ((f.name || '') + ' ' + (f.tags || []).join(' ') + ' ' + (f.mime || '')).toLowerCase().includes(w)) || (FDS.inside && ftxHit(f, ws))); }
   const ext = f => ((f.name || '').match(/\.([a-z0-9]+)$/i) || [, (f.mime || '').split('/')[1] || ''])[1].toLowerCase(), by = {new: (a, b) => (b.date || 0) - (a.date || 0), old: (a, b) => (a.date || 0) - (b.date || 0), az: (a, b) => (a.name || '').localeCompare(b.name || '', undefined, {numeric: true, sensitivity: 'base'}), za: (a, b) => (b.name || '').localeCompare(a.name || '', undefined, {numeric: true, sensitivity: 'base'}), big: (a, b) => (b.size || 0) - (a.size || 0), type: (a, b) => ext(a).localeCompare(ext(b)) || (a.name || '').localeCompare(b.name || '')};
   return L.sort(by[FDS.sort] || by.new); }
-function fdRender(box) { const L = FLIST || [], tot = L.reduce((a, f) => a + (+f.size || 0), 0); if (!L.length) { renderFiles(box, L, ['folder', 'This folder is empty', 'Tap + to upload files, or save here from any tool.']); return; }
+function fdRender(box) { const L = FLIST || [], tot = L.reduce((a, f) => a + (+f.size || 0), 0); if (!L.length) { renderFiles(box, L, ['folder', 'This folder is empty', 'Upload files, or save here from any tool.', 'add']); return; }
   $('#fSub').textContent = `${L.length} file${L.length > 1 ? 's' : ''}, ${fmtSize(tot) || '0 KB'}, updated ${fmtShort(Math.max(...L.map(f => f.date || 0))).replace(/^Today .*/, 'today').replace(/^Yesterday.*/, 'yesterday')}`;
   const list = h('div', {class: 'fdlist'}), cnt = h('div', {class: 'fdcnt'}), q = h('input', {type: 'search', class: 'fdq', placeholder: `Search in ${fpLeaf(FCAT)}`, value: FDS.q, 'aria-label': 'Search in this folder'}),
     so = h('select', {class: 'fdsort', 'aria-label': 'Sort'}, [['new', 'Newest first'], ['old', 'Oldest first'], ['az', 'Name A–Z'], ['za', 'Name Z–A'], ['big', 'Largest first'], ['type', 'File type']].map(([v, t]) => h('option', {value: v, selected: FDS.sort === v}, t))),
@@ -11720,7 +11827,7 @@ async function offKeep(fs) { fs = fs.filter(f => f && f.id && !offHas(f.id)); if
 async function offDrop(ids) { for (const id of ids) { try { await DB.del('off:' + id); } catch (e) {} delete OFF.idx[id]; } offIdxSave(); }
 function offView() { const box = $('#filesBox'), L = Object.values(OFF.idx).sort((a, b) => (b.at || 0) - (a.at || 0)), tot = L.reduce((a, f) => a + (f.size || 0), 0);
   $('#fTitle').textContent = $('#fTitleL').textContent = 'On this phone'; $('#fSub').textContent = L.length ? `${L.length} file${L.length > 1 ? 's' : ''}, ${fmtSize(tot)}, open without internet` : ''; $('#fBack').style.visibility = 'visible'; $('#fNew').style.visibility = 'hidden'; $('#fMore').hidden = true; OFF.viewing = true;
-  if (!L.length) { box.innerHTML = emptyBox('download', 'Nothing kept offline yet', 'Open a file or folder menu and choose “Keep on this phone”.'); return; }
+  if (!L.length) { box.innerHTML = emptyBox('download', 'Nothing kept offline yet', 'Open a file or folder menu and choose “Keep on this phone”.', 'files'); return; }
   box.replaceChildren(h('div', {class: 'phstrip chips'}, dChip('Remove all from this phone', async () => { if (!await confirmBox('Remove offline copies?', 'The files stay in your Drive.', 'Remove')) return; await offDrop(L.map(f => f.id)); offView(); }, {icon: 'trash'})),
     h('div', {class: 'fdlist offlist'}, L.map(f => h('div', {class: 'frow', 'data-tid': f.id}, h('button', {class: 'offopen', style: 'flex:1;display:flex;gap:12px;align-items:center;min-width:0;text-align:left;background:none', onclick: () => fileView(f)}, (THUMBS[f.id] ? h('span', {class: 'fthumb'}, h('img', {src: THUMBS[f.id], alt: ''})) : h('span', {class: 'ftype face', html: ic((KFILE[kindOf(f.mime)] || ['doc'])[0]), style: `--c:${(KFILE[kindOf(f.mime)] || [0, '#454A55'])[1]}`})), h('div', {style: 'min-width:0'}, h('b', {style: 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.name), h('small', {}, [fmtSize(f.size), f.category].filter(Boolean).join(', ')))),
       h('button', {class: 'ib', 'aria-label': 'Remove offline copy', html: ic('close'), onclick: async () => { await offDrop([f.id]); offView(); }}))))); }
@@ -15205,10 +15312,10 @@ async function esRequests() {
       const done = e.signers.filter(s => s.status === 'signed').length, next = e.signers.find(s => s.status !== 'signed');
       const st = e.status === 'completed' ? ['ok', 'Completed'] : e.status === 'cancelled' ? ['none', 'Cancelled'] : e.status === 'declined' ? ['none', 'Declined'] : e.status === 'signed' ? ['due', 'Finish the copy'] : ['due', `Waiting for ${next ? next.name : '…'}`];
       list.append(h('button', {class: 'vrow esrow', onclick: () => esDetail(e.id)}, h('div', {class: 'vinfo'}, h('b', {}, e.name), h('small', {}, `${done} of ${e.signers.length} signed, sent ${fmtShort(e.created).replace(/^(Today|Yesterday)/, w => w.toLowerCase())}`)), h('div', {class: 'esavs'}, ...e.signers.slice(0, 4).map(esAv), e.signers.length > 4 ? h('i', {class: 'esav'}, '+' + (e.signers.length - 4)) : null), h('span', {class: 'esbarp'}, h('i', {style: `width:${done / e.signers.length * 100}%`})), h('span', {class: 'vpill ' + st[0]}, st[1])));
-    }); if (!list.children.length) list.append(h('p', {class: 'fmnone'}, flt === 'open' ? 'Nobody is waiting to sign.' : 'Nothing finished yet.')); }; paint();
+    }); if (!list.children.length) list.append(dEmpty('sign', flt === 'open' ? 'Nobody is waiting to sign' : 'Nothing finished yet', flt === 'open' ? 'Every request is finished or cancelled.' : 'A request moves here when everyone has signed.', 'Show all', () => { flt = 'all'; paint(); })); }; paint();
     box.append(tabs, list);
     if (!r.email) box.append(h('p', {class: 'dhint', style: 'color:var(--ink2);padding:14px 18px'}, 'You share the links yourself. To let Scaviar also email them, ', h('a', {href: '#', style: 'color:var(--gold);font-weight:600', onclick: e => { e.preventDefault(); serverUpdateHelp('Emailing signers'); }}, 'do the one-time server update'), '.'));
-  } catch (e) { box.innerHTML = failBox(e); }
+  } catch (e) { box.innerHTML = failBox(e, ''); box.firstChild.append(h('button', {class: 'btn p', onclick: esRequests}, 'Try again')); }
 }
 async function esDetail(id) {
   busy('Opening…'); let r; try { r = await api('envOwner', {id}); } catch (e) { busy(false); return toast(e.message); } busy(false);
@@ -15242,12 +15349,11 @@ function shareLink(f) {
         h('button', {class: 'btn o full', style: 'margin-top:12px', onclick: () => { $$('.veil').forEach(v => v.remove()); sharedLinks(); }}, 'Manage shared links'))); } catch (e) { busy(false); toast(e.message); } }}, 'Create link')));
 }
 async function sharedLinks() {
-  busy('Loading…'); let r; try { r = await api('shareList'); } catch (e) { busy(false); return toast(e.message); } busy(false);
-  const body = h('div', {});
-  const draw = () => { body.innerHTML = ''; if (!r.shares.length) { body.append(h('p', {style: 'color:var(--ink2)'}, 'No shared links. Open a file\'s ⋯ menu and choose “Share with password / expiry”.')); return; }
-    r.shares.forEach(s => { const url = appBase() + 'share.html?s=' + s.tok + apiParam(); body.append(h('div', {class: 'eslink'}, h('div', {}, h('b', {}, s.name), h('small', {}, [s.expired ? 'Expired' : s.exp ? 'Until ' + new Date(s.exp).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : 'No expiry', s.password ? 'password' : '', `${s.views} view${s.views === 1 ? '' : 's'}`].filter(Boolean).join('  ·  '))),
+  let r; const body = h('div', {html: skelRows(3)}), close = sheet('Shared links', body);
+  const draw = () => { body.innerHTML = ''; if (!r.shares.length) { body.append(dEmpty('share', 'No shared links yet', 'Open a file’s menu, then choose Share with password or expiry. Every link you make is listed here.', 'Open my files', () => { close(); EMPTYACT.files[1](); })); return; }
+    r.shares.forEach(s => { const url = appBase() + 'share.html?s=' + s.tok + apiParam(); body.append(h('div', {class: 'eslink'}, h('div', {}, h('b', {}, s.name), h('small', {}, [s.expired ? 'Expired' : s.exp ? 'Until ' + new Date(s.exp).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : 'No expiry', s.password ? 'password' : '', `${s.views} view${s.views === 1 ? '' : 's'}`].filter(Boolean).join(', '))),
       s.expired ? null : h('button', {'aria-label': 'Copy', class: 'ib', html: ic('copy'), 'aria-label': 'Copy link', onclick: () => copyText(url)}), h('button', {'aria-label': 'Delete', class: 'ib', style: 'color:var(--red)', html: ic('trash'), 'aria-label': 'Turn off link', onclick: async () => { if (!await confirmBox('Turn off this link?', 'People who have it won\'t be able to open the file anymore.', 'Turn off', true)) return; await api('shareRevoke', {tok: s.tok}).catch(e => toast(e.message)); r.shares = r.shares.filter(x => x !== s); draw(); }}))); }); };
-  draw(); sheet('Shared links', body);
+  const load = async () => { body.innerHTML = skelRows(3); try { r = await api('shareList'); draw(); swapIn(body); } catch (e) { body.replaceChildren(dEmpty('cloud', 'Couldn’t load your links', tidyMsg(e.message), 'Try again', load)); } }; await load();
 }
 
 /* ===================== TAGS ===================== */
@@ -16105,7 +16211,7 @@ async function renderMe() {
   const b = $('#meBox');
   const pending = (await DB.qAll().catch(() => [])).length;
   const RI = {'Default filter': ['palette', 'tg'], 'Auto-capture': ['camera', 'tb'], 'Straighten & un-curl pages': ['crop', 'tv'], 'Clean page edges': ['eraser', 'tt'], 'Batch mode (Docs)': ['pages', 'ta'], 'Grid lines': ['grid', 'ta'],
-    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'How Scaviar works': ['magic', 'tg'], 'Drive storage': ['cloud', 'tg'], 'Work offline': ['check', 'tb'], 'Sign out': ['logout', 'tr']};
+    'PDF page size': ['doc', 'tr'], 'Quality': ['tune', 'tg'], 'Searchable PDF': ['search', 'tb'], 'Text language': ['translate', 'tt'], 'Pending uploads': ['cloud', 'tb'], 'My signatures': ['sign', 'tv'], 'Change password': ['lock', 'ta'], 'How Scaviar works': ['magic', 'tg'], 'Drive storage': ['cloud', 'tg'], 'Keyboard shortcuts': ['text', 'tg'], 'Work offline': ['check', 'tb'], 'Sign out': ['logout', 'tr']};
   const NOTE = {'Auto-capture': 'Takes the photo when the page is still', 'Straighten & un-curl pages': 'Flattens book pages and tilted paper', 'Clean page edges': 'Removes fingers and dark borders', 'Batch mode (Docs)': 'Keep scanning, review at the end', 'Grid lines': 'Helps you line up the page', 'Searchable PDF': 'Find words inside your scans', 'Text language': 'For reading words in scans', 'Pending uploads': 'Files waiting for internet', 'Work offline': 'Keep the tools on this phone'};
   const lab = label => h('span', {class: 'l'}, label, NOTE[label] ? h('small', {}, NOTE[label]) : null);
   const ri = label => RI[label] ? h('i', {class:'ri ' + RI[label][1], html: ic(RI[label][0])}) : null;
@@ -16122,6 +16228,7 @@ async function renderMe() {
       h('button', {class:'btn glass', onclick: () => AUTH && AUTH.rootUrl ? window.open(AUTH.rootUrl, '_blank') : toast('Folder link not ready yet')}, h('span', {html: ic('folder'), style:'width:20px;height:20px'}), 'Open my Scaviar folder')),
     h('div', {class: 'fshort meq'}, ...[['Vault', 'shield', () => vaultOpen()], ['Signing', 'sign', () => esRequests()], ['Shared links', 'link', () => sharedLinks()], ['On this phone', 'download', () => { FCAT = null; tab('files'); setTimeout(offView, 60); }]].map(([l, i, fn]) => h('button', {onclick: fn}, h('i', {html: ic(i)}), l))),
     grp('Appearance', [h('div', {class: 'thpick', role: 'radiogroup', 'aria-label': 'Light or dark'}, [['auto', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']].map(([m, l]) => h('button', {class: 'thp' + (thGet() === m ? ' on' : ''), role: 'radio', 'aria-checked': String(thGet() === m), onclick: e => { thSet(m); $$('.thp').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }}, h('i', {class: 'thm ' + m}, h('b'), h('b'), h('b')), l)))]),
+    dIsWide() ? grp('On a computer', [act('Keyboard shortcuts', 'Press ?', keysHelp)]) : null,
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Straighten & un-curl pages', 'straight', true), tog('Clean page edges', 'cleanEdges', true), tog('Batch mode (Docs)', 'batch'), tog('Grid lines', 'grid')]),
     grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
@@ -17172,7 +17279,7 @@ function signaturePad() {
 function openSigs() {
   const sigs = getSigs();
   const body = h('div', {},
-    sigs.length ? sigs.map((s, i) => h('div', {class:'mi sigc'}, h('img', {src: s, alt: 'Signature ' + (i + 1)}), h('button', {'aria-label': 'Delete', class:'ib', style:'color:var(--red)', html: ic('trash'), onclick: () => { const a = getSigs(); a.splice(i, 1); setSigs(a); close(); openSigs(); }}))) : h('p', {class:'sigempty'}, 'Save your signature once, then drop it on any document.'),
+    sigs.length ? sigs.map((s, i) => h('div', {class:'mi sigc'}, h('img', {src: s, alt: 'Signature ' + (i + 1)}), h('button', {'aria-label': 'Delete', class:'ib', style:'color:var(--red)', html: ic('trash'), onclick: () => { const a = getSigs(); a.splice(i, 1); setSigs(a); close(); openSigs(); }}))) : dEmpty('sign', 'No signature yet', 'Save your signature once, then drop it on any document.'),
     h('button', {class:'btn p full', style:'margin-top:12px', onclick: async () => { close(); await signaturePad(); openSigs(); }}, 'Add signature'));
   const close = sheet('My signatures', body);
 }
@@ -17861,7 +17968,7 @@ function wire() {
   fillIcons();
   $('#lgBtn').onclick = doLogin; $('#lgEye').onclick = () => { const p = $('#lgPass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('#lgEye').setAttribute('aria-pressed', on); $('#lgEye').setAttribute('aria-label', on ? 'Hide password' : 'Show password'); p.focus(); };
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-  $$('.nav [data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; const sc = $(`.tabpane[data-t="${b.dataset.t}"] .scroll`); if (b.dataset.t === TAB && sc && sc.scrollTop > 60) return sc.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); tab(b.dataset.t); });
+  $$('.nav [data-t]').forEach(b => b.onclick = () => { placeLeave(); if (b.dataset.t === 'files' && TAB === 'files') FCAT = null; const sc = $(`.tabpane[data-t="${b.dataset.t}"] .scroll`); if (b.dataset.t === TAB && sc && sc.scrollTop > 60) return sc.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); tab(b.dataset.t); });
   $('#fab').onclick = () => createOpen(); $('#crBack2').onclick = () => { show('main'); }; $('#libNew').onclick = () => createOpen(); let lq; $('#libQ').addEventListener('input', () => { clearTimeout(lq); lq = setTimeout(renderLib, 250); });
   $('#heroScan').onclick = () => camxOpen('photo');
   $('#hmRefresh').onclick = () => loadHome();
