@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.23-0930';
+const SERVER_VERSION = 'v26.12.28-0400';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -68,6 +68,7 @@ function doPost(e) {
       case 'changePassword': return json_(changePassword_(req));
       case 'upStart':     return json_(upStart_(req));
       case 'upChunk':     return json_(upChunk_(req));
+      case 'upStatus':    return json_(upStatus_(req));
       case 'fileChunk':   return json_(fileChunk_(req));
       case 'people':      return json_(people_());
       case 'sendTo':      return json_(sendTo_(req));
@@ -965,6 +966,15 @@ function upChunk_(req) {
   if (code === 308) return { ok: true, done: false, next: end + 1 };
   if (code === 200 || code === 201) { const id = JSON.parse(r.getContentText()).id; CacheService.getScriptCache().remove('up_' + req.key); return { ok: true, done: true, file: fileInfo_(DriveApp.getFileById(id), s.cat) }; }
   return { ok: false, error: 'Drive said ' + code };
+}
+
+function upStatus_(req) { // after a dropped connection: how much of this upload does Drive already have?
+  const raw = CacheService.getScriptCache().get('up_' + String(req.key || '')); if (!raw) return { ok: false, error: 'The upload expired. Please try again.' };
+  const s = JSON.parse(raw); if (s.u !== USER) return { ok: false, error: 'Not your upload.' };
+  const r = UrlFetchApp.fetch(s.loc, { method: 'put', payload: '', headers: { 'Content-Range': 'bytes */' + s.size }, muteHttpExceptions: true }), code = r.getResponseCode();
+  if (code === 308) { const h = r.getHeaders(), m = String(h['Range'] || h['range'] || '').match(/-(\d+)/); return { ok: true, done: false, next: m ? Number(m[1]) + 1 : 0 }; }
+  if (code === 200 || code === 201) { const id = JSON.parse(r.getContentText()).id; CacheService.getScriptCache().remove('up_' + req.key); return { ok: true, done: true, file: fileInfo_(DriveApp.getFileById(id), s.cat) }; }
+  return { ok: false, error: code === 404 || code === 410 ? 'The upload expired. Please try again.' : 'Drive said ' + code };
 }
 
 /* ---------------- big files out of Drive in parts (opening a long video inside Scaviar) ---------------- */
