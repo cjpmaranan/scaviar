@@ -55,13 +55,17 @@ body{-webkit-text-size-adjust:100%;font-size:16px}button:focus-visible,input:foc
 <div id="main"><div class="center"><div class="spin"></div><p>Opening…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>
-const Q = new URLSearchParams(location.search), SERVER = Q.get('a') || 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec', S = Q.get('s');
+const Q = new URLSearchParams(location.search), SERVER = (a => /^https:\/\/script\.google\.com\/macros\/s\/|^http:\/\/127\.0\.0\.1:\d+\//.test(a) ? a : '')(Q.get('a') || '') || 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec', S = Q.get('s');
 const $ = s => document.querySelector(s), main = $('#main');
 const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
 let PW = '', FOLDER = null;
 async function get(password, file) { if (password) PW = password;
-  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password: password || PW, file})});
-  return r.json();
+  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password: password || PW, file, parts: 1})});
+  const j = await r.json(); if (!j.ok || !j.big) return j;
+  const bytes = new Uint8Array(j.size), W = document.querySelector('#main .center p'); let at = 0, miss = 0; // a big file comes in parts, and a dropped connection only repeats one part
+  while (at < j.size) { try { const q = await (await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'shareGet', s: S, password: password || PW, file, part: at})})).json(); if (!q.ok) return q; const b = atob(q.data); if (!b.length) return {ok: false, error: 'The file stopped half way. Please try again.'}; for (let i = 0; i < b.length; i++) bytes[at + i] = b.charCodeAt(i); at += b.length; miss = 0; const say = document.querySelector('#main .center p') || W, tx = `Opening ${j.name}… ${Math.round(at / j.size * 100)}%`; if (say && !document.querySelector('.pw')) say.textContent = tx; else if (document.querySelector('.err')) document.querySelector('.err').textContent = tx; }
+    catch (e) { if (++miss > 4) throw e; await new Promise(z => setTimeout(z, 700 * 2 ** miss)); } }
+  j.bytes = bytes; return j;
 }
 const fsz = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 const FK = [[/^image\//, '#0B8F8C', 'M21 19V5c0-1.100-.900-2-2-2H5c-1.100 0-2 .900-2 2v14c0 1.100.900 2 2 2h14c1.100 0 2-.900 2-2zM8.500 13.500l2.500 3.010L14.500 12l4.500 6H5l3.500-4.500z'], [/^video\//, '#E0484D', 'M8 5v14l11-7z'], [/^audio\//, '#D42A78', 'M12 3v10.550c-.590-.340-1.270-.550-2-.550-2.210 0-4 1.790-4 4s1.790 4 4 4 4-1.790 4-4V7h4V3h-6z'], [/pdf/, '#B3261E'], [/sheet|excel|csv/, '#15803D', 'M3 5v14h18V5H3zm6 12H5v-3h4v3zm0-5H5V9h4v3zm10 5h-8v-3h8v3zm0-5h-8V9h8v3z'], [/presentation|powerpoint/, '#CF5B1A', 'M21 3H3c-1.100 0-2 .900-2 2v12c0 1.100.900 2 2 2h5v2h8v-2h5c1.100 0 2-.900 2-2V5c0-1.100-.900-2-2-2zm0 14H3V5h18v12z'], [/word|document|text/, '#2F6BED']], FD = 'M14 2H6c-1.100 0-2 .900-2 2v16c0 1.100.900 2 2 2h12c1.100 0 2-.900 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.500L18.500 9H13z';
@@ -76,7 +80,7 @@ async function openOne(f) { main.innerHTML = ''; main.append(h('div', {class: 'c
   const r = await get('', f.id).catch(() => ({ok: false, error: 'Connection problem'})); if (!r.ok) return msg('Can\'t open this', r.error); show(r, true); }
 async function zipAll() { const r = FOLDER; if (!r) return; const total = r.files.reduce((a, f) => a + (f.size || 0), 0); if (total > 300 * 1048576) return mtoast('Too big to download at once (over 300 MB) — open the files one by one');
   if (!window.JSZip) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
-  const z = new JSZip(), btn = $('#dlBox button'); for (const [i, f] of r.files.entries()) { btn.textContent = `Getting ${i + 1} of ${r.files.length}…`; const g = await get('', f.id); if (!g.ok) continue; z.file((f.path ? f.path + '/' : '') + f.name, Uint8Array.from(atob(g.data), c => c.charCodeAt(0))); }
+  const z = new JSZip(), btn = $('#dlBox button'); for (const [i, f] of r.files.entries()) { btn.textContent = `Getting ${i + 1} of ${r.files.length}…`; const g = await get('', f.id); if (!g.ok) continue; z.file((f.path ? f.path + '/' : '') + f.name, g.bytes || Uint8Array.from(atob(g.data), c => c.charCodeAt(0))); }
   btn.textContent = 'Zipping…'; const blob = await z.generateAsync({type: 'blob'}); window._zip = blob; const a = h('a', {href: URL.createObjectURL(blob), download: r.name + '.zip'}); document.body.append(a); a.click(); a.remove(); btn.textContent = 'Download all'; mtoast('Downloaded ' + r.name + '.zip'); }
 const NETRX = /failed to fetch|networkerror|load failed|network request failed/i;
 const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'currentColor'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
@@ -94,7 +98,7 @@ function ask(name, wrong) {
   setTimeout(() => pw.focus(), 50);
 }
 async function show(r, inFolder) {
-  const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), blob = new Blob([bytes], {type: r.mime}), url = URL.createObjectURL(blob);
+  const bytes = r.bytes || Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), blob = new Blob([bytes], {type: r.mime}), url = URL.createObjectURL(blob);
   $('#nm').textContent = r.name; document.title = r.name + ', Scaviar';
   $('#sub').textContent = `${r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(r.size / 1024)) + ' KB'}${r.exp ? ', link works until ' + new Date(r.exp).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}`;
   $('#dlBox').innerHTML = ''; $('#dlBox').append(h('button', {class: 'dl', onclick: () => { const a = h('a', {href: url, download: r.name}); document.body.append(a); a.click(); a.remove(); }}, 'Download'));

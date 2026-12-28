@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.28-0400';
+const SERVER_VERSION = 'v26.12.28-1200';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -12,7 +12,8 @@ const DEFAULT_USER = 'cjpmaranan';  // owner of everything made before accounts 
 const SEED_USERS = null;            // first-time accounts are created from a private copy only — never put passwords here
 let USER = null;                    // the signed-in person for this request
 const TOKEN_DAYS = 90;
-const MAX_FAILED_LOGINS = 5;      // then locked for 10 minutes
+const MAX_FAILED_LOGINS = 5;      // then locked for 10 minutes; 20 wrong tries in 6 hours lock strangers out for 6 hours
+const MIN_PASSWORD = 8;
 
 /* ---------------- setup ---------------- */
 
@@ -127,6 +128,12 @@ function doPost(e) {
       case 'envRemind':   return json_(envRemind_(req));
       case 'envFinalize': return json_(envFinal_(req, true));
       case 'emailCheck':  return json_({ ok: true, email: canMail_() });
+      case 'sessions':    return json_(sessions_(req));
+      case 'sessionEnd':  return json_(sessionEnd_(req));
+      case 'bkList':      return json_(bkList_(req));
+      case 'bkPut':       return json_(bkPut_(req));
+      case 'bkGet':       return json_(bkGet_(req));
+      case 'bkGone':      return json_(bkGone_(req));
       case 'logout':      PropertiesService.getScriptProperties().deleteProperty('tok_' + req.token); return json_({ ok: true });
       default:            return json_({ ok: false, error: 'Unknown action' });
     }
@@ -151,15 +158,18 @@ function saveUsers_(U) { PropertiesService.getScriptProperties().setProperty('US
 function login_(req) {
   const props = PropertiesService.getScriptProperties();
   const cache = CacheService.getScriptCache();
-  const user = String(req.username || '').trim().toLowerCase();
-  const fk = 'fails_' + user.replace(/[^a-z0-9]/g, '').slice(0, 40), fails = Number(cache.get(fk) || 0);
+  const user = String(req.username || '').trim().toLowerCase(), known = devKnown_(req.dk); // a phone or computer that signed in before has its own counter
+  const fk = known ? 'failsk_' + String(req.dk).slice(0, 12) : 'fails_' + user.replace(/[^a-z0-9]/g, '').slice(0, 40), fails = Number(cache.get(fk) || 0), day = known ? 0 : Number(cache.get('failsd') || 0);
   if (fails >= MAX_FAILED_LOGINS) return { ok: false, error: 'Too many tries. Wait 10 minutes and try again.' };
+  if (day >= 20) return { ok: false, error: 'Too many tries from new devices. Use a phone or computer that has signed in before, or wait 6 hours.' };
   const U = users_(), rec = user === DEFAULT_USER ? U[user] : null;
   if (!rec || hash_(rec.s + String(req.password || '')) !== rec.h) {
     cache.put(fk, String(fails + 1), 600);
+    if (!known) { cache.put('failsd', String(day + 1), 21600);
+      if (day + 1 === MAX_FAILED_LOGINS) { try { pushSend_(pushDevs_(), { title: 'Someone tried to sign in to Scaviar', body: 'Five wrong passwords from a new device. They did not get in.', tag: 'signin', url: './' }, 'high'); } catch (e) {} } }
     return { ok: false, error: 'Wrong username or password.' };
   }
-  cache.remove(fk);
+  cache.remove(fk); if (!known) cache.remove('failsd');
   USER = user; migrate_();
 
   // clean expired tokens
@@ -168,8 +178,8 @@ function login_(req) {
   Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0 && tokExp_(all[k]) < now) props.deleteProperty(k); });
 
   const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
-  props.setProperty('tok_' + token, JSON.stringify({ e: now + TOKEN_DAYS * 86400000, u: user }));
-  return { ok: true, token: token, username: user, name: rec.n, rootUrl: getRoot_().getUrl(), categories: listCategories_() };
+  props.setProperty('tok_' + token, JSON.stringify({ e: now + TOKEN_DAYS * 86400000, u: user, d: devName_(req.device), c: now, l: now }));
+  return { ok: true, token: token, dk: known ? undefined : devAdd_(), username: user, name: rec.n, rootUrl: getRoot_().getUrl(), categories: listCategories_() };
 }
 
 function tokExp_(v) { if (/^\d+$/.test(String(v))) return Number(v); try { return Number(JSON.parse(v).e) || 0; } catch (e) { return 0; } }
@@ -179,13 +189,33 @@ function checkToken_(token) { // returns the username, or null
   const v = PropertiesService.getScriptProperties().getProperty('tok_' + token);
   if (!v || tokExp_(v) < Date.now()) return null;
   if (/^\d+$/.test(String(v))) return DEFAULT_USER; // sessions from before accounts belong to the first owner
-  try { const u = JSON.parse(v).u; return users_()[u] ? u : null; } catch (e) { return null; }
+  try { const t = JSON.parse(v), u = t.u; if (!users_()[u]) return null;
+    if (Date.now() - (t.l || 0) > 6 * 3600000) { t.l = Date.now(); try { PropertiesService.getScriptProperties().setProperty('tok_' + token, JSON.stringify(t)); } catch (e) {} } // when this device was last used
+    return u; } catch (e) { return null; }
+}
+
+/* devices that have signed in with the right password (only a fingerprint of each key is kept) */
+function devName_(d) { return cleanName_(String(d || '')).slice(0, 40); }
+function devList_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('DEV_KEYS') || '[]'); } catch (e) { return []; } }
+function devKnown_(k) { k = String(k || ''); return k.length > 20 && devList_().indexOf(hash_(k).slice(0, 32)) >= 0; }
+function devAdd_() { const k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); PropertiesService.getScriptProperties().setProperty('DEV_KEYS', JSON.stringify(devList_().concat([hash_(k).slice(0, 32)]).slice(-20))); return k; }
+function sessions_(req) { // where you are signed in; the real sign-in keys are never sent back
+  const all = PropertiesService.getScriptProperties().getProperties(), out = [], now = Date.now();
+  Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') !== 0 || tokExp_(all[k]) < now) return; let t = {}; try { t = JSON.parse(all[k]); } catch (e) {} if (typeof t !== 'object') t = {}; if ((t.u || DEFAULT_USER) !== USER) return;
+    out.push({ id: hash_(k).slice(0, 16), device: t.d || '', since: t.c || 0, last: t.l || 0, me: k === 'tok_' + req.token }); });
+  out.sort(function (a, b) { return (b.me - a.me) || (b.last - a.last); }); return { ok: true, sessions: out, dk: req.needKey ? devAdd_() : undefined };
+}
+function sessionEnd_(req) { // sign out one device, or every device but this one
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(); let n = 0;
+  Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') !== 0 || k === 'tok_' + req.token) return; if (req.others || hash_(k).slice(0, 16) === String(req.id || '')) { props.deleteProperty(k); n++; } });
+  if (req.others) props.deleteProperty('DEV_KEYS'); // the other devices are strangers again
+  return { ok: true, ended: n, dk: req.others ? devAdd_() : undefined };
 }
 
 function changePassword_(req) {
   const U = users_(), rec = U[USER]; if (!rec) return { ok: false, error: 'Account not found.' };
   if (hash_(rec.s + String(req.old || '')) !== rec.h) return { ok: false, error: 'Your current password is not right.' };
-  const nw = String(req.password || ''); if (nw.length < 4) return { ok: false, error: 'Use at least 4 characters.' };
+  const nw = String(req.password || ''); if (nw.length < MIN_PASSWORD) return { ok: false, error: 'Use at least ' + MIN_PASSWORD + ' characters.' }; if (/^(.)\1+$/.test(nw) || /^(12345678|password|qwerty)/i.test(nw) || nw.toLowerCase().indexOf(USER) >= 0) return { ok: false, error: 'That password is too easy to guess. Try three or four words together.' };
   rec.s = Utilities.getUuid(); rec.h = hash_(rec.s + nw); saveUsers_(U);
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(); // sign out this person's other phones
   Object.keys(all).forEach(function (k) { if (k.indexOf('tok_') === 0 && k !== 'tok_' + req.token) { try { if ((JSON.parse(all[k]).u || DEFAULT_USER) === USER) props.deleteProperty(k); } catch (e) { if (USER === DEFAULT_USER) props.deleteProperty(k); } } });
@@ -516,10 +546,14 @@ function trashFile_(req) {
 function trashList_(req) { // files in Drive's trash that came from the Scaviar folder ("Recently deleted")
   const out = [], all = walkFolders_(getRoot_(), '', 6, []), t0 = Date.now(); // subfolders too
   for (let i = 0; i < all.length && Date.now() - t0 < 20000; i++) { const fo = all[i][0]; const fi = fo.searchFiles('trashed = true'); while (fi.hasNext() && out.length < 500) { const f = fi.next(); if (f.isTrashed()) { const o = fileInfo_(f, all[i][1]); o.trashedAt = f.getLastUpdated().getTime(); out.push(o); } } }
-  out.sort(function (a, b) { return b.trashedAt - a.trashedAt; }); return { ok: true, files: out };
+  const gone = [], look = function (folder, path) { try { const it = folder.searchFolders('trashed = true'); while (it.hasNext() && gone.length < 60) { const f = it.next(); if (!f.isTrashed() || f.getName().charAt(0) === '.') continue; let n = 0; try { const fi = f.getFiles(); while (fi.hasNext() && n < 999) { fi.next(); n++; } } catch (e) {} gone.push({ id: f.getId(), name: f.getName(), path: path ? path + '/' + f.getName() : f.getName(), count: n }); } } catch (e) {} };
+  look(getRoot_(), ''); for (let i = 0; i < all.length && Date.now() - t0 < 24000; i++) look(all[i][0], all[i][1]);
+  out.sort(function (a, b) { return b.trashedAt - a.trashedAt; }); return { ok: true, files: out, folders: gone };
 }
 
-function restore_(req) { const o = ownFile_(req.id); o.file.setTrashed(false); return { ok: true }; }
+function restore_(req) { if (req.folder) { const f = DriveApp.getFolderById(String(req.id)), rootId = getRoot_().getId(); let cur = f, ok = false; for (let d = 0; d < 10 && !ok; d++) { const p = cur.getParents(); if (!p.hasNext()) break; cur = p.next(); ok = cur.getId() === rootId; }
+    if (!ok) return { ok: false, error: 'That folder is not in your Scaviar folder.' }; f.setTrashed(false); return { ok: true, categories: listCategories_() }; }
+  const o = ownFile_(req.id); o.file.setTrashed(false); return { ok: true }; }
 
 function deleteForever_(req) { // permanently delete a file that is already in the trash
   const o = ownFile_(req.id); if (!o.file.isTrashed()) return { ok: false, error: 'Move it to the trash first.' };
@@ -675,12 +709,25 @@ function shareGet_(req) {
     if (!req.password) return { ok: false, error: 'PASSWORD', name: r.name };
     if (hash_(r.salt + String(req.password)) !== r.ph) { cache.put(fk, String(fails + 1), 900); return { ok: false, error: 'PASSWORD', wrong: true, name: r.name }; }
   }
+  if (req.part != null) return sharePart_(req, r);
   if (r.fid) return shareFolderGet_(req, r, props, key);
   let file;
   try { file = DriveApp.getFileById(r.id); if (file.isTrashed()) throw new Error('gone'); } catch (e) { return { ok: false, error: 'The owner deleted this file.' }; }
-  if (file.getSize() > 30 * 1024 * 1024) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
+  if (file.getSize() > SHARE_MAX) return { ok: false, error: 'This file is too big to open from a link (over 500 MB).' };
+  if (file.getSize() > SHARE_OLD && !req.parts) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
   r.views = (r.views || 0) + 1; r.last = Date.now(); props.setProperty(key, JSON.stringify(r));
-  return { ok: true, name: file.getName(), mime: file.getMimeType(), size: file.getSize(), exp: r.exp, download: r.dl !== false, data: Utilities.base64Encode(file.getBlob().getBytes()) };
+  return { ok: true, name: file.getName(), mime: file.getMimeType(), size: file.getSize(), exp: r.exp, download: r.dl !== false, id: r.id, big: (!!req.parts && file.getSize() > SHARE_ONE) || undefined, data: req.parts && file.getSize() > SHARE_ONE ? undefined : Utilities.base64Encode(file.getBlob().getBytes()) };
+}
+
+const SHARE_ONE = 8 * 1024 * 1024, SHARE_OLD = 30 * 1024 * 1024, SHARE_MAX = 500 * 1024 * 1024; // up to 8 MB in one go, bigger files in 4 MB parts (SHARE_OLD: pages opened before this version)
+function inFolder_(f, fid) { let cur = f.getParents(); for (let d = 0; d < 10 && cur.hasNext(); d++) { const p = cur.next(); if (p.getId() === fid) return true; cur = p.getParents(); } return false; }
+function sharePart_(req, r) { // one part of a big shared file (the password and the date were checked just before)
+  let f; try { f = DriveApp.getFileById(r.fid ? String(req.file || '') : r.id); if (f.isTrashed()) throw new Error('gone'); } catch (e) { return { ok: false, error: 'The owner deleted this file.' }; }
+  if (r.fid && !inFolder_(f, r.fid)) return { ok: false, error: 'That file is not in this shared folder.' };
+  const size = f.getSize(), start = Math.max(0, Number(req.part) || 0), end = Math.min(size, start + 4194304) - 1; if (size > SHARE_MAX) return { ok: false, error: 'This file is too big to open from a link (over 500 MB).' }; if (start >= size) return { ok: true, data: '', done: true };
+  const g = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.getId()) + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + start + '-' + end }, muteHttpExceptions: true });
+  if (g.getResponseCode() !== 206 && g.getResponseCode() !== 200) return { ok: false, error: 'Drive said ' + g.getResponseCode() };
+  return { ok: true, data: Utilities.base64Encode(g.getBlob().getBytes()), done: end + 1 >= size };
 }
 
 function shareFolderGet_(req, r, props, key) { // shared folder: the list, or one file inside it
@@ -688,11 +735,10 @@ function shareFolderGet_(req, r, props, key) { // shared folder: the list, or on
   if (req.file) { // only a file that really sits inside the shared folder (any depth)
     let f; try { f = DriveApp.getFileById(String(req.file)); } catch (e) { return { ok: false, error: 'File not found' }; }
     if (!f || f.isTrashed()) return { ok: false, error: 'File not found' };
-    let inside = false, cur = f.getParents(), depth = 0;
-    while (cur.hasNext() && depth < 10 && !inside) { const p = cur.next(); if (p.getId() === r.fid) { inside = true; break; } cur = p.getParents(); depth++; }
+    const inside = inFolder_(f, r.fid);
     if (!inside) return { ok: false, error: 'That file is not in this shared folder.' };
-    if (f.getSize() > 30 * 1024 * 1024) return { ok: false, error: 'This file is too big to open from a link (over 30 MB).' };
-    return { ok: true, name: f.getName(), mime: f.getMimeType(), size: f.getSize(), exp: r.exp, download: r.dl !== false, data: Utilities.base64Encode(f.getBlob().getBytes()) };
+    const big = !!req.parts && f.getSize() > SHARE_ONE; if (f.getSize() > (req.parts ? SHARE_MAX : SHARE_OLD)) return { ok: false, error: 'This file is too big to open from a link (over ' + (req.parts ? 500 : 30) + ' MB).' };
+    return { ok: true, name: f.getName(), mime: f.getMimeType(), size: f.getSize(), exp: r.exp, download: r.dl !== false, id: f.getId(), big: big || undefined, data: big ? undefined : Utilities.base64Encode(f.getBlob().getBytes()) };
   }
   const out = [], walk = function (folder, rel, depth) { const it = folder.getFiles(); while (it.hasNext() && out.length < 1000) { const f = it.next(); if (f.isTrashed && f.isTrashed()) continue; const n = f.getName(); if (/^\./.test(n)) continue; out.push({ id: f.getId(), name: n, mime: f.getMimeType(), size: f.getSize(), path: rel, date: f.getLastUpdated ? f.getLastUpdated().getTime() : 0 }); }
     if (depth < 4) { const fi = folder.getFolders(); while (fi.hasNext()) { const sub = fi.next(); const sn = sub.getName(); if (/^[._]/.test(sn)) continue; walk(sub, rel ? rel + '/' + sn : sn, depth + 1); } } };
@@ -843,7 +889,8 @@ function envSign_(req) {
     if (!s) return { ok: false, error: 'This signing link isn\'t valid.' };
     if (env.status === 'cancelled') return { ok: false, error: 'This signing request was cancelled.' };
     if (env.status === 'declined') return { ok: false, error: 'This signing request was declined and is closed.' };
-    if (s.status === 'signed') return { ok: false, error: 'You already signed this document.' };
+    if (s.status === 'signed') { if (!req.agree) return { ok: false, error: 'You already signed this document.' }; // the signature arrived the first time, only the reply was lost
+      const done = env.signers.every(function (x) { return x.status === 'signed'; }), back = { ok: true, again: true, allSigned: done, env: envPublic_(env) }; if (done) back.pdf = Utilities.base64Encode(DriveApp.getFileById(env.pdfId).getBlob().getBytes()); return back; }
     if (!envTurn_(env, s.i)) return { ok: false, error: 'It isn\'t your turn yet. You\'ll get the link again when the people before you have signed.' };
     if (!req.agree) return { ok: false, error: 'Please agree to sign electronically.' };
     const vals = req.values || {};
@@ -987,6 +1034,47 @@ function fileChunk_(req) {
   return { ok: true, data: Utilities.base64Encode(r.getBlob().getBytes()), size: size, mime: o.file.getMimeType(), name: o.file.getName(), done: end + 1 >= size };
 }
 
+/* ---------------- backup of work that lives on the phone (documents, sheets, designs, videos, settings) ----------------
+   Hidden folder ".scaviar-backup" in the person's own folder: one file per piece of work, and index.json that says what each one is.
+   Nothing is ever written over: the copy before is kept (up to 5, one a day; always when another device wrote it), and deleted work stays 30 days. */
+const BK_DIR = '.scaviar-backup', BK_KEEP = 5;
+function bkDir_() { const root = getRoot_(), it = root.getFoldersByName(BK_DIR); return it.hasNext() ? it.next() : root.createFolder(BK_DIR); }
+function bkKey_(k) { k = String(k || ''); return /^(doc|sheet|design|vproj|vmedia|dvid|vlut|one):[A-Za-z0-9_.-]{1,60}$/.test(k) ? k : ''; }
+function bkOut_(I) { const out = {}; Object.keys(I).forEach(function (k) { const x = I[k]; out[k] = { f: x.f, at: x.at, name: x.name, kind: x.kind, size: x.size, up: x.up, dev: x.dev, m: x.m, z: x.z, del: x.del || undefined, old: (x.old || []).map(function (o) { return { f: o.f, at: o.at, up: o.up, dev: o.dev, size: o.size, z: o.z, name: o.name }; }) }; }); return out; }
+function bkList_() { const dir = bkDir_(); return { ok: true, items: bkOut_(readSafe_(formFile_(dir, 'index.json'), {})), at: Date.now() }; }
+function bkTrash_(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
+function bkPut_(req) { // items: [{k, at, name, kind, m, z, data (base64) or id (a file already sent in parts)}]
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const dir = bkDir_(), I = readSafe_(formFile_(dir, 'index.json'), {}), dev = cleanName_(req.dev).slice(0, 40), now = Date.now(), res = {}, bin = [];
+    (req.items || []).slice(0, 60).forEach(function (it) {
+      const k = bkKey_(it.k); if (!k) { res[it.k] = 'bad'; return; }
+      let file; if (it.id) { file = DriveApp.getFileById(String(it.id)); if (!inFolder_(file, dir.getId())) { res[k] = 'bad'; return; } if (Number(it.size) && file.getSize() !== Number(it.size)) { bin.push(it.id); res[k] = 'cut'; return; } }
+      else { if (!it.data) { res[k] = 'bad'; return; } file = dir.createFile(Utilities.newBlob(Utilities.base64Decode(it.data), 'application/octet-stream', cleanName_(k.replace(':', '_')) + '_' + now)); }
+      const rec = { f: file.getId(), at: Number(it.at) || now, name: String(it.name || '').slice(0, 160), kind: String(it.kind || '').slice(0, 12), size: file.getSize(), up: now, dev: dev, m: it.m || undefined, z: it.z ? 1 : 0 }, cur = I[k];
+      if (!cur) I[k] = rec;
+      else { const slim = function (x) { return { f: x.f, at: x.at, up: x.up, dev: x.dev, size: x.size, z: x.z, name: x.name }; }, old = cur.old || [];
+        if (rec.at < cur.at && cur.dev !== dev && !cur.del) { old.unshift(slim(rec)); cur.old = old; res[k] = 'older'; } // another device has a newer one: this copy is kept beside it
+        else { if (cur.dev !== dev || cur.del || !old.length || cur.up - old[0].up > 20 * 3600000) old.unshift(slim(cur)); else bin.push(cur.f); rec.old = old; I[k] = rec; }
+        while (I[k].old.length > BK_KEEP) bin.push(I[k].old.pop().f); }
+      if (!res[k]) res[k] = 'ok';
+    });
+    Object.keys(I).forEach(function (k) { const x = I[k]; if (x.del && now - x.del > 30 * 86400000) { bin.push(x.f); (x.old || []).forEach(function (o) { bin.push(o.f); }); delete I[k]; } });
+    formWrite_(dir, 'index.json', I); bin.forEach(bkTrash_); // only after the new list is safely written
+    return { ok: true, res: res };
+  } finally { lock.releaseLock(); }
+}
+function bkGet_(req) { // one copy: the newest, or the older one asked for (big ones are read in parts with fileChunk)
+  const I = readSafe_(formFile_(bkDir_(), 'index.json'), {}), x = I[bkKey_(req.k)]; if (!x) return { ok: false, error: 'That is not in your backup.' };
+  const o = req.f && req.f !== x.f ? (x.old || []).filter(function (y) { return y.f === req.f; })[0] : x; if (!o) return { ok: false, error: 'That older copy is no longer kept.' };
+  let f; try { f = DriveApp.getFileById(o.f); } catch (e) { return { ok: false, error: 'That copy is missing from Drive.' }; }
+  if (f.getSize() > 12 * 1024 * 1024) return { ok: true, big: f.getId(), size: f.getSize(), z: o.z, at: o.at }; return { ok: true, data: Utilities.base64Encode(f.getBlob().getBytes()), z: o.z, at: o.at };
+}
+function bkGone_(req) { // work deleted on a device: marked, and kept 30 days
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const dir = bkDir_(), I = readSafe_(formFile_(dir, 'index.json'), {}); let n = 0; (req.keys || []).forEach(function (k) { if (I[k] && req.undo && I[k].del) { delete I[k].del; n++; } else if (I[k] && !req.undo && !I[k].del) { I[k].del = Date.now(); n++; } }); if (n) formWrite_(dir, 'index.json', I); return { ok: true, n: n }; } finally { lock.releaseLock(); }
+}
+
 /* ---------------- sending between the two of you (each folder stays private; this is a copy you choose to give) ---------------- */
 
 function people_() { return { ok: true, me: USER, people: [] }; }
@@ -1005,13 +1093,26 @@ function inbox_() { let L = []; try { L = JSON.parse(PropertiesService.getScript
 
 /* ---------------- Notes (like Google Keep): one private file per person, merged note by note ---------------- */
 
+/* Reads one of Scaviar's own data files. "The file is not there" and "Drive did not answer" are different things: only the first may start an empty list.
+   If the file is there but cannot be read, this stops with an error, so nothing is ever written over good data. */
+function readSafe_(file, dflt) {
+  if (!file) return dflt;
+  let txt = null, err = null;
+  for (let i = 0; i < 3 && txt === null; i++) { try { txt = file.getBlob().getDataAsString('UTF-8'); } catch (e) { err = e; Utilities.sleep(250 * (i + 1)); } }
+  if (txt === null) throw new Error('Google Drive did not answer. Nothing was changed. Please try again in a minute.');
+  let size = 0; try { size = file.getSize(); } catch (e) {}
+  if (!txt.trim()) { if (size > 4) throw new Error('Google Drive did not answer. Nothing was changed. Please try again in a minute.'); return dflt; }
+  try { return JSON.parse(txt) || dflt; }
+  catch (e) { file.makeCopy(file.getName() + '.damaged-' + Date.now(), file.getParents().next()); return dflt; } // really damaged: a copy is kept before starting again
+}
+
 function recSync_(req) { // small synced record sets kept in the person's own folder (photo albums, edit versions): merged record by record, newest change wins
   const key = String(req.key || ''); if (['albums', 'versions', 'looks', 'ocr', 'edits'].indexOf(key) < 0) return { ok: false, error: 'Unknown list.' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const name = '.scaviar-' + key + '.json', root = getRoot_(), it = root.getFilesByName(name); let file = null, have = {};
     while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { file = f; break; } }
-    if (file) { try { have = JSON.parse(file.getBlob().getDataAsString('UTF-8')) || {}; } catch (e) { have = {}; } }
+    have = readSafe_(file, {});
     const inc = req.recs || {}; let changed = false;
     Object.keys(inc).slice(0, 20000).forEach(function (k) { const n = inc[k], cur = have[k]; if (!n || typeof n !== 'object') return; if (!cur || (Number(n.up) || 0) > (Number(cur.up) || 0)) { have[k] = n; changed = true; } });
     const now = Date.now(); Object.keys(have).forEach(function (k) { if (have[k] && have[k].del && now - (have[k].up || 0) > 90 * 86400000) { delete have[k]; changed = true; } });
@@ -1026,7 +1127,7 @@ function notesSync_(req) {
   try {
     const root = getRoot_(), it = root.getFilesByName('.scaviar-notes.json'); let file = null, have = [];
     while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { file = f; break; } }
-    if (file) { try { have = JSON.parse(file.getBlob().getDataAsString('UTF-8')) || []; } catch (e) { have = []; } }
+    have = readSafe_(file, []);
     const byId = {}; have.forEach(function (n) { if (n && n.id) byId[n.id] = n; });
     const now = Date.now(), acc = {}; // notes accepted from this phone are stamped with the server's time (sv) so other phones can ask for 'what changed since'
     (req.notes || []).slice(0, 5000).forEach(function (n) { if (!n || !n.id) return; const cur = byId[n.id]; if (!cur || (Number(n.up) || 0) >= (Number(cur.up) || 0)) { n.sv = now; byId[n.id] = n; acc[n.id] = 1; } });
@@ -1208,7 +1309,7 @@ function aiImage_(req) { const prompt = String(req.prompt || '').slice(0, 900), 
 const FORM_TYPES = { short: 1, long: 1, choice: 1, checks: 1, drop: 1, date: 1, time: 1, rating: 1, scale: 1, email: 1, number: 1, phone: 1, file: 1, section: 1 };
 function formsDir_(who) { const root = userRoot_(who || USER || DEFAULT_USER), it = root.getFoldersByName('.scaviar-forms'); return it.hasNext() ? it.next() : root.createFolder('.scaviar-forms'); }
 function formFile_(dir, name) { const it = dir.getFilesByName(name); while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; } return null; }
-function formRead_(dir, name, dflt) { const f = formFile_(dir, name); if (!f) return dflt; try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return dflt; } }
+function formRead_(dir, name, dflt) { return readSafe_(formFile_(dir, name), dflt); }
 function formWrite_(dir, name, obj) { const txt = JSON.stringify(obj), f = formFile_(dir, name); if (f) f.setContent(txt); else dir.createFile(name, txt, 'application/json'); }
 function formClean_(f) { const S = function (x, n) { return String(x == null ? '' : x).slice(0, n); };
   const qs = (f.qs || []).slice(0, 80).filter(function (q) { return q && FORM_TYPES[q.t]; }).map(function (q) { return { id: S(q.id, 20) || Utilities.getUuid().slice(0, 8), t: q.t, q: S(q.q, 300), help: S(q.help, 500), req: !!q.req, opts: (q.opts || []).slice(0, 40).map(function (o) { return S(o, 160); }).filter(String), other: !!q.other, max: Math.max(2, Math.min(10, Number(q.max) || 5)), lo: S(q.lo, 40), hi: S(q.hi, 40) }; });
@@ -1233,6 +1334,7 @@ function formSubmit_(req) { const id = String(req.f || ''); if (!/^f[a-z0-9]{8,2
   if (req.hp) return { ok: true }; // a bot filled the hidden box
   if (!aiRate_('form' + id, 40)) return { ok: false, error: 'Lots of answers right now — please try again in a minute.' };
   USER = DEFAULT_USER; const dir = formsDir_(DEFAULT_USER), f = formRead_(dir, 'form-' + id + '.json', null); if (!f) return { ok: false, error: 'This form doesn’t exist or was deleted.' };
+  if (req.rid && formRead_(dir, 'resp-' + id + '.json', []).some(function (x) { return x.rid === String(req.rid); })) return { ok: true, thanks: f.thanks, again: true };
   if (!formPublic_(f).open) return { ok: false, error: 'This form is no longer accepting answers.' };
   const A = req.answers || {}, out = {}, errs = [], files = req.files || [];
   f.qs.forEach(function (q) { if (q.t === 'section') return; let v = A[q.id];
@@ -1253,7 +1355,8 @@ function formSubmit_(req) { const id = String(req.f || ''); if (!/^f[a-z0-9]{8,2
   f.qs.forEach(function (q) { if (q.req && q.t !== 'section' && (out[q.id] === '' || (Array.isArray(out[q.id]) && !out[q.id].length))) errs.push('Please answer “' + q.q + '”'); });
   if (errs.length) return { ok: false, error: errs[0], errors: errs };
   const lock = LockService.getScriptLock(); lock.waitLock(20000); let n = 0;
-  try { const R = formRead_(dir, 'resp-' + id + '.json', []); if (R.length >= 20000) return { ok: false, error: 'This form is full.' }; const rec = { rid: Utilities.getUuid().slice(0, 12), at: Date.now(), a: out }; R.push(rec); formWrite_(dir, 'resp-' + id + '.json', R); n = R.length;
+  try { const R = formRead_(dir, 'resp-' + id + '.json', []); if (R.length >= 20000) return { ok: false, error: 'This form is full.' }; const rid = /^[a-z0-9]{10,24}$/.test(String(req.rid || '')) ? String(req.rid) : Utilities.getUuid().slice(0, 12); if (R.some(function (x) { return x.rid === rid; })) return { ok: true, thanks: f.thanks, n: R.length, again: true }; // the answer already arrived, only the reply was lost
+    const rec = { rid: rid, at: Date.now(), a: out }; R.push(rec); formWrite_(dir, 'resp-' + id + '.json', R); n = R.length;
     const idx = formRead_(dir, 'index.json', {}); if (idx[id]) { idx[id].n = n; idx[id].last = rec.at; formWrite_(dir, 'index.json', idx); } } finally { lock.releaseLock(); }
   if (f.notify) { try { const first = f.qs.filter(function (q) { return q.t !== 'section' && q.t !== 'file'; }).slice(0, 2).map(function (q) { const v = out[q.id]; return (Array.isArray(v) ? v.join(', ') : v); }).filter(String).join(' · ');
       pushSend_(pushDevs_(), { title: 'New answer · ' + f.title, body: (first || 'Someone answered your form') + ' (' + n + ' total)', tag: 'form-' + id, url: './#form=' + id }, 'normal'); } catch (e) { console.log('form push ' + e); } }

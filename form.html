@@ -115,6 +115,7 @@ function render() { const f = FORM; document.title = f.title; document.documentE
   const hp = h('input', {class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', name: 'website'}), go = h('button', {class: 'go', onclick: () => submit(go, hp)}, 'Submit');
   cards.push(h('div', {class: 'send'}, go, h('span', {class: 'note'}, 'Never submit passwords.')), hp, h('div', {class: 'brand'}, 'Made with Scaviar'));
   app.replaceChildren(...cards); }
+const RID = [...crypto.getRandomValues(new Uint8Array(16))].map(b => (b % 36).toString(36)).join(''); /* the same answer sent twice counts once */
 async function submit(go, hp) { let first = null;
   for (const c of app.querySelectorAll('.card.q')) { const q = c._q, v = A[q.id]; let bad = q.req && (v == null || v === '' || (Array.isArray(v) && !v.length)), why = 'This question needs an answer';
     if (!bad && q.t === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { bad = true; why = 'Please enter a real email address'; }
@@ -124,7 +125,7 @@ async function submit(go, hp) { let first = null;
   go.disabled = true; go.textContent = 'Sending…';
   try { const files = []; for (const [q, f] of Object.entries(FILES)) files.push({q, name: f.name, mime: f.type || 'application/octet-stream', data: await b64(f)});
     const answers = {}; for (const [k, v] of Object.entries(A)) if (v !== 'file') answers[k] = v;
-    const r = await call({action: 'formSubmit', f: F, answers, files, hp: hp.value});
+    const r = await call({action: 'formSubmit', f: F, answers, files, hp: hp.value, rid: RID});
     if (!r.ok) { go.disabled = false; go.textContent = 'Submit'; say(r.error || 'Could not send. Please try again.'); return; }
     try { if (FORM.once) localStorage.setItem(doneKey(), '1'); } catch (e) {}
     center(h('div', {class: 'tick', html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'}), h('h1', {}, FORM.title), h('p', {}, r.thanks || 'Thanks, your answer was sent.'), FORM.once ? null : h('button', {class: 'again', onclick: () => location.reload()}, 'Send another answer')); window.scrollTo(0, 0); }
