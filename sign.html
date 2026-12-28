@@ -210,7 +210,7 @@ async function finish() {
     if (r.allSigned) {
       busy('Making the signed copy…');
       const out = await ESIGN.build(b64(r.pdf), r.env);
-      let saved = false; try { await api('envFinal', {e: E, t: T, pdf: toB64(out)}); saved = true; } catch (e) {}
+      let saved = false; for (let k = 0; k < 4 && !saved; k++) { if (k) await new Promise(z => setTimeout(z, 1500 * k)); try { await api('envFinal', {e: E, t: T, pdf: toB64(out)}); saved = true; } catch (e) { console.warn('final', e && e.message); } }
       S.pdf = out; S.completed = true; busy(false);
       $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('div', {html: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E9F3F1"/><path d="M19 33l9 9 17-19" fill="none" stroke="#2D6E63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}),
         h('h2', {}, 'Done, everyone has signed'), h('p', {style: 'color:var(--ink2);max-width:340px'}, saved ? `The signed copy, with a signing certificate, was sent to ${r.env.sender}. Keep your own copy:` : 'Download your signed copy:'),

@@ -2536,6 +2536,11 @@ select:not(.row select):not([multiple]):not([size]){background-image:url("data:i
 /* ===== Round 72: big files ===== */
 .fvpw{width:100%;position:relative;background:var(--c-white);border:1px solid var(--c-line);border-radius:8px;overflow:hidden;flex:none}.fvpw .fvpg{display:block;width:100%;height:auto;border:0;border-radius:0;box-shadow:none}
 
+/* ===== Round 73: everyday jobs ===== */
+.pdfhd{display:flex;align-items:center;gap:12px;padding:4px 0 16px}.pdfhd i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--c-fill);color:var(--c-ink);flex:none}.pdfhd i svg{width:24px;height:24px}.pdfhd b{display:block;font-size:16px;overflow-wrap:anywhere}.pdfhd small{font-size:13px;color:var(--c-s)}
+.okrow{display:flex;gap:8px;margin-top:14px}.okrow .btn{flex:1}
+body:has(.peov) #toast,body:has(#mark.on) #toast{top:calc(env(safe-area-inset-top) + 72px)!important;bottom:auto!important}
+
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -4397,6 +4402,22 @@ async function ocrTall(TW, blob, onP) { let bm; try { bm = await createImageBitm
 async function sendBig(blob, p) { const P = Object.assign({}, p, {blob, mime: p.mime || blob.type}); delete P.data; let q = null; try { q = await DB.qAdd({action: '__blob', payload: P, at: Date.now(), pre: 1}); LIVEQ.add(q); } catch (e) { q = null; }
   try { const r = await uploadBlob(Object.assign({}, P, {qid: q, onProgress: f => { if ($('#busy').classList.contains('on')) busy(`Uploading ${fmtSize(blob.size)}… ${Math.round(f * 100)}%`, f); }})); if (q != null) await DB.qDel(q).catch(() => {}); return r; }
   catch (e) { if (isNetErr(e) && q != null) return {ok: true, queued: true}; if (q != null && !/sign in/i.test(e.message || '')) await DB.qDel(q).catch(() => {}); throw e; } finally { if (q != null) LIVEQ.delete(q); } }
+/* ===== Round 73: everyday jobs in fewer taps ===== */
+/* one place for a PDF: pick it, then say what you want to do with it. Two or more PDFs go straight to one joined file */
+function pdfStart() { const inp = $('#fileImp'); inp.multiple = true; inp.accept = 'application/pdf,.pdf'; inp.onchange = () => { const L = [...inp.files]; inp.value = ''; if (L.length > 1) return pdfJoin(L); if (L[0]) pdfHub(L[0]); }; inp.click(); }
+const pdfJoin = L => freshDoc(() => importImages('doc', {files: L, then: () => { docTag('joined'); openExport({F: {pdf: true}, title: `Join ${L.length} files into one PDF`}); }}));
+async function pdfHub(f) { const pages = then => freshDoc(() => importImages('doc', {files: [f], pdfOnly: true, then})); let head = h('div', {class: 'pdfhd'}, h('i', {html: ic('doc')}), h('div', {}, h('b', {}, f.name), h('small', {}, fmtSize(f.size))));
+  menu('What do you want to do?', [
+    {label: 'Sign it', icon: 'sign', pri: true, fn: () => pages(signFirst)},
+    {label: 'Edit the text', icon: 'edit', tile: true, fn: () => peOpen(f, f.name)}, {label: 'Fill it in', icon: 'chk', tile: true, fn: () => fillSignOpen(f)}, {label: 'Move or delete pages', icon: 'pages', tile: true, fn: () => pages()},
+    {label: 'Join with another PDF or photo', icon: 'merge', fn: async () => { const more = await vePick('application/pdf,.pdf,image/*', true); if (more.length) pdfJoin([f, ...more]); }},
+    {label: 'Make the file smaller', icon: 'compress', fn: () => pages(pdfSmaller)},
+    {label: 'Turn into Word', icon: 'doc', fn: () => pages(() => openExport({F: {docx: true}, title: 'Turn into Word'}))},
+    {label: 'Send it to others to sign', icon: 'share', fn: async () => { busy('Opening it for signing…'); try { await esignLoad(new Uint8Array(await f.arrayBuffer()), f.name.replace(/\.pdf$/i, '')); } catch (e) { toast('Could not open this PDF', 2600); } finally { busy(false); } }}], null, head); }
+const docTag = w => { if (DOC.name && !DOC.name.endsWith(' ' + w)) DOC.name += ' ' + w; }; /* so the new file never looks like the one you started with */
+function pdfSmaller() { docTag('small'); DOC.pages.forEach(p => { p.ocrMax = 1800; }); ocrPrefetch(DOC.pages); openExport({F: {pdf: true}, quality: 'small', compress: true}); }
+/* the page with a signature line opens by itself; after Done the finished file is ready to send */
+function signFirst() { const k = Math.max(0, DOC.pages.findIndex(p => p.signSpots && p.signSpots.length)); openEditor(k); DOC.signing = true; setTimeout(() => openMark(DOC.pages[k], 'sign'), 300); }
 /* ===== Round 71: speed. Long lists are drawn as you reach them; date words are made once ===== */
 const DFC = {}, dfmt = (d, o) => { const k = JSON.stringify(o); return (DFC[k] || (DFC[k] = new Intl.DateTimeFormat(undefined, o))).format(d); };
 const whenNear = (el, fn, margin = 1200) => { if (!window.IntersectionObserver) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: margin + 'px 0px'}); io.observe(el); };
@@ -4496,7 +4517,7 @@ function renderStudio() { if (!$('#studio')) return;
 async function renderAlerts() { // things that need you: signatures waiting (Vault expiries & unsaved scans show in their own banners)
   const box = $('#hmAlerts'); if (!box || !AUTH) return;
   try {
-    const r = await api('envList'), w = r.envelopes.filter(e => e.status === 'sent'), fin = r.envelopes.filter(e => e.status === 'signed');
+    const r = await api('envList'), w = r.envelopes.filter(e => e.status === 'sent'), fin = r.envelopes.filter(e => e.status === 'signed'); if (fin.length && !r._off) esAuto(fin).then(n => { if (n && $('#main').classList.contains('on') && TAB === 'home') loadHome(); });
     box.innerHTML = '';
     if (fin.length) box.append(h('button', {class: 'vban', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `${fin.length} signed document${fin.length > 1 ? 's' : ''} ready to finish`), h('small', {}, 'Everyone signed. Tap to make the signed copy.')), h('span', {class: 'vgo', html: ic('next')})));
     if (w.length) box.append(h('button', {class: 'vban wait', onclick: () => esRequests()}, h('span', {class: 'vbi', html: ic('sign')}), h('div', {}, h('b', {}, `Waiting for ${w.length} signature${w.length > 1 ? 's' : ''}`), h('small', {}, w.slice(0, 2).map(e => e.name).join(', ') + (w.length > 2 ? ` and ${w.length - 2} more` : ''))), h('span', {class: 'vgo', html: ic('next')})));
@@ -6897,7 +6918,7 @@ function veEnsureEls() { VE.P.ovl = VE.P.ovl || []; VE.oel = VE.oel || {}; for (
   for (const a of VE.P.audio) { if (VE.ael[a.id]) continue; const m = VE.M[a.mid]; if (!m) continue; const el = new Audio(); el.src = m.url; el.preload = 'auto'; VE.ael[a.id] = el; } }
 function veDraw() { if (!VE.cv) return; veFrame(VE.x, VE.t, VE.cv.width, VE.cv.height); VE.timeLab && (VE.timeLab.textContent = veFmt(VE.t) + ' / ' + veFmt(VE.total)); }
 function vePush() { VE.hist.push(JSON.stringify(VE.P)); if (VE.hist.length > 60) VE.hist.shift(); VE.fut = []; veSaveSoon(); }
-function veChanged(re = true) { veLayout(); veEnsureEls(); if (VE.P.duck && VE.duck && VE.duck.key !== veDuckKey() && !VE.duckBusy) { VE.duckBusy = true; veDuckBuild().finally(() => VE.duckBusy = false); } if (VE.t > VE.total) VE.t = VE.total; if (re) veTimeline(); veSync(VE.t, false); veDraw(); veSaveSoon(); }
+function veChanged(re = true) { VE.ov && VE.ov.classList.toggle('noclip', !VE.P.clips.length); veLayout(); veEnsureEls(); if (VE.P.duck && VE.duck && VE.duck.key !== veDuckKey() && !VE.duckBusy) { VE.duckBusy = true; veDuckBuild().finally(() => VE.duckBusy = false); } if (VE.t > VE.total) VE.t = VE.total; if (re) veTimeline(); veSync(VE.t, false); veDraw(); veSaveSoon(); }
 /* every video is its own project (like CapCut's project list); clips are stored once and shared */
 async function veProjList() { let L = (await DB.get('vprojlist').catch(() => null)) || null; if (!L) { L = []; const old = await DB.get('vproj').catch(() => null); if (old) { try { const p = JSON.parse(old); if (p.clips && p.clips.length) { p.id = p.id || 'v' + Date.now().toString(36); p.name = p.name || 'My video'; p.at = p.at || Date.now(); await DB.set('vproj:' + p.id, JSON.stringify(p)); L.push({id: p.id, name: p.name, at: p.at, n: p.clips.length}); } } catch (e) {} } await DB.set('vprojlist', L); } return L; }
 async function veProjMeta(P) { const L = await veProjList(), i = L.findIndex(x => x.id === P.id); let thumb = (L[i] || {}).thumb || ''; try { const c = VE.ov && VE.ov.querySelector('canvas'); if (c && c.width) { const t = document.createElement('canvas'), k = 240 / Math.max(c.width, c.height); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); thumb = t.toDataURL('image/jpeg', .7); } } catch (e) {}
@@ -9234,8 +9255,8 @@ const FVACT = {image: [['photo', 'Edit photo', 'photo'], ['design', 'Put in a de
   pdf: [['pedit', 'Edit text & pages', 'edit'], ['pdf', 'Sign, split or more', 'sign']], docx: [['docx', 'Edit in Docs', 'doc']], xlsx: [['xlsx', 'Edit in Sheets', 'table']], pptx: [['pslides', 'Edit in Slides', 'slides'], ['pptx', 'Turn into a PDF', 'doc']], zip: [['unzip', 'Extract to Drive', 'folder']], code: [['docx', 'Open in Docs', 'doc']], other: []};
 async function fileView(f) { $$('.fvov').forEach(e => e.remove()); const kind = fileKind(f), body = h('div', {class: 'fvbody'}, h('div', {class: 'fvload'}, h('span', {class: 'spin'}), h('small', {}, 'Opening ' + f.name + '…')));
   let file = null, alive = true; const acts = h('div', {class: 'fvacts'});
-  const close = () => { alive = false; ov.remove(); }, go = async k => { if (!file) return toast('Still opening — one moment'); close(); if (k === 'unzip') return zipExtract(file, f); if (k === 'pptx') return officeToPdf(file); if (k === 'pslides') return pptxOpen(file); if (k === 'pedit') return peOpen(file, f.name, f.category); if (k === 'docx') return docsOpen({file}); if (k === 'xlsx') return sheetsOpen({file}); scvDo(k, file, {name: f.name.replace(/\.[a-z0-9]+$/i, ''), kind: kind === 'image' || kind === 'video' || kind === 'audio' ? kind : 'doc'}); };
-  const ov = h('div', {class: 'fvov' + (kind === 'image' || kind === 'video' ? '' : ' lite') + ' k-' + kind}, h('div', {class: 'vetop fvtop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('div', {class: 'fvt'}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date), fmtSize(f.size)].filter(Boolean).join(', '))), h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: () => fileMenu(f, true)})), body, acts);
+  const close = () => { alive = false; ov.remove(); }, go = async k => { if (!file) return toast('Still opening — one moment'); close(); if (k === 'sign' && kind === 'pdf') return pdfHub(file); if (k === 'unzip') return zipExtract(file, f); if (k === 'pptx') return officeToPdf(file); if (k === 'pslides') return pptxOpen(file); if (k === 'pedit') return peOpen(file, f.name, f.category); if (k === 'docx') return docsOpen({file}); if (k === 'xlsx') return sheetsOpen({file}); scvDo(k, file, {name: f.name.replace(/\.[a-z0-9]+$/i, ''), kind: kind === 'image' || kind === 'video' || kind === 'audio' ? kind : 'doc'}); };
+  const ov = h('div', {class: 'fvov' + (kind === 'image' || kind === 'video' ? '' : ' lite') + ' k-' + kind}, h('div', {class: 'vetop fvtop'}, h('button', {class: 'ib', 'aria-label': 'Close', html: ic('back'), onclick: close}), h('div', {class: 'fvt'}, h('b', {}, f.name), h('small', {}, [f.category, fmtShort(f.date), fmtSize(f.size)].filter(Boolean).join(', '))), h('button', {class: 'ib', 'aria-label': 'Send', html: ic('share'), onclick: () => file ? giveFiles(file) : toast('Still opening. One moment')}), h('button', {class: 'ib', 'aria-label': 'More', html: ic('more'), onclick: () => fileMenu(f, true)})), body, acts);
   document.body.append(ov);
   acts.replaceChildren(...FVACT[kind].map(([k, l, i]) => h('button', {class: 'fvbtn', onclick: () => go(k)}, h('i', {html: ic(i)}), l)), ['image', 'video', 'audio', 'pdf'].includes(kind) && !/google-apps/.test(f.mime || '') ? h('button', {class: 'fvbtn', onclick: () => file ? scvSendTo({kind, name: f.name.replace(/\.[a-z0-9]+$/i, ''), thumb: THUMBS[f.id], blob: file}) : toast('Still opening — one moment')}, h('i', {html: ic('swap')}), 'Send to…') : null, h('button', {class: 'fvbtn', onclick: () => window.open(f.url, '_blank')}, h('i', {html: ic('open')}), 'Open in Google Drive'));
   try { file = await fileBytes(f, p => { const s = body.querySelector('.fvload small'); if (s) s.textContent = `Opening ${f.name}… ${Math.round(p * 100)}%`; }); } catch (e) { if (alive) body.replaceChildren(h('div', {class: 'fvload'}, h('b', {}, 'Could not open it here'), h('small', {}, e.message), h('button', {class: 'btn p', onclick: () => window.open(f.url, '_blank')}, 'Open in Google Drive'))); return; }
@@ -11065,7 +11086,7 @@ const APPS = [
   ['Photo', 'photo', '#0B8F8C', 'Edit like a pro', () => photoOpen()],
   ['Notes', 'note', '#A97C14', 'Lists & reminders', () => notesOpen()],
   ['Forms', 'star', '#2F6BED', 'Surveys & sign-ups', () => formsOpen()],
-  ['PDF', 'open', '#B3261E', 'Open, sign, convert', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
+  ['PDF', 'open', '#B3261E', 'Open, sign, convert', () => pdfStart()],
   ['Ask AI', 'magic', 'linear-gradient(135deg,#7A4DF5,#D42A78)', 'Answers from your files', () => askScaviar()],
   ['Camera', 'camera', '#1D1F26', 'Photos & videos', () => camxOpen('photo')],
   ['Audio', 'mic', '#D42A78', 'Record & clean', () => auOpen()],
@@ -15341,7 +15362,7 @@ function initDesign() {
     if (!t) { if (DS.multi.length) { DS.multi = []; dSelect(null); } else if (s) dSelect(null); G = e.pointerType === 'mouse' ? {k: 'box', p0: p} : null; return; } // mouse on empty canvas: drag a box to select
     const now = Date.now();
     if (t === s && now - DS.lastTap < 330) { G = null; DS.lastTap = 0; if (t.t === 'text') dEditText(t); else if (DSHAPES.includes(t.t)) dEditShapeText(t); else if (t.t === 'image') dPickImage(src => { dPush(); t.src = src; dRender(); dPanel(); }); return; }
-    DS.lastTap = now; if (t !== s) dSelect(t);
+    DS.lastTap = now; if (t !== s) dSelect(t); if (t.t === 'image' && !t.src && !t.vid && !t.lock) { dPickImage(src => { dPush(); t.src = src; dRender(); dPanel(); }); return; }
     G = {k: 'move', p0: p, s: {x: t.x, y: t.y}, pushed: false};
   });
   wrap.addEventListener('pointermove', e => {
@@ -15557,6 +15578,7 @@ async function esDetail(id) {
     h('details', {class: 'eshist'}, h('summary', {}, 'History'), e.events.map(ev => h('p', {}, `${ESIGN_FMT(ev.t)}  ${ev.what}${ev.who ? ' — ' + ev.who : ''}`)))));
 }
 const ESIGN_FMT = t => t ? new Date(t).toLocaleString(undefined, {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+async function esAuto(L) { /* quietly, one try per request each time the app is open */ esAuto.t = esAuto.t || new Set(); let n = 0; for (const e of L) { if (esAuto.t.has(e.id) || n >= 3 || Date.now() - (e.created || 0) < 0) continue; esAuto.t.add(e.id); n++; try { await loadScript(LIBS.pdflib); await loadScript(LIBS.esign); const r = await api('envOwner', {id: e.id, pdf: true}); if (r.env.finalUrl) continue; const out = await ESIGN.build(Uint8Array.from(atob(r.env.pdf), c => c.charCodeAt(0)), r.env); await api('envFinalize', {id: e.id, pdf: await bytesToB64(out)}); toast(`“${e.name}” is signed by everyone. The copy is in Signed`, 3600); } catch (x) {} } return n; }
 async function esFinish(id) { // everyone signed but the last signer's phone didn't upload the copy: make it here
   busy('Making the signed copy…');
   try { await loadScript(LIBS.pdflib); await loadScript(LIBS.esign); const r = await api('envOwner', {id, pdf: true}); const out = await ESIGN.build(Uint8Array.from(atob(r.env.pdf), c => c.charCodeAt(0)), r.env); const f = await api('envFinalize', {id, pdf: await bytesToB64(out)}); busy(false); toast('Signed copy saved to Scaviar › Signed', 2600); if (f.url) openPage(f.url, 'Signed copy'); esRequests(); }
@@ -16256,7 +16278,8 @@ async function bgRemoveWith(f) { { busy('Opening…'); let c; try { c = await bl
       const pv = document.createElement('canvas'), pk = Math.min(1, 460 / Math.max(O.width, O.height)); pv.width = Math.max(1, Math.round(O.width * pk)); pv.height = Math.max(1, Math.round(O.height * pk)); pv.getContext('2d').drawImage(O, 0, 0, pv.width, pv.height);
       const pick = await new Promise(res => menu('Save your cut-out', [
         {label: 'Clear background (PNG)', icon: 'cloud', pri: true, fn: () => res('clear')}, {label: 'White background', icon: 'photo', tile: true, fn: () => res('#FFFFFF')}, {label: 'Colour background', icon: 'palette', tile: true, fn: () => res('colour')}, {label: 'Blurred background', icon: 'eye', tile: true, fn: () => res('blur')},
-        {label: 'Sticker outline', icon: 'star', tile: true, fn: () => res('sticker')}, {label: 'Send to…', icon: 'swap', tile: true, fn: () => res('send')}], () => res(null), h('div', {class: 'cutpv'}, pv)));
+        {label: 'Sticker outline', icon: 'star', tile: true, fn: () => res('sticker')}, {label: 'Share / Save to Photos', icon: 'share', tile: true, fn: () => res('share')}, {label: 'Open in another tool', icon: 'swap', tile: true, fn: () => res('send')}], () => res(null), h('div', {class: 'cutpv'}, pv)));
+      if (pick === 'share') { const b = await canvasToBlob(O, 'image/png'); scvPut(b, {name: `${name} no background`, from: 'Cut-out', kind: 'image'}).catch(() => {}); return giveFiles(new File([b], name + ' cut-out.png', {type: 'image/png'})); }
       if (pick === 'send') { const b = await canvasToBlob(O, 'image/png'); return scvSendBlob(new File([b], name + ' cut-out.png', {type: 'image/png'}), {name: name + ' cut-out', from: 'Cut-out', kind: 'image'}); }
       if (!pick) return; let out = O, mime = 'image/png', tag = 'no background';
       const mk = () => { const c2 = document.createElement('canvas'); c2.width = O.width; c2.height = O.height; return c2; };
@@ -16360,12 +16383,12 @@ function renderTools() {
       ['Text from Paper or Photo', 'text', 'Copy the words — camera or saved photo', TM('Get text', [['Scan paper with the camera', 'scan', () => startScan('ocr')], ['From a saved photo or screenshot', 'gallery', () => importImages('ocr')]]), 'scan to text photo to text ocr image to text copy'],
       ['QR Codes', 'qr', 'Scan, read from a screenshot, or make one', TM('QR Codes', [['Scan with the camera', 'scan', () => startScan('qr')], ['Read from a photo or screenshot', 'qrimg', () => importImages('qr')], ['Make a QR code', 'plus', qrMake]]), 'qr code qr from photo barcode']]],
     ['PDF', [
-      ['Open PDF', 'open', 'Open a PDF to edit or save', () => freshDoc(() => importImages('doc', {pdfOnly: true}))],
-      ['Merge PDFs', 'merge', 'Combine several PDFs into one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => toast('Tap Save to combine everything into one PDF', 2600)}))],
+      ['Open PDF', 'open', 'Sign, edit, fill in, join, make smaller', () => pdfStart()],
+      ['Merge PDFs', 'merge', 'Combine several PDFs into one', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { docTag('joined'); openExport({F: {pdf: true}, title: 'Join into one PDF'}); }}))],
       ['Split PDF', 'split', 'One file per page', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, split: true, title: 'Split PDF'})}))],
       ['Extract Pages', 'pages', 'Keep only the pages you pick', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => pickPages(() => openExport({F: {pdf: true}, title: 'Save extracted pages'}))}))],
       ['Organize Pages', 'apps', 'Reorder, rotate, add, delete', () => freshDoc(() => importImages('doc', {then: () => toast('Drag pages to reorder. Tap ⋮ on a page to rotate, copy, insert or delete', 3500)}))],
-      ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { DOC.pages.forEach(p => { p.ocrMax = 1800; }); ocrPrefetch(DOC.pages); openExport({F: {pdf: true}, quality: 'small', compress: true}); }}))],
+      ['Compress PDF', 'compress', 'Make the file smaller', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: pdfSmaller}))],
       ['Crop Pages', 'crop', 'Trim the edges of every page', () => cropPagesTool()],
       ['Page Numbers', 'numbers', 'Numbers, headers, footers, Bates', () => convertMenu('pn')],
       ['Flatten PDF', 'layers', 'Make forms and notes permanent', () => importImages('doc', {pdfOnly: true, then: () => openExport({F: {pdf: true}, title: 'Save flattened PDF', flatten: true})})],
@@ -16375,7 +16398,7 @@ function renderTools() {
       ['Remove Password', 'unlock', 'Save a copy without the password', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { toast('Unlocked — save it to get a copy without a password', 2600); openExport({F: {pdf: true}, title: 'Save without password'}); }}))],
       ['Redact', 'redact', 'Black out names and numbers', () => redactTool()]]],
     ['Sign & Send', [
-      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: () => { const k = Math.max(0, DOC.pages.findIndex(p => p.signSpots && p.signSpots.length)); openEditor(k); setTimeout(() => openMark(DOC.pages[k], 'sign'), 300); }}))],
+      ['Sign PDF', 'sign', 'Add your signature', () => freshDoc(() => importImages('doc', {pdfOnly: true, then: signFirst}))],
       ['Send for Signature', 'share', 'Others sign on their phone · track who signed', TM('Send for Signature', [['New signing request', 'share', () => esignStart()], ['Track requests, reminders, signed copies', 'event', () => esRequests()]]), 'signing requests esign docusign'],
       ['Fill PDF Form', 'check', 'Type into the form boxes', () => fillForm()],
       ['Fill & Sign', 'sign', 'Type on the page, tick boxes, date, sign', () => fillSign()],
@@ -16426,7 +16449,7 @@ function renderTools() {
     h('button', {class:'tf dark', onclick: () => startScan('doc')}, h('i', {html: ic('scan')}), h('b', {}, 'Smart Scan')),
     h('div', {class:'tfcol'},
       h('button', {class:'tf tb', onclick: () => startScan('ocr')}, h('i', {html: ic('text')}), h('b', {}, 'Scan to Text')),
-      h('button', {class:'tf tr', onclick: () => freshDoc(() => importImages('doc', {pdfOnly: true}))}, h('i', {html: ic('open')}), h('b', {}, 'Open PDF'))));
+      h('button', {class:'tf tr', onclick: () => pdfStart()}, h('i', {html: ic('open')}), h('b', {}, 'Open PDF'))));
   $('#toolsBox').replaceChildren(h('div', {class:'search tsearch'}, h('span', {html: ic('search')}), q), jump, feat, ...secs, none);
   q.addEventListener('input', () => { feat.style.display = jump.style.display = q.value.trim() ? 'none' : ''; });
 }
@@ -16767,7 +16790,7 @@ async function onCaptured(p, m, shot, fx0) {
 async function afterCrop(p, m) {
   try {
     if (m === 'doc') {
-      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1); runConvertAfter();
+      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); const cv = CONVERT_AFTER; openEditor(DOC.pages.length - 1); if (!cv) { ED.fresh = true; $('#edDone').textContent = 'Save'; } runConvertAfter();
     } else if (m === 'book') {
       busy('Splitting pages…');
       const c = await warpedCanvas(p), half = bookGutter(c);
@@ -16889,7 +16912,7 @@ function importImages(mode, o = {}) {
   inp.accept = o.pdfOnly ? 'application/pdf,.pdf' : (mode === 'doc' ? 'image/*,application/pdf,.pdf' : 'image/*');
   inp.onchange = async () => {
     const files = o.files ? [...o.files] : [...inp.files]; inp.value = '';
-    if (!files.length) return;
+    if (!files.length) return; DOC.signing = false; DOC.was = files.reduce((a, x) => a + x.size, 0);
     busy('Importing…');
     const ps = []; let pdfs = 0;
     try {
@@ -17106,7 +17129,7 @@ function cropNext() {
 
 /* ================= editor ================= */
 const ED = {i: 0, panel: null};
-function openEditor(i) { const was = CUR === 'edit' ? ED.i : null; ED.i = Math.max(0, Math.min(i, DOC.pages.length - 1)); ED.dir = was == null || was === ED.i ? 0 : (ED.i > was ? 1 : -1); ED.panel = null; show('edit'); renderEditor(); }
+function openEditor(i) { ED.fresh = false; $('#edDone').textContent = 'Done'; const was = CUR === 'edit' ? ED.i : null; ED.i = Math.max(0, Math.min(i, DOC.pages.length - 1)); ED.dir = was == null || was === ED.i ? 0 : (ED.i > was ? 1 : -1); ED.panel = null; show('edit'); renderEditor(); }
 async function renderEditor() {
   const p = DOC.pages[ED.i]; if (!p) { show('doc'); renderDoc(); return; }
   $('#edTitle').textContent = `Page ${ED.i + 1} of ${DOC.pages.length}`;
@@ -17352,6 +17375,7 @@ window.eraseFit = eraseFit;
       p.overlay = await canvasToBlob(c2, 'image/png');
       await refreshView(p); saveDraftSoon(); busy(false);
     }
+    if (DOC.signing) { const done = !!p.overlay; DOC.signing = false; if (done) { docTag('signed'); show('doc'); renderDoc(); return openExport({F: {pdf: true}, title: 'Your signed PDF'}); } }
     openEditor(DOC.pages.indexOf(p));
   };
 }
@@ -18157,11 +18181,7 @@ async function runExport(o, target) {
       busy(false);
       if (o.F.gdoc && !outs.length) { toast('Google Doc saves to Drive — use Save to Drive, or pick Word (.docx) to share'); return; }
       const files = outs.map(f => new File([f.blob], f.name, {type: f.mime}));
-      const body = h('div', {}, h('p', {style:'margin-bottom:14px;color:var(--ink2)'}, `${files.length} file${files.length > 1 ? 's' : ''} ready.`),
-        h('div', {style:'display:flex;gap:10px'},
-          navigator.canShare && navigator.canShare({files}) && h('button', {class:'btn p', style:'flex:1', onclick: () => giveFiles(files)}, 'Share / Save to Files'),
-          h('button', {class:'btn o', style:'flex:1', onclick: () => giveFiles(files, 'save')}, 'Download')));
-      sheet('Ready to share', body);
+      giveFiles(files); if (o.compress && DOC.was) { const s = files.reduce((a, f) => a + f.size, 0); if (s < DOC.was) toast(`${fmtSize(DOC.was)} before, ${fmtSize(s)} now`, 3200); }
       return;
     }
     const saved = []; let queued = 0; const total = outs.length + (o.F.gdoc ? 1 : 0);
@@ -18178,13 +18198,14 @@ async function runExport(o, target) {
     }
     try { const fp = DOC.pages[0]; if (fp && fp.proc && saved.length) { const tc = await blobToCanvas(fp.proc, 160), du = tc.toDataURL('image/jpeg', .7); saved.forEach(f => f && f.id && (THUMBS[f.id] = du)); const ks = Object.keys(THUMBS); ks.slice(0, Math.max(0, ks.length - 300)).forEach(k => delete THUMBS[k]); DB.set('thumbs', THUMBS).catch(() => {}); } } catch (e) {}
     busy(false);
-    await clearDoc();
+    const was = DOC.was || 0, tot = outs.reduce((a, f) => a + f.blob.size, 0), small = o.compress && was > tot; await clearDoc();
     const body = h('div', {},
       !queued && h('div', {class:'okmark', html: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 21l6 6 12-14"/></svg>'}),
       !queued && h('div', {class:'okt'}, 'Saved to Drive'),
       h('p', {class: queued ? '' : 'oks', style:'margin-bottom:12px;color:var(--ink2)'}, queued ? `You're offline — ${queued} file${queued > 1 ? 's are' : ' is'} waiting and will upload automatically when you're back online.` : `Saved to Scaviar › ${o.cat}`),
       saved.map(f => h('button', {class:'mi', onclick: () => window.open(f.url, '_blank')}, h('div', {class:'ftype t' + kindOf(f.mime), style:'width:34px;height:40px;font-size:10px'}, kindOf(f.mime)), h('span', {style:'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, f.name), h('span', {html: ic('open')}))),
-      h('button', {class:'btn p full', style:'margin-top:14px', onclick: () => closeS()}, 'Done'));
+      small ? h('p', {class: 'oks', style: 'margin-top:12px'}, `${fmtSize(was)} before, ${fmtSize(tot)} now`) : null,
+      h('div', {class: 'okrow'}, outs.length ? h('button', {class: 'btn p', onclick: () => giveFiles(outs.map(f => new File([f.blob], f.name, {type: f.mime})))}, h('span', {style: 'width:20px;height:20px', html: ic('share')}), 'Send') : null, h('button', {class: 'btn ' + (outs.length ? 'o' : 'p'), onclick: () => closeS(true)}, 'Done')));
     const closeS = sheet(queued ? 'Saved offline' : '', body, () => goHome());
   } catch (e) { busy(false); toast(isNetErr(e) ? 'Connection problem — try again' : e.message, 3500); }
 }
@@ -18229,7 +18250,7 @@ function wire() {
   window.addEventListener('resize', () => { if (CUR === 'crop') layoutCrop(); if (CUR === 'mark' && MK.bc) layoutMark(); });
   // editor
   $('#edBack').onclick = () => { show('doc'); renderDoc(); };
-  $('#edDone').onclick = () => { show('doc'); renderDoc(); };
+  $('#edDone').onclick = () => { const f = ED.fresh; ED.fresh = false; show('doc'); renderDoc(); if (f) openExport(); };
   $('#edPrev').onclick = () => openEditor(ED.i - 1);
   $('#edNext').onclick = () => openEditor(ED.i + 1);
   $$('#edBar .tb,#edDel').forEach(b => b.onclick = () => edAction(b.dataset.a));
