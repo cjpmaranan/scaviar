@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Great+Vibes&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1D1F24;--ink2:#5D626B;--bg:#F4F4F1;--card:#fff;--gold:#9C7A3C;--gold2:#E4C98E;--line:#E2E0DA;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -71,159 +71,215 @@ body{-webkit-text-size-adjust:100%;font-size:16px}button:focus-visible,input:foc
 .btn{border-radius:12px;font-weight:600;background:none}.btn.g{background:var(--ink);color:#fff}.btn.p{background:var(--ink)}.btn.p:disabled{opacity:1;background:var(--line);color:#5F6470}.btn.o{background:var(--bg);box-shadow:none}.btn.x{background:#B3261E;color:#fff}.link{flex:none;padding:0 14px;height:50px;font-weight:500;color:#B3261E}
 .sheet{border-radius:20px 20px 0 0;padding-top:22px}.sheet h3{font-weight:600;letter-spacing:-.02em}.tabs{padding:4px;border-radius:12px;background:var(--bg);gap:4px}.tabs button{flex:1;height:40px;border-radius:8px;background:none;font-weight:500}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,12,15,.12)}.pad,.prev{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}.typed{border-radius:12px;border:0;background:var(--bg)}.hint{font-size:13px}
 .note,.msg{max-width:900px}@media(min-width:932px){.note,.msg{margin-left:auto;margin-right:auto}}.done h2{font-size:22px}.busy{background:rgba(243,244,246,.9)}
+
+/* Round 80: signing like the big ones */
+[hidden]{display:none!important}:root{--act:#14151A}.btn.g,.btn.p{background:var(--act)}.btn.p:disabled{background:var(--line)}
+.bar img.br{width:auto;max-width:96px;height:34px;object-fit:contain;border-radius:0}.bar .mo{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-right:-8px}.bar .mo svg{width:24px;height:24px}
+.pg{display:block;overflow:visible}.pg canvas{width:100%;height:100%;position:absolute;inset:0}.pages.z{align-items:flex-start;overflow-x:auto;padding-left:10px;padding-right:10px}.pages.z .pg{width:180%;max-width:none;flex:none}
+.fld{padding:0;font-size:inherit;border-radius:4px}.fld .lb{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;padding:0 2px;pointer-events:none}.fld .tv{max-width:100%;font-weight:500;color:#121a33;padding:0;line-height:1.25;text-overflow:clip}.fld .tv{width:100%}
+.pg{isolation:isolate}.pg canvas{z-index:-2}.fld.mine:after{inset:-11px -4px;z-index:-1}.fld.mine{animation:none}.fld.mine.opt:not(.done){box-shadow:inset 0 0 0 1.5px #B07F1E;background:rgba(227,185,91,.14)}.fld.hey{animation:pulse 1s 2}.fld.t-radio{border-radius:50%}.fld img{width:100%;height:100%;object-fit:contain;object-position:left center}.fld.t-note,.fld.t-calc{background:none;box-shadow:none}.fld.t-calc{background:rgba(120,130,150,.1)}
+.fld .mk{width:62%;height:62%;display:block}.fld.t-check .mk{background:#121a33;clip-path:polygon(0 52%,12% 40%,34% 62%,86% 8%,98% 20%,35% 86%)}.fld.t-radio .mk{background:#121a33;border-radius:50%}
+.ask .box{max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}.ask .typed,.ask .talk+textarea{background:var(--bg)}.ask .er,.center .er{color:#B3261E;font-size:14px;margin:-6px 0 12px;min-height:0}.ask .er:empty,.center .er:empty{display:none}
+.opts{display:flex;flex-direction:column;margin:0 -18px}.opts button{min-height:52px;padding:12px 18px;text-align:left;font-size:16px;border-top:1px solid var(--line)}.opts button:first-child{border-top:0}.opts button.on{font-weight:600;background:var(--bg)}.opts button.no{color:#B3261E}.opts button:empty:after{content:"—";color:var(--s)}
+.typed,.ask input.typed{margin-bottom:12px}.wide{width:100%;flex:none}.center{gap:14px}.center .wide,.center .typed{max-width:340px}.center .sub{max-width:340px}.center .typed{margin:0;background:#fff;border:1px solid var(--line)}.lnk{font-size:13px;word-break:break-all;color:var(--s)}
+.prev img{max-width:92%;max-height:92%;object-fit:contain}.styl{display:flex;gap:8px;margin:12px 0}.styl button{flex:1;height:48px;border-radius:12px;background:var(--bg);font-size:24px;color:#1D2B53}.styl button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.svd{width:100%;display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:12px;font-weight:500}.svd img{height:40px;max-width:130px;object-fit:contain}.ask .agree input{width:24px;height:24px;margin:0;padding:0}
+.talk{display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto;margin-bottom:12px}.talk p{margin:0;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;max-width:85%;white-space:pre-wrap}.talk p.mine{align-self:flex-end;background:var(--ink);color:#fff}.talk small{display:block;font-size:12px;opacity:.75}
+button.msg{display:block;width:calc(100% - 32px);text-align:left}.dl{margin:12px 16px 0;max-width:900px}.dl .btn{max-width:340px}.link{min-width:44px}.row .btn{min-width:0;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+@media(max-height:480px){.foot{padding-top:8px}.foot .agree{margin-bottom:4px}.pad{height:120px}}
 </style>
 </head>
 <body>
-<div class="bar"><img src="icon.png?v=4" alt=""><div><b id="docName">Loading…</b><small id="from">Scaviar e-sign</small></div></div>
+<div class="bar"><img id="logo" src="icon.png?v=4" alt=""><div><b id="docName">Loading…</b><small id="from">Scaviar e-sign</small></div><button class="mo" id="moreB" aria-label="More" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button></div>
 <div id="main"><div class="center"><div class="spin"></div><p>Opening the document…</p></div></div>
 <div class="busy" id="busy"><div class="spin"></div><span id="busyT">Working…</span></div>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="esign.js"></script>
+<script src="esign.js?v=80"></script>
 <script>
 const SERVER = (a => /^https:\/\/script\.google\.com\/macros\/s\/|^http:\/\/127\.0\.0\.1:\d+\//.test(a) ? a : '')(new URLSearchParams(location.search).get('a') || '') || 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const Q = new URLSearchParams(location.search), E = Q.get('e'), T = Q.get('t');
 const $ = s => document.querySelector(s);
 const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
-const busy = t => { $('#busy').classList.toggle('on', !!t); if (t) $('#busyT').textContent = t; };
+/* signing in person: this page runs inside the sender's app, on the sender's phone. Nothing is remembered here then */
+const HERE = (() => { try { if (parent !== window && parent.location.origin === location.origin && window.name.startsWith('scv-here:')) return JSON.parse(window.name.slice(9)); } catch (e) {} return null; })();
+const LS = {get: k => { try { return HERE ? null : JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { if (HERE) return; if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+const TL = {
+  'Opening the document…': 'Binubuksan ang dokumento…', 'Working…': 'Sandali lang…', 'From {0}': 'Mula kay {0}', 'Message from {0}': 'Mensahe mula kay {0}',
+  'Hi {0}. Tap each gold box to fill it in, then tap Finish.': 'Hi {0}. I-tap ang bawat gintong kahon para sagutan, tapos i-tap ang Tapusin.', 'Hi {0}. Read the document, then tap {1} below.': 'Hi {0}. Basahin ang dokumento, tapos i-tap ang {1} sa ibaba.',
+  'You get a copy of this document. There is nothing for you to sign.': 'Kopya ito para sa iyo. Wala kang kailangang pirmahan.',
+  'Everyone has signed. This is the signed copy.': 'Nakapirma na ang lahat. Ito ang pirmadong kopya.', 'Download signed PDF': 'I-download ang pirmadong PDF', 'You signed this. Open this same link when everyone has signed, to get the finished copy.': 'Nakapirma ka na. Buksan ulit ang link na ito kapag nakapirma na ang lahat para makuha ang kopya.',
+  'Not your turn yet. This document is signed in order. Open this link again after the people before you.': 'Hindi mo pa turno. May pagkakasunod ang pagpirma. Buksan ulit ang link na ito pagkatapos ng mga nauna sa iyo.', 'Please sign by {0}.': 'Pumirma bago ang {0}.',
+  'Sign here': 'Pumirma dito', 'Initials': 'Inisyal', 'Date': 'Petsa', 'Full name': 'Buong pangalan', 'Text': 'Isulat', 'Tick': 'Tsek', 'Attach a file': 'Maglakip ng file', 'Number': 'Numero', 'Email': 'Email', 'Phone': 'Telepono', 'Job title': 'Posisyon', 'Company': 'Kumpanya', 'Choose': 'Pumili', 'Total': 'Kabuuan',
+  '{0} left to fill': '{0} pa ang sasagutan', 'All boxes filled': 'Kumpleto na', 'Decline': 'Tumanggi', 'Start': 'Simulan', 'Next box': 'Susunod', 'Finish': 'Tapusin', 'Approve': 'Aprubahan', 'I have read it': 'Nabasa ko na',
+  'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.': 'Pumapayag akong pumirma gamit ang electronic signature, at katumbas ito ng sulat-kamay kong pirma.', 'I have read this document and I approve it.': 'Nabasa ko ang dokumentong ito at inaaprubahan ko.', 'I confirm that I have read this document.': 'Kinukumpirma kong nabasa ko ang dokumentong ito.',
+  'Your signature': 'Ang iyong pirma', 'Your initials': 'Ang iyong inisyal', 'Draw': 'Iguhit', 'Type': 'I-type', 'Photo': 'Litrato', 'Clear': 'Burahin', 'Use this': 'Gamitin ito', 'Sign with your finger.': 'Pumirma gamit ang daliri.', 'Sign on white paper, then take a photo of it.': 'Pumirma sa puting papel, tapos kunan ng litrato.', 'Choose a photo': 'Pumili ng litrato', 'Remember it on this phone': 'Tandaan sa phone na ito', 'Use my saved one': 'Gamitin ang naka-save',
+  'More': 'Iba pa', 'Finish later': 'Ituloy mamaya', 'Your answers stay on this phone. Open the same link to go on.': 'Nasa phone na ito ang mga sagot mo. Buksan lang ulit ang link para ituloy.', 'Ask {0} a question': 'Magtanong kay {0}', 'Someone else should sign': 'Iba ang dapat pumirma', 'Download the document': 'I-download ang dokumento', 'Bigger page': 'Palakihin ang pahina', 'Normal page': 'Ibalik ang laki', 'Decline to sign': 'Tumangging pumirma',
+  'Decline to sign?': 'Tatanggihan mo ba?', 'Tell {0} why. They will see this, and nothing gets signed.': 'Sabihin kay {0} kung bakit. Makikita niya ito, at walang mapipirmahan.', 'Your reason': 'Ang dahilan mo', 'Cancel': 'Kanselahin', 'Save': 'I-save', 'Send': 'Ipadala', 'Close': 'Isara', 'Type here': 'Mag-type dito', 'Please type a reason first.': 'Isulat muna ang dahilan.', 'You declined to sign': 'Tinanggihan mo ang pagpirma', '{0} was told, with your reason. Nothing was signed.': 'Nasabihan na si {0}, kasama ang dahilan mo. Walang napirmahan.',
+  'Done, everyone has signed': 'Tapos na, nakapirma na ang lahat', 'Thank you, that is everything': 'Salamat, tapos na', 'You signed': 'Nakapirma ka na', 'Waiting for {0} to sign.': 'Hinihintay ang pirma ni {0}.', 'Open this same link later to download the finished copy.': 'Buksan ulit ang link na ito mamaya para i-download ang kopya.', 'The signed copy, with a signing certificate, was sent to {0}. Keep your own copy:': 'Naipadala na kay {0} ang pirmadong kopya na may certificate. Magtago rin ng sarili mong kopya:', 'Download your signed copy:': 'I-download ang pirmadong kopya mo:',
+  'Access code': 'Access code', '{0} protected “{1}” with a code. Ask them for it.': 'May code ang “{1}” mula kay {0}. Hingin ito sa kanya.', 'Open': 'Buksan', 'Their full name': 'Buong pangalan niya', 'Their email (optional)': 'Email niya (hindi kailangan)', 'Pass it on': 'Ipasa', 'The person who should sign gets their own link. Yours stops working.': 'Magkakaroon ng sariling link ang dapat pumirma. Hindi na gagana ang sa iyo.', 'Passed on to {0}': 'Naipasa na kay {0}', 'Share the link': 'I-share ang link', 'They got an email. You can also send them the link yourself.': 'Na-email na siya. Puwede mo ring ipadala ang link.', 'Send them this link so they can sign.': 'Ipadala sa kanya ang link na ito para makapirma siya.',
+  'Signing…': 'Pinipirmahan…', 'Making the signed copy…': 'Ginagawa ang pirmadong kopya…', 'Give the phone back to {0}.': 'Ibalik ang phone kay {0}.', 'Your full name': 'Ang buong pangalan mo', 'Your email': 'Ang email mo', 'Go to the document': 'Pumunta sa dokumento', 'Type your name and email to get your own copy to sign.': 'I-type ang pangalan at email mo para magkaroon ka ng sariling kopyang pipirmahan.', 'Write your question': 'Isulat ang tanong mo', 'You': 'Ikaw', 'Type a number': 'Numero lang ang ilagay', 'That email does not look right': 'Parang mali ang email', 'Please sign in the box first.': 'Pumirma muna sa kahon.', '(today)': '(ngayon)'};
+let LANG = LS.get('sg_lang') || (/^(fil|tl)\b/i.test(navigator.language || '') ? 'tl' : 'en');
+const L = (s, ...a) => ((LANG === 'tl' && TL[s]) || s).replace(/\{(\d)\}/g, (_, i) => a[i] == null ? '' : a[i]);
+const busy = t => { $('#busy').classList.toggle('on', !!t); if (t) $('#busyT').textContent = L(t); };
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const S = {vals: {}, z: 1, code: (HERE && HERE.code) || ''};
 async function api(action, data) {
-  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action}, data))});
-  const j = await r.json(); if (!j.ok) throw new Error(j.message || j.error || 'Something went wrong'); return j;
+  const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action}, E ? {e: E, t: T, code: S.code} : {p: Q.get('p'), k: Q.get('k')}, data))});
+  const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.message || j.error || 'Something went wrong'), {code: j.error, j}); return j;
 }
-const S = {vals: {}, sig: null, init: null};
-const LBL = {sig: 'Sign here', init: 'Initials', date: 'Date', name: 'Full name', text: 'Text', check: 'Tick', attach: 'Attach a file'};
-const NETRX = /failed to fetch|networkerror|load failed|network request failed/i;
+const LBL = {sig: 'Sign here', init: 'Initials', date: 'Date', name: 'Full name', text: 'Text', check: 'Tick', attach: 'Attach a file', num: 'Number', email: 'Email', phone: 'Phone', title: 'Job title', company: 'Company', drop: 'Choose', radio: '', calc: 'Total'};
+const NETRX = /failed to fetch|networkerror|load failed|network request failed/i, NET = 'Can\'t connect. Check your internet and try again.', oops = e => { busy(false); mtoast(NETRX.test(e.message) ? NET : e.message); };
 const svgI = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'currentColor'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
 function errBox(title, text, net) { const m = h('div', {class: 'medal'}); m.append(svgI(net ? 'M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z' : 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z')); const b = h('button', {class: 'retry', onclick: () => location.reload()}, 'Try again'); return h('div', {class: 'center'}, m, h('h2', {}, title), h('p', {style: 'color:var(--ink2);max-width:340px'}, text), net ? b : ''); }
-function mtoast(t) { let el = document.querySelector('.mtoast'); if (!el) { el = h('div', {class: 'mtoast'}); document.body.append(el); } el.textContent = t; el.classList.add('on'); clearTimeout(mtoast.t); mtoast.t = setTimeout(() => el.classList.remove('on'), 2600); }
-function fail(msg) { const net = NETRX.test(msg || ''); const dn = $('#docName'); if (dn && /Loading/.test(dn.textContent)) dn.textContent = 'Scaviar e-sign'; $('#main').innerHTML = ''; $('#main').append(net ? errBox('Can\'t connect', 'Check your internet connection, then try again.', true) : errBox('This link isn\'t working', msg || 'Ask the sender for a new link.', false)); }
-function askBox({title, text, value = '', ph = '', ok = 'Save', long, danger}) { return new Promise(res => { const i = h(long ? 'textarea' : 'input', {placeholder: ph, rows: long ? 3 : null, 'aria-label': title}); i.value = value; const done = v => { el.remove(); res(v); }; const el = h('div', {class: 'ask', onclick: e => { if (e.target === el) done(null); }}, h('div', {class: 'box', role: 'dialog', 'aria-label': title}, h('h3', {}, title), text ? h('p', {}, text) : null, i, h('div', {class: 'row'}, h('button', {class: 'btn o', onclick: () => done(null)}, 'Cancel'), h('button', {class: 'btn ' + (danger ? 'x' : 'p'), onclick: () => done(i.value)}, ok)))); if (!long) i.onkeydown = e => { if (e.key === 'Enter') done(i.value); }; document.body.append(el); setTimeout(() => i.focus(), 60); }); }
+function mtoast(t) { let el = document.querySelector('.mtoast'); if (!el) { el = h('div', {class: 'mtoast', role: 'status'}); document.body.append(el); } el.textContent = t; el.classList.add('on'); clearTimeout(mtoast.t); mtoast.t = setTimeout(() => el.classList.remove('on'), 2800); }
+function page1(...kids) { $('.foot') && $('.foot').remove(); $('#moreB').hidden = true; const m = $('#main'); m.replaceChildren(h('div', {class: 'center done'}, ...kids)); scrollTo(0, 0); }
+function fail(msg) { const net = NETRX.test(msg || ''); const dn = $('#docName'); if (dn && /Loading/.test(dn.textContent)) dn.textContent = 'Scaviar e-sign'; $('#main').replaceChildren(net ? errBox('Can\'t connect', 'Check your internet connection, then try again.', true) : errBox('This link isn\'t working', msg || 'Ask the sender for a new link.', false)); tell('closed'); }
+const tell = (what, x) => { if (HERE) parent.postMessage(Object.assign({scv: what}, x), location.origin); };
+/* one bottom sheet for everything on this page */
+function box1(title, body, acts) { const el = h('div', {class: 'ask', onclick: e => { if (e.target === el) shut(); }}, h('div', {class: 'box', role: 'dialog', 'aria-modal': 'true', 'aria-label': title}, h('h3', {}, title), body, acts ? h('div', {class: 'row'}, acts) : null)), back = document.activeElement, shut = () => { el.remove(); removeEventListener('keydown', esc); el.onshut && el.onshut(); back && back.isConnected && back.focus({preventScroll: true}); }, esc = e => { if (e.key === 'Escape') shut(); }; addEventListener('keydown', esc); document.body.append(el); return {el, shut}; }
+function askBox({title, text, value = '', ph = '', ok = 'Save', long, danger, type, mode, check}) { return new Promise(res => { let v0 = null; const i = h(long ? 'textarea' : 'input', {placeholder: ph, rows: long ? 4 : null, 'aria-label': title, type: long ? null : type || 'text', inputmode: mode, autocomplete: {email: 'email', tel: 'tel'}[type] || 'off'}), er = h('p', {class: 'er', role: 'alert'}); i.value = value; const go = () => { const m = check && check(i.value.trim()); if (m) { er.textContent = m; return; } v0 = i.value; b.shut(); }; const b = box1(title, h('div', {}, text ? h('p', {}, text) : null, i, er), [h('button', {class: 'btn o', onclick: () => b.shut()}, L('Cancel')), h('button', {class: 'btn ' + (danger ? 'x' : 'p'), onclick: go}, L(ok))]); b.el.onshut = () => res(v0); if (!long) i.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => i.focus(), 60); }); }
+const pick1 = (title, L1, cur) => new Promise(res => { let v = null; const b = box1(title, h('div', {class: 'opts'}, L1.map(o => h('button', {class: o === cur ? 'on' : '', onclick: () => { v = o; b.shut(); }}, o)))); b.el.onshut = () => res(v); });
+
+function brand(b) { if (!b) return; if (b.logo) { const i = $('#logo'); i.src = b.logo; i.classList.add('br'); } if (b.c) document.documentElement.style.setProperty('--act', b.c); }
 async function start() {
+  document.documentElement.lang = LANG === 'tl' ? 'fil' : 'en';
+  if (Q.get('p')) return openLink();
   if (!E || !T) return fail('This link is incomplete. Ask the sender to share it again.');
-  let r; try { r = await api('envGet', {e: E, t: T}); } catch (e) { return fail(e.message); }
-  Object.assign(S, {env: r.env, me: r.me, turn: r.turn, completed: r.completed, pdf: b64(r.pdf)});
-  $('#docName').textContent = r.env.name; $('#from').textContent = `From ${r.env.sender}`;
+  let r; try { r = await api('envGet', {}); } catch (e) { if (e.code === 'CODE') return askCode(e.j); return fail(e.message); }
+  Object.assign(S, {env: r.env, me: r.me, turn: r.turn, completed: r.completed, pdf: b64(r.pdf), msgs: r.msgs || []}); brand(r.env.brand);
+  const old = LS.get('sg_' + E + T.slice(0, 6)); if (old) for (const f of r.env.fields) if (f.s === S.me && old[f.id] != null) S.vals[f.id] = old[f.id];
+  $('#docName').textContent = r.env.name; $('#from').textContent = L('From {0}', (r.env.brand && r.env.brand.n ? r.env.sender + ', ' + r.env.brand.n : r.env.sender)); $('#moreB').hidden = false;
   document.title = `${r.env.name}, sign with Scaviar`;
   await render();
 }
+function askCode(j) { $('#docName').textContent = j.name || 'Scaviar e-sign'; $('#from').textContent = L('From {0}', j.sender || ''); const i = h('input', {class: 'typed', 'aria-label': L('Access code'), autocomplete: 'off', autocapitalize: 'off'}), go = async () => { if (!i.value.trim()) return; S.code = i.value.trim(); busy('Opening the document…'); await start(); busy(false); };
+  page1(h('h2', {}, L('Access code')), h('p', {class: 'sub'}, L('{0} protected “{1}” with a code. Ask them for it.', j.sender, j.name)), j.message ? h('p', {class: 'er', role: 'alert'}, j.message) : null, i, h('button', {class: 'btn p wide', onclick: go}, L('Open'))); i.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => i.focus(), 80); }
+async function openLink() { let r; try { r = await api('pfGet', {}); } catch (e) { return fail(e.message); } brand(r.brand); $('#docName').textContent = r.name; $('#from').textContent = L('From {0}', r.sender); document.title = `${r.name}, sign with Scaviar`;
+  const n = h('input', {class: 'typed', placeholder: L('Your full name'), 'aria-label': L('Your full name'), autocomplete: 'name', autocapitalize: 'words'}), m = h('input', {class: 'typed', type: 'email', placeholder: L('Your email'), 'aria-label': L('Your email'), autocomplete: 'email', autocapitalize: 'off'}), er = h('p', {class: 'er', role: 'alert'});
+  const go = async () => { er.textContent = ''; busy('Opening the document…'); try { const x = await api('pfStart', {name: n.value.trim(), email: m.value.trim()}), a = Q.get('a'); location.replace(`sign.html?e=${x.e}&t=${x.t}${a ? '&a=' + encodeURIComponent(a) : ''}`); } catch (e) { busy(false); er.textContent = NETRX.test(e.message) ? NET : e.message; } };
+  page1(h('h2', {}, r.name), h('p', {class: 'sub'}, r.message || L('Type your name and email to get your own copy to sign.')), n, m, er, h('button', {class: 'btn p wide', onclick: go}, L('Go to the document'))); }
+
+/* remembered on this phone, under the person's own name: a shared phone never offers one person's signature to another */
+const whoKey = () => S.env.signers[S.me].name.trim().toLowerCase(), mineSaved = k => Object.assign({}, (LS.get(k) || {})[whoKey()]), keepMine = (k, v) => { const o = LS.get(k) || {}; delete o[whoKey()]; if (Object.keys(v).length) o[whoKey()] = v; LS.set(k, Object.keys(o).length ? o : null); };
+/* boxes that only show after another answer */
+const shown = f => { if (!f.cond) return true; const c = S.env.fields.find(x => x.id === f.cond.id); if (!c) return true; const v = c.s === S.me ? S.vals[c.id] : (S.env.values[c.id] || {}).v; return f.cond.v ? String(v || '') === f.cond.v : !!v; };
+const num = v => parseFloat(String(v || '').replace(/,/g, '')) || 0;
+const calc = f => { const N = (f.of || []).map(id => num(S.vals[id] != null ? S.vals[id] : (S.env.values[id] || {}).v)); return (f.op === 'PRD' ? N.reduce((a, b) => a * b, 1) : N.reduce((a, b) => a + b, 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+const live = () => !S.completed && S.env.signers[S.me].status !== 'signed' && S.turn;
+const mineOf = () => S.env.fields.filter(f => f.s === S.me && f.type !== 'note' && f.type !== 'calc' && shown(f));
 async function render() {
-  const env = S.env, me = env.signers[S.me], m = $('#main'); m.innerHTML = '';
-  const mine = env.fields.filter(f => f.s === S.me);
-  if (S.completed) m.append(h('div', {class: 'note ok'}, h('b', {}, 'Everyone has signed. '), 'This is the signed copy.'), h('div', {class: 'row', style: 'margin:12px 16px 0'}, h('button', {class: 'btn g', onclick: () => download(S.pdf, `${env.name} (signed).pdf`)}, 'Download signed PDF')));
-  else if (me.status === 'signed') m.append(h('div', {class: 'note ok'}, h('b', {}, 'You signed this. '), 'You\'ll be able to download the finished copy from this same link once everyone has signed.'));
-  else if (!S.turn) m.append(h('div', {class: 'note'}, h('b', {}, 'Not your turn yet. '), 'This document is signed in order. Open this link again after the people before you have signed.'));
-  else m.append(h('div', {class: 'note'}, `Hi ${me.name}. Tap each `, h('b', {}, 'gold box'), ' to fill it in, then tap Finish.'));
-  if (env.message && !S.completed) m.append(h('p', {class: 'msg'}, h('small', {}, `Message from ${env.sender}`), env.message));
-  const box = h('div', {class: 'pages'}); m.append(box);
-  const pdf = await pdfjsLib.getDocument({data: S.pdf.slice()}).promise;
-  const W = Math.min(900, innerWidth - 20) * Math.min(2, devicePixelRatio || 1);
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i), vp0 = page.getViewport({scale: 1}), vp = page.getViewport({scale: W / vp0.width});
-    const c = h('canvas'); c.width = vp.width; c.height = vp.height; await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
-    const pg = h('div', {class: 'pg'}, c); box.append(pg);
-    if (S.completed) continue;
-    env.fields.filter(f => f.page === i - 1).forEach(f => {
-      const isMine = f.s === S.me && me.status !== 'signed' && S.turn, val = isMine ? S.vals[f.id] : env.values[f.id] && env.values[f.id].v;
-      const el = h('div', {class: 'fld ' + (isMine ? 'mine' : 'other') + (val ? ' done' : ''), style: `left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%`, 'data-f': f.id});
-      if (val && (f.type === 'sig' || f.type === 'init')) el.append(h('img', {src: val, alt: 'signature'}));
-      else if (val && f.type === 'check') el.append(h('span', {class: 'tv', style: 'font-size:16px'}, '✕'));
-      else if (val) el.append(h('span', {class: 'tv'}, val));
-      else el.append(isMine ? (f.label || LBL[f.type]) + (f.type === 'date' ? ' (today)' : '') : `${env.signers[f.s].name}`);
-      if (isMine) el.onclick = () => fill(f);
-      pg.append(el);
-    });
-  }
-  if (!S.completed && me.status !== 'signed' && S.turn) {
-    mine.filter(f => f.type === 'date').forEach(f => S.vals[f.id] = new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}));
-    mine.filter(f => f.type === 'name' && !S.vals[f.id]).forEach(f => S.vals[f.id] = me.name);
-    refresh();
-    footer();
-  }
+  const env = S.env, me = env.signers[S.me], m = $('#main'); m.replaceChildren(); $('.foot') && $('.foot').remove();
+  const note = (t, c) => m.append(h('div', {class: 'note' + (c ? ' ' + c : '')}, t)), act = {ok: L('Approve'), view: L('I have read it')}[me.role];
+  if (S.completed) { note(L('Everyone has signed. This is the signed copy.'), 'ok'); m.append(h('div', {class: 'row dl'}, h('button', {class: 'btn g', onclick: () => download(S.pdf, `${env.name} (signed).pdf`)}, L('Download signed PDF')))); }
+  else if (me.role === 'cc') note(L('You get a copy of this document. There is nothing for you to sign.'));
+  else if (me.status === 'signed') note(L('You signed this. Open this same link when everyone has signed, to get the finished copy.'), 'ok');
+  else if (!S.turn) note(L('Not your turn yet. This document is signed in order. Open this link again after the people before you.'));
+  else note((act && !mineOf().length ? L('Hi {0}. Read the document, then tap {1} below.', me.name, act) : L('Hi {0}. Tap each gold box to fill it in, then tap Finish.', me.name)) + (env.exp ? ' ' + L('Please sign by {0}.', new Date(env.exp).toLocaleDateString(LANG === 'tl' ? 'fil-PH' : 'en-US', {month: 'long', day: 'numeric'})) : ''));
+  if (env.message && !S.completed) m.append(h('p', {class: 'msg'}, h('small', {}, L('Message from {0}', env.sender)), env.message));
+  if (S.msgs.some(x => x.me)) { const q = S.msgs.filter(x => x.me).pop(); m.append(h('button', {class: 'msg', onclick: talk}, h('small', {}, env.sender), q.text)); }
+  const box = h('div', {class: 'pages' + (S.z > 1 ? ' z' : '')}); m.append(box);
+  if (live()) { const today = new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}), sv = mineSaved('sg_me');
+    env.fields.filter(f => f.s === S.me).forEach(f => { if (f.type === 'date') S.vals[f.id] = today; else if (S.vals[f.id] == null) { const v = f.v != null && f.v !== '' ? f.v : f.type === 'name' ? me.name : f.type === 'company' || f.type === 'title' || f.type === 'phone' ? sv[f.type] : null; if (v != null && f.type !== 'note' && f.type !== 'calc') S.vals[f.id] = v; } }); }
+  const doc = S.doc && S.docOf === S.pdf ? S.doc : await pdfjsLib.getDocument({data: S.pdf.slice()}).promise; S.doc = doc; S.docOf = S.pdf;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); paint(e.target); }), {rootMargin: '1200px 600px'});
+  let q = Promise.resolve(); const paint = pg => q = q.then(async () => { if (!pg.isConnected) return; const page = await doc.getPage(+pg.dataset.p + 1), v0 = page.getViewport({scale: 1}), W = Math.min(2400, pg.clientWidth * Math.min(3, devicePixelRatio || 1)); let s = W / v0.width; const px = v0.width * v0.height * s * s; if (px > 9e6) s *= Math.sqrt(9e6 / px); const vp = page.getViewport({scale: s}), c = pg.querySelector('canvas'); c.width = vp.width; c.height = vp.height; await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; }).catch(e => console.warn(e));
+  for (let i = 0; i < doc.numPages; i++) { const v = (await doc.getPage(i + 1)).getViewport({scale: 1}), pg = h('div', {class: 'pg', 'data-p': i, style: `aspect-ratio:${v.width}/${v.height}`}, h('canvas')); box.append(pg); io.observe(pg);
+    if (!S.completed) env.fields.filter(f => f.page === i && f.type !== 'note' || f.page === i && f.v).forEach(f => pg.append(fieldEl(f))); }
+  refresh();
 }
-function refresh() { document.querySelectorAll('.fld.mine').forEach(el => { const f = S.env.fields.find(x => x.id === el.dataset.f), v = S.vals[f.id]; el.innerHTML = ''; el.classList.toggle('done', !!v); if (v && (f.type === 'sig' || f.type === 'init')) el.append(h('img', {src: v, alt: ''})); else if (v && f.type === 'check') el.append(h('span', {class: 'tv', style: 'font-size:16px'}, '✕')); else if (v && f.type === 'attach') el.append(h('span', {class: 'tv'}, '📎 ' + v.name)); else if (v) el.append(h('span', {class: 'tv'}, v)); else el.append((f.label || LBL[f.type]) + (f.type === 'date' ? ' (today)' : '')); }); footer(); }
-function left() { return S.env.fields.filter(f => f.s === S.me && f.req && !S.vals[f.id]); }
+function fieldEl(f) { const mine = live() && f.s === S.me && f.type !== 'note' && f.type !== 'calc', tag = mine ? 'button' : 'div', el = h(tag, {class: `fld t-${f.type} ${mine ? 'mine' : 'other'}`, style: `left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%`, 'data-f': f.id}); if (mine) el.onclick = () => fill(f); return el; }
+function show1(el, f) { const mine = el.classList.contains('mine'), v = f.type === 'calc' && live() ? calc(f) : f.type === 'note' ? f.v : mine ? S.vals[f.id] : S.env.values[f.id] && S.env.values[f.id].v, H = el.parentElement.clientHeight * f.h, W = el.parentElement.clientWidth * f.w, lab = f.label || L(LBL[f.type] || ''); el.hidden = !shown(f); el.classList.toggle('done', !!v); el.classList.toggle('opt', !f.req); el.replaceChildren();
+  if (mine) el.setAttribute('aria-label', (f.type === 'radio' ? `${f.grp || ''}: ${f.label || ''}` : lab) + (v ? ', filled' : f.req ? ', needed' : ', optional'));
+  if (v && (f.type === 'sig' || f.type === 'init')) return el.append(h('img', {src: v, alt: ''}));
+  if (f.type === 'check' || f.type === 'radio') { if (v) el.append(h('i', {class: 'mk'})); return; }
+  const t = v ? (v.name || String(v)) : mine ? lab + (f.type === 'date' ? ' ' + L('(today)') : '') : f.s >= 0 && S.env.signers[f.s] ? S.env.signers[f.s].name : ''; const s = h('span', {class: v ? 'tv' : 'lb'}, t); el.append(s);
+  if (v) { const pw = el.parentElement.clientWidth / 595, multi = f.h * 842 > 26; let z = Math.min(H * .68, (multi ? 11 : 14) * pw); s.style.whiteSpace = multi ? 'pre-wrap' : 'nowrap'; s.style.textAlign = 'left'; s.style.fontSize = z + 'px'; for (let n = 0; n < 20 && z > 3 && (s.scrollWidth > W + 1 || s.scrollHeight > H + 3); n++) s.style.fontSize = (z *= .92) + 'px'; } else s.style.fontSize = Math.max(8, Math.min(12, H * .62)) + 'px'; }
+function refresh() { const F = new Map(S.env.fields.map(f => [f.id, f])); document.querySelectorAll('.fld').forEach(el => show1(el, F.get(el.dataset.f))); if (!live()) return; keep(); footer(); }
+const keep = () => { const o = {}; for (const f of S.env.fields) if (f.s === S.me && f.type !== 'attach' && S.vals[f.id]) o[f.id] = S.vals[f.id]; LS.set('sg_' + E + T.slice(0, 6), Object.keys(o).length ? o : null); };
+/* what still needs an answer: one entry for each set of "choose one" circles */
+function need() { const seen = new Set(), M = mineOf(), out = []; for (const f of M) { if (!f.req) continue; if (f.type === 'radio') { if (seen.has(f.grp)) continue; seen.add(f.grp); out.push({f, ok: M.some(x => x.type === 'radio' && x.grp === f.grp && S.vals[x.id])}); } else out.push({f, ok: !!S.vals[f.id]}); } return out.sort((a, b) => a.f.page - b.f.page || a.f.y - b.f.y || a.f.x - b.f.x); }
 function footer() {
   let f = $('.foot'); if (!f) { f = h('div', {class: 'foot'}); document.body.append(f); }
-  const l = left(), agreeOn = f.querySelector('input') ? f.querySelector('input').checked : false; f.innerHTML = '';
-  const chk = h('input', {type: 'checkbox'}); chk.checked = agreeOn;
-  const fin = h('button', {class: 'btn p', onclick: finish}, 'Finish'); fin.disabled = !!l.length || !chk.checked; chk.onchange = () => fin.disabled = !!left().length || !chk.checked;
-  f.append(...[((all, got) => h('div', {class: 'prog'}, h('span', {}, l.length ? `${l.length} box${l.length > 1 ? 'es' : ''} left to fill` : 'All boxes filled'), h('i', {}, h('u', {style: `width:${all ? got / all * 100 : 100}%`}))))(S.env.fields.filter(x => x.s === S.me && x.req).length, S.env.fields.filter(x => x.s === S.me && x.req && S.vals[x.id]).length),
-    l.length ? null : h('label', {class: 'agree'}, chk, h('span', {}, 'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.')),
-    h('div', {class: 'row'}, h('button', {class: 'link', onclick: decline}, 'Decline'), l.length ? h('button', {class: 'btn g', onclick: () => { const t = document.querySelector(`[data-f="${l[0].id}"]`); t.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => fill(l[0]), 350); }}, l.length === S.env.fields.filter(x => x.s === S.me && x.req).length ? 'Start' : 'Next box') : fin)].filter(Boolean));
+  const N = need(), l = N.filter(x => !x.ok).map(x => x.f), role = S.env.signers[S.me].role, on = f.querySelector('input') ? f.querySelector('input').checked : false, chk = h('input', {type: 'checkbox'}); chk.checked = on;
+  const fin = h('button', {class: 'btn p', onclick: finish}, role === 'ok' ? L('Approve') : role === 'view' ? L('I have read it') : L('Finish')); fin.disabled = !chk.checked; chk.onchange = () => fin.disabled = !chk.checked;
+  f.replaceChildren(...[N.length ? h('div', {class: 'prog', role: 'status'}, h('span', {}, l.length ? L('{0} left to fill', l.length) : L('All boxes filled')), h('i', {}, h('u', {style: `width:${(N.length - l.length) / N.length * 100}%`}))) : null,
+    l.length ? null : h('label', {class: 'agree'}, chk, h('span', {}, L(role === 'ok' ? 'I have read this document and I approve it.' : role === 'view' ? 'I confirm that I have read this document.' : 'I agree to sign this document electronically, and that my electronic signature counts the same as my handwritten one.'))),
+    h('div', {class: 'row'}, h('button', {class: 'link', onclick: decline}, L('Decline')), l.length ? h('button', {class: 'btn g', onclick: () => { goTo(l[0]); setTimeout(() => fill(l[0]), 380); }}, l.length === N.length ? L('Start') : L('Next box')) : fin)].filter(Boolean));
 }
-function fill(f) {
+function goTo(f) { const t = document.querySelector(`[data-f="${f.id}"]`); if (!t) return; t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center', inline: 'center'}); t.classList.remove('hey'); void t.offsetWidth; t.classList.add('hey'); }
+const after = () => { refresh(); const n = need().find(x => !x.ok); if (n) goTo(n.f); };
+async function fill(f) {
   if (f.type === 'sig' || f.type === 'init') return pad(f);
   if (f.type === 'check') { S.vals[f.id] = S.vals[f.id] ? '' : 'yes'; return refresh(); }
+  if (f.type === 'radio') { const was = S.vals[f.id]; S.env.fields.forEach(x => { if (x.s === S.me && x.type === 'radio' && x.grp === f.grp) S.vals[x.id] = ''; }); if (!was || f.req) S.vals[f.id] = f.label || 'yes'; return refresh(); }
   if (f.type === 'date') return;
-  if (f.type === 'attach') { const inp = h('input', {type: 'file', accept: 'image/*,application/pdf'}); inp.onchange = () => { const file = inp.files[0]; if (!file) return; // signer attachment (ID, proof of payment…)
-      if (file.size > 10 * 1024 * 1024) return mtoast('That file is over 10 MB. Please pick a smaller one.');
-      const rd = new FileReader(); rd.onload = () => { S.vals[f.id] = {name: file.name, mime: file.type || 'application/pdf', data: String(rd.result).split(',')[1]}; refresh(); }; rd.readAsDataURL(file); }; inp.click(); return; }
-  askBox({title: f.label || LBL[f.type], value: S.vals[f.id] || '', ph: f.type === 'name' ? 'Your full name' : 'Type here'}).then(v => { if (v != null) { S.vals[f.id] = v.trim(); refresh(); } });
+  if (f.type === 'attach') { const inp = h('input', {type: 'file', accept: 'image/*,application/pdf', style: 'display:none'}); document.body.append(inp); inp.onchange = () => { const file = inp.files[0]; inp.remove(); if (!file) return; if (file.size > 10 * 1024 * 1024) return mtoast('That file is over 10 MB. Please pick a smaller one.');
+      const rd = new FileReader(); rd.onload = () => { S.vals[f.id] = {name: file.name, mime: file.type || 'application/pdf', data: String(rd.result).split(',')[1]}; after(); }; rd.readAsDataURL(file); }; inp.click(); return; }
+  if (f.type === 'drop') { const v = await pick1(f.label || L('Choose'), f.req ? f.opts || [] : ['', ...(f.opts || [])], S.vals[f.id]); if (v != null) { S.vals[f.id] = v; after(); } return; }
+  const v = await askBox({title: f.label || L(LBL[f.type]), value: S.vals[f.id] || '', ph: L(f.type === 'name' ? 'Your full name' : 'Type here'), long: f.type === 'text' && f.h > .055, type: {email: 'email', phone: 'tel'}[f.type], mode: f.type === 'num' ? 'decimal' : null, check: x => f.type === 'num' && x && isNaN(x.replace(/,/g, '')) ? L('Type a number') : f.type === 'email' && x && !/^\S+@\S+\.\S+$/.test(x) ? L('That email does not look right') : ''});
+  if (v == null) return; S.vals[f.id] = v.trim(); if (['company', 'title', 'phone'].includes(f.type)) keepMine('sg_me', Object.assign(mineSaved('sg_me'), {[f.type]: v.trim()})); after();
 }
+function trim(src) { const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; let x0 = src.width, y0 = src.height, x1 = 0, y1 = 0; for (let y = 0; y < src.height; y++) for (let xx = 0; xx < src.width; xx++) if (d[(y * src.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < x0) return null; const p = 8, o = h('canvas'); o.width = x1 - x0 + p * 2; o.height = y1 - y0 + p * 2; o.getContext('2d').drawImage(src, x0 - p, y0 - p, o.width, o.height, 0, 0, o.width, o.height); return o; }
+/* a photo of a signature on paper: the paper goes away, the ink stays, also with a shadow across it */
+async function inkOf(file) { const u = URL.createObjectURL(file), im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error('That photo cannot be opened')); i.src = u; }), s = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = h('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+  const D = x.getImageData(0, 0, c.width, c.height), d = D.data, W = c.width, H = c.height, I = new Float64Array((W + 1) * (H + 1)), g = new Float32Array(W * H); for (let y = 0; y < H; y++) { let r = 0; for (let i = 0; i < W; i++) { const k = (y * W + i) * 4, v = d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11; g[y * W + i] = v; r += v; I[(y + 1) * (W + 1) + i + 1] = I[y * (W + 1) + i + 1] + r; } }
+  const R = Math.round(Math.max(W, H) / 14); for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = Math.max(0, i - R), b = Math.min(W, i + R), t = Math.max(0, y - R), e = Math.min(H, y + R), m = (I[e * (W + 1) + b] - I[t * (W + 1) + b] - I[e * (W + 1) + a] + I[t * (W + 1) + a]) / ((b - a) * (e - t)), k = (y * W + i) * 4, q = g[y * W + i] / m; const al = Math.max(0, Math.min(1, (.8 - q) / .18)); d[k] = 29; d[k + 1] = 43; d[k + 2] = 83; d[k + 3] = i < 3 || y < 3 || i > W - 4 || y > H - 4 ? 0 : al * 255; } x.putImageData(D, 0, 0);
+  const o = trim(c); if (!o || o.width < 20) throw new Error('No signature found in that photo. Use dark ink on white paper.'); return o; }
 function pad(f) {
-  const isInit = f.type === 'init', me = S.env.signers[S.me];
-  let mode = 'draw', strokes = [], cur = null;
-  const c = h('canvas', {class: 'pad'}), typed = h('input', {class: 'typed', value: isInit ? me.name.split(/\s+/).map(w => w[0]).join('').toUpperCase() : me.name, 'aria-label': 'Type your name'}), prev = h('div', {class: 'prev'});
-  const drawBox = h('div', {}, c, h('p', {class: 'hint'}, 'Sign with your finger. Tap Clear to redo.')), typeBox = h('div', {style: 'display:none'}, typed, prev);
-  const tabs = h('div', {class: 'tabs'}, h('button', {class: 'on', onclick: e => sw('draw', e.target)}, 'Draw'), h('button', {onclick: e => sw('type', e.target)}, 'Type'));
-  const sw = (m, b) => { mode = m; tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawBox.style.display = m === 'draw' ? '' : 'none'; typeBox.style.display = m === 'type' ? '' : 'none'; upd(); };
-  const upd = () => { prev.textContent = typed.value || ' '; let fs = 56; prev.style.fontSize = fs + 'px'; while (prev.scrollWidth > prev.clientWidth && fs > 20) prev.style.fontSize = (fs -= 4) + 'px'; };
-  typed.oninput = upd;
-  const veil = h('div', {class: 'veil', onclick: e => { if (e.target === veil) veil.remove(); }},
-    h('div', {class: 'sheet'}, h('h3', {}, isInit ? 'Your initials' : 'Your signature'), tabs, drawBox, typeBox,
-      h('div', {class: 'row'}, h('button', {class: 'btn o', style: 'flex:none', onclick: () => { strokes = []; redraw(); }}, 'Clear'), h('button', {class: 'btn p', onclick: adopt}, isInit ? 'Use these initials' : 'Use this signature'))));
-  document.body.append(veil);
+  const isInit = f.type === 'init', me = S.env.signers[S.me], saved = mineSaved('sg_sig')[f.type]; let mode = 'draw', strokes = [], cur = null, photo = null;
+  const FN = ['Great Vibes', 'Caveat', 'Onest']; let fn = FN[0];
+  const c = h('canvas', {class: 'pad', 'aria-label': L('Sign with your finger.')}), typed = h('input', {class: 'typed', value: isInit ? me.name.split(/\s+/).map(w => w[0]).join('').toUpperCase() : me.name, 'aria-label': L('Your full name')}), prev = h('div', {class: 'prev'}), pics = h('div', {class: 'prev'}), rem = h('input', {type: 'checkbox'}); rem.checked = !!saved;
+  const styles = h('div', {class: 'styl'}, FN.map(n => h('button', {class: n === fn ? 'on' : '', style: `font-family:'${n}';${n === 'Onest' ? 'font-style:italic;font-size:17px' : ''}`, onclick: e => { fn = n; styles.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); upd(); }}, 'Abc')));
+  const drawBox = h('div', {}, c, h('p', {class: 'hint'}, matchMedia('(pointer:fine)').matches ? 'Sign with your mouse or pen.' : L('Sign with your finger.'))), typeBox = h('div', {hidden: true}, typed, prev, styles), picBox = h('div', {hidden: true}, pics, h('p', {class: 'hint'}, L('Sign on white paper, then take a photo of it.')), h('button', {class: 'btn o wide', onclick: () => { const i = h('input', {type: 'file', accept: 'image/*', style: 'display:none'}); document.body.append(i); i.onchange = async () => { const file = i.files[0]; i.remove(); if (!file) return; busy('Working…'); try { photo = await inkOf(file); pics.replaceChildren(h('img', {src: photo.toDataURL(), alt: ''})); } catch (e) { mtoast(e.message); } busy(false); }; i.click(); }}, L('Choose a photo')));
+  const sw = m => { mode = m; [...tabs.children].forEach(x => { x.classList.toggle('on', x.dataset.m === m); x.setAttribute('aria-selected', x.dataset.m === m); }); drawBox.hidden = m !== 'draw'; typeBox.hidden = m !== 'type'; picBox.hidden = m !== 'pic'; if (m === 'type') upd(); };
+  const tabs = h('div', {class: 'tabs', role: 'tablist'}, [['draw', 'Draw'], ['type', 'Type'], ['pic', 'Photo']].map(([m, l]) => h('button', {role: 'tab', 'data-m': m, class: m === 'draw' ? 'on' : '', onclick: () => sw(m)}, L(l))));
+  const upd = () => { prev.textContent = typed.value || ' '; let fs = 56; prev.style.fontFamily = `'${fn}'`; prev.style.fontStyle = fn === 'Onest' ? 'italic' : ''; prev.style.fontSize = fs + 'px'; while (prev.scrollWidth > prev.clientWidth && fs > 20) prev.style.fontSize = (fs -= 4) + 'px'; }; typed.oninput = upd;
+  const use = url => { S.env.fields.filter(g => g.s === S.me && g.type === f.type && (!S.vals[g.id] || g.id === f.id)).forEach(g => S.vals[g.id] = url); b.shut(); after(); };
+  const b = box1(L(isInit ? 'Your initials' : 'Your signature'), h('div', {}, saved ? h('button', {class: 'svd', onclick: () => use(saved)}, h('img', {src: saved, alt: ''}), h('span', {}, L('Use my saved one'))) : null, tabs, drawBox, typeBox, picBox, HERE ? null : h('label', {class: 'agree'}, rem, h('span', {}, L('Remember it on this phone')))), [h('button', {class: 'btn o', style: 'flex:none', onclick: () => { strokes = []; redraw(); photo = null; pics.replaceChildren(); }}, L('Clear')), h('button', {class: 'btn p', onclick: adopt}, L('Use this'))]);
   const k = Math.min(3, devicePixelRatio || 1); c.width = c.clientWidth * k; c.height = c.clientHeight * k; const x = c.getContext('2d');
-  function redraw() { x.clearRect(0, 0, c.width, c.height); x.strokeStyle = '#1D2B53'; x.lineCap = x.lineJoin = 'round'; for (const s of strokes) { x.beginPath(); for (let i = 0; i < s.length; i++) { const p = s[i]; x.lineWidth = p[2]; if (!i) x.moveTo(p[0], p[1]); else { const q = s[i - 1]; x.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } } if (s.length === 1) x.lineTo(s[0][0] + .1, s[0][1]); x.stroke(); } }
-  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, (e.pressure && e.pointerType === 'pen' ? 1.5 + e.pressure * 3 : 3) * k]; };
-  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); redraw(); };
-  c.onpointermove = e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) cur.push(pt(ev)); redraw(); }; // every touch sample → smooth fast strokes
+  function redraw() { x.clearRect(0, 0, c.width, c.height); x.strokeStyle = x.fillStyle = '#1D2B53'; x.lineCap = x.lineJoin = 'round'; for (const s of strokes) { if (s.length === 1) { x.beginPath(); x.arc(s[0][0], s[0][1], s[0][2] / 2, 0, 7); x.fill(); continue; } for (let i = 1; i < s.length; i++) { const a = s[Math.max(0, i - 2)], q = s[i - 1], p = s[i]; x.beginPath(); x.lineWidth = p[2]; x.moveTo((a[0] + q[0]) / 2, (a[1] + q[1]) / 2); x.quadraticCurveTo(q[0], q[1], (q[0] + p[0]) / 2, (q[1] + p[1]) / 2); x.stroke(); } } }
+  const pt = e => { const r = c.getBoundingClientRect(), p = [(e.clientX - r.left) * k, (e.clientY - r.top) * k, 3 * k, e.timeStamp], l = cur && cur[cur.length - 1]; if (e.pressure && e.pointerType === 'pen') p[2] = (1.4 + e.pressure * 3.2) * k; else if (l) { const v = Math.hypot(p[0] - l[0], p[1] - l[1]) / k / Math.max(1, p[3] - l[3]); p[2] = l[2] * .7 + Math.max(1.5, 4 - v * 1.5) * k * .3; } return p; }; // like ink: thinner when the finger moves fast
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); cur = []; cur.push(pt(e)); strokes.push(cur); redraw(); };
+  c.onpointermove = e => { if (!cur) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const ev of (evs.length ? evs : [e])) cur.push(pt(ev)); redraw(); };
   c.onpointerup = c.onpointercancel = () => cur = null;
-  function trim(src) { const d = src.getContext('2d').getImageData(0, 0, src.width, src.height).data; let x0 = src.width, y0 = src.height, x1 = 0, y1 = 0; for (let y = 0; y < src.height; y++) for (let xx = 0; xx < src.width; xx++) if (d[(y * src.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < x0) return null; const p = 8, o = h('canvas'); o.width = x1 - x0 + p * 2; o.height = y1 - y0 + p * 2; o.getContext('2d').drawImage(src, x0 - p, y0 - p, o.width, o.height, 0, 0, o.width, o.height); return o; }
-  async function adopt() {
-    let out;
-    if (mode === 'draw') { if (!strokes.length) return mtoast('Please sign in the box first.'); out = trim(c); }
-    else { if (!typed.value.trim()) return; await document.fonts.load('80px "Great Vibes"').catch(() => {}); const t = h('canvas'); t.width = 1400; t.height = 260; const tx = t.getContext('2d'); tx.font = '160px "Great Vibes", cursive'; tx.fillStyle = '#1D2B53'; tx.textBaseline = 'middle'; tx.fillText(typed.value.trim(), 20, 140); out = trim(t); }
-    if (!out) return;
-    if (out.width > 900) { const s = 900 / out.width, o = h('canvas'); o.width = 900; o.height = Math.max(1, Math.round(out.height * s)); o.getContext('2d').drawImage(out, 0, 0, o.width, o.height); out = o; }
-    const url = out.toDataURL('image/png');
-    S.env.fields.filter(g => g.s === S.me && g.type === f.type && (!S.vals[g.id] || g.id === f.id)).forEach(g => S.vals[g.id] = url); // same signature for all your boxes of this kind
-    veil.remove(); refresh();
-  }
-  upd();
+  async function adopt() { let out;
+    if (mode === 'draw') { if (!strokes.length) return mtoast(L('Please sign in the box first.')); out = trim(c); }
+    else if (mode === 'pic') { if (!photo) return mtoast(L('Choose a photo')); out = photo; }
+    else { const t0 = typed.value.trim(); if (!t0) return; await document.fonts.load(`80px "${fn}"`).catch(() => {}); const t = h('canvas'), tx = t.getContext('2d'), ft = `${fn === 'Onest' ? 'italic ' : ''}160px "${fn}", cursive`; tx.font = ft; t.width = Math.min(4000, Math.ceil(tx.measureText(t0).width) + 120); t.height = 300; tx.font = ft; tx.fillStyle = '#1D2B53'; tx.textBaseline = 'middle'; tx.fillText(t0, 50, 150); out = trim(t); }
+    if (!out) return; const small = w => { if (out.width <= w && out.height <= 400) return out; const s = Math.min(w / out.width, 400 / out.height), o = h('canvas'); o.width = Math.round(out.width * s); o.height = Math.max(1, Math.round(out.height * s)); o.getContext('2d').drawImage(out, 0, 0, o.width, o.height); return o; }; let url = '', w = 900; do { url = small(w).toDataURL('image/png'); w *= .75; } while (url.length > 380000 && w > 100);
+    const sv = mineSaved('sg_sig'); if (rem.checked) sv[f.type] = url; else delete sv[f.type]; keepMine('sg_sig', sv); use(url); }
 }
 function download(u8, name) { const a = h('a', {href: URL.createObjectURL(new Blob([u8], {type: 'application/pdf'})), download: name}); document.body.append(a); a.click(); a.remove(); }
-async function decline() { // DocuSign-style "Decline to sign", with a reason the sender sees
-  const v = await askBox({title: 'Decline to sign?', text: `Tell ${S.env.sender} why. They will see this, and nothing gets signed.`, ph: 'Your reason', ok: 'Decline', long: true, danger: true}); if (v == null) return; const why = v.trim(); if (!why) return mtoast('Please type a reason first.');
-  busy('Declining…');
-  try { await api('envDecline', {e: E, t: T, reason: why}); busy(false); $('.foot') && $('.foot').remove();
-    $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('h2', {}, 'You declined to sign'), h('p', {style: 'color:var(--ink2);max-width:340px'}, `${S.env.sender} was told, with your reason. Nothing was signed.`)));
-  } catch (e) { busy(false); mtoast(NETRX.test(e.message) ? 'Can\'t connect. Check your internet and try again.' : e.message); }
+const share = (title, url) => navigator.share ? navigator.share({title, url}).catch(() => {}) : navigator.clipboard.writeText(url).then(() => mtoast('Copied'), () => mtoast(url));
+function more() { const on = live(), who = S.env.sender, it = (l, fn, c) => h('button', {class: c || '', onclick: () => { b.shut(); fn(); }}, l), b = box1(L('More'), h('div', {class: 'opts'}, [
+  on && !HERE && it(L('Finish later'), () => { keep(); mtoast(L('Your answers stay on this phone. Open the same link to go on.')); }),
+  !S.completed && !HERE && it(L('Ask {0} a question', who), talk), on && !HERE && S.env.pass !== false && it(L('Someone else should sign'), passOn),
+  it(L('Download the document'), () => download(S.pdf, S.env.name + '.pdf')), it(L(S.z > 1 ? 'Normal page' : 'Bigger page'), () => { S.z = S.z > 1 ? 1 : 1.8; render(); }),
+  it(LANG === 'tl' ? 'English' : 'Filipino', () => { LANG = LANG === 'tl' ? 'en' : 'tl'; LS.set('sg_lang', LANG); document.documentElement.lang = LANG === 'tl' ? 'fil' : 'en'; $('#moreB').setAttribute('aria-label', L('More')); $('#from').textContent = L('From {0}', who); render(); }), on && it(L('Decline to sign'), decline, 'no')])); }
+function talk() { const log = h('div', {class: 'talk'}), i = h('textarea', {rows: 2, placeholder: L('Write your question'), 'aria-label': L('Write your question')}), draw = () => { log.replaceChildren(...S.msgs.map(m => h('p', {class: m.me ? '' : 'mine'}, h('small', {}, m.me ? S.env.sender : L('You')), m.text))); log.scrollTop = 1e6; }; draw();
+  const b = box1(L('Ask {0} a question', S.env.sender), h('div', {}, log, i), [h('button', {class: 'btn o', onclick: () => b.shut()}, L('Close')), h('button', {class: 'btn p', onclick: async () => { const text = i.value.trim(); if (!text) return; busy('Working…'); try { S.msgs = (await api('envAsk', {text})).msgs; i.value = ''; draw(); busy(false); } catch (e) { oops(e); } }}, L('Send'))]); }
+function passOn() { const n = h('input', {class: 'typed', placeholder: L('Their full name'), 'aria-label': L('Their full name'), autocapitalize: 'words'}), m = h('input', {class: 'typed', type: 'email', placeholder: L('Their email (optional)'), 'aria-label': L('Their email (optional)'), autocapitalize: 'off'}), b = box1(L('Someone else should sign'), h('div', {}, h('p', {}, L('The person who should sign gets their own link. Yours stops working.')), n, m), [h('button', {class: 'btn o', onclick: () => b.shut()}, L('Cancel')), h('button', {class: 'btn p', onclick: async () => { if (!n.value.trim()) return n.focus(); busy('Working…'); try { const r = await api('envPass', {name: n.value.trim(), email: m.value.trim()}), a = Q.get('a'), u = r.url.replace(/^.*\/sign\.html/, location.origin + location.pathname) + (a ? '&a=' + encodeURIComponent(a) : ''); LS.set('sg_' + E + T.slice(0, 6), null); busy(false); b.shut(); page1(h('h2', {}, L('Passed on to {0}', r.name)), h('p', {class: 'sub'}, L(r.emailed ? 'They got an email. You can also send them the link yourself.' : 'Send them this link so they can sign.')), h('button', {class: 'btn p wide', onclick: () => share(S.env.name, u)}, L('Share the link')), h('p', {class: 'lnk'}, u)); } catch (e) { oops(e); } }}, L('Pass it on'))]); setTimeout(() => n.focus(), 60); }
+async function decline() {
+  const v = await askBox({title: L('Decline to sign?'), text: L('Tell {0} why. They will see this, and nothing gets signed.', S.env.sender), ph: L('Your reason'), ok: 'Decline', long: true, danger: true, check: x => x ? '' : L('Please type a reason first.')}); if (v == null) return; busy('Working…');
+  try { await api('envDecline', {reason: v.trim()}); busy(false); LS.set('sg_' + E + T.slice(0, 6), null); page1(h('h2', {}, L('You declined to sign')), h('p', {class: 'sub'}, L('{0} was told, with your reason. Nothing was signed.', S.env.sender))); tell('declined'); } catch (e) { oops(e); }
 }
+const OK = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E7F5EC"/><path d="M19 33l9 9 17-19" fill="none" stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 async function finish() {
-  busy('Signing…');
+  busy('Signing…'); const vals = {}; for (const f of mineOf()) if (S.vals[f.id]) vals[f.id] = S.vals[f.id];
   try {
-    const r = await api('envSign', {e: E, t: T, agree: true, values: S.vals, agent: navigator.userAgent, tz: Intl.DateTimeFormat().resolvedOptions().timeZone});
-    S.env = r.env; $('.foot') && $('.foot').remove();
-    if (r.allSigned) {
-      busy('Making the signed copy…');
-      const out = await ESIGN.build(b64(r.pdf), r.env);
-      let saved = false; for (let k = 0; k < 4 && !saved; k++) { if (k) await new Promise(z => setTimeout(z, 1500 * k)); try { await api('envFinal', {e: E, t: T, pdf: toB64(out)}); saved = true; } catch (e) { console.warn('final', e && e.message); } }
-      S.pdf = out; S.completed = true; busy(false);
-      $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('div', {html: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E9F3F1"/><path d="M19 33l9 9 17-19" fill="none" stroke="#2D6E63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}),
-        h('h2', {}, 'Done, everyone has signed'), h('p', {style: 'color:var(--ink2);max-width:340px'}, saved ? `The signed copy, with a signing certificate, was sent to ${r.env.sender}. Keep your own copy:` : 'Download your signed copy:'),
-        h('button', {class: 'btn g', style: 'flex:none;width:260px', onclick: () => download(out, `${r.env.name} (signed).pdf`)}, 'Download signed PDF')));
-    } else {
-      busy(false);
-      const next = r.env.signers.find(s => s.status !== 'signed');
-      $('#main').innerHTML = ''; $('#main').append(h('div', {class: 'center done'}, h('div', {html: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E9F3F1"/><path d="M19 33l9 9 17-19" fill="none" stroke="#2D6E63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}),
-        h('h2', {}, 'You\'ve signed'), h('p', {style: 'color:var(--ink2);max-width:340px'}, `${next ? `Waiting for ${next.name} to sign.` : ''} Open this same link later to download the finished copy.`)));
-    }
-  } catch (e) { busy(false); mtoast(NETRX.test(e.message) ? 'Can\'t connect. Check your internet and try again.' : e.message); }
+    const r = await api('envSign', {agree: true, values: vals, agent: navigator.userAgent, tz: Intl.DateTimeFormat().resolvedOptions().timeZone}); S.env = r.env; LS.set('sg_' + E + T.slice(0, 6), null); $('.foot') && $('.foot').remove(); let saved = false, out = null;
+    if (r.allSigned) { busy('Making the signed copy…'); try { out = await ESIGN.build(b64(r.pdf), r.env); for (let k = 0; k < 4 && !saved; k++) { if (k) await new Promise(z => setTimeout(z, 1500 * k)); try { await api('envFinal', {pdf: toB64(out)}); saved = true; } catch (e) { console.warn('final', e && e.message); } } S.pdf = out; S.completed = true; } catch (e) { console.warn('copy', e); } }
+    busy(false); const back = HERE ? h('p', {class: 'sub'}, L('Give the phone back to {0}.', r.env.sender)) : null;
+    if (out) page1(h('div', {html: OK}), h('h2', {}, L('Done, everyone has signed')), back || h('p', {class: 'sub'}, saved ? L('The signed copy, with a signing certificate, was sent to {0}. Keep your own copy:', r.env.sender) : L('Download your signed copy:')), HERE ? null : h('button', {class: 'btn p wide', onclick: () => download(out, `${r.env.name} (signed).pdf`)}, L('Download signed PDF')));
+    else { const n = r.env.signers.find(s => s.status !== 'signed' && s.role !== 'cc'); page1(h('div', {html: OK}), h('h2', {}, L('You signed')), back || h('p', {class: 'sub'}, (n ? L('Waiting for {0} to sign.', n.name) + ' ' : '') + L('Open this same link later to download the finished copy.'))); }
+    tell('signed', {all: !!r.allSigned});
+  } catch (e) { oops(e); }
 }
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (S.env && document.querySelector('.fld')) refresh(); }, 200); });
+$('#moreB').onclick = more; pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 start();
 </script>
 </body>
