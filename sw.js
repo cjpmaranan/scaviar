@@ -52,15 +52,17 @@ const SERVER = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV1
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
     let msgs = [];
-    try { const sub = await self.registration.pushManager.getSubscription(); const r = await fetch(SERVER, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'pushPeek', endpoint: sub && sub.endpoint})}); const j = await r.json(); msgs = (j && j.msgs) || []; } catch (err) {}
-    if (!msgs.length) msgs = [{title: 'Scaviar', body: 'You have a reminder — open Notes to see it.', tag: 'scv', url: './'}]; // a push must always show something
+    try { const sub = await self.registration.pushManager.getSubscription(); const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 12000), r = await fetch(SERVER, {signal: ab.signal, method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'pushPeek', endpoint: sub && sub.endpoint})}); clearTimeout(tm); const j = await r.json(); msgs = (j && j.msgs) || []; } catch (err) {}
+    if (!msgs.length) msgs = [{title: 'Scaviar', body: 'You have something new. Open Scaviar to see it.', tag: 'scv', url: './'}]; // a push must always show something
     for (const m of msgs) await self.registration.showNotification(m.title || 'Reminder', {body: m.body || '', tag: m.tag || 'scv', renotify: true, icon: 'icon.png', badge: 'icon.png', data: {url: m.url || './'}});
-    try { if (self.navigator.setAppBadge) self.navigator.setAppBadge(msgs.length); } catch (err) {}
+    try { if (self.navigator.setAppBadge) self.navigator.setAppBadge(Math.max(msgs.length, (await self.registration.getNotifications()).length)); } catch (err) {}
   })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = (e.notification.data && e.notification.data.url) || './';
-  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+  // the address is also written down: an app iPhone put to sleep can miss the message below
+  const note = caches.open('scv-open').then(c => c.put(new URL('./pending-open', self.registration.scope).href, new Response(JSON.stringify({url, at: Date.now()})))).catch(() => {});
+  e.waitUntil(note.then(() => self.clients.matchAll({type: 'window', includeUncontrolled: true})).then(list => {
     for (const c of list) { if ('focus' in c) { c.postMessage({type: 'openUrl', url}); return c.focus(); } }
     return self.clients.openWindow(url);
   }));

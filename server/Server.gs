@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.28-1200';
+const SERVER_VERSION = 'v26.12.28-1700';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -50,15 +50,15 @@ function doPost(e) {
     switch (req.action) {
       case 'shareGet': return json_(shareGet_(req));
       case 'envGet':   return json_(envGet_(req));
-      case 'envSign':  return json_(envSign_(req));
+      case 'envSign':  { const r = envSign_(req); signPush_(req, r, 'sign'); return json_(r); }
       case 'envFinal': return json_(envFinal_(req, false));
-      case 'envDecline': return json_(envDecline_(req));
+      case 'envDecline': { const r = envDecline_(req); signPush_(req, r, 'no'); return json_(r); }
       case 'pushPeek':   return json_(pushPeek_(req));
       case 'formGet':    return json_(formGet_(req));    // the public form page (no sign-in)
       case 'formSubmit': return json_(formSubmit_(req)); // the phone asks what to show after a notification arrives (no sign-in on that path)
       case 'dropGet':    return json_(dropGet_(req));    // upload links: people you invite add files to one folder (no sign-in)
       case 'dropStart':  return json_(dropStart_(req));
-      case 'dropChunk':  return json_(dropChunk_(req));
+      case 'dropChunk':  { const r = dropChunk_(req); if (r.done) dropPush_(r); delete r.s; delete r.who; return json_(r); }
     }
     USER = checkToken_(req.token);
     if (!USER) return json_({ ok: false, error: 'AUTH', message: 'Please sign in again.' });
@@ -791,7 +791,7 @@ function dropChunk_(req) {
   const r = UrlFetchApp.fetch(s.loc, { method: 'put', contentType: s.mime, payload: bytes, headers: { 'Content-Range': 'bytes ' + start + '-' + end + '/' + s.size }, muteHttpExceptions: true }), code = r.getResponseCode();
   if (code === 308) return { ok: true, done: false, next: end + 1 };
   if (code === 200 || code === 201) { c.remove('dup_' + req.key); const lock = LockService.getScriptLock(); try { lock.waitLock(10000); const props = PropertiesService.getScriptProperties(), k = 'dr_' + s.s, rr = props.getProperty(k); if (rr) { const d = JSON.parse(rr); d.count = (d.count || 0) + 1; d.bytes = (d.bytes || 0) + s.size; d.last = Date.now(); if (s.who && (d.who || []).indexOf(s.who) < 0) { d.who = (d.who || []).concat([s.who]).slice(-50); } props.setProperty(k, JSON.stringify(d)); } } finally { try { lock.releaseLock(); } catch (e) {} }
-    return { ok: true, done: true }; }
+    return { ok: true, done: true, s: s.s, who: s.who }; }
   return { ok: false, error: 'Drive said ' + code };
 }
 
@@ -919,6 +919,12 @@ function envSign_(req) {
     return out;
   } finally { lock.releaseLock(); }
 }
+
+/* your phone hears about it: someone signed, said no, or added a file. A failure here never gets in the way of the signer */
+function signPush_(req, r, what) { try { if (!r || !r.ok || r.again || !pushDevs_().length) return; const env = envLoad_(req.e), s = envSigner_(env, req.t); if (!s) return; const next = env.signers.filter(function (x) { return x.status !== 'signed'; }).map(function (x) { return x.name; });
+  pushSend_(pushDevs_(), { title: s.name + (what === 'no' ? ' declined to sign' : ' signed ' + env.name), body: what === 'no' ? env.name + ': ' + String(s.reason || '').slice(0, 120) : next.length ? 'Still waiting for ' + next.slice(0, 3).join(', ') : 'Everyone has signed. Tap to see the finished copy.', tag: 'sign-' + env.id, url: './#sign=' + env.id }, 'high'); } catch (e) { console.log('sign push ' + e); } }
+function dropPush_(r) { try { const c = CacheService.getScriptCache(), k = 'dpn_' + r.s; if (!pushDevs_().length || c.get(k)) return; const raw = PropertiesService.getScriptProperties().getProperty('dr_' + r.s); if (!raw) return; c.put(k, '1', 600); const d = JSON.parse(raw); // at most one every 10 minutes for each link
+  pushSend_(pushDevs_(), { title: (r.who || 'Someone') + ' added files', body: 'In ' + d.path + ', from your link “' + d.title + '”', tag: 'drop-' + r.s, url: './#folder=' + encodeURIComponent(d.path) }, 'normal'); } catch (e) { console.log('drop push ' + e); } }
 
 function envFinal_(req, owner) { // stores the finished, signed PDF (built in the browser) and sends everyone a copy
   const lock = LockService.getScriptLock(); lock.waitLock(25000);

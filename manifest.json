@@ -1,9 +1,84 @@
 {
-  "name": "Scaviar",
-  "short_name": "Scaviar",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#F3F4F6",
-  "theme_color": "#16151B",
-  "icons": [{"src": "icon.png?v=4", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+ "id": "/scaviar/",
+ "name": "Scaviar",
+ "short_name": "Scaviar",
+ "description": "Scan, edit, convert and sign documents. Saved in your own Google Drive.",
+ "lang": "en",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#14151A",
+ "theme_color": "#14151A",
+ "categories": [
+  "productivity",
+  "business",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon.png?v=4",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon.png?v=4",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Scan a paper",
+   "url": "./#go=scan",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Open a PDF",
+   "url": "./#go=pdf",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Signing",
+   "url": "./#go=sign",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Convert a file",
+   "url": "./#go=convert",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
 }
