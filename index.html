@@ -1553,19 +1553,19 @@ html.kbd [data-kbd]#login .login{min-height:0;height:100%}html.kbd #login .lg-st
 <body>
 <script>/* startup guard: if the app can't start (old browser, bad download), offer a reload instead of a frozen logo */
 window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEventListener('error',function(e){window.__scvErr.push((e.message||'error')+(e.lineno?' (line '+e.lineno+')':''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__scvErr.push(String(r&&r.message||r))});setTimeout(function(){if(window.__scvBoot)return;var s=document.getElementById('splash');if(!s)return;var d=document.createElement('div');d.style.cssText='margin-top:18px;text-align:center;color:#fff;font:15px -apple-system,sans-serif;padding:0 28px';d.innerHTML='Scaviar is taking too long to open.<div style="margin-top:10px;font-size:12px;opacity:.6;word-break:break-word"></div><button style="margin-top:14px;padding:12px 22px;border-radius:12px;border:0;background:#C9A25A;color:#111;font:600 15px -apple-system,sans-serif">Reload</button>';d.querySelector('div').textContent='Step: '+window.__scvStep+(window.__scvErr.length?' · '+window.__scvErr.slice(0,2).join(' | '):'');try{localStorage.setItem('scvSafe','1')}catch(e){}d.querySelector('button').onclick=function(){var go=function(){location.replace(location.pathname+'?fresh='+Date.now()+location.hash)};try{caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('libs')<0}).map(function(n){return caches.delete(n)}))}).then(go,go)}catch(e){go()}};s.appendChild(d);s.style.pointerEvents='auto';s.removeAttribute('aria-hidden')},12000);</script>
-<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Make anything. Keep everything.</small></div>
+<div id="splash" aria-hidden="true"><img class="brandmark" src="icon.png?v=4" alt=""><b>Scaviar</b><small>Scan it, sign it, send it.</small></div>
 
 <!-- LOGIN -->
 <section id="login" class="screen">
   <div class="login">
-    <div class="lg-stage"><span class="lgmark" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="pearl"></span></span><h2>Scaviar</h2><p class="sub">Make anything. Keep everything.</p></div>
+    <div class="lg-stage"><span class="lgmark" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="pearl"></span></span><h2>Scaviar</h2><p class="sub">Scan it, sign it, send it.</p></div>
     <form class="lg-card" id="lgForm" onsubmit="return false">
       <h3 id="lgHi">Sign in</h3>
       <label class="field"><span>Username</span><input id="lgUser" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next"></label>
       <label class="field"><span>Password</span><span class="lgpw"><input id="lgPass" type="password" autocomplete="current-password" enterkeyhint="go"><button class="ib" type="button" id="lgEye" aria-label="Show password" aria-pressed="false" data-ic="eye"></button></span></label>
       <div class="err" id="lgErr" role="alert"></div>
       <button class="btn p full" id="lgBtn" type="button">Sign in</button>
-      <p class="foot">Everything you make is saved only in your own Google Drive.</p>
+      <p class="foot">Your documents are saved only in your own Google Drive.</p>
     </form>
   </div>
 </section>
