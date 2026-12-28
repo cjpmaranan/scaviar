@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.28-2230';
+const SERVER_VERSION = 'v26.12.29-0500';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -771,7 +771,7 @@ function envSave_(env) {
   const j = env._j; delete env._j;
   DriveApp.getFileById(j).setContent(JSON.stringify(env));
   env._j = j;
-  const sum = { j: j, u: env.owner || DEFAULT_USER, name: env.name, created: env.created, status: env.status, finalId: env.finalId || '', hf: env.hashFinal || '', hfa: env.hashFirst || undefined, sl: env.sealed ? 1 : 0, exp: env.exp || 0, nx: env.status === 'sent' ? envNext_(env) : 0, done: env.doneAt || 0, q: (env.msgs || []).filter(function (m) { return !m.me && !m.seen; }).length,
+  const sum = { j: j, u: env.owner || DEFAULT_USER, name: env.name, created: env.created, status: env.status, finalId: env.finalId || '', hf: env.hashFinal || '', hfa: env.hashFirst || undefined, sl: env.sealed ? 1 : 0, exp: env.exp || 0, nx: env.status === 'sent' ? envNext_(env) : 0, done: env.doneAt || 0, at: env.at || undefined, q: (env.msgs || []).filter(function (m) { return !m.me && !m.seen; }).length,
     signers: env.signers.map(function (s) { return { name: s.name, status: s.status, r: s.role || undefined, at: s.signedAt || undefined }; }) };
   PropertiesService.getScriptProperties().setProperty(envKey_(env.id), JSON.stringify(sum));
 }
@@ -787,7 +787,7 @@ function envTurn_(env, i) {
   if (!env.order) return true;
   return env.signers.every(function (s) { return !envNeeds_(s) || envStep_(s) >= envStep_(me) || s.status === 'signed'; });
 }
-function envNext_(env) { const a = [env.nr, env.exp, env.exp && !env.warned ? env.exp - 2 * DAY : 0].filter(Boolean); return a.length ? Math.min.apply(null, a) : 0; }
+function envNext_(env) { if (env.at) return env.at; const a = [env.nr, env.exp, env.exp && !env.warned ? env.exp - 2 * DAY : 0].filter(Boolean); return a.length ? Math.min.apply(null, a) : 0; }
 function envLog_(env, what, who) { env.events.push({ t: Date.now(), what: what, who: who || '' }); }
 function envLock_(fn) { const lock = LockService.getScriptLock(); lock.waitLock(25000); try { return fn(); } finally { lock.releaseLock(); } }
 
@@ -808,20 +808,20 @@ function envMake_(req, bytes, pdfId) { // one signing request, from the app, a t
   const people = (req.signers || []).filter(function (s) { return s && String(s.name || '').trim(); }).slice(0, 10), fields = envFields_(req.fields);
   if (!people.some(envNeeds_)) return { ok: false, error: 'Add at least one person to sign.' };
   for (let i = 0; i < people.length; i++) if (envNeeds_(people[i]) && !ASKS[people[i].role] && !fields.some(function (f) { return f.s === i && (f.type === 'sig' || f.type === 'init'); })) return { ok: false, error: 'Add a signature box for ' + people[i].name + '.' };
-  const id = Utilities.getUuid().replace(/-/g, '').slice(0, 16), folder = sysFolder_('.signing'), now = Date.now(), every = Math.min(60, Number(req.remind) || 0), days = Math.min(365, Number(req.days) || 0);
+  const id = Utilities.getUuid().replace(/-/g, '').slice(0, 16), folder = sysFolder_('.signing'), now = Date.now(), every = Math.min(60, Number(req.remind) || 0), days = Math.min(365, Number(req.days) || 0), at = Number(req.at) > now + 6e4 ? Math.min(Number(req.at), now + 365 * DAY) : 0, from = at || now;
   if (!pdfId) pdfId = folder.createFile(Utilities.newBlob(bytes, 'application/pdf', 'env_' + id + '.pdf')).getId();
   envTrim_();
   const env = {
     id: id, owner: USER, name: cleanName_(req.name) || 'Document', sender: cleanName_(req.sender) || (users_()[USER] || {}).n || 'Scaviar user',
     senderEmail: String(req.senderEmail || '').trim(), message: String(req.message || '').slice(0, 1000), order: !!req.order, pass: req.pass !== false,
-    created: now, status: 'sent', pdfId: pdfId, pages: Number(req.pages) || 0, every: every, nr: every ? now + every * DAY : 0, exp: days ? now + days * DAY : 0, brand: brandOf_(USER),
+    created: now, status: 'sent', pdfId: pdfId, pages: Number(req.pages) || 0, every: every, nr: every ? from + every * DAY : 0, exp: days ? from + days * DAY : 0, at: at, pay: req.pay && req.pay.t ? { t: String(req.pay.t).slice(0, 300), u: /^https?:\/\//i.test(req.pay.u || '') ? String(req.pay.u).slice(0, 500) : '' } : null, brand: brandOf_(USER),
     hashOrig: hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)),
     signers: people.map(function (s, i) { return { i: i, name: cleanName_(s.name), email: String(s.email || '').trim(), phone: String(s.phone || '').slice(0, 30), role: s.role === 'cc' || ASKS[s.role] ? s.role : '', o: s.o != null ? Number(s.o) || 0 : i, code: String(s.code || '').trim().slice(0, 30), token: newTok_() + newTok_(), status: 'waiting' }; }),
-    fields: fields, values: {}, events: [{ t: now, what: 'Sent for signature', who: '' }]
+    fields: fields, values: {}, events: [{ t: now, what: at ? 'Prepared, to be sent on ' + Utilities.formatDate(new Date(at), 'Asia/Manila', 'MMM d, yyyy h:mm a') : 'Sent for signature', who: '' }]
   };
   env.fields.forEach(function (f) { if (f.type === 'note' && f.v) env.values[f.id] = { v: f.v, by: -1, at: now }; });
   env._j = folder.createFile(Utilities.newBlob(JSON.stringify(env), 'application/json', 'env_' + id + '.json')).getId();
-  const emailed = envSend_(env); envSave_(env); return { ok: true, id: id, emailed: emailed, env: env };
+  const emailed = at ? 0 : envSend_(env); envSave_(env); return { ok: true, id: id, emailed: emailed, env: env };
 }
 /* the list keeps the newest 500; older finished ones stay in Drive and their links still work */
 function envTrim_() { const P = PropertiesService.getScriptProperties(), all = P.getProperties(), L = Object.keys(all).filter(function (k) { return k.indexOf('env_') === 0; }); if (L.length < 500) return 0; const old = L.map(function (k) { try { const m = JSON.parse(all[k]); return [k, m.created, m.status]; } catch (e) { return [k, 0, 'x']; } }).filter(function (x) { return x[2] !== 'sent' && x[2] !== 'signed'; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 100); old.forEach(function (x) { P.deleteProperty(x[0]); }); return old.length; }
@@ -834,7 +834,7 @@ function envLinks_(env) { return env.signers.map(function (s) { return { name: s
 function hex_(d) { return d.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
 
 function envPublic_(env) { // what anyone with a link may see (no tokens)
-  return { id: env.id, name: env.name, sender: env.sender, message: env.message, order: env.order, status: env.status, created: env.created, exp: env.exp || 0, pass: env.pass !== false, sealed: !!env.sealed, brand: env.brand || null, every: env.every || 0, hashOrig: env.hashOrig, hashFinal: env.hashFinal || '',
+  return { id: env.id, name: env.name, sender: env.sender, message: env.message, order: env.order, status: env.status, created: env.created, exp: env.exp || 0, pass: env.pass !== false, at: env.at || 0, pay: env.pay || null, sealed: !!env.sealed, brand: env.brand || null, every: env.every || 0, hashOrig: env.hashOrig, hashFinal: env.hashFinal || '',
     signers: env.signers.map(function (s) { return { i: s.i, name: s.name, role: s.role || '', o: envStep_(s), here: s.here || '', coded: !!s.code, email: s.email ? s.email.replace(/^(.).*(@.*)$/, '$1***$2') : '', status: s.status, viewedAt: s.viewedAt || 0, signedAt: s.signedAt || 0, agent: s.agent || '', tz: s.tz || '', reason: s.reason || '' }; }),
     fields: env.fields, values: env.values, events: env.events };
 }
@@ -850,6 +850,8 @@ function envIn_(req, any) { // the person behind a link: right token, right acce
   if (s.code) { const c = CacheService.getScriptCache(), k = 'cd_' + env.id + s.i, n = Number(c.get(k) || 0); if (n >= 8) return { no: { ok: false, error: 'Too many wrong codes. Try again in 30 minutes.' } };
     if (String(req.code || '').trim().toLowerCase() !== s.code.toLowerCase()) { if (req.code) c.put(k, String(n + 1), 1800); return { no: { ok: false, error: 'CODE', message: req.code ? 'That code is not right.' : '', sender: env.sender, name: env.name } }; } }
   if (env.exp && env.status === 'sent' && Date.now() > env.exp) { env.status = 'expired'; envLog_(env, 'Ended: the time to sign ran out'); envSave_(env); }
+  if (env.at && Date.now() < env.at) return { no: { ok: false, error: 'This document opens on ' + Utilities.formatDate(new Date(env.at), 'Asia/Manila', 'MMMM d, yyyy, h:mm a') + '.' } };
+  if (env.at) envGo_(env, Date.now());
   if (!any && SHUT[env.status]) return { no: { ok: false, error: env.status === 'declined' ? (env.declinedBy || 'Someone') + ' declined to sign, so this request is closed.' : env.status === 'cancelled' ? env.sender + ' cancelled this signing request.' + (env.why ? ' “' + env.why + '”' : '') : SHUT.expired } };
   return { env: env, s: s };
 }
@@ -952,7 +954,7 @@ function envDecline_(req) { // a signer says no (with a reason): the request clo
 
 function envList_() {
   const all = PropertiesService.getScriptProperties().getProperties(), out = [];
-  Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); if ((m.u || DEFAULT_USER) !== USER) return; out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers, exp: m.exp || 0, done: m.done || 0, q: m.q || 0, sealed: !!m.sl }); } catch (e) {} });
+  Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); if ((m.u || DEFAULT_USER) !== USER) return; out.push({ id: k.slice(4), name: m.name, created: m.created, status: m.status, finalId: m.finalId, signers: m.signers, at: m.at || 0, exp: m.exp || 0, done: m.done || 0, q: m.q || 0, sealed: !!m.sl }); } catch (e) {} });
   out.sort(function (a, b) { return b.created - a.created; });
   return { ok: true, envelopes: out.slice(0, 200), email: canMail_() };
 }
@@ -981,10 +983,12 @@ function envRemind_(req) {
   if (n) { envLog_(env, 'Reminder sent'); envSave_(env); }
   return { ok: true, emailed: n, email: canMail_() };
 }
+/* a request that waits for its day */
+function envGo_(env) { env.at = 0; envLog_(env, 'Sent for signature'); const n = envSend_(env); envSave_(env); return n; }
 /* reminders and end dates look after themselves: from the every-minute trigger, and whenever the app is open. At most every 30 minutes */
 function envCare_(now) { const c = CacheService.getScriptCache(), t = now || Date.now(); if (!now && c.get('envcare')) return 0; c.put('envcare', '1', 1800); const keep = USER, all = PropertiesService.getScriptProperties().getProperties(); let n = 0;
   Object.keys(all).forEach(function (k) { if (k.indexOf('env_') !== 0 || n >= 20) return; let m; try { m = JSON.parse(all[k]); } catch (e) { return; } if (m.status !== 'sent' || !m.nx || m.nx > t) return; n++; USER = null;
-    try { envLock_(function () { const env = envLoad_(k.slice(4)); if (env.status !== 'sent') return; const late = env.signers.filter(function (s, i) { return envNeeds_(s) && s.status !== 'signed' && envTurn_(env, i); }), who = late.map(function (s) { return s.name; }).slice(0, 3).join(', '); let title;
+    try { envLock_(function () { const env = envLoad_(k.slice(4)); if (env.status !== 'sent') return; if (env.at) { if (t < env.at) return; const n = envGo_(env); USER = env.owner; if (pushDevs_().length) pushSend_(pushDevs_(), { title: 'Sent today: ' + env.name, body: n ? 'Emailed to ' + n + '.' : 'Tap to share the links.', tag: 'sign-' + env.id, url: './#sign=' + env.id }, 'high'); return; } const late = env.signers.filter(function (s, i) { return envNeeds_(s) && s.status !== 'signed' && envTurn_(env, i); }), who = late.map(function (s) { return s.name; }).slice(0, 3).join(', '); let title;
         if (env.exp && t >= env.exp) { env.status = 'expired'; envLog_(env, 'Ended: the time to sign ran out'); title = env.name + ' ended'; if (env.senderEmail) mail_(env.senderEmail, '"' + env.name + '" was not signed in time', mailBox_('Time ran out', ['Not signed by ' + esc_(who) + '. Open Scaviar to give them more time.'], '', '')); }
         else { const soon = env.exp && !env.warned && t >= env.exp - 2 * DAY; if (soon) env.warned = 1; let sent = 0; late.forEach(function (s) { if (envInvite_(env, s, true)) sent++; }); if (env.every) env.nr = t + env.every * DAY; envLog_(env, sent ? 'Automatic reminder sent' : 'Automatic reminder: told the sender'); title = (soon ? 'Ends soon: ' : 'Still waiting: ') + env.name; if (sent && !soon) title = ''; }
         envSave_(env); USER = env.owner; if (title && pushDevs_().length) pushSend_(pushDevs_(), { title: title, body: 'Not signed yet by ' + who + '. Tap to send the link again.', tag: 'sign-' + env.id, url: './#sign=' + env.id }, 'normal'); }); } catch (e) { console.log('care ' + k + ' ' + e); } });
@@ -1005,8 +1009,8 @@ function envPass_(req) { return envLock_(function () { const g = envIn_(req); if
 function envEdit_(req) { return envLock_(function () { const env = envLoad_(req.id); if (env.status !== 'sent' && env.status !== 'expired') return { ok: false, error: 'This request is closed.' };
     if (req.i != null) { const s = env.signers[Number(req.i)]; if (!s || s.status === 'signed') return { ok: false, error: 'This person already signed.' }; const was = s.name, nm = String(req.name || '').trim(); if (nm && (nm !== s.name || String(req.email || '').trim() !== s.email)) { envSwap_(env, s, nm, req.email); envLog_(env, 'Corrected by the sender: ' + was + ' is now ' + s.name); } if (req.phone != null) s.phone = String(req.phone).slice(0, 30); if (req.code != null && String(req.code).trim() !== s.code) { s.code = String(req.code).trim().slice(0, 30); envLog_(env, s.code ? 'Access code set for ' + s.name : 'Access code removed for ' + s.name); } }
     if (req.days != null) { const d = Math.min(365, Number(req.days) || 0); env.exp = d ? Date.now() + d * DAY : 0; env.warned = 0; if (env.status === 'expired') env.status = 'sent'; envLog_(env, d ? 'Time to sign: ' + d + ' more days' : 'No end date any more'); } if (req.remind != null) { env.every = Math.min(60, Number(req.remind) || 0); env.nr = env.every ? Date.now() + env.every * DAY : 0; }
-    const n = envSend_(env); envSave_(env); return { ok: true, emailed: n, links: envLinks_(env) }; }); }
-function envHere_(req) { return envLock_(function () { const env = envLoad_(req.id), s = env.signers[Number(req.i)]; if (!s || env.status !== 'sent') return { ok: false, error: 'This request is not open.' }; if (s.status === 'signed') return { ok: false, error: s.name + ' already signed.' }; if (!envTurn_(env, s.i)) return { ok: false, error: 'It is not the turn of ' + s.name + ' yet.' }; s.host = { by: env.sender, at: Date.now() }; s.invited = true; envLog_(env, 'In-person signing started', env.sender); envSave_(env); return { ok: true, url: signerLink_(env, s), code: s.code || '' }; }); }
+    if (req.now) env.at = 0; const n = env.at ? 0 : envSend_(env); if (req.now) envLog_(env, 'Sent for signature'); envSave_(env); return { ok: true, emailed: n, links: envLinks_(env) }; }); }
+function envHere_(req) { return envLock_(function () { const env = envLoad_(req.id), s = env.signers[Number(req.i)]; if (!s || env.status !== 'sent') return { ok: false, error: 'This request is not open.' }; if (s.status === 'signed') return { ok: false, error: s.name + ' already signed.' }; if (!envTurn_(env, s.i)) return { ok: false, error: 'It is not the turn of ' + s.name + ' yet.' }; if (env.at) envGo_(env); s.host = { by: env.sender, at: Date.now() }; s.invited = true; envLog_(env, 'In-person signing started', env.sender); envSave_(env); return { ok: true, url: signerLink_(env, s), code: s.code || '' }; }); }
 /* is this file one of the signed copies, unchanged? */
 function envVerify_(req) { const h = String(req.hash || '').toLowerCase(), id = String(req.env || ''), all = PropertiesService.getScriptProperties().getProperties(); if (!/^[0-9a-f]{64}$/.test(h)) return { ok: false, error: 'Bad fingerprint' }; let hit = null, known = null, first = false; Object.keys(all).forEach(function (k) { if (hit || k.indexOf('env_') !== 0) return; try { const m = JSON.parse(all[k]); if ((m.u || DEFAULT_USER) !== USER || !m.finalId) return; if (k.slice(4) === id) known = k.slice(4); if (m.hf === h) hit = k.slice(4); else if (m.hfa === h) { hit = k.slice(4); first = true; } else if (!m.hf && (!id || k.slice(4) === id) && envLoad_(k.slice(4)).hashFinal === h) hit = k.slice(4); } catch (e) {} });
   if (!hit && id) try { const e = envLoad_(id); known = id; if (e.hashFinal === h) hit = id; } catch (e) {}
