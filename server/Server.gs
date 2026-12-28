@@ -4,7 +4,7 @@
  * so changes made here go live within about 1 minute — no redeploying.
  * Do not paste this into Apps Script; paste the loader (Code.gs) instead.
  */
-const SERVER_VERSION = 'v26.12.28-1700';
+const SERVER_VERSION = 'v26.12.28-2000';
 const APP_URL = 'https://cjpmaranan.github.io/scaviar/';
 const ROOT_FOLDER_NAME = 'Scaviar';
 const USER_FOLDERS = ['Gallery', 'Scans', 'Documents', 'Designs', 'Videos', 'Audio']; // inside each person's own folder
@@ -77,6 +77,7 @@ function doPost(e) {
       case 'notesSync':   return json_(notesSync_(req));
       case 'pushStatus':  return json_(pushStatus_());
       case 'ai':          return json_(ai_(req));
+      case 'webGet':      return json_(webGet_(req));
       case 'formSave':    return json_(formSave_(req));
       case 'formList':    return json_(formList_());
       case 'formLoad':    return json_(formLoad_(req));
@@ -1275,6 +1276,11 @@ function pushStatus_() { const last = Number(PropertiesService.getScriptProperti
 // otherwise Pollinations' free text service. Pictures: Pollinations' free image service (Gemini as a backup when a key is set).
 // Nothing is stored; the key never leaves Script Properties.
 // ============================================================================
+/* a public web page or one of its pictures, for Web page to PDF. Signed-in people only, public addresses only, 60 a minute, 8 MB each */
+function webGet_(req) { const u = String(req.url || '').trim(), m = /^https?:\/\/([^\/?#:@\s]+)(:\d+)?([\/?#]\S*)?$/i.exec(u), host = m && m[1].toLowerCase(); if (!m || u.length > 2000 || !/\.[a-z]{2,}$/.test(host) || /(^|\.)(localhost|local|internal|lan|home|corp)$/.test(host)) return { ok: false, error: 'That does not look like a web address' };
+  if (!aiRate_('w', 60)) return { ok: false, error: 'Too many pages at once. Try again in a minute.' }; let r; try { r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true, validateHttpsCertificates: true, headers: { 'Accept-Language': 'en' } }); } catch (e) { return { ok: false, error: 'That page could not be opened. Check the address.' }; }
+  const c = r.getResponseCode(); if (c >= 400) return { ok: false, error: c === 404 ? 'That page does not exist' : c === 401 || c === 403 ? 'That site does not allow this. Use your browser’s Share, then Print, to save it.' : 'That site answered with an error (' + c + ')' };
+  const b = r.getBlob().getBytes(); if (b.length > 8e6) return { ok: false, error: 'That page is too big' }; return { ok: true, url: u, ct: String((r.getHeaders() || {})['Content-Type'] || r.getBlob().getContentType() || ''), b64: Utilities.base64Encode(b) }; }
 function aiRate_(k, n) { const c = CacheService.getScriptCache(), key = 'airate_' + k + '_' + Math.floor(Date.now() / 60000), v = Number(c.get(key) || 0); if (v >= n) return false; c.put(key, String(v + 1), 120); return true; }
 function aiGemini_(prompt, system, json, temp) { const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY'); if (!key) return null;
   const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: temp, maxOutputTokens: 8192 } };
