@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin) return; // only our own files
   if (u.pathname.includes('/models/')) return; // AI models have their own storage
   const isApp = /\/app\.js$/.test(u.pathname), isPage = r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
-  const key = isApp ? u.origin + u.pathname + u.search : u.origin + u.pathname; // app.js?v=… is one fixed version; other files share one saved copy
+  const isPart = /\.js$/.test(u.pathname) && u.searchParams.has('v'); // word84.js?v=… too: a new page never gets an old part
+  const key = isApp || isPart ? u.origin + u.pathname + u.search : u.origin + u.pathname; // app.js?v=… is one fixed version; other files share one saved copy
   e.respondWith((async () => {
     const c = await caches.open(CACHE), saved = await c.match(key), before = saved && isPage ? saved.clone() : null; // own copy for comparing versions
     const fresh = u.searchParams.has('fresh');
@@ -25,7 +26,7 @@ self.addEventListener('fetch', e => {
     const net = fetch(r.url, Object.assign({cache: 'no-store', credentials: 'same-origin'}, tag ? {headers: {'If-None-Match': tag}} : {})).then(async res => {
       if (res && res.status === 304) return saved;
       if (res && res.ok && res.type === 'basic') {
-        if (isPage) await pageSaved(c, key, res.clone(), before); else await c.put(key, res.clone()).catch(() => {});
+        if (isPage) await pageSaved(c, key, res.clone(), before); else { await c.put(key, res.clone()).catch(() => {}); if (isPart) for (const q of await c.keys()) if (q.url !== key && new URL(q.url).pathname === u.pathname) c.delete(q); }
       }
       return res;
     });

@@ -1870,7 +1870,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1883,7 +1883,8 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
-  word: 'word.js?v=83', // PDF to Word with pictures and layout
+  office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
+  word: 'word84.js?v=84', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
   pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
@@ -8070,7 +8071,7 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
     { const q = text.replace(/\s/g, ''), bad = (q.match(/[\u0000-\u001F\uFFFD\uE000-\uF8FF]/g) || []).length; if (q.length > 20 && bad > q.length * .3) return null; } return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
   } finally { srcFree(p.src.id); }
 }
-async function pageOcr(p, onP) { try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); return ocrBlob(p.proc, onP, p.ocrMax); }
+async function pageOcr(p, onP) { try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); try { await loadScript(LIBS.word); } catch (e) {} return ocrBlob(p.proc, onP, p.ocrMax); }
 async function ocrBlob(blob, onP, maxPx) {
   const W = await ocrWorker(); try { return await ocrWith(W, blob, onP, maxPx); } finally { ocrRelease(W); }
 }
@@ -8096,6 +8097,7 @@ async function ocrWith(TW, blob, onP, maxPx, part) {
   if (!part && !OCRV.prep) { const r = await ocrTall(TW, blob, onP); if (r) return r; }
   const setP = f => { TW._onP = f; }; let ocrProg = null; setP(onP);
   let c = await blobToCanvas(blob, OCRV.max || maxPx || 2400); /* Compress reads at 1800 px: the pages are being shrunk anyway, and the test scans gave the same words as at 3000 px */ /* 2400 px reads A4 print down to about 8 pt; same words as 3000 px on test scans, about 25% faster */
+  if (!part && !OCRV.prep && window.wdUnline) c = await wdUnline(c);
   if (OCRV.prep) c = OCRV.prep(c);
   let {data} = await TW.recognize(c), turn = 0;
   if ((data.confidence || 0) < 60) { // low confidence: maybe the page is upside down or sideways (too blurry for auto-turn) → test the other 3 ways on a small copy, keep the clear winner
@@ -8114,7 +8116,7 @@ async function ocrWith(TW, blob, onP, maxPx, part) {
   data.text = ocrLayout(data) || data.text;
   const RW = turn % 180 ? c.height : c.width, RH = turn % 180 ? c.width : c.height; // map word boxes back onto the page as it is shown
   const back = ([x0, y0, x1, y1]) => turn === 180 ? [RW - x1, RH - y1, RW - x0, RH - y0] : turn === 90 ? [y0, RW - x1, y1, RW - x0] : turn === 270 ? [RH - y1, x0, RH - y0, x1] : [x0, y0, x1, y1];
-  return {text: (data.text || '').trim(), w: c.width, h: c.height, turned: turn, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, b: back([w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])}))};
+  return {text: (data.text || '').trim(), w: c.width, h: c.height, turned: turn, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, cf: Math.round(w.confidence), b: back([w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])}))};
 }
 
 /* --- smarter text reading (no AI): best-of-several readings, column detection and paragraph rebuilding --- */
@@ -8319,7 +8321,7 @@ function wordsToTable(ocr) {
   return rows.map(r => { const cells = Array(seps.length + 1).fill(''); r.w.sort((a, b) => a.b[0] - b.b[0]).forEach(w => { const c = col((w.b[0] + w.b[2]) / 2); cells[c] = cells[c] ? cells[c] + ' ' + w.t : w.t; });
     return cells.map(v => { const n = v.replace(/[₱$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) && n.length < 16 ? +n : v; }); });
 }
-async function buildXlsx(pages) {
+async function buildXlsx(pages) { try { await loadScript(LIBS.word); await loadScript(LIBS.office); const b = await xlMake(pages, s => busy('Making the Excel file, ' + s)); if (b) return b; } catch (e) { console.warn('excel', e); if (window.__wdthrow) throw e; }
   await loadScript(LIBS.xlsx);
   const wb = XLSX.utils.book_new();
   pages.forEach((p, i) => { const B = pageLayout(p.ocr), num = v => { const n = String(v).replace(/^(PHP|Php|P|₱|\$)\s*/, '').replace(/[₱$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(n) && n.length < 16 ? +n : v; };
@@ -8398,10 +8400,10 @@ async function fillTableGaps(p) { // empty table cells: re-read just that spot (
           const isNum = v => /^\s*(PHP|P|₱|\$)?\s*-?[\d,]+(\.\d+)?%?\s*$/.test(v), numCol = b.rows.filter((rr, i2) => rr[c] && !(i2 === 0 && head)).every(rr => isNum(rr[c])); // a numbers column only takes a number
           if (best && best[0].length < 40 && (numCol ? isNum(best[0]) && best[1] > 30 : best[1] > 60 && /[\p{L}\p{N}]/u.test(best[0]))) { p.ocr.words.push({t: best[0], b: [x0 + (x1 - x0) * .2, ys[ri][0], x0 + (x1 - x0) * .8, ys[ri][1]]}); added++; }
         } } }
-  } finally { await W.setParameters({tessedit_pageseg_mode: '3'}).catch(() => {}); ocrRelease(W); }
+  } finally { await W.setParameters({tessedit_pageseg_mode: '6'}).catch(() => {}); ocrRelease(W); }
   return added;
 }
-async function buildDocx(pages) { if (pages.some(p => p.fromPdf && p.ocr && p.ocr.fromPdf)) try { await loadScript(LIBS.word); const b = await wdMake(pages, s => busy('Making the Word file, ' + s)); if (b) return b; } catch (e) { console.warn('word', e); if (window.__wdthrow) throw e; }
+async function buildDocx(pages) { try { await loadScript(LIBS.word); const b = await wdMake(pages, s => busy('Making the Word file, ' + s)); if (b) return b; } catch (e) { console.warn('word', e); if (window.__wdthrow) throw e; }
   await loadScript(LIBS.jszip);
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const para = (t, st, al, before) => `<w:p><w:pPr>${st ? `<w:pStyle w:val="${st}"/>` : ''}${before ? '<w:spacing w:before="160"/>' : ''}${al ? `<w:jc w:val="${al}"/>` : ''}</w:pPr><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
@@ -8442,7 +8444,7 @@ function pptSegments(ocr) { // OCR words → text runs: one per line, split wher
   if (!ocr.fromPdf) { const all = out.map(g => g.h).sort((a, b) => a - b), med = all[all.length >> 1]; for (const g of out) if (Math.abs(g.h / med - 1) < .3) g.h = med; } // OCR boxes wobble: body lines share one size
   return out;
 }
-async function buildPptx(pages, o, Q) {
+async function buildPptx(pages, o, Q) { try { await loadScript(LIBS.word); await loadScript(LIBS.office); for (const p of pages) if (!p.ocr) try { p.ocr = await pageOcr(p); } catch (e) {} const b = await ppMake(pages, s => busy('Making the PowerPoint file, ' + s)); if (b) return b; } catch (e) { console.warn('powerpoint', e); if (window.__wdthrow) throw e; }
   await loadScript(LIBS.pptx);
   const pp = new PptxGenJS(), first = await finalCanvas(pages[0], 10, {}), portrait = first.height > first.width;
   pp.defineLayout({name: 'SCAN', width: portrait ? 7.5 : 13.333, height: portrait ? 10 : 7.5}); pp.layout = 'SCAN';
@@ -9160,7 +9162,7 @@ async function pxPages(u, name, fn, light) { const f = new File([u], name + '.pd
 const PXTO = {pdf: ['PDF', 'doc'], docx: ['Word', 'doc'], xlsx: ['Excel', 'table'], pptx: ['PowerPoint', 'slides'], jpg: ['JPG', 'photo'], png: ['PNG', 'photo'], txt: ['Text', 'text'], md: ['Markdown', 'text']}, PXM = {docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
 async function pxTo(u, k, name, say) { const F = (b, ext, type, n = '') => new File([b], name + n + '.' + ext, {type}); if (k === 'pdf') return [F(u, 'pdf', 'application/pdf')];
   if (k === 'jpg' || k === 'png') { const pj = await needPdfJs(), pdf = await pj.getDocument({data: u.slice()}).promise, o = [], wide = String(pdf.numPages).length; for (let i = 1; i <= pdf.numPages; i++) { say(`page ${i} of ${pdf.numPages}`); const c = await pxPic(await pdf.getPage(i), 2339); o.push(F(await canvasToBlob(c, k === 'png' ? 'image/png' : 'image/jpeg', .92), k, k === 'png' ? 'image/png' : 'image/jpeg', pdf.numPages > 1 ? ' p' + String(i).padStart(wide, '0') : '')); c.width = 0; } pdf.destroy(); return o; }
-  return pxPages(u, name, async P => { say('reading the words'); await ocrPages(P, 'Reading'); busy(false); if (k === 'docx' || k === 'xlsx') for (const p of P) { try { await fillTableGaps(p); } catch (e) {} } if (k === 'docx') return [F(await buildDocx(P), 'docx', PXM.docx)]; if (k === 'xlsx') return [F(await buildXlsx(P), 'xlsx', PXM.xlsx)]; if (k === 'pptx') return [F(await buildPptx(P, {F: {pptx: true}, quality: 'high'}, QUAL.high), 'pptx', PXM.pptx)]; if (k === 'md') return [F(await pdfMd(u, P), 'md', 'text/markdown')]; return [F(P.map(p => p.ocr ? p.ocr.text : '').join('\n\n'), 'txt', 'text/plain')]; }, k !== 'pptx'); }
+  return pxPages(u, name, async P => { say('reading the words'); await ocrPages(P, 'Reading'); busy(false); if (k === 'docx' || k === 'xlsx') for (const p of P) { try { await fillTableGaps(p); } catch (e) {} } if (k === 'docx') return [F(await buildDocx(P), 'docx', PXM.docx)]; if (k === 'xlsx') return [F(await buildXlsx(P), 'xlsx', PXM.xlsx)]; if (k === 'pptx') return [F(await buildPptx(P, {F: {pptx: true}, quality: 'high'}, QUAL.high), 'pptx', PXM.pptx)]; if (k === 'md') return [F(await pdfMd(u, P), 'md', 'text/markdown')]; return [F(P.map(p => p.ocr ? p.ocr.text : '').join('\n\n'), 'txt', 'text/plain')]; }, true); }
 async function pdfMd(u, P) { const pj = await needPdfJs(), pdf = await pj.getDocument({data: u.slice()}).promise, out = [], E = t => String(t).replace(/([\\`*_[\]<>])/g, '\\$1'); for (const [i, p] of P.entries()) { if (!p.ocr || !(p.ocr.words || []).length) continue; const words = p.ocr.words.map(w => Object.assign({}, w, {t: E(w.t)})); try { const pg = await pdf.getPage(i + 1), vp = pg.getViewport({scale: p.ocr.w / pg.getViewport({scale: 1}).width}); for (const a of await pg.getAnnotations()) { if (!a.url || !/^(https?|mailto|tel):/i.test(a.url)) continue; const q = vp.convertToViewportRectangle(a.rect), x0 = Math.min(q[0], q[2]), x1 = Math.max(q[0], q[2]), y0 = Math.min(q[1], q[3]), y1 = Math.max(q[1], q[3]), I = words.filter(w => { const x = (w.b[0] + w.b[2]) / 2, y = (w.b[1] + w.b[3]) / 2; return x > x0 - 1 && x < x1 + 1 && y > y0 - 2 && y < y1 + 2; }); if (I.length) { I[0].t = '[' + I[0].t; I.at(-1).t += `](${a.url.replace(/[()\s]/g, encodeURIComponent)})`; } } } catch (e) {}
     const B = pageLayout(Object.assign({}, p.ocr, {words})), L = []; for (const b of B) { if (b.k === 'table') { const n = Math.max(...b.rows.map(r => r.length)), row = r => '| ' + Array.from({length: n}, (_, c) => String(r[c] || '').replace(/\|/g, '\\|').trim()).join(' | ') + ' |'; L.push([row(b.rows[0]), '|' + ' --- |'.repeat(n), ...b.rows.slice(1).map(row)].join('\n')); } else { const t = String(b.text).trim(); if (!t) continue; const m = /^[•●▪‣◦·–-]\s*(.+)/.exec(t); L.push(b.k === 'h1' ? '# ' + t : b.k === 'h2' ? '## ' + t : m ? '- ' + m[1] : t); } } out.push(L.join('\n\n').replace(/(^- .*)\n\n(?=- )/gm, '$1\n')); } pdf.destroy(); return out.join('\n\n') + '\n'; }
 
