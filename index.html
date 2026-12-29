@@ -1645,6 +1645,7 @@ html.kbd [data-kbd]#login .login{min-height:0;height:100%}html.kbd #login .lg-st
 .dkl{display:grid;gap:18px;max-width:760px;margin:0 auto}.dks{aspect-ratio:16/9;width:100%;container-type:inline-size;background:#fff;color:var(--a);border-radius:8px;box-shadow:0 0 0 1px var(--c-line),inset 6px 0 0 var(--k);padding:5% 6% 4% 7%;overflow:hidden;display:flex;flex-direction:column;gap:3%;user-select:text;-webkit-user-select:text}.dks.cov{background:var(--a);color:var(--b);justify-content:center}.dks [contenteditable]{outline:0;border-radius:4px;overflow-wrap:anywhere}.dks [contenteditable]:focus{box-shadow:0 0 0 2px var(--k)}.dkt{font-weight:700;font-size:4.6cqw;line-height:1.2}.cov .dkt{font-size:6.4cqw}.dksb{font-size:3cqw;line-height:1.35;color:var(--m)}.cov .dksb{color:var(--b);opacity:.8}.dkp{display:flex;flex-direction:column;gap:1.6cqw}.dkb{font-size:3cqw;line-height:1.35;padding-left:3.4cqw;position:relative}.dkb:before{content:"";position:absolute;left:.6cqw;top:1.4cqw;width:1.2cqw;height:1.2cqw;border-radius:50%;background:var(--k)}.dkn{background:var(--l);border-radius:12px;flex:1;padding:4%;display:flex;flex-direction:column;justify-content:center}.dkg{font-size:13cqw;font-weight:700;line-height:1.1}.dk2{display:grid;grid-template-columns:1fr 1fr;gap:4%}.dkh{font-weight:700;font-size:3cqw;color:var(--m);margin-bottom:1.4cqw}.dkr{display:flex;align-items:center;gap:4px}.dkr small{flex:1;color:var(--c-s);font-size:13px;line-height:1.4}
 .pdw{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding-bottom:20px}.pdl{display:flex;gap:12px;text-align:left;padding:12px;border-radius:12px;color:var(--c-ink);line-height:1.5;min-height:44px}.pdl i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;background:#2F6BED;color:#fff}.pdl.B i{background:#8A5A00}.pdl.on{background:var(--c-white);box-shadow:0 0 0 2px var(--c-gold,#B07F1E)}.t79 .pgb .btn{min-width:60px}.t79 .pgb .btn svg{width:22px;height:22px}
 .t79 .dhint{color:var(--c-s)}.dkb{font-size:3.7cqw}.dkb:before{top:1.8cqw}.dksb{font-size:3.5cqw}.dkh{font-size:3.6cqw}
+.advres{max-height:50vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.apt .app-ic{transition:none}}
 </style>
 </head>
@@ -1869,7 +1870,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1882,6 +1883,7 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
+  word: 'word.js?v=83', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
   pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
@@ -3409,8 +3411,8 @@ const sideFit = (w, hh, max) => { const a = Math.max(w, hh), b = Math.max(1, Mat
 function h1(v) { return Math.max(1, v); }
 
 /* --- PDFs: read only the parts that are needed, and let go of each page's pictures after drawing it --- */
-function pdfWrap(lib) { const base = LIBS.pdfjs.replace(/build\/.*/, ''), L = Object.create(lib), gd = o => lib.getDocument(Object.assign({cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/'}, o));
-  const tame = d => { const gp = d.getPage.bind(d); d.getPage = async n => { const p = await gp(n); if (!p._tame) { p._tame = 1; const r = p.render.bind(p); p.render = o => { const t = r(o); t.promise.then(() => setTimeout(() => { try { p.cleanup(); } catch (e) {} }, 0), () => {}); return {promise: t.promise.catch(e => { if (e && e.name === 'RenderingCancelledException') throw e; console.warn('page drawing', e); }), cancel: () => t.cancel()}; }; } return p; }; return d; };
+function pdfWrap(lib) { const base = lib.base, L = Object.create(lib), gd = o => lib.getDocument(Object.assign({cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', fontExtraProperties: true, wasmUrl: base + 'wasm/', iccUrl: base + 'iccs/', verbosity: 0}, o));
+  const tame = d => { const gp = d.getPage.bind(d); d.getPage = async n => { const p = await gp(n); if (!p._tame) { p._tame = 1; { const V = Object.getPrototypeOf(p.getViewport({scale: 1})); /* the new engine dropped this one */ if (!V.convertToViewportRectangle) V.convertToViewportRectangle = function (r) { return [...this.convertToViewportPoint(r[0], r[1]), ...this.convertToViewportPoint(r[2], r[3])]; }; } const r = p.render.bind(p); p.render = o => { const t = r(o); t.promise.then(() => setTimeout(() => { try { p.cleanup(); } catch (e) {} }, 0), () => {}); return {promise: t.promise.catch(e => { if (e && e.name === 'RenderingCancelledException') throw e; console.warn('page drawing', e); }), cancel: () => t.cancel()}; }; } return p; }; if (!d.destroy) d.destroy = () => d.loadingTask.destroy(); return d; };
   Object.defineProperty(L, 'getDocument', {value: o => { let src = o; if (o && o.blob) { const b = o.blob; src = Object.assign({}, o); delete src.blob;
       if (b.size <= 6e6) return {promise: b.arrayBuffer().then(a => gd(Object.assign(src, {data: new Uint8Array(a)})).promise.catch(async e => { const m = await plHeal(new Uint8Array(await b.arrayBuffer()), e); return gd(Object.assign(src, {data: m})).promise; })).then(tame)};
       const tr = new lib.PDFDataRangeTransport(b.size, null); tr.requestDataRange = (a, z) => { b.slice(a, z).arrayBuffer().then(x => tr.onDataRange(a, new Uint8Array(x)), () => {}); }; Object.assign(src, {range: tr, disableAutoFetch: true, disableStream: true, rangeChunkSize: 524288}); }
@@ -5381,7 +5383,7 @@ async function rdxItems(doc, pageIdx, content) { // the page's text pieces as pd
 async function rdxImageUnder(doc, idx, R) { /* does any picture drawn on the page overlap a bar? (follows the page's drawing transforms) */
   const L = PDFLib, tmp = await L.PDFDocument.create(), [cp] = await tmp.copyPages(doc, [idx]); tmp.addPage(cp); const pj = await needPdfJs(), pdf = await pj.getDocument({data: await tmp.save(), worker: rdxW(pj)}).promise, pg = await pdf.getPage(1), ol = await pg.getOperatorList(), O = pj.OPS;
   const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
-  let m = [1, 0, 0, 1, 0, 0]; const st = [], img = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject, O.paintImageXObjectRepeat, O.paintInlineImageXObjectGroup].filter(v => v != null)); let hit = false;
+  let m = [1, 0, 0, 1, 0, 0]; const st = [], img = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageMaskXObject, O.paintJpegXObject, O.paintImageXObjectRepeat, O.paintInlineImageXObjectGroup, O.paintImageMaskXObjectGroup, O.paintImageMaskXObjectRepeat, O.paintSolidColorImageMask].filter(v => v != null)); let hit = false;
   for (let i = 0; i < ol.fnArray.length && !hit; i++) { const f = ol.fnArray[i], a = ol.argsArray[i];
     if (f === O.save) st.push(m); else if (f === O.restore) m = st.pop() || m; else if (f === O.transform) m = mul(m, a); else if (f === O.paintFormXObjectBegin && a && a[0]) { st.push(m); m = mul(m, a[0]); } else if (f === O.paintFormXObjectEnd) m = st.pop() || m;
     else if (img.has(f)) { const xs = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [m[0] * u + m[2] * v + m[4], m[1] * u + m[3] * v + m[5]]), x0 = Math.min(...xs.map(q => q[0])), x1 = Math.max(...xs.map(q => q[0])), y0 = Math.min(...xs.map(q => q[1])), y1 = Math.max(...xs.map(q => q[1])); hit = R.some(r => x1 > r[0] && x0 < r[2] && y1 > r[1] && y0 < r[3]); } }
@@ -7300,13 +7302,6 @@ async function finishID() {
   CAM.idSides = []; addPage(p); stopCamera();
   await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
 }
-async function needPdfJs() {
-  if (window.pdfjsLib && window.pdfjsLib.__ready) return window.pdfjsLib;
-  await loadScript(LIBS.pdfjs);
-  try { const src = await (await fetch(LIBS.pdfjsWorker)).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([src], {type: 'text/javascript'})); }
-  catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfjsWorker; }
-  window.pdfjsLib = pdfWrap(window.pdfjsLib); window.pdfjsLib.__ready = 1; return window.pdfjsLib;
-}
 const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
 const SRC = new Map(), SRCPW = new Map(); // original PDF bytes by id; passwords of locked originals (this session only, never saved)
 async function srcBytes(id) { if (SRC.has(id)) return SRC.get(id); let b = await DB.get('pdfsrc:' + id).catch(() => null); if (b instanceof Blob) return new Uint8Array(await b.arrayBuffer()); /* a big one is read when needed, not kept in memory */ if (b) SRC.set(id, b); return b; }
@@ -8072,7 +8067,7 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
     let text = '', lastY = null, lastH = 0, lastEnd = 0;
     for (const l of lines) { if (lastY != null) { if (Math.abs(l.y - lastY) < Math.max(l.h, lastH) * .5) text += (l.x - lastEnd > l.h * .3 ? ' ' : ''); else text += l.y - lastY > Math.max(l.h, lastH) * 1.9 ? '\n\n' : '\n'; }
       text += l.s; lastY = l.y; lastH = l.h; lastEnd = l.x + l.s.length * l.h * .5; }
-    return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
+    { const q = text.replace(/\s/g, ''), bad = (q.match(/[\u0000-\u001F\uFFFD\uE000-\uF8FF]/g) || []).length; if (q.length > 20 && bad > q.length * .3) return null; } return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
   } finally { srcFree(p.src.id); }
 }
 async function pageOcr(p, onP) { try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); return ocrBlob(p.proc, onP, p.ocrMax); }
@@ -8406,7 +8401,7 @@ async function fillTableGaps(p) { // empty table cells: re-read just that spot (
   } finally { await W.setParameters({tessedit_pageseg_mode: '3'}).catch(() => {}); ocrRelease(W); }
   return added;
 }
-async function buildDocx(pages) {
+async function buildDocx(pages) { if (pages.some(p => p.fromPdf && p.ocr && p.ocr.fromPdf)) try { await loadScript(LIBS.word); const b = await wdMake(pages, s => busy('Making the Word file, ' + s)); if (b) return b; } catch (e) { console.warn('word', e); if (window.__wdthrow) throw e; }
   await loadScript(LIBS.jszip);
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const para = (t, st, al, before) => `<w:p><w:pPr>${st ? `<w:pStyle w:val="${st}"/>` : ''}${before ? '<w:spacing w:before="160"/>' : ''}${al ? `<w:jc w:val="${al}"/>` : ''}</w:pPr><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
@@ -9940,6 +9935,27 @@ function srcFree(id) { const e = SRCD.get(id); if (!e) return; e.n--; clearTimeo
 function plInk(t) { let o = '', i = 0, last = 0, hit = 0; const n = t.length, Q = [], ws = c => c === ' ' || c === '\n' || c === '\r' || c === '\t' || c === '\f' || c === '\0', dl = c => '()<>[]{}/%'.includes(c); while (i < n) { const c = t[i]; if (ws(c)) { i++; continue; } if (c === '(') { let d = 0; do { if (t[i] === '\\') i++; else if (t[i] === '(') d++; else if (t[i] === ')') d--; i++; } while (d && i < n); Q.length = 0; continue; } if (c === '%') { while (i < n && t[i] !== '\n' && t[i] !== '\r') i++; continue; } if (c === '<' && t[i + 1] !== '<') { while (i < n && t[i] !== '>') i++; i++; Q.length = 0; continue; } if (c !== '/' && dl(c)) { i++; Q.length = 0; continue; }
     const a = i; i++; while (i < n && !ws(t[i]) && !dl(t[i])) i++; const w = t.slice(a, i); if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(w)) { Q.push([+w, a]); continue; } if (w === 'ID') { const m = /[\s]EI(?=[\s]|$)/g; m.lastIndex = i; const e = m.exec(t); i = e ? e.index + 3 : n; Q.length = 0; continue; } if ((w === 'k' || w === 'K') && Q.length >= 4) { const [C, M, Y, K] = Q.slice(-4).map(x => Math.max(0, Math.min(1, x[0]))), f = v => String(+((1 - v) * (1 - K)).toFixed(4)), s = Q[Q.length - 4][1]; o += t.slice(last, s) + `${f(C)} ${f(M)} ${f(Y)} ${w === 'k' ? 'rg' : 'RG'}`; last = i; hit++; } Q.length = 0; } return hit ? o + t.slice(last) : null; }
 
+/* ===================== ROUND 83: the newest PDF viewer engine, and PDF to Word with pictures and layout ===================== */
+const PDFJS6 = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+/* the newest engine first. It proves itself on a tiny page; a phone too old for it keeps the old engine */
+async function needPdfJs() { if (window.pdfjsLib && window.pdfjsLib.__ready) return window.pdfjsLib; return needPdfJs.p || (needPdfJs.p = pjLoad().finally(() => { needPdfJs.p = null; })); }
+async function pjLoad() { const url = async u => { try { return URL.createObjectURL(new Blob([await (await fetch(u)).text()], {type: 'text/javascript'})); } catch (e) { return u; } };
+  let old = false; try { old = localStorage.pjOld === APP_VERSION; } catch (e) {} if (!old) try { const ns = await import(PDFJS6 + 'legacy/build/pdf.min.mjs'), lib = Object.assign({}, ns); ns.GlobalWorkerOptions.workerSrc = await url(PDFJS6 + 'legacy/build/pdf.worker.min.mjs'); await pjProve(lib); lib.base = PDFJS6; lib.GlobalWorkerOptions = ns.GlobalWorkerOptions; window.pdfjsLib = pdfWrap(lib); window.pdfjsLib.__ready = 1; return window.pdfjsLib; } catch (e) { console.warn('new PDF engine', e); if (navigator.onLine !== false && !/fetch|network|load/i.test(e && e.message || '')) try { localStorage.pjOld = APP_VERSION; } catch (x) {} }
+  await loadScript(LIBS.pdfjs); const L0 = window.pdfjsLib; L0.GlobalWorkerOptions.workerSrc = await url(LIBS.pdfjsWorker); const lib = Object.assign({}, L0); lib.base = LIBS.pdfjs.replace(/build\/.*/, ''); window.pdfjsLib = pdfWrap(lib); window.pdfjsLib.__ready = 1; return window.pdfjsLib; }
+async function pjProve(lib) { const s = 'BT /F 20 Tf 10 10 Td (ok) Tj ET', src = new TextEncoder().encode(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 60 40]/Contents 4 0 R/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj\n4 0 obj<</Length ${s.length}>>stream\n${s}\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF`); let tm;
+  const job = lib.getDocument({data: src, verbosity: 0}), run = async () => { const d = await job.promise, p = await d.getPage(1), t = await p.getTextContent(), c = mkCv(60, 40), x = c.getContext('2d'); await p.render({canvasContext: x, viewport: p.getViewport({scale: 1})}).promise; const px = x.getImageData(0, 0, 60, 40).data; let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] && px[i - 1] < 128) n++; if (t.items.map(i => i.str).join('').trim() !== 'ok' || n < 10) throw new Error('engine test'); };
+  try { await Promise.race([run(), new Promise((_, j) => { tm = setTimeout(() => j(new Error('engine slow')), 15000); })]); } finally { clearTimeout(tm); job.destroy(); } }
+
+/* --- Advanced search (Google Drive's search filters): words, type, date, size and folder together --- */
+async function advSearch(pre = {}) { let type = pre.type || '', when = pre.when || '', size = pre.size || ''; const q = h('input', {class: 'in', type: 'search', placeholder: 'Words in the name or inside the file (optional)', value: pre.q || ''}), cat = h('select', {class: 'in'}, h('option', {value: ''}, 'All folders'), ...(CATS || []).map(c => h('option', {value: c.name || c}, c.name || c))), res = h('div', {class: 'advres'}), cnt = h('p', {class: 'dhint'});
+  const opt = (get, setv, list) => h('div', {class: 'phstrip chips'}, list.map(([v, l]) => h('button', {class: 'phchip' + (get() === v ? ' on' : ''), onclick: e => { setv(get() === v ? '' : v); e.target.parentNode.querySelectorAll('.phchip').forEach(b => b.classList.toggle('on', b === e.target && get() === v)); }}, l)));
+  const go = async () => { const now = Date.now(), D = 86400000, adv = {}; if (type) adv.type = type; if (when) adv.after = now - {d7: 7, d30: 30, y1: 365}[when] * D; if (size === 'big') adv.minSize = 10 * 1048576; if (size === 'small') adv.maxSize = 1048576;
+    cnt.textContent = 'Searching your Drive…'; res.replaceChildren(); try { const r = await api('list', {q: q.value.trim(), adv, category: cat.value || undefined, limit: 300}); const L = r.files || []; ADVS.last = L; cnt.textContent = `${L.length} file${L.length === 1 ? '' : 's'} found`; renderFiles(res, L, ['search', 'Nothing matches', 'Try fewer filters.']); } catch (e) { cnt.textContent = e.message; } };
+  q.onkeydown = e => { if (e.key === 'Enter') go(); };
+  const close = sheet('Search your Drive', h('div', {class: 'vform', style: 'padding:0'}, q, h('div', {class: 'dhint', style: 'padding:6px 0 0'}, 'Type'), opt(() => type, v => type = v, [['photo', 'Photos'], ['video', 'Videos'], ['pdf', 'PDFs'], ['doc', 'Documents'], ['sheet', 'Spreadsheets'], ['slide', 'Presentations'], ['audio', 'Audio'], ['zip', 'ZIP']]),
+    h('div', {class: 'dhint', style: 'padding:6px 0 0'}, 'Changed'), opt(() => when, v => when = v, [['d7', 'Last 7 days'], ['d30', 'Last 30 days'], ['y1', 'Last year']]), h('div', {class: 'dhint', style: 'padding:6px 0 0'}, 'Size'), opt(() => size, v => size = v, [['big', 'Over 10 MB'], ['small', 'Under 1 MB']]), cat,
+    h('button', {class: 'btn p full', style: 'margin-top:10px', onclick: go}, 'Search'), cnt, res)); ADVS.close = close; if (pre.run) go(); return close; }
+const ADVS = {};
 window.__scvStep = 'starting'; init();
 
 /* computers: a normal mouse wheel scrolls the sideways strips (chips, fonts, colours, templates) */
