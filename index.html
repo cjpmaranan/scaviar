@@ -958,7 +958,7 @@ textarea.fmin{resize:vertical}
 #doc .dochead{padding:2px 18px 10px}
 #doc .dochead .nm{font:700 28px/1.15 Onest,sans-serif!important;letter-spacing:-.03em}
 #doc .dochead .chip{border-radius:12px}
-#doc .hint{margin:0 18px 8px;font-size:13px;color:var(--ink2)}
+#doc .hint{margin:0 18px 8px;font-size:13px;color:var(--ink2)}#doc .hint:empty{display:none}.dcprog{margin:0 18px 10px;font-size:13px;color:var(--ink2)}.dcprog i{display:block;height:4px;border-radius:4px;background:var(--c-fill);margin-top:6px;overflow:hidden}.dcprog b{display:block;height:100%;width:0;border-radius:4px;background:var(--c-teal);transition:width .4s}.dcfix{display:flex;align-items:center;justify-content:space-between;margin:0 18px 10px;padding:0 16px;min-height:44px;border-radius:12px;background:var(--c-goldbg);color:var(--ink);font-size:14px;text-align:left}.dcfix b{color:var(--gold);font-weight:600}.dcprog[hidden],.dcfix[hidden]{display:none}.pg.wait{background:linear-gradient(100deg,var(--c-fill) 40%,var(--c-white) 50%,var(--c-fill) 60%) 100% 0/200% 100%!important;animation:sk 1.4s linear infinite}.pg.soon:before{content:'';position:absolute;z-index:1;left:10px;top:10px;width:14px;height:14px;border-radius:50%;border:2px solid var(--c-fill);border-top-color:var(--c-teal);animation:sp .9s linear infinite}.pg{isolation:isolate}.pgw{position:absolute;right:6px;bottom:6px;z-index:1;background:var(--c-goldbg);color:var(--ink);font-size:12px;font-weight:600;border-radius:8px;padding:2px 7px}
 #doc .scroll{padding-bottom:110px}
 .pgrid{gap:14px!important;padding:8px 18px 24px!important}
 .pg{border-radius:12px!important;box-shadow:0 1px 0 rgba(20,21,26,.04),0 2px 4px rgba(20,21,26,.04),0 14px 28px rgba(20,21,26,.14)!important}
@@ -1791,6 +1791,8 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
   <div class="top"><button class="ib" id="dcBack" data-ic="back"></button><h1>Document</h1><button class="ib" id="dcMore" data-ic="more"></button></div>
   <div class="dochead"><div class="nm" id="dcName"></div><button class="chip" id="dcCat"></button> <span class="fmeta" id="dcCount" style="margin-left:6px"></span></div>
   <div class="hint" id="dcHint"></div>
+  <div class="dcprog" id="dcProg" role="status" hidden><span id="dcProgT"></span><i><b id="dcProgB"></b></i></div>
+  <button class="dcfix" id="dcFix" hidden><span></span><b>Check</b></button>
   <div class="scroll"><div class="pgrid" id="pgrid"></div></div>
   <div class="savebar">
     <button class="tb" id="dcAdd"><span data-ic="camera"></span>Add</button>
@@ -1870,7 +1872,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1883,7 +1885,8 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
-  scan: 'scan86.js?v=86', // hard photos: bent paper, shadows, dark rooms
+  work: 'work87.js?v=87', // the heavy part beside the screen, many pages together
+  scan: 'scan87.js?v=87', // hard photos: bent paper, shadows, dark rooms
   office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
   word: 'word85.js?v=85', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -2243,7 +2246,7 @@ const DB = {
   qDel(id) { return this.tx('queue', 'readwrite', s => s.delete(id)); }
 };
 /* work that could not be kept on this phone is never lost in silence */
-function dbFail(k, e) { if (!/^(doc|sheet|design|designs|note|notes|vproj|tray|draft|forms|vault|rec)(:|$)|^(docs|sheets|nt)/.test(k)) return; const now = Date.now(); if (now - (dbFail.t || 0) < 20000) return; dbFail.t = now;
+function dbFail(k, e) { if (!/^(doc|sheet|design|designs|note|notes|vproj|tray|draft|dp|forms|vault|rec)(:|$)|^(docs|sheets|nt)/.test(k)) return; const now = Date.now(); if (now - (dbFail.t || 0) < 20000) return; dbFail.t = now;
   toast(/quota|full/i.test((e && e.name || '') + (e && e.message || '')) ? 'This phone is out of space, so your last change is not saved here. Save it to Drive now' : 'Your last change could not be kept on this phone. Save it to Drive now', 5200); try { errNote('Not saved on phone: ' + k.split(':')[0] + ' ' + (e && (e.name + ' ' + e.message) || ''), ''); } catch (x) {} }
 
 /* ================= libraries ================= */
@@ -3215,7 +3218,7 @@ function straightenMat1(m, info) { // returns a new Mat (or m itself if nothing 
   }
   return best;
 }
-const pageWarp = (m, q, hand, info, mem) => typeof scWarp === 'function' ? safeCV(() => scWarp(m, q, {hand, info, mem})) : warpMat(m, q); // hand: corners the user placed are followed exactly
+const pageWarp = (m, q, hand, info, mem) => typeof scWarp === 'function' ? safeCV(() => scWarp(m, q, {hand, info, mem, bk: mem && mem.bk ? mem.bk : null})) : warpMat(m, q); // hand: corners the user placed are followed exactly
 const breathe = () => new Promise(r => setTimeout(r)); // lets the screen move between two heavy steps
 async function _getWarp(p) {
   const key = wKey(p);
@@ -3242,33 +3245,37 @@ async function _getWarp(p) {
   return w;
 }
 const rKey = p => JSON.stringify([p.filter, p.rot, p.bright, p.contrast, p.corners, p.redact || null]);
+async function pageCore(p) { // the finished page
+  const w = await _getWarp(p); await breathe();
+  const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast); const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
+  if (p.redact && p.redact.length) { const x = r.getContext('2d'); x.fillStyle = '#000'; for (const [bx, by, bw, bh] of p.redact) x.fillRect(Math.floor(bx * r.width), Math.floor(by * r.height), Math.ceil(bw * r.width) + 1, Math.ceil(bh * r.height) + 1); } // permanent black-out
+  return {b: await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96), pw: r.width, ph: r.height};
+}
+async function previewCore(p, c0, look) { // a fast ~1000 px version to show right away; the full-quality page replaces it a moment later
+  const cv = window.cv, s = scaleCanvas(c0, 1400), k = s.width / p.w, m0 = cv.imread(s), rgb = new cv.Mat(); cv.cvtColor(m0, rgb, cv.COLOR_RGBA2RGB); m0.delete();
+  let w = isFull(p) ? rgb : pageWarp(rgb, p.corners.map(q => [q[0] * k, q[1] * k]), p.hand, null, p); if (w !== rgb) rgb.delete();
+  const L = Math.max(w.cols, w.rows); if (L > 1100) { const r = new cv.Mat(), f = 1100 / L; cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = levelMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
+  autoOrient(p, w); window.SCQ = 1; /* quick look: the finest cleaning comes with the full page */
+  let m, seen = null; try { m = applyFilter(w, p.filter); } finally { window.SCQ = 0; } adjustMat(m, p.bright, p.contrast); if (look && typeof scLook === 'function') try { seen = scLook(m, w); } catch (e) {} w.delete();
+  const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
+  return {b: await canvasToBlob(r, 'image/jpeg', .85), pw: r.width, ph: r.height, look: seen};
+}
+async function warpCore(p) { const w = await _getWarp(p), c = document.createElement('canvas'); window.cv.imshow(c, w); return rotateCanvas(c, p.rot); }
+async function chipsCore(p) { const cv = window.cv, w = await _getWarp(p), sm = new cv.Mat(), f = 150 / w.cols, out = {}; cv.resize(w, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+  for (const [k] of FILTERS) { const m = applyFilter(sm, k), c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); out[k] = 'data:image/jpeg;base64,' + await blobToB64(await canvasToBlob(rotateCanvas(c, p.rot), 'image/jpeg', .7)); } sm.delete(); return out; }
+const needWork = () => loadScript(LIBS.work).then(() => true, () => false);
+async function scanDo(kind, p, src) { // beside the screen when this browser can, in the page when it cannot
+  if (await needWork()) { const rot = p.rot, r = await swDo(kind, p, src); if (r) { if (r.oriented && p.rot === rot) p.rot = r.rot; if (r.oriented) p.oriented = true; if (r.stInfo) p.stInfo = r.stInfo; p._src = null; return r; } }
+  await needCV(); if (kind === 'full') return pageCore(p); if (kind === 'quick') return previewCore(p, src || await blobToCanvas(p.orig || await p._origP, 1600), true); if (kind === 'chips') return {chips: await chipsCore(p)}; return {c: await warpCore(p)}; }
+const pageIn = async (p, r) => { p.proc = r.b; p.pw = r.pw; p.ph = r.ph; await refreshView(p); };
 function renderPage(p) {
   if (p.fromPdf && p.orig && p.filter === 'original' && !p.rot && !(p.redact && p.redact.length) && !p.bright && !p.contrast && isFull(p)) return (async () => { p.proc = p.orig; p.pw = p.w; p.ph = p.h; await refreshView(p); })(); // untouched PDF page: it already IS the result (no second copy, no photo processing)
   if (p._bg && p._bgKey === rKey(p)) return p._bg; // the full-quality version is already on its way
-  return queued(async () => {
-    await needCV();
-    const w = await _getWarp(p); await breathe();
-    const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
-    const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete();
-    const r = rotateCanvas(c, p.rot);
-    if (p.redact && p.redact.length) { const x = r.getContext('2d'); x.fillStyle = '#000'; for (const [bx, by, bw, bh] of p.redact) x.fillRect(Math.floor(bx * r.width), Math.floor(by * r.height), Math.ceil(bw * r.width) + 1, Math.ceil(bh * r.height) + 1); } // permanent black-out
-    p.proc = await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
-    await refreshView(p);
-  });
+  return queued(async () => pageIn(p, await scanDo('full', p, p._src)));
 }
-function warpedCanvas(p) {
-  return queued(async () => { await needCV(); const w = await _getWarp(p); const c = document.createElement('canvas'); window.cv.imshow(c, w); return rotateCanvas(c, p.rot); });
-}
-function filterPreviews(p) {
-  return queued(async () => {
-    await needCV(); const cv = window.cv;
-    const w = await _getWarp(p), sm = new cv.Mat(), f = 150 / w.cols;
-    cv.resize(w, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
-    const out = {};
-    for (const [k] of FILTERS) { const m = applyFilter(sm, k); const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); out[k] = rotateCanvas(c, p.rot).toDataURL('image/jpeg', .7); }
-    sm.delete(); return out;
-  });
-}
+function warpedCanvas(p) { return queued(async () => { const r = await scanDo('warp', p, p._src); if (r.c) return r.c; const c = document.createElement('canvas'); c.width = r.bmp.width; c.height = r.bmp.height; c.getContext('2d').drawImage(r.bmp, 0, 0); r.bmp.close(); return c; }); }
+function filterPreviews(p) { return queued(async () => (await scanDo('chips', p, p._src)).chips); }
 function orientOf(m) { // → how far the page's text is turned clockwise (0/90/180/270), or 0 when not sure. Tested: 428/504 found, 0 wrong.
   const cv = window.cv, g = new cv.Mat(), b = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   try {
@@ -3301,27 +3308,10 @@ function orientOf(m) { // → how far the page's text is turned clockwise (0/90/
   } catch (e) { return 0; } finally { [g, b, lab, st, ce].forEach(x => x.delete()); }
 }
 function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === false) return; p.oriented = true; const o = orientOf(m); if (o && !p.rot) p.rot = (360 - o) % 360; } // once per page; never overrides a turn the user made
-async function renderPreview(p, src) { // a fast ~1000 px version to show right away; the full-quality page replaces it a moment later
-  await needCV(); const cv = window.cv, c0 = src || await blobToCanvas(p.orig, 1600), s = scaleCanvas(c0, 1400), k = s.width / p.w;
-  const m0 = cv.imread(s), rgb = new cv.Mat(); cv.cvtColor(m0, rgb, cv.COLOR_RGBA2RGB); m0.delete();
-  let w = isFull(p) ? rgb : pageWarp(rgb, p.corners.map(q => [q[0] * k, q[1] * k]), p.hand, null, p); if (w !== rgb) rgb.delete();
-  const L = Math.max(w.cols, w.rows); if (L > 1100) { const r = new cv.Mat(), f = 1100 / L; cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
-  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = levelMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
-  autoOrient(p, w); window.SCQ = 1; /* quick look: the finest cleaning comes with the full page */
-  let m; try { m = applyFilter(w, p.filter); } finally { window.SCQ = 0; } w.delete(); adjustMat(m, p.bright, p.contrast);
-  const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
-  const b = await canvasToBlob(r, 'image/jpeg', .85); if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(b); p.pw = r.width; p.ph = r.height;
-}
-function fullInBackground(p) { // start the full-quality render; when it lands, swap it in wherever the page is shown
-  p._bgKey = rKey(p);
-  const job = queued(async () => {
-    await needCV(); const w = await _getWarp(p); await breathe();
-    const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
-    const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
-    p.proc = await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
-    await refreshView(p);
-  });
-  p._bg = job.then(() => { p._bg = null; if (CUR === 'edit' && DOC.pages[ED.i] === p) { $('#edImg').src = p.url; renderStrip(); } if (CUR === 'doc') renderDoc(); saveDraftSoon(); }, e => { p._bg = null; throw e; });
+async function renderPreview(p, src) { const r = await scanDo('quick', p, src || p._src); if (p.proc) return; if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(r.b); p.pw = r.pw; p.ph = r.ph; if (r.look) p._look = r.look; }
+function fullInBackground(p, many) { // start the full-quality render; when it lands, swap it in wherever the page is shown
+  const key = p._bgKey = rKey(p), work = async () => { const r = await scanDo('full', p, p._src); if (rKey(p) === key || !p.proc && JSON.stringify(p.corners) === JSON.stringify(JSON.parse(key)[4])) { await pageIn(p, r); p._bgKey = rKey(p); } }, job = many && window.OffscreenCanvas ? work() : queued(work);
+  p._bg = job.then(() => { p._bg = null; if (CUR === 'edit' && DOC.pages[ED.i] === p) { $('#edImg').src = p.url; renderStrip(); } else if (CUR === 'edit' && many) { const im = $$('#edStrip img')[DOC.pages.indexOf(p)]; if (im) im.src = p.url; } if (CUR === 'doc') many ? mpTile(p) : renderDoc(); if (!many) saveDraftSoon(); else mpSave(); }, e => { p._bg = null; throw e; });
   p._bg.catch(() => {}); return p._bg;
 }
 async function refreshView(p) {
@@ -3331,7 +3321,7 @@ async function refreshView(p) {
   p.url = URL.createObjectURL(b);
 }
 async function finalCanvas(p, max, o = {}) {
-  const c = await blobToCanvas(p.proc, max);
+  if (!p.proc) await renderPage(p); const c = await blobToCanvas(p.proc, max);
   if (p.overlay) { const ov = await blobToCanvas(p.overlay); c.getContext('2d').drawImage(ov, 0, 0, c.width, c.height); }
   if (o.wm && (o.wmText || o.wmImg)) wmPaint(c.getContext('2d'), c.width, c.height, o, await wmPic(o));
   if (o.ts) drawTS(c, o.tsText || stampText());
@@ -3347,17 +3337,25 @@ function drawTS(c, text) { // date & time stamp, bottom-right, like a camera tim
 /* drafts: your current scan survives closing the app */
 let draftT;
 function saveDraftSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 700); }
-async function saveDraft() {
-  draftT = 0;
+const DKEPT = new Map(); // what is already on the phone: key → the very file that was written
+let draftRun = null; const mpSave = () => { if (!draftT) draftT = setTimeout(saveDraft, 6000); }; // while many pages come in: every few seconds, not after each one
+const dropDraft = async () => { DKEPT.clear(); await DB.del('draft'); for (const k of await DB.keys('dp:')) await DB.del(k); };
+function saveDraft() { clearTimeout(draftT); draftT = 0; return draftRun = (draftRun || Promise.resolve()).then(saveDraft1); }
+async function saveDraft1() {
   try {
-    if (!DOC.pages.length) { await DB.del('draft'); return; }
+    if (!DOC.pages.length) { await dropDraft(); return; }
     for (const p of DOC.pages) if (!p.orig && p._origP) await p._origP;
-    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, hand:p.hand, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph, fromPdf:p.fromPdf, src:p.src, covers:p.covers, redact:p.redact, signSpots:p.signSpots}))});
+    const P = DOC.pages.slice(), live = new Set(), keep = async (p, f, v) => { if (!v) return 0; const k = `dp:${p.id}:${f}`; live.add(k); if (DKEPT.get(k) !== v) { await DB.set(k, v); DKEPT.set(k, v); } return 1; }, pages = [];
+    for (const p of P) { const pic = {}; for (const f of ['orig', 'overlay', 'ocr', '_look']) pic[f] = await keep(p, f, p[f]); pic.proc = p.proc && p.proc === p.orig ? 2 : await keep(p, 'proc', p.proc); pages.push({id:p.id, pic, w:p.w, h:p.h, corners:p.corners, hand:p.hand, bk:p.bk, rot:p.rot, oriented:p.oriented, filter:p.filter, bright:p.bright, contrast:p.contrast, pw:p.pw, ph:p.ph, fromPdf:p.fromPdf, src:p.src, covers:p.covers, redact:p.redact, signSpots:p.signSpots, _keep:p._keep}); }
+    if (!DOC.pages.length) { await dropDraft(); return; }
+    await DB.set('draft', {name: DOC.name, category: DOC.category, pages}); for (const k of await DB.keys('dp:')) if (!live.has(k)) { DKEPT.delete(k); await DB.del(k); }
   } catch (e) { console.warn('draft', e); }
 }
 async function restoreDraft(d) {
+  const L = []; for (const x of d.pages) { if (x.pic) { const {pic} = x; try { for (const f of ['orig', 'overlay', 'ocr', '_look', 'proc']) x[f] = pic[f] === 1 ? await DB.get(`dp:${x.id}:${f}`) || null : null; } catch (e) { x.orig = null; } if (pic.proc === 2) x.proc = x.orig; delete x.pic; if (!x.orig) continue; for (const f of ['orig', 'overlay', 'ocr', '_look', 'proc']) if (x[f]) DKEPT.set(`dp:${x.id}:${f}`, x[f]); } L.push(x); }
+  if (!L.length) { await dropDraft(); return; }
   DOC.name = d.name || ''; DOC.category = d.category || '';
-  DOC.pages = d.pages.map(x => Object.assign(newPage(x.orig, x.w, x.h, x.corners), x, {url: null}));
+  DOC.pages = L.map(x => Object.assign(newPage(x.orig, x.w, x.h, x.corners), x, {url: null}));
   for (const p of DOC.pages) if (p.proc) await refreshView(p);
 }
 async function clearDoc() {
@@ -3365,7 +3363,7 @@ async function clearDoc() {
   { const ids = new Set(DOC.pages.filter(p => p.src).map(p => p.src.id)); ids.forEach(id => { SRC.delete(id); DB.del('pdfsrc:' + id).catch(() => {}); }); }
   DOC.pages = []; DOC.name = ''; DOC.category = '';
   WC.forEach(v => v.delete()); WC.clear();
-  clearTimeout(draftT); await DB.del('draft').catch(() => {});
+  if (window.MP_STOP) MP_STOP(); clearTimeout(draftT); draftT = 0; await (draftRun || Promise.resolve()); await dropDraft().catch(() => {});
 }
 
 /* ===== Round 70: never lose work. Unfinished photo, sound, PDF, signing and Vault work is kept on the phone while you edit,
@@ -6989,7 +6987,7 @@ async function openCamera(mode, keepId) {
     if (CUR !== 'cam') { s.getTracks().forEach(t => t.stop()); return; }
     CAM.stream = s; CAM.track = s.getVideoTracks()[0]; camWatch(CAM.track);
     const v = $('#video'); v.srcObject = s; v.disablePictureInPicture = true; await v.play().catch(() => {}); const live = () => v.classList.add('live'); if (v.readyState >= 2) live(); else v.addEventListener('loadeddata', live, {once: true});
-    camZoomSetup();
+    camZoomSetup(); setTimeout(() => { if (CUR === 'cam') needWork().then(ok => ok && swWarm()); }, 2500);
     const caps = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {};
     try { const st = CAM.track.getSettings(); if (st.width) $('#camRes').textContent = `${(st.width * st.height / 1e6).toFixed(1)} MP, ${Math.max(st.width, st.height)}×${Math.min(st.width, st.height)}`; } catch (e) {} camResShow();
     $('#btnFlash').style.visibility = caps.torch ? 'visible' : 'hidden'; CAM.torch = false; $('#btnFlash').innerHTML = ic('flashoff');
@@ -7032,7 +7030,7 @@ function setMode(m, silent) {
   const centre = (sm) => { const on = $(`#modes button[data-m="${as || m}"]`), md = $('#modes'); if (on && md.clientWidth) md.scrollTo({left: on.offsetLeft + on.offsetWidth / 2 - md.clientWidth / 2, behavior: sm ? 'smooth' : 'auto'}); };
   centre(!silent); requestAnimationFrame(() => centre(false));
   $('#shutter').style.visibility = m === 'qr' ? 'hidden' : 'visible';
-  $('#btnBatch').style.display = m === 'doc' ? '' : 'none';
+  $('#btnBatch').style.display = /^(doc|book)$/.test(m) ? '' : 'none';
   $('#btnAuto').style.display = m === 'qr' ? 'none' : '';
   const st = $('#sticky');
   if (m === 'id') { st.textContent = CAM.idSides && CAM.idSides.length ? 'Front saved. Now flip the card and scan the back' : 'Scan the front of the card'; st.style.display = 'block'; }
@@ -7224,9 +7222,11 @@ async function onCaptured(p, m, shot, fx0) {
   if (m === 'doc' && ST.batch && CUR === 'cam') {
     if (fx0) setTimeout(() => fx0.done(), 220); // batch: a short freeze says 'got it', then straight back to the camera
     addPage(p); saveDraftSoon(); updateCamThumb(); toast('Page ' + DOC.pages.length + ' added', 900);
+    if (await needWork()) { mpPump(); return; } // a quick look first, then the finished page, while the camera stays live
     renderPage(p).then(() => { updateCamThumb(); saveDraftSoon(); }).catch(e => toast(e.message));
     return;
   }
+  if (m === 'book' && ST.batch && shot && CUR === 'cam' && await needWork()) { if (fx0) setTimeout(() => fx0.done(), 220); if (await bookPages(p)) { updateCamThumb(); toast('Both pages added', 900); return; } } // batch: keep turning the pages
   CAM.run = false;
   if (shot && ['doc', 'ocr', 'id', 'book'].includes(m)) { // edges were clear: skip the crop screen (Crop stays in the editor)
     let fx = shot.fx || null; if (!fx) try { fx = liftFx(shot); } catch (e) {}
@@ -7258,6 +7258,7 @@ async function afterCrop(p, m) {
       addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); const cv = CONVERT_AFTER; openEditor(DOC.pages.length - 1); if (!cv) { ED.fresh = true; $('#edDone').textContent = 'Save'; } runConvertAfter();
     } else if (m === 'book') {
       busy('Splitting pages…');
+      if (await needWork() && await bookPages(p)) { busy(false); openEditor(DOC.pages.length - 2); return; }
       const c = await warpedCanvas(p), half = bookGutter(c);
       for (const part of [subCanvas(c, 0, half), subCanvas(c, half, c.width - half)]) {
         const np = newPage(await canvasToBlob(part, 'image/jpeg', .93), part.width, part.height); np.filter = p.filter; addPage(np); await renderPage(np);
@@ -7373,6 +7374,7 @@ function importImages(mode, o = {}) {
   inp.onchange = async () => {
     const files = o.files ? [...o.files] : [...inp.files]; inp.value = '';
     if (!files.length) return; DOC.signing = false; DOC.was = files.reduce((a, x) => a + x.size, 0);
+    if (mode === 'doc' && files.length > 1 && !o.then && !o.pdfOnly && !CONVERT_AFTER && !files.some(isPdf) && await needWork()) { mpAdd(files); return; }
     busy('Importing…');
     const ps = []; let pdfs = 0;
     try {
@@ -7658,7 +7660,7 @@ const COLORS = ['#1a1a1a', '#1F5FD6', '#E53935', '#1E9E6A', '#FFD400'];
 async function openMark(p, start) {
   Object.assign(MK, {p, items: [], sel: null, drag: null, draw: null, color: '#1a1a1a', hl: '#FFD400', size: 8});
   show('mark'); busy('Opening…');
-  const bc = await blobToCanvas(p.proc);
+  if (!p.proc) await renderPage(p); const bc = await blobToCanvas(p.proc);
   if (p.overlay) { const oc = await blobToCanvas(p.overlay); bc.getContext('2d').drawImage(oc, 0, 0, bc.width, bc.height); }
   busy(false);
   MK.W = bc.width; MK.H = bc.height; MK.bc = bc;
@@ -7995,18 +7997,20 @@ function openSigs() {
 
 /* ================= document view ================= */
 function renderDoc() {
-  if (!DOC.pages.length) { goHome(); return; }
+  if (!DOC.pages.length && !(window.MP_WAIT && MP_WAIT())) { goHome(); return; }
   $('#dcName').innerHTML = `<span>${esc(DOC.name || autoName())}</span>${ic('edit')}`;
   $('#dcCat').innerHTML = ic('folder') + esc(defaultCat());
-  $('#dcCount').textContent = `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''}`;
+  $('#dcCount').textContent = DOC.pages.length ? `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''}` : '';
   const grid = $('#pgrid');
   $('#dcHint').textContent = DOC.pages.length > 1 ? 'Tip: press and hold a page, then drag to reorder.' : '';
   if (!grid.dataset.ro) { grid.dataset.ro = 1; enableReorder(grid); }
-  grid.replaceChildren(...DOC.pages.map((p, i) => h('div', {class:'pg', 'data-i': i},
+  grid.replaceChildren(...DOC.pages.map((p, i) => h('div', {class:'pg' + (p.proc || p._draw ? '' : ' soon'), 'data-i': i, 'data-id': p.id},
     h('img', {src: p.url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', draggable: 'false', alt: 'Page ' + (i + 1), onclick: () => openEditor(i)}),
     h('span', {class:'pgn'}, String(i + 1)),
     h('button', {class:'pgm', 'aria-label': `Page ${i + 1} options`, html: ic('more'), onclick: () => pageMenu(i)}))),
+    ...(window.MP_WAIT ? Array.from({length: MP_WAIT()}, () => h('div', {class: 'pg wait', 'aria-hidden': 'true'})) : []),
     h('button', {class:'pg add', onclick: () => openCamera('doc')}, h('span', {html: ic('plus')}), 'Add page'));
+  if (window.MP_WAIT) { mpBar(); mpMarks(); } if (DOC.pages.filter(p => !p.proc && !p._draw).length > 1 || window.MP_WAIT && MP.run) { needWork().then(ok => ok && mpPump()); return; }
   const missing = DOC.pages.filter(p => !p.url);
   if (missing.length) Promise.all(missing.map(p => renderPage(p))).then(() => CUR === 'doc' && renderDoc()).catch(e => toast(e.message));
 }
@@ -8050,8 +8054,9 @@ function pageMenu(i) {
     {label: 'Edit', icon: 'edit', fn: () => openEditor(i)},
     {label: 'Edit text & fill', icon: 'pen', fn: () => { openEditor(i); setTimeout(() => openMark(DOC.pages[i], 'etext'), 300); }},
     {label: 'Rotate right', icon: 'rotr', fn: async () => { const p = DOC.pages[i]; p.rot = ((p.rot || 0) + 90) % 360; busy('Rotating…'); await renderPage(p); busy(false); saveDraftSoon(); renderDoc(); }},
-    {label: 'Duplicate page', icon: 'copy', fn: async () => { const p = DOC.pages[i], np = Object.assign({}, p, {id: Date.now().toString(36) + '_d' + (PID++), url: null}); DOC.pages.splice(i + 1, 0, np); busy('Copying…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
+    {label: 'Duplicate page', icon: 'copy', fn: async () => { const p = DOC.pages[i], np = Object.assign({}, p, {id: Date.now().toString(36) + '_d' + (PID++), url: null, _bg: null, _keep: true}); DOC.pages.splice(i + 1, 0, np); busy('Copying…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
     {label: 'Insert blank page after', icon: 'plus', fn: async () => { const c = document.createElement('canvas'), p = DOC.pages[i]; c.width = p.pw || 2480; c.height = p.ph || 3508; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); const np = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); np.filter = 'original'; np.fromPdf = true; DOC.pages.splice(i + 1, 0, np); busy('Adding…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
+    !DOC.pages[i].fromPdf && DOC.pages[i].pw > DOC.pages[i].ph && {label: 'Split open book into 2 pages', icon: 'book', fn: () => bookSplit(i)},
     i > 0 && {label: 'Move earlier', icon: 'left', fn: () => mv(-1)},
     i < DOC.pages.length - 1 && {label: 'Move later', icon: 'right', fn: () => mv(1)},
     {label: 'Delete page', icon: 'trash', danger: true, fn: async () => { if (!await confirmBox('Delete this page?', '', 'Delete', true)) return; DOC.pages.splice(i, 1); saveDraftSoon(); if (!DOC.pages.length) { await clearDoc(); goHome(); } else renderDoc(); }}
@@ -8090,7 +8095,7 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
     { const q = text.replace(/\s/g, ''), bad = (q.match(/[\u0000-\u001F\uFFFD\uE000-\uF8FF]/g) || []).length; if (q.length > 20 && bad > q.length * .3) return null; } return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
   } finally { srcFree(p.src.id); }
 }
-async function pageOcr(p, onP) { try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); try { await loadScript(LIBS.word); } catch (e) {} return ocrBlob(p.proc, onP, p.ocrMax); }
+async function pageOcr(p, onP) { if (!p.proc && p.orig && !p._draw) await renderPage(p); try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); try { await loadScript(LIBS.word); } catch (e) {} return ocrBlob(p.proc, onP, p.ocrMax); }
 async function ocrBlob(blob, onP, maxPx) {
   const W = await ocrWorker(); try { return await ocrWith(W, blob, onP, maxPx); } finally { ocrRelease(W); }
 }
@@ -8304,7 +8309,7 @@ function splitGroups(o, n) { // which pages go in each file: every page, every N
 }
 async function buildOutputs(o) {
   const pages = DOC.pages, n = pages.length, Q = QUAL[o.quality] || QUAL.high, outs = [];
-  for (const p of pages) if (!p.proc) await renderPage(p);
+  { const L = pages.filter(p => !p.proc); for (const [i, p] of L.entries()) { if (L.length > 1) busy(`Finishing page ${i + 1} of ${L.length}…`, i / L.length); if (!p.proc) await renderPage(p); } }
   const needText = o.F.txt || o.F.gdoc || o.F.docx || o.F.xlsx || (o.F.pdf && o.searchable);
   if (needText) {
     const justPdf = !(o.F.txt || o.F.gdoc || o.F.docx || o.F.xlsx), RP = []; for (const p of pages) { if (justPdf && keepable(p) && p.src.text && !p.ocr) { let w = null; try { w = await pdfTextOf(p.rot ? Object.assign({}, p, {rot: 0}) : p); } catch (e) {} if (w && (w.words || w).length) continue; } RP.push(p); } /* a page that goes into the PDF as it is already has its real words: nothing to read, even after a turn or a crop */
@@ -8741,15 +8746,16 @@ function wire() {
   $('#dcCat').onclick = async () => { const c = await pickCategory(defaultCat()); if (c) { DOC.category = c; saveDraftSoon(); renderDoc(); } };
   $('#dcAdd').onclick = () => openCamera('doc');
   $('#dcImport').onclick = () => importImages('doc');
-  $('#dcText').onclick = docToText;
-  $('#dcSave').onclick = openExport;
-  $('#dcMore').onclick = () => menu('Document', [
+  const dcAll = fn => async () => { if (window.MP_WAIT && MP.add) await mpReady(); if (DOC.pages.length) fn(); }; // photos still being added belong to the document too
+  $('#dcText').onclick = dcAll(docToText);
+  $('#dcSave').onclick = dcAll(() => openExport()); $('#dcFix').onclick = () => mpFix();
+  $('#dcMore').onclick = dcAll(() => menu('Document', [
     DOC.pages.length ? {label: 'Send to… (sign, edit, document)', icon: 'swap', fn: () => scvSendTo({kind: 'scan', name: DOC.name || autoName(), thumb: DOC.pages[0].url})} : null,
     {label: 'Apply filter to all pages', icon: 'palette', fn: () => menu('Filter for all pages', FILTERS.map(([k, l]) => ({label: l, icon: 'palette', fn: async () => { for (const [i, p] of DOC.pages.entries()) { p.filter = k; busy(`Applying ${i + 1}/${DOC.pages.length}…`, (i + 1) / DOC.pages.length); await renderPage(p); } busy(false); saveDraftSoon(); renderDoc(); }})))},
     {label: 'Reverse page order', icon: 'refresh', fn: () => { DOC.pages.reverse(); saveDraftSoon(); renderDoc(); }},
     {label: 'Collage (2 or 4 per page)', icon: 'apps', fn: collageMenu},
     {label: 'Discard scan', icon: 'trash', danger: true, fn: async () => { if (await confirmBox('Discard this scan?', 'The pages haven\'t been saved to Drive.', 'Discard', true)) { await clearDoc(); goHome(); } }}
-  ]);
+  ]));
   // mark up
   initMark();
   initVault();
