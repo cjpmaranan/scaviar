@@ -1872,7 +1872,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1885,12 +1885,13 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
+  find: 'find90.js?v=90', // names and words inside scans
   work: 'work89.js?v=89', // the heavy part beside the screen, many pages together
-  read: 'read89.js?v=89', // reads print and handwriting
+  read: 'read90.js?v=90', // reads print and handwriting
   cam: 'cam88.js?v=88', // the live camera
   scan: 'scan87.js?v=87', // hard photos: bent paper, shadows, dark rooms
-  office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
-  word: 'word85.js?v=85', // PDF to Word with pictures and layout
+  office: 'office90.js?v=90', // PDF and scans to Excel and PowerPoint
+  word: 'word90.js?v=90', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
   pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
@@ -2123,7 +2124,7 @@ const ask = (title, o = {}) => dialog(Object.assign({title, input: true, ok: 'Sa
 const confirmBox = (title, text, ok = 'OK', danger = false) => dialog({title, text, ok, danger});
 
 /* ================= settings, auth, server ================= */
-const DEF = {quality:'best',api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', wmText:'', wmOp:0.15};
+const DEF = {quality:'best',api:SERVER_URL, filter:'magic', quality:'high', pageSize:'auto', ocrLang:'eng', auto:true, batch:false, searchable:true, grid:false, lastCat:'', smartName:true, wmText:'', wmOp:0.15};
 function lsJSON(k, d) { try { const v = localStorage.getItem(k); if (v == null || v === 'undefined' || v === 'null' && d !== null) return d; const o = JSON.parse(v); return o == null ? d : o; } catch (e) { try { localStorage.removeItem(k); } catch (e2) {} return d; } } // a damaged saved setting is dropped, never blocks the app from opening
 let ST = Object.assign({}, DEF, lsJSON('ms_set', {}));
 if (!ST.api) ST.api = SERVER_URL;
@@ -2149,7 +2150,7 @@ async function apiOffline(action, data) { // what we knew last time
   if (action === 'list' && (data.q || data.category)) { const seen = new Map(), q = String(data.q || '').toLowerCase().split(/\s+/).filter(Boolean); let at = 0; for (const k of lsJSON('api_idx', []).filter(k => k.startsWith(apiKey('list').replace('{}', '')))) { const s = await DB.get(k).catch(() => null); if (s) { at = Math.max(at, s.at); (s.r.files || []).forEach(f => seen.set(f.id, f)); } } const L = [...seen.values()].filter(f => (!data.category || f.category === data.category) && q.every(w => (f.name + ' ' + (f.tags || []).join(' ')).toLowerCase().includes(w))); if (at && (q.length || L.length)) return {at, r: {ok: true, files: L.sort((a, b) => b.date - a.date), folders: []}}; }
   return null; }
 async function api(action, data = {}) { const keep = APIKEEP.has(action);
-  try { const slow = keep ? await apiSaved(action, data) : null; let tm = 0; const r = await (slow ? Promise.race([apiNet(action, data), new Promise((_, no) => { tm = setTimeout(() => no(Object.assign(new Error(NONET), {net: true, slow: true})), 15000); })]) : apiNet(action, data)); clearTimeout(tm); if (keep) apiKeep(action, data, r); netState(false); return r; }
+  try { const slow = keep ? await apiSaved(action, data) : null; let tm = 0; const r = await (slow ? Promise.race([apiNet(action, data), new Promise((_, no) => { tm = setTimeout(() => no(Object.assign(new Error(NONET), {net: true, slow: true})), 15000); })]) : apiNet(action, data)); clearTimeout(tm); if (keep) apiKeep(action, data, r); else if (/^(trash|deleteForever|rename)$/.test(action)) needFind().then(() => ixNote(action, data)).catch(() => {}); netState(false); return r; }
   catch (e) { if (!isNetErr(e)) throw e; const c = keep ? await apiOffline(action, data) : null; if (!e.slow || !navigator.onLine) netState(true, c && c.at); if (c) return Object.assign({}, c.r, {_off: c.at}); throw Object.assign(new Error(NONET), {net: true}); } }
 async function apiNet(action, data = {}) {
   const res = await fetch(SERVER_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token: AUTH && AUTH.token}, data))});
@@ -4520,7 +4521,7 @@ async function fileView(f) { $$('.fvov').forEach(e => e.remove()); const kind = 
 
 /* ===== Get ready for offline: keep every tool's helper code on the phone (PDF, Excel, Word, scanner, QR, fonts…) ===== */
 async function offlineReady() { if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return toast('Open Scaviar once more, then try again', 2400);
-  const J = 'https://cdn.jsdelivr.net/npm/', L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, J + 'mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess, J + '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', J + 'heic2any@0.0.4/dist/heic2any.min.js'];
+  const J = 'https://cdn.jsdelivr.net/npm/', L = [LIBS.cv, LIBS.pdf, LIBS.qr, LIBS.qrgen, LIBS.pdfjs, LIBS.pdfjsWorker, LIBS.xlsx, LIBS.pdflib, LIBS.pptx, LIBS.jszip, LIBS.find, LIBS.scan, LIBS.work, LIBS.cam, LIBS.word, LIBS.office, LIBS.esign, LIBS.forge, J + 'mammoth@1.8.0/mammoth.browser.min.js', LIBS.tess, J + '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', J + 'heic2any@0.0.4/dist/heic2any.min.js'];
   let ok = 0, fail = 0; const all = L.length + 1; for (const [i, u] of L.entries()) { busy(`Saving tools on this phone… ${i + 1} of ${all}`, i / all); try { const r = await fetch(u); if (r && r.ok) { await r.arrayBuffer(); ok++; } else fail++; } catch (e) { fail++; } }
   busy(`Saving tools on this phone… ${all} of ${all}`, .97); try { const c = mkCv(220, 60), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 220, 60); x.fillStyle = '#000'; x.font = '32px Arial'; x.fillText('Ready', 20, 42); await ocrBlob(await canvasToBlob(c, 'image/png')); ok++; } catch (e) { fail++; } // reading one word saves the text reader and its language
   try { await dFonts(); } catch (e) {} busy(false); if (!fail) { ST.offReady = Date.now(); saveST(); guideDone('off'); } if (TAB === 'me') renderMe(); toast(fail ? `${ok} of ${all} saved. Try again on better internet for the rest` : 'Done. Scanning, PDFs, signing and documents now work without internet', 3000); return {ok, fail}; }
@@ -5094,45 +5095,25 @@ const askTerms = q => [...new Set(askNorm(q).split(/[^a-z0-9₱.@-]+/).map(w => 
 function askStrip(html) { const d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr)>/gi, '$&\n'); return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); }
 /* the readable text of one item (cached until it changes) */
 
-function askSnippet(text, terms, n = 150) { const T = askNorm(text); let at = -1; for (const w of terms) { const i = T.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; } if (at < 0) return ''; const a = Math.max(0, at - 50), s = text.slice(a, a + n).replace(/\s+/g, ' ').trim(); return (a ? '…' : '') + s + (a + n < text.length ? '…' : ''); }
+function askSnippet(text, terms, n = 150) { const T = askNorm(text); let at = -1; for (const w of terms) { const i = T.indexOf(w); if (i >= 0 && (at < 0 || i < at)) at = i; } if (at < 0) return ''; const a = at < 50 ? 0 : text.lastIndexOf(' ', at - 45) + 1, s = text.slice(a, a + n).replace(/\s+/g, ' ').trim(); return (a ? '…' : '') + s + (a + n < text.length ? '…' : ''); }
 function askMark(s, terms) { const frag = document.createDocumentFragment(); if (!terms.length) { frag.append(s); return frag; } const re = new RegExp('(' + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig'); let last = 0, m; const N = askNorm(s);
   while ((m = re.exec(N))) { frag.append(s.slice(last, m.index), h('mark', {}, s.slice(m.index, m.index + m[0].length))); last = m.index + m[0].length; if (m[0].length === 0) re.lastIndex++; } frag.append(s.slice(last)); return frag; }
 
 /* the Home search box: names AND what's inside, plus Drive, plus "Ask Scaviar" */
 async function globalSearch(q) { const box = $('#hmSearch'); if (!box) return; const raw = q.trim(); q = raw.toLowerCase(); homeSearching(q); if (!q) { box.replaceChildren(); return; }
   const my = ASK.seq = (ASK.seq || 0) + 1, {terms, hits} = await scvFindWork(raw); if (my !== ASK.seq) return; if (hits.length) guideDone('find');
-  const tw = terms.filter(w => w.length > 2), TP = tw.length ? TPLIDX().filter(x => tw.every(w => askNorm(x.n).includes(w))).slice(0, 6) : [], pbox = h('div', {}), folders = CATS.filter(c => terms.every(w => askNorm(c.name).includes(w))).slice(0, 4);
+  const tw = terms.filter(w => w.length > 2), TP = tw.length ? TPLIDX().filter(x => tw.every(w => askNorm(x.n).includes(w))).slice(0, 6) : [], pbox = h('div', {}), inb = h('div', {class: 'ixin'}), folders = CATS.filter(c => terms.every(w => askNorm(c.name).includes(w))).slice(0, 4);
   if (!document.querySelector('#toolsBox .trow')) renderTools();
   const T = [...document.querySelectorAll('#toolsBox .trow')].map(r => ({el: r, t: r.textContent.toLowerCase() + ' ' + (r.dataset.kw || '')})).filter(x => x.t.includes(q)).slice(0, 6);
   const drive = h('div', {class: 'asdrive'}), row = r => { const [kl, icn] = ASK_KIND[r.it.kind] || KINDS[r.it.kind] || ['Item', 'doc']; return h('button', {class: 'asrow', onclick: () => r.it.open()}, r.it.thumb ? h('img', {src: r.it.thumb, alt: ''}) : h('i', {html: ic(icn)}), h('div', {}, h('b', {}, askMark(r.it.name, terms)), h('small', {}, kl + (r.it.at ? ', ' + fmtShort(r.it.at) : '')), r.snip ? h('span', {}, askMark(r.snip, terms)) : null)); };
-  box.replaceChildren(h('button', {class: 'askbtn', onclick: () => askScaviar(raw)}, h('i', {html: ic('magic')}), h('div', {}, h('b', {}, 'Ask your documents'), h('span', {}, `“${raw}”, answered from your files`))),
+  box.replaceChildren(h('button', {class: 'askbtn', onclick: () => askScaviar(raw)}, h('i', {html: ic('magic')}), h('div', {}, h('b', {}, 'Ask your documents'), h('span', {}, `“${raw}”, answered from your files`))), inb,
     hits.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, `Your work · ${hits.length}`)) : null, hits.length ? h('div', {class: 'aslist'}, ...hits.slice(0, 12).map(row)) : null, pbox, folders.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Folders')) : null, folders.length ? h('div', {class: 'gstools'}, ...folders.map(c => h('button', {class: 'gstool', onclick: () => { FCAT = c.name; tab('files'); }}, h('span', {html: ic('folder')}), fpLeaf(c.name)))) : null,
     T.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Tools')) : null, T.length ? h('div', {class: 'gstools'}, ...T.map(x => h('button', {class: 'gstool', onclick: () => x.el.click()}, h('span', {html: (x.el.querySelector('i, .ti') || {}).innerHTML || ic('apps')}), (x.el.querySelector('b') || x.el).textContent))) : null, TP.length ? h('div', {class: 'sec-h hm-sh'}, h('span', {}, 'Start from a template')) : null, TP.length ? h('div', {class: 'gstools'}, ...TP.map(x => h('button', {class: 'gstool', onclick: x.fn}, h('span', {html: ic(x.i)}), x.n, h('small', {}, x.k)))) : null, drive);
+  needFind().then(() => my === ASK.seq && ixHome(raw, inb)).catch(() => {});
   /* Drive results (names + words inside scans and PDFs) are shown by Home's own “Results for …” list just below */ }
-/* pick the passages most likely to answer (keyword score with rarer words counting more) */
-async function askRetrieve(q, max = 9) { const terms = askTerms(q); const items = await libItems(), chunks = [];
-  for (const it of items) { const t = await askText(it); if (!t && !it.name) continue; const body = (t || '').replace(/\s+\n/g, '\n'); const parts = body.length ? body.match(/[\s\S]{1,900}(?=\s|$)/g) || [body] : [''];
-    parts.slice(0, 40).forEach((p, i) => chunks.push({it, text: (i ? '' : it.name + '\n') + p})); }
-  const df = {}; terms.forEach(w => { df[w] = chunks.filter(c => askNorm(c.text).includes(w)).length; });
-  for (const c of chunks) { const T = askNorm(c.text); let s = 0; for (const w of terms) { const n = T.split(w).length - 1; if (n) s += (1 + Math.log(n)) * Math.log(1 + chunks.length / (1 + df[w])); } if (askNorm(c.it.name).split(/\W+/).some(x => terms.includes(x))) s += 1.5; c.score = s + (c.it.at || 0) / 1e14; }
-  const top = chunks.filter(c => c.score > .5).sort((a, b) => b.score - a.score), seen = new Map(), out = [];
-  for (const c of top) { const k = c.it.kind + c.it.id; if ((seen.get(k) || 0) >= 2) continue; seen.set(k, (seen.get(k) || 0) + 1); out.push(c); if (out.length >= max) break; }
-  return out; }
-async function askScaviar(q0) { ASK.hist = []; /* each Ask starts a fresh chat */ const log = h('div', {class: 'asklog'}), q = h('textarea', {class: 'aiwq', rows: 2, placeholder: 'Ask about anything in your files — e.g. “When does the aircon contract end?”'}, q0 || '');
-  const ask = async () => { const qq = q.value.trim(); if (!qq) return q.focus(); q.value = ''; const me = h('div', {class: 'askq'}, qq), ans = h('div', {class: 'aska'}, h('div', {class: 'aiwload'}, h('i', {class: 'aispin'}), 'Reading your files…')); log.append(me, ans); ans.scrollIntoView({block: 'nearest'});
-    try { const [src, drive] = await Promise.all([askRetrieve(qq + ' ' + ASK.hist.slice(-1).map(x => x.q).join(' ')), navigator.onLine ? api('list', {q: askTerms(qq).slice(0, 3).join(' ').slice(0, 60)}).then(r => (r.files || []).slice(0, 6)).catch(() => []) : []]);
-      const S = src.map((c, i) => `[${i + 1}] ${ASK_KIND[c.it.kind] ? ASK_KIND[c.it.kind][0] : 'Item'} “${c.it.name}” (${c.it.at ? new Date(c.it.at).toLocaleDateString() : ''}):\n${c.text.slice(0, 1100)}`).join('\n\n'), base = src.length;
-      const D = drive.map((f, i) => `[${base + i + 1}] Drive file “${f.name}” in ${f.category || 'Drive'} (${f.date ? new Date(f.date).toLocaleDateString() : ''}) — contains words from the question`).join('\n');
-      const hist = ASK.hist.slice(-3).map(x => `Q: ${x.q}\nA: ${x.a}`).join('\n');
-      const a = await aiAsk(`${hist ? 'EARLIER IN THIS CHAT:\n' + hist + '\n\n' : ''}SOURCES (the user's own files):\n${S || '(no matching passages)'}\n${D}\n\nQUESTION: ${qq}\nToday is ${new Date().toDateString()}.`, {temp: .3, system: 'You are Scaviar, a helpful assistant that answers ONLY from the user\'s own files given as SOURCES. Cite sources inline like [1] or [2][3]. If the answer is not in the sources, say so plainly and suggest what to search for — never invent facts. Be brief and direct (2–6 sentences, or a short list). Reply in the same language as the question (English, Filipino or Taglish).'});
-      ASK.hist.push({q: qq, a: a.slice(0, 600)}); const used = new Set((a.match(/\[(\d+)\]/g) || []).map(x => +x.slice(1, -1)));
-      const all = [...src.map((c, i) => ({n: i + 1, name: c.it.name, kind: ASK_KIND[c.it.kind] ? ASK_KIND[c.it.kind][0] : 'Item', open: () => c.it.open()})), ...drive.map((f, i) => ({n: base + i + 1, name: f.name, kind: 'Drive', open: () => fileView(f)}))].filter(s => used.has(s.n));
-      const body = h('div', {class: 'askatext'}); a.split(/(\[\d+\])/).forEach(part => { const m = /^\[(\d+)\]$/.exec(part); const s = m && all.find(x => x.n === +m[1]); body.append(s ? h('button', {class: 'askcite', title: s.name, onclick: s.open}, m[1]) : part); });
-      ans.replaceChildren(body, all.length ? h('div', {class: 'asksrc'}, ...all.map(s => h('button', {class: 'phchip', onclick: s.open}, `${s.n} · ${s.kind}: ${s.name.slice(0, 40)}`))) : h('small', {class: 'aiwnote'}, src.length || drive.length ? 'Based on your files.' : 'Nothing in your files matched — try other words.')); }
-    catch (e) { ans.replaceChildren(h('div', {class: 'aiwerr'}, e.message)); } };
-  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
-  sheet('Ask your documents', h('div', {class: 'askbox'}, h('p', {class: 'aiwlead'}, 'Answers come from your own scans, PDFs and files, with the sources.'), log, h('div', {class: 'aiwaskr'}, q, h('button', {class: 'btn p', onclick: ask}, 'Ask')), h('small', {class: 'aiwnote'}, 'AI can make mistakes — tap a source to check.')));
-  if (q0) ask(); else setTimeout(() => q.focus(), 120); }
+const needFind = () => loadScript(LIBS.find); /* names, words inside scans, answers from your files: find90.js */
+async function askScaviar(q0) { try { await needFind(); } catch (e) { return toast(NONET, 2400); } askRun(q0); }
+const scanName = () => { if (nmPlain0()) needFind().then(() => nmSoon()).catch(() => {}); }, nmPlain0 = () => ST.smartName !== false && !(navigator.connection || {}).saveData && (!DOC.name || /^Scaviar \d{4}-/.test(DOC.name));
 /* ===== Forms (like Google Forms): build a form, share a link, answers come back here (summary charts, each answer, Sheets, CSV) — your phone pings on each answer ===== */
 const FMT = [['short', 'Short answer', 'line1'], ['long', 'Paragraph', 'align'], ['choice', 'Multiple choice', 'radio'], ['checks', 'Checkboxes', 'tick'], ['drop', 'Dropdown', 'drop'], ['date', 'Date', 'event'], ['time', 'Time', 'clock'], ['rating', 'Star rating', 'star'], ['scale', 'Linear scale', 'tune'], ['email', 'Email', 'eml'], ['number', 'Number', 'numbers'], ['phone', 'Phone', 'phone'], ['file', 'File upload', 'clip'], ['section', 'Section title', 'headg']];
 const FM = {list: []}; const fmUrl = id => 'https://cjpmaranan.github.io/scaviar/form.html?f=' + id;
@@ -6894,7 +6875,8 @@ function renderTools() {
       ['Ask a PDF', 'chat', 'Summary, dates, amounts, or your own question', () => askPdf(), 'ai summarize summary chat quiz'],
       ['Summarize a PDF', 'text', 'The main points in a few lines', () => askPdf(null, 'Summary'), 'ai summarizer'],
       ['Quiz from a PDF', 'check', 'Questions and answers to study with', () => askPdf(null, 'Quiz me'), 'ai question generator exam reviewer'],
-      ['Ask your documents', 'search', 'Get answers from your own scans, PDFs and files', () => askScaviar(), 'ai question summary']]],
+      ['Ask your documents', 'search', 'Get answers from your own scans, PDFs and files', () => askScaviar(), 'ai question summary'],
+      ['Find Words in Older Scans', 'search', 'Reads your saved scans once, then Search finds them', () => needFind().then(ixSheet).catch(() => toast(NONET)), 'index ocr handwriting inside']]],
     ['Vault & Drive', [
       ['My Vault', 'shield', 'IDs and warranties with expiry reminders', TM('My Vault', [['Open my vault', 'shield', () => vaultOpen()], ['Add an ID or warranty', 'plus', async () => { await vaultOpen(); if (CUR === 'vault') vEdit(null); }]]), 'add id or warranty'],
       ['Shared Links', 'link', 'Links with password and expiry', () => sharedLinks()],
@@ -6941,7 +6923,7 @@ async function renderMe() {
     grp('Appearance', [h('div', {class: 'thpick', role: 'radiogroup', 'aria-label': 'Light or dark'}, [['auto', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']].map(([m, l]) => h('button', {class: 'thp' + (thGet() === m ? ' on' : ''), role: 'radio', 'aria-checked': String(thGet() === m), onclick: e => { thSet(m); $$('.thp').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }}, h('i', {class: 'thm ' + m}, h('b'), h('b'), h('b')), l)))]),
     dIsWide() ? grp('On a computer', [act('Keyboard shortcuts', 'Press ?', keysHelp)]) : null,
     grp('Scanning', [sel('Default filter', 'filter', FILTERS), tog('Auto-capture', 'auto'), tog('Straighten & un-curl pages', 'straight', true), tog('Clean page edges', 'cleanEdges', true), tog('Batch mode', 'batch'), tog('Grid lines', 'grid')]),
-    grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), sel('Text language', 'ocrLang', OCR_LANGS)]),
+    grp('Saving', [sel('PDF page size', 'pageSize', [['auto','Auto (fit page)'],['a4','A4'],['letter','Letter'],['legal','Legal']]), sel('Quality', 'quality', Object.entries(QUAL).map(([k, v]) => [k, v.label])), tog('Searchable PDF', 'searchable'), tog('Name scans by what they say', 'smartName'), sel('Text language', 'ocrLang', OCR_LANGS)]),
     grp('Account', [
       act('Backup', h('span', {class: 'v', id: 'meBk'}, '…'), bkSheet),
       act('Pending uploads', pending ? h('span', {class:'badge'}, String(pending)) : 'None', async () => { for (const it of await DB.qAll().catch(() => [])) if (it.bad) { delete it.bad; it.tries = 0; await DB.qPut(it).catch(() => {}); } flushQueue(); toast(pending ? 'Trying to upload…' : 'Nothing waiting'); }),
@@ -8004,7 +7986,7 @@ function openSigs() {
 function renderDoc() {
   if (!DOC.pages.length && !(window.MP_WAIT && MP_WAIT())) { goHome(); return; }
   $('#dcName').innerHTML = `<span>${esc(DOC.name || autoName())}</span>${ic('edit')}`;
-  $('#dcCat').innerHTML = ic('folder') + esc(defaultCat());
+  scanName(); $('#dcCat').innerHTML = ic('folder') + esc(defaultCat());
   $('#dcCount').textContent = DOC.pages.length ? `${DOC.pages.length} page${DOC.pages.length > 1 ? 's' : ''}` : '';
   const grid = $('#pgrid');
   $('#dcHint').textContent = DOC.pages.length > 1 ? 'Tip: press and hold a page, then drag to reorder.' : '';
@@ -8193,7 +8175,7 @@ function openExport(pre = {}) {
   if (!DOC.pages.length) { toast('Add a page first'); return; } // never show an empty save screen
   const F = pre.F ? Object.assign({pdf: false, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, pre.F) : Object.assign({pdf: true, jpg: false, long: false, txt: false, docx: false, gdoc: false, xlsx: false, pptx: false}, lsJSON('ms_fmt', {}));
   let cat = defaultCat(), wmOn = !!pre.wm; // watermark only when chosen for this save — never carried over silently
-  const nameIn = h('input', {value: DOC.name || autoName()});
+  const nameIn = h('input', {value: DOC.name || autoName()}), nmBox = h('div'); if (ST.smartName !== false) needFind().then(() => nmBox.append(nmChips(nameIn))).catch(() => {});
   const catBtn = h('button', {class:'chip', style:'margin:0 0 14px', onclick: async () => { const c = await pickCategory(cat); if (c) { cat = c; catBtn.innerHTML = ic('folder') + esc(cat); } }});
   catBtn.innerHTML = ic('folder') + esc(cat);
   const fmts = [['pdf', 'PDF', 'doc'], ['jpg', 'JPG images', 'gallery'], ['long', 'Long image', 'download'], ['txt', 'Text (.txt)', 'text'], ['docx', 'Word (.docx)', 'doc'], ['gdoc', 'Google Doc', 'doc'], ['xlsx', 'Excel (.xlsx)', 'table'], ['pptx', 'PowerPoint (.pptx)', 'slides']];
@@ -8252,7 +8234,7 @@ function openExport(pre = {}) {
   const body = h('div', {},
     h('div', {class:'sumrow'}, h('div', {class:'th'}, DOC.pages.slice(0, 4).map(p => h('img', {src: p.url || '', alt: ''}))),
       h('div', {style:'margin-left:10px'}, h('b', {}, `${n} page${n > 1 ? 's' : ''} ready`), h('small', {}, 'Choose how to save them'))),
-    h('label', {class:'field'}, h('span', {}, 'File name'), nameIn),
+    h('label', {class:'field'}, h('span', {}, 'File name'), nameIn), nmBox,
     h('div', {class:'lbl'}, 'Save in'), catBtn,
     h('div', {class:'lbl'}, 'Save as'), chips, pdfBox,
     h('div', {class:'row', style:'padding:0 2px;border:0'}, h('span', {class:'l'}, 'Watermark'), h('label', {class:'tog'}, wmTog, h('span'))), wmBox,
@@ -8645,7 +8627,7 @@ async function runExport(o, target) {
     const saved = []; let queued = 0; const total = outs.length + (o.F.gdoc ? 1 : 0);
     for (const [i, f] of outs.entries()) {
       busy(`Uploading to Drive ${i + 1}/${total}…`, i / total);
-      const desc = f.mime === 'application/pdf' && text.trim() ? text.slice(0, 3800) : '';
+      const desc = f.mime === 'application/pdf' && text.trim() && !o.password ? text.slice(0, 3800) : '';
       const r = await sendOrQueue('uploadFile', {name: f.name, mime: f.mime, category: o.cat, blob: f.blob, description: desc});
       if (r.queued) queued++; else saved.push(r.file);
     }
@@ -8654,6 +8636,7 @@ async function runExport(o, target) {
       const r = await sendOrQueue('saveDoc', {name: o.name, category: o.cat, text: text || '(no text found)'});
       if (r.queued) queued++; else saved.push(r.file);
     }
+    if (saved.length && !o.password) { const P = DOC.pages.slice(); needFind().then(() => ixSaved(saved, P, o)).catch(() => {}); }
     try { const fp = DOC.pages[0]; if (fp && fp.proc && saved.length) { const tc = await blobToCanvas(fp.proc, 160), du = tc.toDataURL('image/jpeg', .7); saved.forEach(f => f && f.id && (THUMBS[f.id] = du)); const ks = Object.keys(THUMBS); ks.slice(0, Math.max(0, ks.length - 300)).forEach(k => delete THUMBS[k]); DB.set('thumbs', THUMBS).catch(() => {}); } } catch (e) {}
     busy(false);
     const was = DOC.was || 0, tot = outs.reduce((a, f) => a + f.blob.size, 0), small = o.compress && was > tot; await clearDoc();
