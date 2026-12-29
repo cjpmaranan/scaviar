@@ -1872,7 +1872,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1885,7 +1885,8 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
-  work: 'work88.js?v=88', // the heavy part beside the screen, many pages together
+  work: 'work89.js?v=89', // the heavy part beside the screen, many pages together
+  read: 'read89.js?v=89', // reads print and handwriting
   cam: 'cam88.js?v=88', // the live camera
   scan: 'scan87.js?v=87', // hard photos: bent paper, shadows, dark rooms
   office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
@@ -2667,7 +2668,7 @@ function nestQuad(F, q, dbg) { // a sheet lying on another sheet: if a straight 
       const bl = [], bc = []; for (let t = .1; t <= .9; t += .05) for (let w = .25; w <= .75; w += .25) { const P = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], Q = [best.A[0] + (best.B[0] - best.A[0]) * t, best.A[1] + (best.B[1] - best.A[1]) * t], X = at(P[0] + (Q[0] - P[0]) * w, P[1] + (Q[1] - P[1]) * w); bl.push(X[0]); bc.push(Math.hypot(X[1] - 128, X[2] - 128)); }
       bl.sort((p1, p2) => p1 - p2); const bm = bl[bl.length >> 1], iqr = bl[Math.floor(bl.length * .8)] - bl[Math.floor(bl.length * .2)], ch = medArr(bc);
       const inner = []; for (let t = .1; t <= .9; t += .1) { const Q = [best.A[0] + (best.B[0] - best.A[0]) * t, best.A[1] + (best.B[1] - best.A[1]) * t], n2 = [d[0] - a[0], d[1] - a[1]], ln = Math.hypot(...n2) || 1; inner.push(at(Q[0] + n2[0] / ln * .03 * D, Q[1] + n2[1] / ln * .03 * D)[0]); }
-      const pL = medArr(inner);
+      const pL = medArr(inner), beyond = []; for (let t = .1; t <= .9; t += .08) { const Q = [best.A[0] + (best.B[0] - best.A[0]) * t, best.A[1] + (best.B[1] - best.A[1]) * t], n2 = [d[0] - a[0], d[1] - a[1]], ln = Math.hypot(...n2) || 1; for (const o of [.02, .032, .044]) beyond.push(at(Q[0] - n2[0] / ln * o * D, Q[1] - n2[1] / ln * o * D)[0]); } beyond.sort((x, y) => x - y); if (beyond[Math.floor(beyond.length * .7)] > pL - 7) continue; /* the same paper goes on past a row of words: not another sheet */
       if (ch < 9 && iqr < 18 && bm < pL - 10 && (!bestAlt || best.sc > bestAlt.sc)) bestAlt = {s, A: best.A, B: best.B, sc: best.sc};
     }
     if (!bestAlt) break;
@@ -3009,6 +3010,8 @@ function blurOf(L) { // how soft the text edges are, in pixels (≈ Gaussian sig
 let AB = null; const abDrop = () => { if (AB) { AB.a.delete(); AB.b.delete(); AB = null; } };
 function abSmall(A, B, a2, b2, w, hh) { // the two colour maps, small: made once per page
   const cv = window.cv; if (!AB || AB.A !== A || AB.w !== w || AB.h !== hh) { abDrop(); AB = {A, w, h: hh, a: new cv.Mat(), b: new cv.Mat()}; const s = new cv.Size(w, hh); cv.resize(A, AB.a, s, 0, 0, cv.INTER_AREA); cv.resize(B, AB.b, s, 0, 0, cv.INTER_AREA); } AB.a.copyTo(a2); AB.b.copyTo(b2); }
+function deepColour(src) { /* a poster or a dark screen, not paper: most of it is a strong deep colour, or black with a little light writing */ const cv = window.cv, s = new cv.Mat(); cv.resize(src, s, new cv.Size(160, 160), 0, 0, cv.INTER_AREA); let n = 0, dk = 0, lt = 0; const d = s.data, N = 160 * 160; for (let i = 0; i < d.length; i += 3) { const a = Math.max(d[i], d[i + 1], d[i + 2]), b = Math.min(d[i], d[i + 1], d[i + 2]); if (a < 190 && a > 30 && a - b > a * .52) n++; if (a < 62) dk++; if (a > 150) lt++; } s.delete(); return n > N * .5 || dk + n > N * .6 && dk > N * .4 && lt > N * .004 && lt < N * .25; }
+function posterTone(src, out) { const cv = window.cv, h = new Uint32Array(256), d = src.data; for (let i = 0; i < d.length; i += 33) h[Math.max(d[i - i % 3], d[i - i % 3 + 1], d[i - i % 3 + 2])]++; let n = 0, k = 255, t = 0; for (const v of h) t += v; while (k > 60 && n < t * .01) n += h[k--]; src.convertTo(out, -1, Math.min(1.9, 246 / k), 0); sharpen(out, .5); }
 function crispDoc(src, color, o = {}) { try { return crispDoc1(src, color, o); } finally { abDrop(); } }
 function crispDoc1(src, color, o) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector(), grain = Math.min(18, Math.max(0, (src._nz || 0) - .03) * 200); // dark photo: weak colours are only grain
@@ -3085,7 +3088,7 @@ function applyFilter1(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   if (f === 'lighten') { src.convertTo(out, -1, 1.1, 24); sharpen(out, .3); return out; }
   if (f === 'gray') { out.delete(); return crispDoc(src, false); }
   if (f === 'noshadow') { flat3(); sharpen(out, .35); return out; }
-  if (f === 'magic') { out.delete(); return crispDoc(src, true); }
+  if (f === 'magic') { if (deepColour(src)) { posterTone(src, out); return out; } out.delete(); return crispDoc(src, true); }
   if (f === 'nomarks') { out.delete(); return eraseMarks(src); }
   if (f === 'deep') { out.delete(); return deepClean(src); }
   if (f === 'slide') { out.delete(); return slideClean(src); }
@@ -3277,14 +3280,14 @@ function renderPage(p) {
 }
 function warpedCanvas(p) { return queued(async () => { const r = await scanDo('warp', p, p._src); if (r.c) return r.c; const c = document.createElement('canvas'); c.width = r.bmp.width; c.height = r.bmp.height; c.getContext('2d').drawImage(r.bmp, 0, 0); r.bmp.close(); return c; }); }
 function filterPreviews(p) { return queued(async () => (await scanDo('chips', p, p._src)).chips); }
-function orientOf(m) { // → how far the page's text is turned clockwise (0/90/180/270), or 0 when not sure. Tested: 428/504 found, 0 wrong.
+function orientOf(m, big) { // → how far the page's text is turned clockwise (0/90/180/270), or 0 when not sure. Tested: 428/504 found, 0 wrong.
   const cv = window.cv, g = new cv.Mat(), b = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   try {
-    cv.cvtColor(m, g, m.channels() === 4 ? cv.COLOR_RGBA2GRAY : cv.COLOR_RGB2GRAY); const f = 1000 / Math.max(g.cols, g.rows); if (f < 1) cv.resize(g, g, new cv.Size(0, 0), f, f, cv.INTER_AREA);
+    cv.cvtColor(m, g, m.channels() === 4 ? cv.COLOR_RGBA2GRAY : cv.COLOR_RGB2GRAY); const f = (big || 1000) / Math.max(g.cols, g.rows); if (f < 1) cv.resize(g, g, new cv.Size(0, 0), f, f, cv.INTER_AREA);
     cv.threshold(g, b, 0, 1, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
     const n = cv.connectedComponentsWithStats(b, lab, st, ce, 8), W = b.cols, H = b.rows, S = st.data32S, hs = [];
     for (let i = 1; i < n; i++) { const hh = S[i * 5 + 3]; if (hh > 4 && hh < 60) hs.push(hh); }
-    if (hs.length < 30) return 0; hs.sort((x, y) => x - y); const med = hs[hs.length >> 1], keep = new Uint8Array(n), B = [];
+    if (hs.length < 30) return 0; hs.sort((x, y) => x - y); const med = hs[hs.length >> 1]; if (med < 9 && !big) return Math.max(m.cols, m.rows) > 1500 ? orientOf(m, 2200) : -1; const keep = new Uint8Array(n), B = [];
     for (let i = 1; i < n; i++) { const x = S[i * 5], y = S[i * 5 + 1], w = S[i * 5 + 2], hh = S[i * 5 + 3], a = S[i * 5 + 4]; if (hh >= 3 && hh <= 4 * med && w >= 2 && w <= 6 * med && a >= 6) { keep[i] = 1; B.push([x, y, x + w, y + hh]); } }
     const L = lab.data32S, rows = new Float64Array(H), cols = new Float64Array(W);
     for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k++) if (keep[L[k]]) { rows[y]++; cols[x]++; }
@@ -3308,7 +3311,7 @@ function orientOf(m) { // → how far the page's text is turned clockwise (0/90/
     return rr > 2 ? base : rr < .5 ? (base + 180) % 360 : 0;
   } catch (e) { return 0; } finally { [g, b, lab, st, ce].forEach(x => x.delete()); }
 }
-function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === false) return; p.oriented = true; const o = orientOf(m); if (o && !p.rot) p.rot = (360 - o) % 360; } // once per page; never overrides a turn the user made
+function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === false) return; const o = orientOf(m); if (o < 0) return; p.oriented = true; if (o && !p.rot) p.rot = (360 - o) % 360; } // once per page; never overrides a turn the user made
 async function renderPreview(p, src) { const r = await scanDo('quick', p, src || p._src); if (p.proc) return; if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(r.b); p.pw = r.pw; p.ph = r.ph; if (r.look) p._look = r.look; }
 function fullInBackground(p, many) { // start the full-quality render; when it lands, swap it in wherever the page is shown
   const key = p._bgKey = rKey(p), work = async () => { const r = await scanDo('full', p, p._src); if (rKey(p) === key || !p.proc && JSON.stringify(p.corners) === JSON.stringify(JSON.parse(key)[4])) { await pageIn(p, r); p._bgKey = rKey(p); } }, job = many && window.OffscreenCanvas ? work() : queued(work);
@@ -7639,7 +7642,7 @@ async function edAction(a) {
   const p = DOC.pages[ED.i]; if (!p) return;
   if (a === 'filter' || a === 'adjust') { ED.panel = ED.panel === a ? null : a; renderEditor(); return; }
   if (a === 'crop') { openCrop(p, {title: 'Crop', onDone: async () => { busy('Applying…'); try { await renderPage(p); } catch (e) { toast(e.message); } busy(false); saveDraftSoon(); openEditor(ED.i); }, onBack: () => openEditor(ED.i)}); return; }
-  if (a === 'rotl' || a === 'rotr') { const d = a === 'rotl' ? 270 : 90; p.rot = (p.rot + d) % 360; p.ocr = null; p._prev = null; await rotateOverlay(p, d); if (p.redact) p.redact = p.redact.map(([x, y, w, hh]) => d === 90 ? [1 - y - hh, x, hh, w] : [y, 1 - x - w, hh, w]); rerender(p); if (ED.panel === 'filter') renderPanel(); return; }
+  if (a === 'rotl' || a === 'rotr') { p._ut = true; const d = a === 'rotl' ? 270 : 90; p.rot = (p.rot + d) % 360; p.ocr = null; p._prev = null; await rotateOverlay(p, d); if (p.redact) p.redact = p.redact.map(([x, y, w, hh]) => d === 90 ? [1 - y - hh, x, hh, w] : [y, 1 - x - w, hh, w]); rerender(p); if (ED.panel === 'filter') renderPanel(); return; }
   if (a === 'mark') { openMark(p, 'pen'); return; }
   if (a === 'sign') { openMark(p, 'sign'); return; }
   if (a === 'text') {
@@ -8055,7 +8058,7 @@ function pageMenu(i) {
   menu('Page ' + (i + 1), [
     {label: 'Edit', icon: 'edit', fn: () => openEditor(i)},
     {label: 'Edit text & fill', icon: 'pen', fn: () => { openEditor(i); setTimeout(() => openMark(DOC.pages[i], 'etext'), 300); }},
-    {label: 'Rotate right', icon: 'rotr', fn: async () => { const p = DOC.pages[i]; p.rot = ((p.rot || 0) + 90) % 360; busy('Rotating…'); await renderPage(p); busy(false); saveDraftSoon(); renderDoc(); }},
+    {label: 'Rotate right', icon: 'rotr', fn: async () => { const p = DOC.pages[i]; p._ut = true; p.rot = ((p.rot || 0) + 90) % 360; busy('Rotating…'); await renderPage(p); busy(false); saveDraftSoon(); renderDoc(); }},
     {label: 'Duplicate page', icon: 'copy', fn: async () => { const p = DOC.pages[i], np = Object.assign({}, p, {id: Date.now().toString(36) + '_d' + (PID++), url: null, _bg: null, _keep: true}); DOC.pages.splice(i + 1, 0, np); busy('Copying…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
     {label: 'Insert blank page after', icon: 'plus', fn: async () => { const c = document.createElement('canvas'), p = DOC.pages[i]; c.width = p.pw || 2480; c.height = p.ph || 3508; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); const np = newPage(await canvasToBlob(c, 'image/jpeg', .95), c.width, c.height); np.filter = 'original'; np.fromPdf = true; DOC.pages.splice(i + 1, 0, np); busy('Adding…'); await renderPage(np); busy(false); saveDraftSoon(); renderDoc(); }},
     !DOC.pages[i].fromPdf && DOC.pages[i].pw > DOC.pages[i].ph && {label: 'Split open book into 2 pages', icon: 'book', fn: () => bookSplit(i)},
@@ -8097,8 +8100,9 @@ async function pdfTextOf(p) { // a PDF page that already has real text: read it 
     { const q = text.replace(/\s/g, ''), bad = (q.match(/[\u0000-\u001F\uFFFD\uE000-\uF8FF]/g) || []).length; if (q.length > 20 && bad > q.length * .3) return null; } return {text: text.replace(/[ \t]+\n/g, '\n').trim(), w: p.w, h: p.h, words, fromPdf: true};
   } finally { srcFree(p.src.id); }
 }
-async function pageOcr(p, onP) { if (!p.proc && p.orig && !p._draw) await renderPage(p); try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); try { await loadScript(LIBS.word); } catch (e) {} return ocrBlob(p.proc, onP, p.ocrMax); }
+async function pageOcr(p, onP) { if (!p.proc && p.orig && !p._draw) await renderPage(p); try { const r = await pdfTextOf(p); if (r && r.text) { onP && onP(1); return r; } } catch (e) { console.warn('pdf text', e); } if (p._draw) await p._draw(); try { await loadScript(LIBS.word); } catch (e) {} const r = await ocrBlob(p.proc, onP, p.ocrMax); if (r.turned && r.eng && !p.fromPdf && !p._ut && !p.overlay && !p._draw && DOC.pages.includes(p)) try { p.rot = ((p.rot || 0) + r.turned) % 360; p.oriented = true; await renderPage(p); if (CUR === 'edit' && DOC.pages[ED.i] === p) $('#edImg').src = p.url; return r.up; } catch (e) {} return r; }
 async function ocrBlob(blob, onP, maxPx) {
+  if (!OCRV.prep && !OCRV.old) try { await loadScript(LIBS.read); const r = await nwBlob(blob, onP, maxPx); if (r) return r; } catch (e) { console.warn('reader', e && e.message); }
   const W = await ocrWorker(); try { return await ocrWith(W, blob, onP, maxPx); } finally { ocrRelease(W); }
 }
 const OP = {ws: [], free: [], wait: [], lang: null};
@@ -8139,7 +8143,7 @@ async function ocrWith(TW, blob, onP, maxPx, part) {
     for (const cc of cands) { const d2 = (await TW.recognize(cc)).data, sc2 = ocrScore(d2); if (sc2 > best.sc * 1.04) best = {data: d2, sc: sc2}; }
     data = best.data;
   }
-  data.text = ocrLayout(data) || data.text;
+  data.text = window.ocrLayout && ocrLayout(data) || data.text;
   const RW = turn % 180 ? c.height : c.width, RH = turn % 180 ? c.width : c.height; // map word boxes back onto the page as it is shown
   const back = ([x0, y0, x1, y1]) => turn === 180 ? [RW - x1, RH - y1, RW - x0, RH - y0] : turn === 90 ? [y0, RW - x1, y1, RW - x0] : turn === 270 ? [RH - y1, x0, RH - y0, x1] : [x0, y0, x1, y1];
   return {text: (data.text || '').trim(), w: c.width, h: c.height, turned: turn, words: (data.words || []).filter(w => w.confidence > 30).map(w => ({t: w.text, cf: Math.round(w.confidence), b: back([w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1])}))};
@@ -8160,31 +8164,6 @@ function ocrDarkBg(c) { // light text on a dark/colourful background (dark-mode 
   const s = document.createElement('canvas'), k = 96 / Math.max(c.width, c.height); s.width = Math.max(1, Math.round(c.width * k)); s.height = Math.max(1, Math.round(c.height * k));
   const x = s.getContext('2d', {willReadFrequently: true}); x.drawImage(c, 0, 0, s.width, s.height); const d = x.getImageData(0, 0, s.width, s.height).data, L = [];
   for (let i = 0; i < d.length; i += 4) L.push(d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722); L.sort((a, b) => a - b); return L[L.length >> 1] < 140; }
-function ocrLayout(d) { // rebuild reading order: columns left→right, paragraphs joined, hyphenated words re-joined, lists kept
-  let lines = d.lines; if (!lines || !lines.length) { lines = []; (d.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => lines.push(l)))); }
-  lines = lines.filter(l => l.text && l.text.trim() && (l.confidence == null || l.confidence > 20)); if (!lines.length) return '';
-  const L = lines.map(l => ({t: l.text.replace(/\s+$/, ''), x0: l.bbox.x0, x1: l.bbox.x1, y0: l.bbox.y0, y1: l.bbox.y1, ws: (l.words || []).map(w => ({t: w.text, x0: w.bbox.x0, x1: w.bbox.x1}))}));
-  const X0 = Math.min(...L.map(l => l.x0)), X1 = Math.max(...L.map(l => l.x1)), Wd = X1 - X0;
-  // column gutter: a vertical band (in the middle) that almost no word crosses
-  let cut = null; if (L.length >= 4 && Wd > 200) { const B = 120, cov = new Float32Array(B); for (const l of L) for (const w of (l.ws.length ? l.ws : [{x0: l.x0, x1: l.x1}])) { const a = Math.max(0, Math.floor((w.x0 - X0) / Wd * B)), b = Math.min(B - 1, Math.floor((w.x1 - X0) / Wd * B)); for (let i = a; i <= b; i++) cov[i]++; }
-    let bestRun = 0, bestMid = -1, run = 0; for (let i = Math.floor(B * .22); i < Math.ceil(B * .78); i++) { if (cov[i] <= L.length * .06) { run++; if (run > bestRun) { bestRun = run; bestMid = i - (run - 1) / 2; } } else run = 0; }
-    const left = L.filter(l => l.x1 < X0 + Wd * .5).length, right = L.filter(l => l.x0 > X0 + Wd * .5).length;
-    if (bestRun >= 2 && (L.filter(l => l.ws.some(w => w.x1 < X0 + (bestMid / B) * Wd)).length >= 2) && (L.filter(l => l.ws.some(w => w.x0 > X0 + (bestMid / B) * Wd)).length >= 2)) cut = X0 + (bestMid + .5) / B * Wd; void left; void right; }
-  const cols = []; if (cut) { const A = [], Bc = []; for (const l of L) { const a = l.ws.filter(w => (w.x0 + w.x1) / 2 < cut), b = l.ws.filter(w => (w.x0 + w.x1) / 2 >= cut);
-      if (a.length) A.push({t: a.map(w => w.t).join(' '), x0: a[0].x0, x1: a[a.length - 1].x1, y0: l.y0, y1: l.y1}); if (b.length) Bc.push({t: b.map(w => w.t).join(' '), x0: b[0].x0, x1: b[b.length - 1].x1, y0: l.y0, y1: l.y1}); }
-    cols.push(A, Bc); } else cols.push(L);
-  const out = [];
-  for (const C of cols) { if (!C.length) continue; C.sort((a, b) => a.y0 - b.y0); const hs = C.map(l => l.y1 - l.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 20, cx0 = Math.min(...C.map(l => l.x0)), cw = Math.max(...C.map(l => l.x1)) - cx0;
-    let para = '';
-    C.forEach((l, i) => { const prev = C[i - 1], gap = prev ? l.y0 - prev.y1 : 0, t = l.t.trim();
-      const newPara = !prev || gap > mh * .95 || /^([•\-–*·]|\d{1,2}[.)]\s|[a-z][.)]\s)/.test(t) || (prev && /[:]$/.test(prev.t.trim())) || (prev && (prev.x1 - cx0) < cw * .6 && /[.!?:]$/.test(prev.t.trim()) === false && /^[A-Z0-9]/.test(t) && (prev.x1 - cx0) < cw * .45) || l.x0 - cx0 > mh * 1.5 && prev && Math.abs(prev.x0 - cx0) < mh;
-      const shortPrev = prev && (prev.x1 - cx0) < cw * .55;
-      if (newPara) { if (para) out.push(para); para = t; }
-      else if (shortPrev && !/[,;]$/.test(prev.t.trim())) para += '\n' + t;
-      else if (/[A-Za-z]-$/.test(para) && /^[a-z]/.test(t)) para = para.slice(0, -1) + t;
-      else para += ' ' + t; });
-    if (para) out.push(para); }
-  return out.join('\n\n').replace(/[ \t]+/g, ' ').trim(); }
 const TX = {};
 function openText(text, o = {}) {
   TX.orig = text; TX.back = o.back || goHome; TX.name = o.name || '';
