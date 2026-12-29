@@ -1870,7 +1870,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1883,7 +1883,7 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
-  scan: 'scan.js?v=85', // hard photos: bent paper, shadows, dark rooms
+  scan: 'scan86.js?v=86', // hard photos: bent paper, shadows, dark rooms
   office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
   word: 'word85.js?v=85', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -2893,7 +2893,7 @@ function foldClean(Lc, Lpre, A, B) { // fold/crease lines across the page: long,
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), sp = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.resize(Lpre, sp, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
   cv.threshold(sm, ink, 170, 255, cv.THRESH_BINARY_INV);
-  let a2 = null, b2 = null; if (A) { a2 = new cv.Mat(); b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); }
+  let a2 = null, b2 = null; if (A) { a2 = new cv.Mat(); b2 = new cv.Mat(); abSmall(A, B, a2, b2, sm.cols, sm.rows); }
   const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, ld = lab.data32S, W = sm.cols, H = sm.rows, pd = sp.data, D = Math.max(W, H);
   const sL = new Float64Array(n), sx = new Float64Array(n), sy = new Float64Array(n), sxx = new Float64Array(n), syy = new Float64Array(n), sxy = new Float64Array(n), sC = new Float64Array(n);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, c = ld[i]; if (!c) continue; sL[c] += pd[i]; sx[c] += x; sy[c] += y; sxx[c] += x * x; syy[c] += y * y; sxy[c] += x * y; if (a2) sC[c] += Math.hypot(a2.data[i] - 128, b2.data[i] - 128); }
@@ -2924,7 +2924,7 @@ function foldClean(Lc, Lpre, A, B) { // fold/crease lines across the page: long,
 function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, curled corners and border lines → white
   const cv = window.cv, f = Math.min(1, 1500 / Math.max(Lc.cols, Lc.rows)), sm = new cv.Mat(), ink = new cv.Mat(), lab = new cv.Mat(), st = new cv.Mat(), ce = new cv.Mat();
   cv.resize(Lc, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA); cv.threshold(sm, ink, 165, 255, cv.THRESH_BINARY_INV);
-  if (A) { const a2 = new cv.Mat(), b2 = new cv.Mat(); cv.resize(A, a2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(sm.cols, sm.rows), 0, 0, cv.INTER_AREA);
+  if (A) { const a2 = new cv.Mat(), b2 = new cv.Mat(); abSmall(A, B, a2, b2, sm.cols, sm.rows);
     const id = ink.data, ad = a2.data, bd2 = b2.data; for (let i = 0; i < id.length; i++) { const x = ad[i] - 128, y = bd2[i] - 128; if (x * x + y * y > 144) id[i] = 0; } a2.delete(); b2.delete(); } // real colour is content, never an edge shadow
   const n = cv.connectedComponentsWithStats(ink, lab, st, ce, 8, cv.CV_32S), sd = st.data32S, W = sm.cols, H = sm.rows, m = Math.max(2, Math.round(.015 * Math.max(W, H))), band = .06 * Math.max(W, H);
   const _as = [], _hs = []; for (let i = 1; i < n; i++) { const a0 = sd[i * 5 + 4]; if (a0 > 15 && sd[i * 5 + 3] < .06 * H) { _as.push(a0); _hs.push(sd[i * 5 + 3]); } }
@@ -2956,7 +2956,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
   let objKill = null;
   if (A) {
     const a2 = new cv.Mat(), b2 = new cv.Mat(), om = new cv.Mat(sm.rows, sm.cols, cv.CV_8UC1), ol = new cv.Mat(), os = new cv.Mat(), oc = new cv.Mat();
-    cv.resize(A, a2, new cv.Size(W, H), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(W, H), 0, 0, cv.INTER_AREA);
+    abSmall(A, B, a2, b2, W, H);
     const ad = a2.data, bd3 = b2.data, omd = om.data; objKill = new Uint8Array(W * H);
     const bigC = [[0, 0, .03 * W, H], [W * .97, 0, W, H], [0, 0, W, .03 * H], [0, H * .97, W, H]].map(([x0, y0, x1, y1]) => { let c = 0, t = 0; for (let y = y0 | 0; y < y1; y += 2) for (let x = x0 | 0; x < x1; x += 2) { const i = y * W + x, a = ad[i] - 128, b = bd3[i] - 128; t++; if (a * a + b * b > 170) c++; } return c > .4 * t; }); // a side that is printed in colour is part of the page
     for (const [thr, corner] of [[900, true], [324, false]]) { // vivid objects (pins, clips) by the corners; skin-toned shapes (fingers) from the edges
@@ -2972,7 +2972,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
       }
       for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
       if (corner) for (let i = 1; i < on; i++) if (ok[i]) { // a pin's shadow: clear dark, colourless pixels in a small padded box around it (corner margin, no text there)
-        const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], pd = Math.round(.45 * Math.max(w, hh));
+        const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], pd = Math.round(.45 * Math.min(Math.max(w, hh), 3 * Math.min(w, hh))); // a long thin strip has a thin shadow: the text line under it stays
         for (let yy = Math.max(0, y - pd); yy < Math.min(H, y + hh + pd); yy++) for (let xx = Math.max(0, x - pd); xx < Math.min(W, x + w + pd); xx++) if (inkD[yy * W + xx]) objKill[yy * W + xx] = 1; }
     }
     [a2, b2, om, ol, os, oc].forEach(x => x.delete());
@@ -3002,7 +3002,11 @@ function blurOf(L) { // how soft the text edges are, in pixels (≈ Gaussian sig
     v.sort((a, b) => a - b); return v[Math.floor(v.length * .2)] / f; // the sharpest fifth of edge points = the real edge profile (lower slopes are just stroke sides)
   } catch (e) { return 0; } finally { [h, gx, gy, mx, mn].forEach(x => x.delete()); }
 }
-function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
+let AB = null; const abDrop = () => { if (AB) { AB.a.delete(); AB.b.delete(); AB = null; } };
+function abSmall(A, B, a2, b2, w, hh) { // the two colour maps, small: made once per page
+  const cv = window.cv; if (!AB || AB.A !== A || AB.w !== w || AB.h !== hh) { abDrop(); AB = {A, w, h: hh, a: new cv.Mat(), b: new cv.Mat()}; const s = new cv.Size(w, hh); cv.resize(A, AB.a, s, 0, 0, cv.INTER_AREA); cv.resize(B, AB.b, s, 0, 0, cv.INTER_AREA); } AB.a.copyTo(a2); AB.b.copyTo(b2); }
+function crispDoc(src, color, o = {}) { try { return crispDoc1(src, color, o); } finally { abDrop(); } }
+function crispDoc1(src, color, o) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector(), grain = Math.min(18, Math.max(0, (src._nz || 0) - .03) * 200); // dark photo: weak colours are only grain
   const bgs = (typeof scLight === 'function' ? scLight : paperLight)(src);
   cv.split(src, mv);
@@ -3036,10 +3040,10 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
     for (let i = 0; i < Ad.length; i++) { const j = (Ad[i] << 8) | Bd[i]; Ad[i] = NA[j]; Bd[i] = NB[j];
       if (NI[i]) { const a = Ad[i] - 128, b = Bd[i] - 128; if (a * a + b * b < 676) { Ad[i] = 128; Bd[i] = 128; } } } // black text stays black: no red/green camera fringes on and around letter edges (real coloured ink is far more colourful)
     nearInk.delete();
-    if (ST.cleanEdges !== false && !o.white) { cleanEdges(Lc, A, B, Lpre); foldClean(Lc, Lpre, A, B); }
+    if (ST.cleanEdges !== false && !o.white && !window.SCQ) { cleanEdges(Lc, A, B, Lpre); foldClean(Lc, Lpre, A, B); }
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
-  } else { if (ST.cleanEdges !== false) { cleanEdges(Lc, null, null, Lpre); foldClean(Lc, Lpre, A, B); } out = Lc.clone(); }
+  } else { if (ST.cleanEdges !== false && !window.SCQ) { cleanEdges(Lc, null, null, Lpre); foldClean(Lc, Lpre, A, B); } out = Lc.clone(); }
   Lpre.delete();
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
@@ -3187,6 +3191,8 @@ function dewarpOnce(cur, L, info) { // smooth vertical-shift field that flattens
   return res;
 }
 var DWMAX = .12;
+function levelMat(m, info = {}) { // level and flat in one go; pages with hardly any text go the old way
+  if (typeof scFlat === 'function') try { const r = safeCV(() => scFlat(m, info), m); if (r) return r; } catch (e) { console.warn('flat', e); } return straightenMat(m, info); }
 function straightenMat(m, info = {}) { return safeCV(() => straightenMat1(m, info), m); }
 function straightenMat1(m, info) { // returns a new Mat (or m itself if nothing to do); tries "level then un-bend" and "un-bend only" and keeps whichever leaves the straighter text
   const cv = window.cv; const L = textLines(m); info.lines = L.length;
@@ -3209,23 +3215,27 @@ function straightenMat1(m, info) { // returns a new Mat (or m itself if nothing 
   }
   return best;
 }
-const pageWarp = (m, q, hand, info) => typeof scWarp === 'function' ? safeCV(() => scWarp(m, q, {hand, info})) : warpMat(m, q); // hand: corners the user placed are followed exactly
+const pageWarp = (m, q, hand, info, mem) => typeof scWarp === 'function' ? safeCV(() => scWarp(m, q, {hand, info, mem})) : warpMat(m, q); // hand: corners the user placed are followed exactly
+const breathe = () => new Promise(r => setTimeout(r)); // lets the screen move between two heavy steps
 async function _getWarp(p) {
   const key = wKey(p);
   if (WC.has(key)) return WC.get(key);
   const c = p._src || await blobToCanvas(p.orig || await p._origP); p._src = null; // the fresh camera frame is used as-is the first time
+  if (typeof scRoom === 'function') { const m = Math.max(c.width, c.height), f = Math.max(1, Math.min(1.35, 3000 / m)); scRoom(c.width * c.height * f * f); }
   const cv = window.cv, inf0 = {}, src = cv.imread(c); let rgb = new cv.Mat(), qc = p.corners;
   cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
   if (!p.fromPdf && typeof scNoise === 'function') try { const nz = safeCV(() => scNoise(rgb, p.corners)); inf0.noise = +nz.rel.toFixed(3); if (nz.rel > .03) { const px = rgb.cols * rgb.rows; if (px > 5e6) { const f = Math.sqrt(5e6 / px), r = new cv.Mat(); cv.resize(rgb, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); rgb.delete(); rgb = r; qc = qc.map(q => [q[0] * f, q[1] * f]); } /* a grainy photo has no detail to lose; saves the phone's memory */ const d = safeCV(() => scDenoise(rgb, nz)); rgb.delete(); rgb = d; } } catch (e) { console.warn('grain', e); }
   let w = rgb;
-  if (!isFull(p)) { w = pageWarp(rgb, qc, p.hand, inf0); rgb.delete(); }
+  if (!isFull(p)) { w = pageWarp(rgb, qc, p.hand, inf0, p); rgb.delete(); }
   const mx = 4000, mn = 3000, L = Math.max(w.cols, w.rows);
   if (L > mx) { const f = mx / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
   else if (L < mn) { // smaller photo: high-quality upscale so text comes out crisp
     if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 5, 25, 5); w.delete(); w = d; } // smooth JPEG/sensor noise first, at the small size (same look, ~6× less work), keeps edges
-    const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
+    const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_CUBIC); w.delete(); w = r;
   }
-  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = inf0, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
+  await breathe();
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = inf0, sw = levelMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
+  if (!p.fromPdf && !isFull(p) && !p.hand && typeof scRim === 'function') try { inf0.rim = safeCV(() => scRim(w)); } catch (e) { console.warn('rim', e); }
   autoOrient(p, w); w._nz = inf0.noise;
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
@@ -3237,7 +3247,7 @@ function renderPage(p) {
   if (p._bg && p._bgKey === rKey(p)) return p._bg; // the full-quality version is already on its way
   return queued(async () => {
     await needCV();
-    const w = await _getWarp(p);
+    const w = await _getWarp(p); await breathe();
     const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
     const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete();
     const r = rotateCanvas(c, p.rot);
@@ -3294,18 +3304,18 @@ function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === fal
 async function renderPreview(p, src) { // a fast ~1000 px version to show right away; the full-quality page replaces it a moment later
   await needCV(); const cv = window.cv, c0 = src || await blobToCanvas(p.orig, 1600), s = scaleCanvas(c0, 1400), k = s.width / p.w;
   const m0 = cv.imread(s), rgb = new cv.Mat(); cv.cvtColor(m0, rgb, cv.COLOR_RGBA2RGB); m0.delete();
-  let w = isFull(p) ? rgb : pageWarp(rgb, p.corners.map(q => [q[0] * k, q[1] * k]), p.hand); if (w !== rgb) rgb.delete();
+  let w = isFull(p) ? rgb : pageWarp(rgb, p.corners.map(q => [q[0] * k, q[1] * k]), p.hand, null, p); if (w !== rgb) rgb.delete();
   const L = Math.max(w.cols, w.rows); if (L > 1100) { const r = new cv.Mat(), f = 1100 / L; cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
-  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = straightenMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
-  autoOrient(p, w);
-  const m = applyFilter(w, p.filter); w.delete(); adjustMat(m, p.bright, p.contrast);
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = levelMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
+  autoOrient(p, w); window.SCQ = 1; /* quick look: the finest cleaning comes with the full page */
+  let m; try { m = applyFilter(w, p.filter); } finally { window.SCQ = 0; } w.delete(); adjustMat(m, p.bright, p.contrast);
   const c = document.createElement('canvas'); cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
   const b = await canvasToBlob(r, 'image/jpeg', .85); if (p.url) URL.revokeObjectURL(p.url); p.url = URL.createObjectURL(b); p.pw = r.width; p.ph = r.height;
 }
 function fullInBackground(p) { // start the full-quality render; when it lands, swap it in wherever the page is shown
   p._bgKey = rKey(p);
   const job = queued(async () => {
-    await needCV(); const w = await _getWarp(p);
+    await needCV(); const w = await _getWarp(p); await breathe();
     const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast);
     const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
     p.proc = await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96); p.pw = r.width; p.ph = r.height;
