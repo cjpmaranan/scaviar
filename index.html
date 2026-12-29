@@ -1870,7 +1870,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1883,8 +1883,9 @@ const LIBS = {
   xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   pdflib: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js', // pdf-lib + password lock/unlock
   esign: 'esign.js?v=80',
+  scan: 'scan.js?v=85', // hard photos: bent paper, shadows, dark rooms
   office: 'office84.js?v=84', // PDF and scans to Excel and PowerPoint
-  word: 'word84.js?v=84', // PDF to Word with pictures and layout
+  word: 'word85.js?v=85', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
   pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
@@ -2264,7 +2265,7 @@ function cvWarmLater() {
   setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => needCV().catch(() => {}), {timeout: 6000}), 6000);
 }
 function needCV() {
-  if (window.cv && window.cv.Mat) return Promise.resolve(true);
+  if (window.cv && window.cv.Mat && (!cvP || typeof scWarp === 'function')) return Promise.resolve(true);
   try { localStorage.setItem('scvCV', Date.now()); } catch (e) {}
   if (cvP) return cvP;
   cvP = loadScript(LIBS.cv).then(() => new Promise((res, rej) => {
@@ -2276,7 +2277,7 @@ function needCV() {
       if (++n > 400) { rej(new Error('Scanner engine did not start. Reload the app.')); return; }
       setTimeout(chk, 100);
     })();
-  })).catch(e => { cvP = null; throw e; });
+  })).then(() => loadScript(LIBS.scan).then(() => true, () => true)).catch(e => { cvP = null; throw e; });
   return cvP;
 }
 
@@ -2766,7 +2767,8 @@ function snapSides(F, q, Ls) { // move each side of an outline onto a real strai
   } }
   return moved ? q : null;
 }
-function detectQuad(canvas, dbg, opt = {}) { // opt.live: camera preview (lighter pass) · opt.prev: last outline (canvas px) → prefer staying on it
+function detectQuad(canvas, dbg, opt = {}) { const go = c => safeCV(() => detectQuad1(c, dbg, opt)); let q = go(canvas); const l = !opt._bent && typeof scLift === 'function' && scLift(canvas); if (l) { const q2 = go(l); if (q2 && q) { const F = labField(l), s = a => quadScore(F, a); if (s(q2) > s(q) * 1.12) q = q2; } else q = q2 || q; } return q; } // a dark photo gets a second look, lifted
+function detectQuad1(canvas, dbg, opt = {}) { // opt.live: camera preview (lighter pass) · opt.prev: last outline (canvas px) → prefer staying on it
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
   for (const [n, fn] of [['edges', detectByEdges], ['paper', detectByPaper], ['neutral', detectByNeutral], ['background', detectByBackground]]) { try { const q = fn(src, A); if (q) C.push([n, orderPts(q).map(p => [p[0] * k, p[1] * k])]); } catch (e) {} }
@@ -2822,7 +2824,7 @@ function sharpen(m, amount, sigma) { // unsharp mask: crisper text without halos
   } else cv.GaussianBlur(m, bl, new cv.Size(0, 0), sigma);
   cv.addWeighted(m, 1 + amount, bl, -amount, 0, m); bl.delete();
 }
-function autoLevels(m) { // stretch contrast per page: darkest 0.5% → black, brightest 0.5% → white
+function autoLevels(m, most) { // stretch contrast per page: darkest 0.5% → black, brightest 0.5% → white
   const cv = window.cv, g = new cv.Mat(), sm = new cv.Mat();
   if (m.channels() === 3) cv.cvtColor(m, g, cv.COLOR_RGB2GRAY); else m.copyTo(g);
   const f = Math.min(1, 600 / Math.max(g.cols, g.rows)); cv.resize(g, sm, new cv.Size(0, 0), f, f, cv.INTER_AREA);
@@ -2831,6 +2833,7 @@ function autoLevels(m) { // stretch contrast per page: darkest 0.5% → black, b
   for (let i = 0; i < 256; i++) { acc += h[i]; if (acc > n * .005) { lo = i; break; } }
   acc = 0; for (let i = 255; i >= 0; i--) { acc += h[i]; if (acc > n * .005) { hi = i; break; } }
   g.delete(); sm.delete();
+  if (most != null) lo = Math.min(lo, most); // taking away more would turn dark blue into pure blue; the ink gets its black later
   if (hi - lo < 40) return;
   const a = 255 / (hi - lo); m.convertTo(m, -1, a, -lo * a);
 }
@@ -2955,6 +2958,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
     const a2 = new cv.Mat(), b2 = new cv.Mat(), om = new cv.Mat(sm.rows, sm.cols, cv.CV_8UC1), ol = new cv.Mat(), os = new cv.Mat(), oc = new cv.Mat();
     cv.resize(A, a2, new cv.Size(W, H), 0, 0, cv.INTER_AREA); cv.resize(B, b2, new cv.Size(W, H), 0, 0, cv.INTER_AREA);
     const ad = a2.data, bd3 = b2.data, omd = om.data; objKill = new Uint8Array(W * H);
+    const bigC = [[0, 0, .03 * W, H], [W * .97, 0, W, H], [0, 0, W, .03 * H], [0, H * .97, W, H]].map(([x0, y0, x1, y1]) => { let c = 0, t = 0; for (let y = y0 | 0; y < y1; y += 2) for (let x = x0 | 0; x < x1; x += 2) { const i = y * W + x, a = ad[i] - 128, b = bd3[i] - 128; t++; if (a * a + b * b > 170) c++; } return c > .4 * t; }); // a side that is printed in colour is part of the page
     for (const [thr, corner] of [[900, true], [324, false]]) { // vivid objects (pins, clips) by the corners; skin-toned shapes (fingers) from the edges
       for (let i = 0; i < W * H; i++) { const x = ad[i] - 128, y = bd3[i] - 128; omd[i] = x * x + y * y > thr ? 255 : 0; }
       { const ko = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.morphologyEx(om, om, cv.MORPH_OPEN, ko); ko.delete(); }
@@ -2964,7 +2968,7 @@ function cleanEdges(Lc, A, B, Lpre) { // softcopy finish: page-edge shadows, cur
       for (let i = 1; i < on; i++) {
         const x = od[i * 5], y = od[i * 5 + 1], w = od[i * 5 + 2], hh = od[i * 5 + 3], a = od[i * 5 + 4], ma = sa[i] / a, mb = sb[i] / a;
         const touch = x <= m || y <= m || x + w >= W - m || y + hh >= H - m, skin = ma > 4 && ma < 32 && mb > 8 && mb < 45 && mb > ma * .8;
-        if (corner ? (((((inCorner(x, y, w, hh, W, H) || nearCorner(x, y, w, hh, W, H)) && pinLike(x, y, w, hh)) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) || (touch && ((hh < .05 * H && w > .08 * W && (y <= m || y + hh >= H - m)) || (w < .05 * W && hh > .08 * H && (x <= m || x + w >= W - m))))) : (touch && skin && a > .003 * W * H)) ok[i] = 1;
+        if (corner ? (((((inCorner(x, y, w, hh, W, H) || nearCorner(x, y, w, hh, W, H)) && pinLike(x, y, w, hh)) || (touch && (x + w < .25 * W || x > .75 * W) && (y + hh < .25 * H || y > .75 * H))) && a > .0003 * W * H) || (touch && ((hh < .05 * H && w > .08 * W && (y <= m || y + hh >= H - m)) || (w < .05 * W && hh > .08 * H && (x <= m || x + w >= W - m))))) : (touch && skin && a > .003 * W * H)) ok[i] = (bigC[0] && x < .3 * W) || (bigC[1] && x + w > .7 * W) || (bigC[2] && y < .3 * H) || (bigC[3] && y + hh > .7 * H) ? 0 : 1;
       }
       for (let i = 0; i < W * H; i++) if (ok[old2[i]]) objKill[i] = 1;
       if (corner) for (let i = 1; i < on; i++) if (ok[i]) { // a pin's shadow: clear dark, colourless pixels in a small padded box around it (corner margin, no text there)
@@ -2999,12 +3003,12 @@ function blurOf(L) { // how soft the text edges are, in pixels (≈ Gaussian sig
   } catch (e) { return 0; } finally { [h, gx, gy, mx, mn].forEach(x => x.delete()); }
 }
 function crispDoc(src, color, o = {}) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
-  const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector();
-  const bgs = paperLight(src);
+  const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector(), grain = Math.min(18, Math.max(0, (src._nz || 0) - .03) * 200); // dark photo: weak colours are only grain
+  const bgs = (typeof scLight === 'function' ? scLight : paperLight)(src);
   cv.split(src, mv);
   for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = new cv.Mat(); cv.divide(c, bgs[i], fl, 255, -1); rv.push_back(fl); fl.delete(); c.delete(); bgs[i].delete(); }
   cv.merge(rv, rgb); mv.delete(); rv.delete();
-  autoLevels(rgb);
+  autoLevels(rgb, 12);
   const lab = new cv.Mat(); cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab); rgb.delete();
   const ch = new cv.MatVector(); cv.split(lab, ch);
   const Lc = ch.get(0), A = ch.get(1), B = ch.get(2);
@@ -3027,7 +3031,7 @@ function crispDoc(src, color, o = {}) { // studio-grade document look: pure whit
   if (color) {
     const Ad = A.data, Bd = B.data;
     const NA = new Uint8Array(65536), NB = new Uint8Array(65536); // (a,b) → new (a,b): real colour (ink, stripes, logos, stamps) kept & enriched; faint tints → neutral
-    for (let a0 = 0; a0 < 256; a0++) for (let b0 = 0; b0 < 256; b0++) { const a = a0 - 128, b = b0 - 128, C = Math.sqrt(a * a + b * b); let w = (C - 8) / 10; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb; const j = (a0 << 8) | b0; NA[j] = Math.max(0, Math.min(255, Math.round(128 + a * w))); NB[j] = Math.max(0, Math.min(255, Math.round(128 + b * w))); }
+    for (let a0 = 0; a0 < 256; a0++) for (let b0 = 0; b0 < 256; b0++) { const a = a0 - 128, b = b0 - 128, C = Math.sqrt(a * a + b * b); let w = (C - 5.5 - grain) / 7; w = w <= 0 ? 0 : w >= 1 ? sb : w * sb; const j = (a0 << 8) | b0; NA[j] = Math.max(0, Math.min(255, Math.round(128 + a * w))); NB[j] = Math.max(0, Math.min(255, Math.round(128 + b * w))); }
     const nearInk = new cv.Mat(); cv.threshold(Lc, nearInk, 110, 255, cv.THRESH_BINARY_INV); { const k = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5)); cv.dilate(nearInk, nearInk, k); k.delete(); } const NI = nearInk.data;
     for (let i = 0; i < Ad.length; i++) { const j = (Ad[i] << 8) | Bd[i]; Ad[i] = NA[j]; Bd[i] = NB[j];
       if (NI[i]) { const a = Ad[i] - 128, b = Bd[i] - 128; if (a * a + b * b < 676) { Ad[i] = 128; Bd[i] = 128; } } } // black text stays black: no red/green camera fringes on and around letter edges (real coloured ink is far more colourful)
@@ -3063,7 +3067,9 @@ function eraseMarks(src) { // clean document + remove pen/marker marks and highl
   [lab, sm, mk, cl, lb, st, ce, hm, big, bigH].forEach(x => x.delete());
   return m;
 }
-function applyFilter(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
+const safeCV = (fn, keep) => typeof scSafe === 'function' ? scSafe(fn, keep) : fn(); // done again when the engine's memory had to grow in the middle
+function applyFilter(src, f) { return safeCV(() => applyFilter1(src, f)); }
+function applyFilter1(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
   const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
     for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = flattenCh(c); rv.push_back(fl); fl.delete(); c.delete(); }
@@ -3181,7 +3187,8 @@ function dewarpOnce(cur, L, info) { // smooth vertical-shift field that flattens
   return res;
 }
 var DWMAX = .12;
-function straightenMat(m, info = {}) { // returns a new Mat (or m itself if nothing to do); tries "level then un-bend" and "un-bend only" and keeps whichever leaves the straighter text
+function straightenMat(m, info = {}) { return safeCV(() => straightenMat1(m, info), m); }
+function straightenMat1(m, info) { // returns a new Mat (or m itself if nothing to do); tries "level then un-bend" and "un-bend only" and keeps whichever leaves the straighter text
   const cv = window.cv; const L = textLines(m); info.lines = L.length;
   if (L.length < 4) return m;
   const s0 = lineScore(L); let best = m, bs = s0; const bent = medArr(L.map(l => l.bow)) >= 1.2; // flat pages skip the un-bend tries (speed)
@@ -3202,22 +3209,24 @@ function straightenMat(m, info = {}) { // returns a new Mat (or m itself if noth
   }
   return best;
 }
+const pageWarp = (m, q, hand, info) => typeof scWarp === 'function' ? safeCV(() => scWarp(m, q, {hand, info})) : warpMat(m, q); // hand: corners the user placed are followed exactly
 async function _getWarp(p) {
   const key = wKey(p);
   if (WC.has(key)) return WC.get(key);
   const c = p._src || await blobToCanvas(p.orig || await p._origP); p._src = null; // the fresh camera frame is used as-is the first time
-  const cv = window.cv, src = cv.imread(c), rgb = new cv.Mat();
+  const cv = window.cv, inf0 = {}, src = cv.imread(c); let rgb = new cv.Mat(), qc = p.corners;
   cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB); src.delete();
+  if (!p.fromPdf && typeof scNoise === 'function') try { const nz = safeCV(() => scNoise(rgb, p.corners)); inf0.noise = +nz.rel.toFixed(3); if (nz.rel > .03) { const px = rgb.cols * rgb.rows; if (px > 5e6) { const f = Math.sqrt(5e6 / px), r = new cv.Mat(); cv.resize(rgb, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); rgb.delete(); rgb = r; qc = qc.map(q => [q[0] * f, q[1] * f]); } /* a grainy photo has no detail to lose; saves the phone's memory */ const d = safeCV(() => scDenoise(rgb, nz)); rgb.delete(); rgb = d; } } catch (e) { console.warn('grain', e); }
   let w = rgb;
-  if (!isFull(p)) { w = warpMat(rgb, p.corners); rgb.delete(); }
+  if (!isFull(p)) { w = pageWarp(rgb, qc, p.hand, inf0); rgb.delete(); }
   const mx = 4000, mn = 3000, L = Math.max(w.cols, w.rows);
   if (L > mx) { const f = mx / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
   else if (L < mn) { // smaller photo: high-quality upscale so text comes out crisp
     if (L < 1500) { const d = new cv.Mat(); cv.bilateralFilter(w, d, 5, 25, 5); w.delete(); w = d; } // smooth JPEG/sensor noise first, at the small size (same look, ~6× less work), keeps edges
     const f = mn / L, r = new cv.Mat(); cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_LANCZOS4); w.delete(); w = r;
   }
-  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = {}, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
-  autoOrient(p, w);
+  if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const info = inf0, sw = straightenMat(w, info); if (sw !== w) { w.delete(); w = sw; } p.stInfo = info; } catch (e) { console.warn('straighten', e); } }
+  autoOrient(p, w); w._nz = inf0.noise;
   WC.set(key, w);
   while (WC.size > 2) { const [k, v] = WC.entries().next().value; v.delete(); WC.delete(k); }
   return w;
@@ -3285,7 +3294,7 @@ function autoOrient(p, m) { if (p.oriented || p.fromPdf || ST.autoOrient === fal
 async function renderPreview(p, src) { // a fast ~1000 px version to show right away; the full-quality page replaces it a moment later
   await needCV(); const cv = window.cv, c0 = src || await blobToCanvas(p.orig, 1600), s = scaleCanvas(c0, 1400), k = s.width / p.w;
   const m0 = cv.imread(s), rgb = new cv.Mat(); cv.cvtColor(m0, rgb, cv.COLOR_RGBA2RGB); m0.delete();
-  let w = isFull(p) ? rgb : warpMat(rgb, p.corners.map(q => [q[0] * k, q[1] * k])); if (w !== rgb) rgb.delete();
+  let w = isFull(p) ? rgb : pageWarp(rgb, p.corners.map(q => [q[0] * k, q[1] * k]), p.hand); if (w !== rgb) rgb.delete();
   const L = Math.max(w.cols, w.rows); if (L > 1100) { const r = new cv.Mat(), f = 1100 / L; cv.resize(w, r, new cv.Size(0, 0), f, f, cv.INTER_AREA); w.delete(); w = r; }
   if (ST.straight !== false && !p.fromPdf && p.straight !== false) { try { const sw = straightenMat(w, {}); if (sw !== w) { w.delete(); w = sw; } } catch (e) {} }
   autoOrient(p, w);
@@ -3333,7 +3342,7 @@ async function saveDraft() {
   try {
     if (!DOC.pages.length) { await DB.del('draft'); return; }
     for (const p of DOC.pages) if (!p.orig && p._origP) await p._origP;
-    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph, fromPdf:p.fromPdf, src:p.src, covers:p.covers, redact:p.redact, signSpots:p.signSpots}))});
+    await DB.set('draft', {name: DOC.name, category: DOC.category, pages: DOC.pages.map(p => ({id:p.id, orig:p.orig, w:p.w, h:p.h, corners:p.corners, hand:p.hand, rot:p.rot, filter:p.filter, bright:p.bright, contrast:p.contrast, overlay:p.overlay, ocr:p.ocr, proc:p.proc, pw:p.pw, ph:p.ph, fromPdf:p.fromPdf, src:p.src, covers:p.covers, redact:p.redact, signSpots:p.signSpots}))});
   } catch (e) { console.warn('draft', e); }
 }
 async function restoreDraft(d) {
@@ -7563,7 +7572,7 @@ function cropNext() {
   const changed = np.some((q, i) => Math.abs(q[0] - p.corners[i][0]) > 1 || Math.abs(q[1] - p.corners[i][1]) > 1);
   if (changed) {
     if (p.overlay || (p.redact && p.redact.length)) toast(p.redact && p.redact.length ? 'Crop changed — black-outs on this page were cleared, redo them' : 'Crop changed — mark-ups on this page were cleared', 3000);
-    p.corners = np; p.overlay = null; p.redact = null; p.ocr = null; p._prev = null;
+    p.corners = np; p.hand = true; p.overlay = null; p.redact = null; p.ocr = null; p._prev = null;
   }
   CR.o.onDone();
 }
@@ -8099,7 +8108,7 @@ async function ocrWith(TW, blob, onP, maxPx, part) {
   let c = await blobToCanvas(blob, OCRV.max || maxPx || 2400); /* Compress reads at 1800 px: the pages are being shrunk anyway, and the test scans gave the same words as at 3000 px */ /* 2400 px reads A4 print down to about 8 pt; same words as 3000 px on test scans, about 25% faster */
   if (!part && !OCRV.prep && window.wdUnline) c = await wdUnline(c);
   if (OCRV.prep) c = OCRV.prep(c);
-  let {data} = await TW.recognize(c), turn = 0;
+  let {data} = await TW.recognize(c), turn = 0; if (c._tabs && c._tabs.length && window.wdTabRead && (data.confidence || 0) >= 45) try { data = await wdTabRead(TW, c, data); } catch (e) { console.warn('table', e); }
   if ((data.confidence || 0) < 60) { // low confidence: maybe the page is upside down or sideways (too blurry for auto-turn) → test the other 3 ways on a small copy, keep the clear winner
     setP(null); const sm = document.createElement('canvas'), k = Math.min(1, 1400 / Math.max(c.width, c.height)); sm.width = Math.round(c.width * k); sm.height = Math.round(c.height * k); sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
     let best = (await TW.recognize(sm)).data.confidence || 0, bt = 0;
