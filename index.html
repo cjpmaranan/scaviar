@@ -1904,7 +1904,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.6';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1926,7 +1926,7 @@ const LIBS = {
   work: 'work89.js?v=89', // the heavy part beside the screen, many pages together
   read: 'read90.js?v=90', // reads print and handwriting
   cam: 'cam88.js?v=88', // the live camera
-  scan: 'scan87.js?v=87', // hard photos: bent paper, shadows, dark rooms
+  scan: 'scan97.js?v=97', // hard photos: bent paper, shadows, dark rooms
   office: 'office95.js?v=95', // PDF and scans to Excel and PowerPoint
   word: 'word95.js?v=95', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -2811,7 +2811,7 @@ function snapSides(F, q, Ls) { // move each side of an outline onto a real strai
   } }
   return moved ? q : null;
 }
-function detectQuad(canvas, dbg, opt = {}) { const go = c => safeCV(() => detectQuad1(c, dbg, opt)); let q = go(canvas); const l = !opt._bent && typeof scLift === 'function' && scLift(canvas); if (l) { const q2 = go(l); if (q2 && q) { const F = labField(l), s = a => quadScore(F, a); if (s(q2) > s(q) * 1.12) q = q2; } else q = q2 || q; } return q; } // a dark photo gets a second look, lifted
+function detectQuad(canvas, dbg, opt = {}) { const go = c => safeCV(() => detectQuad1(c, dbg, opt)); let q = go(canvas); const l = !opt._bent && typeof scLift === 'function' && scLift(canvas); if (l) { const q2 = go(l); if (q2 && q) { const F = labField(l), s = a => quadScore(F, a); if (s(q2) > s(q) * 1.12) q = q2; } else q = q2 || q; } if (!opt._bent && typeof pgFind === 'function') try { q = safeCV(() => pgFind(canvas, q, opt)); } catch (e) { console.warn('page', e); } return q; } // a dark photo gets a second look, lifted; then the network has a look
 function detectQuad1(canvas, dbg, opt = {}) { // opt.live: camera preview (lighter pass) · opt.prev: last outline (canvas px) → prefer staying on it
   const cv = window.cv, sm = canvas.width > 420 ? scaleCanvas(canvas, 400) : canvas, k = canvas.width / sm.width;
   const src = cv.imread(sm), A = src.rows * src.cols, C = [];
@@ -3067,6 +3067,7 @@ function crispDoc1(src, color, o) { // studio-grade document look: pure white pa
   const bl = blurOf(Lc); if (bl > 2.6 && !o.white) sharpen(Lc, Math.min(3, (bl - 2.4) * 1.8), bl * 1.1); // soft or shaken photo: restore the stroke contrast BEFORE the curve, so faint blurred letters don't wash out to white
   const Lpre = Lc.clone(); // lightness before the document curve (to tell faint creases from real ink)
   const ccurve = new Uint8Array(256); for (let i = 0; i < 256; i++) ccurve[i] = Math.round(Math.pow(Math.min(1, i / wp), 1.1) * 255); // colour keeps its true lightness (pink stays pink)
+  if (!o.white && typeof scInk === 'function') try { scInk(Lc, A, B); } catch (e) { console.warn('ink', e); }
   const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
   const Ld = Lc.data, Ad0 = A.data, Bd0 = B.data;
   const CL = chromaLUT();
@@ -3341,7 +3342,7 @@ function orientOf(m, big) { // → how far the page's text is turned clockwise (
       const md = v => { const t = v.slice().sort((x, y) => x - y); return t[t.length >> 1]; };
       for (const Ln of Object.values(G)) { if (Ln.length < 6) continue; const tops = Ln.map(c => c[1]), bots = Ln.map(c => c[3]), mt0 = md(tops), mb0 = md(bots);
         const v = (md(tops.map(t => Math.abs(t - mt0))) - md(bots.map(t => Math.abs(t - mb0)))) / mh * Ln.length; if (v > 0) up += v; else down -= v; }
-      return (up + 1) / (down + 1);
+      if (down > up && down - up < 4.5) return 1; /* a page is rarely held upside down: only turned on clear evidence */ return (up + 1) / (down + 1);
     };
     let base, rr;
     if (sh > 1.4 * sv) { base = 0; rr = updown(B); }
@@ -9658,7 +9659,7 @@ async function hwpText(f) { const u = new Uint8Array(await f.arrayBuffer()); if 
 /* ===================== ROUND 82: files as they are in real life. Learned from 1,177 real PDFs, many of them old, odd or damaged ===================== */
 const PXMEND = new WeakMap();
 async function pxLoad(u, name = 'This PDF') { await loadScript(LIBS.pdflib); plLib(); const L = PDFLib, go = (b, o) => { return L.PDFDocument.load(b, Object.assign({updateMetadata: false}, o)).then(d => plFit(plTree(d))); }; let enc = false; try { return await go(u); } catch (e) { enc = /encrypt|password/i.test(e && e.message || ''); }
-  if (!enc) { /* damaged: repaired here and now, once per file */ if (!PXMEND.has(u)) PXMEND.set(u, mendPdf(new Blob([u])).then(m => m.u).catch(() => null)); const m = await PXMEND.get(u); if (!m) throw new Error(`${name} is too damaged to open. Ask for a new copy of it.`); const d = await go(m); d._mend = true; if (!pxLoad.said) { pxLoad.said = 1; setTimeout(() => { pxLoad.said = 0; }, 4000); toast(`${name} was damaged. Scaviar repaired it.`, 3000); } return d; }
+  if (!enc) { /* damaged: repaired here and now, once per file */ if (!PXMEND.has(u)) PXMEND.set(u, mendPdf(new Blob([u])).then(m => m.u).catch(() => null)); const m = await PXMEND.get(u); if (!m) throw new Error(`${name} is too damaged to open. Ask for a new copy of it.`); const d = await go(m); d._mend = true; if (!(Date.now() - (pxLoad.said || 0) < 4000)) { pxLoad.said = Date.now(); toast(`${name} was damaged. Scaviar repaired it.`, 3000); } return d; }
   const own = d => { d._pw = true; return d; }; try { return own(await go(u, {password: ''})); } catch (e) {} { const m = await pxOdd(u, ''); if (m) { const d = await go(m); d._mend = true; return d; } } let say = 'PDF password'; for (let n = 0; n < 4; n++) { const pw = await ask(`${name} is locked`, {text: n ? 'That password is not right. Try again.' : '', placeholder: say, type: 'password', ok: 'Open'}); if (!pw) break; try { return own(await go(u, {password: pw})); } catch (e) { const m = await pxOdd(u, pw); if (m) { const d = await go(m); d._mend = true; return d; } } } throw new Error('Locked, skipped'); }
 /* a lock that the PDF library does not know, but the viewer does: the pages come through as sharp pictures */
 async function pxOdd(u, pw) { try { const pj = await needPdfJs(), d = await pj.getDocument({data: u.slice(), password: pw}).promise, P = []; let some = 0; for (let i = 1; i <= Math.min(d.numPages, 200); i++) { const g = await d.getPage(i); some += (await g.getOperatorList()).fnArray.length; const c = await pxPic(g, 2200); P.push({blob: await canvasToBlob(c, 'image/jpeg', .9)}); c.width = 1; } d.destroy(); if (!some) return null; return new Uint8Array(await (await pagesToPdf(P, 'x')).arrayBuffer()); } catch (e) { return null; } }
