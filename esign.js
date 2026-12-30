@@ -41,6 +41,7 @@
         for (const [i, l] of L.entries()) { const [x, y] = put(0, top + i * sz * 1.25); if (l) await word(page, l, x, y, sz, {rot: P.r}); }
       }
     }
+    if (env.part) { for (const p of pages) { const P = place(p), [x, y] = P.at(10, 12); await word(p, env.part, x, y + 0, 8, {rot: P.r, color: gray, css: '#5F6470'}); } return await doc.save(); }
     for (const p of pages) { const P = place(p), [x, y] = P.at(10, P.H - 6); p.drawText(ansi(`Scaviar e-sign  ${env.id}`), {x, y, size: 5.5, font: helv, color: gray, rotate: degrees(P.r)}); }
     /* the certificate */
     const L = 48, R = 547; let pg, y; const next = () => { pg = doc.addPage([595.28, 841.89]); y = 790; }; next();
