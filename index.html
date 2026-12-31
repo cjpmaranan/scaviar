@@ -1904,7 +1904,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1926,7 +1926,7 @@ const LIBS = {
   work: 'work89.js?v=89', // the heavy part beside the screen, many pages together
   read: 'read90.js?v=90', // reads print and handwriting
   cam: 'cam88.js?v=88', // the live camera
-  scan: 'scan97.js?v=97', // hard photos: bent paper, shadows, dark rooms
+  scan: 'scan98.js?v=98', // hard photos: bent paper, shadows, dark rooms
   office: 'office95.js?v=95', // PDF and scans to Excel and PowerPoint
   word: 'word95.js?v=95', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -3054,7 +3054,8 @@ function posterTone(src, out) { const cv = window.cv, h = new Uint32Array(256), 
 function crispDoc(src, color, o = {}) { try { return crispDoc1(src, color, o); } finally { abDrop(); } }
 function crispDoc1(src, color, o) { // studio-grade document look: pure white paper, deep ink, razor-sharp text, true colours kept
   const cv = window.cv, rgb = new cv.Mat(), mv = new cv.MatVector(), rv = new cv.MatVector(), grain = Math.min(18, Math.max(0, (src._nz || 0) - .03) * 200); // dark photo: weak colours are only grain
-  const bgs = (typeof scLight === 'function' ? scLight : paperLight)(src);
+  let PM = null; if (typeof scPrint === 'function' && !window.SCQ && !o.quick) try { PM = scSafe(() => scPrint(src)); } catch (e) { console.warn('print', e); } // where is print, where only paper
+  const bgs = typeof scLight === 'function' ? scLight(src, PM) : paperLight(src);
   cv.split(src, mv);
   for (let i = 0; i < 3; i++) { const c = mv.get(i), fl = new cv.Mat(); cv.divide(c, bgs[i], fl, 255, -1); rv.push_back(fl); fl.delete(); c.delete(); bgs[i].delete(); }
   cv.merge(rv, rgb); mv.delete(); rv.delete();
@@ -3067,6 +3068,7 @@ function crispDoc1(src, color, o) { // studio-grade document look: pure white pa
   const bl = blurOf(Lc); if (bl > 2.6 && !o.white) sharpen(Lc, Math.min(3, (bl - 2.4) * 1.8), bl * 1.1); // soft or shaken photo: restore the stroke contrast BEFORE the curve, so faint blurred letters don't wash out to white
   const Lpre = Lc.clone(); // lightness before the document curve (to tell faint creases from real ink)
   const ccurve = new Uint8Array(256); for (let i = 0; i < 256; i++) ccurve[i] = Math.round(Math.pow(Math.min(1, i / wp), 1.1) * 255); // colour keeps its true lightness (pink stays pink)
+  if (PM && !o.white) try { scWipe(Lc, A, B, PM); } catch (e) { console.warn('wipe', e); }
   if (!o.white && typeof scInk === 'function') try { scInk(Lc, A, B); } catch (e) { console.warn('ink', e); }
   const snap = o.white ? null : snapCurve(Lc); // document curve: creases, folds and faint shadows → pure white, ink → deep
   const Ld = Lc.data, Ad0 = A.data, Bd0 = B.data;
@@ -7290,18 +7292,20 @@ async function onCaptured(p, m, shot, fx0) {
   openCrop(p, {title: m === 'id' ? (CAM.idSides.length ? 'Back of card' : 'Front of card') : m === 'book' ? 'Crop both pages' : 'Crop',
     onDone: () => afterCrop(p, m), onBack: () => openCamera(m, true), retake: true});
 }
+const left = at => { if (CUR === at) return false; CONVERT_AFTER = null; if (CUR === 'doc') renderDoc(); toast('Page added to your scan'); return true; }; // you went somewhere else while the page was being cleaned: stay there
 async function afterCrop(p, m) {
+  const at = CUR;
   try {
     if (m === 'doc') {
-      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); const cv = CONVERT_AFTER; openEditor(DOC.pages.length - 1); if (!cv) { ED.fresh = true; $('#edDone').textContent = 'Save'; } runConvertAfter();
+      addPage(p); busy('Enhancing…'); await renderPage(p); busy(false); saveDraftSoon(); if (left(at)) return; const cv = CONVERT_AFTER; openEditor(DOC.pages.length - 1); if (!cv) { ED.fresh = true; $('#edDone').textContent = 'Save'; } runConvertAfter();
     } else if (m === 'book') {
       busy('Splitting pages…');
-      if (await needWork() && await bookPages(p)) { busy(false); openEditor(DOC.pages.length - 2); return; }
+      if (await needWork() && await bookPages(p)) { busy(false); if (left(at)) return; openEditor(DOC.pages.length - 2); return; }
       const c = await warpedCanvas(p), half = bookGutter(c);
       for (const part of [subCanvas(c, 0, half), subCanvas(c, half, c.width - half)]) {
         const np = newPage(await canvasToBlob(part, 'image/jpeg', .93), part.width, part.height); np.filter = p.filter; addPage(np); await renderPage(np);
       }
-      busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 2);
+      busy(false); saveDraftSoon(); if (left(at)) return; openEditor(DOC.pages.length - 2);
     } else if (m === 'id') {
       busy('Saving side…'); const c = await warpedCanvas(p); busy(false);
       CAM.idSides.push(c);
@@ -7359,7 +7363,7 @@ async function finishID() {
   busy('Building ID page…');
   const p = newPage(await canvasToBlob(c, 'image/jpeg', .93), W, H);
   CAM.idSides = []; addPage(p); stopCamera();
-  await renderPage(p); busy(false); saveDraftSoon(); openEditor(DOC.pages.length - 1);
+  const at = CUR; await renderPage(p); busy(false); saveDraftSoon(); if (left(at)) return; openEditor(DOC.pages.length - 1);
 }
 const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
 const SRC = new Map(), SRCPW = new Map(); // original PDF bytes by id; passwords of locked originals (this session only, never saved)
@@ -7674,7 +7678,7 @@ async function rotateOverlay(p, deg) { if (!p.overlay) return; const c = await b
 async function edAction(a) {
   const p = DOC.pages[ED.i]; if (!p) return;
   if (a === 'filter' || a === 'adjust') { ED.panel = ED.panel === a ? null : a; renderEditor(); return; }
-  if (a === 'crop') { openCrop(p, {title: 'Crop', onDone: async () => { busy('Applying…'); try { await renderPage(p); } catch (e) { toast(e.message); } busy(false); saveDraftSoon(); openEditor(ED.i); }, onBack: () => openEditor(ED.i)}); return; }
+  if (a === 'crop') { openCrop(p, {title: 'Crop', onDone: async () => { const at = CUR; busy('Applying…'); try { await renderPage(p); } catch (e) { toast(e.message); } busy(false); saveDraftSoon(); if (CUR === at) openEditor(ED.i); }, onBack: () => openEditor(ED.i)}); return; }
   if (a === 'rotl' || a === 'rotr') { p._ut = true; const d = a === 'rotl' ? 270 : 90; p.rot = (p.rot + d) % 360; p.ocr = null; p._prev = null; await rotateOverlay(p, d); if (p.redact) p.redact = p.redact.map(([x, y, w, hh]) => d === 90 ? [1 - y - hh, x, hh, w] : [y, 1 - x - w, hh, w]); rerender(p); if (ED.panel === 'filter') renderPanel(); return; }
   if (a === 'mark') { openMark(p, 'pen'); return; }
   if (a === 'sign') { openMark(p, 'sign'); return; }
