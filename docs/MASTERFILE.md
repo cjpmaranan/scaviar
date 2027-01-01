@@ -1,0 +1,235 @@
+# Scaviar master file
+
+**Read this file first before starting any new round. Update it at the end of every round, in the same commit as the round.**
+
+| | |
+|---|---|
+| Live version | 3.9 (Round 100, 1 January 2027) |
+| In progress | Round 101: cells, bars and white words kept as they are on paper |
+| Live app | https://cjpmaranan.github.io/scaviar/ |
+| Last update of this file | 1 January 2027 |
+
+This repo is public. Never write passwords, keys, tokens, folder or script addresses, e-mail addresses, names of people, or anything from a real document in this file.
+
+---
+
+## 1. What the app does and how it is set up
+
+Scaviar is a free, personal document app: scan paper, work on PDFs, sign and send for signature, convert files, and keep everything in the owner's own Google Drive. It runs in the browser and is used from the Home Screen of an iPhone and on a Windows computer. It is measured against CamScanner, Adobe Acrobat, DocuSign, Smallpdf and iLovePDF.
+
+### Parts
+
+| Part | What it is |
+|---|---|
+| `index.html` | The app: screens, scan clean-up, PDF tools, settings |
+| `scan100.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole. Holds three small networks made for Scaviar |
+| `cam88.js` | Live camera, auto-capture, warnings before a bad photo |
+| `work89.js` | Heavy scanning work beside the screen |
+| `read100.js` and `models/` | Text reader for print and handwriting, on the device |
+| `find91.js` | Names for scans, and finding words inside scans |
+| `sign92.js`, `esign.js` | Signing and the seal |
+| `pedit93.js` | Changing words and pictures already in a PDF |
+| `page94.js` | Page numbers, watermark, crop, pages per sheet, smaller files |
+| `word95.js`, `office95.js` | PDF and scans to Word, Excel, PowerPoint |
+| `topdf96.js`, `topdfw96.js`, `topdfs96.js`, `topdfx96.js` | Word, Excel and PowerPoint to PDF |
+| `sw.js` | Opens the app from the saved copy, fetches updates quietly, works offline |
+| `sign.html`, `share.html`, `form.html` | Public pages for signers, shared links and forms |
+| `server/` | Copy of the Google Apps Script server code |
+
+### How it is put together
+- **Hosting:** GitHub Pages, from the `main` branch. A push is live in about two minutes.
+- **Server:** Google Apps Script, run by the owner's own Google account. A small loader runs the newest server file in the owner's Drive, so server updates need no new setup.
+- **Files:** saved in one Scaviar folder in the owner's Google Drive, with a local copy on the device for offline work.
+- **Account:** one owner only.
+- **Cost:** nothing. Scanning, reading and converting run on the device.
+- **Libraries:** OpenCV.js, pdf.js, pdf-lib, jsPDF, ONNX Runtime with PaddleOCR PP-OCRv6 (Apache 2.0), SheetJS, PptxGenJS, JSZip, forge. Tesseract is the spare reader.
+
+### How a release is done
+1. Read this file. Look at the error reports the app has saved.
+2. Measure how it is now, on test files that were not used for tuning.
+3. Build, then run all permanent tests. They are kept outside this repo, because they hold test pictures and files.
+4. A changed part gets a new file name and number (`scan99.js` becomes `scan100.js`). The one before stays for one round, older ones are deleted.
+5. Push, compare the published files with the local ones, and test the published version.
+6. Update this file.
+
+---
+
+## 2. Every feature that works now (never remove these)
+
+### Scan
+- Smart Scan with automatic edges and clean-up, auto-capture, batch mode, and a live outline of the page
+- ID Card (front and back on one page), Book Scan (two flattened pages in one shot), ID Photo Maker (1×1, 2×2, passport)
+- Photos to PDF, as they are or cleaned up as scans
+- Text from Paper or Photo
+- Whiteboard, Slides and Screens, Test Paper (coloured pen answers erased)
+- Big Paper in Parts, Long Screenshot, Business Card into contacts
+- QR codes: scan, read from a picture, make one
+- Filters: Original, Magic Color, No Shadow, Lighten, Grayscale, B&W, Whiteboard, Erase Marks, Deep Clean, Slide
+- Flattening of bent, folded, curled and crumpled paper, rows and columns
+- Shadows, coloured light, creases and stains removed; thin and pale letters kept whole
+- Warnings before the photo: too dark, glare, blurry, too far. Labels for empty, repeated and blurry pages
+- Crop by hand, rotate, reorder, page editor, erase, collage, watermark and timestamp
+- Unfinished scans are kept if the app closes
+
+### Photo helpers
+- Count Things, Measure, Repair an Old Photo, Was It Changed?
+
+### Reading
+- Print, handwriting, forms, receipts, posters and dark screens; English and Filipino; offline after the first use
+- Searchable PDFs, scans that name themselves, search inside scans with the word marked, Find Words in Older Scans
+
+### Many files at once
+- Many Files at Once, My Steps (saved steps), Any File to PDF
+
+### Pages
+- Open PDF, Read a PDF (find, dark pages, read aloud), Merge, Split, Extract, Organize, Rotate, Delete
+- Compress with before and after, or under a size; Crop; Page Numbers; Header and Footer; Pages per Sheet and booklet; Paper Size
+- Flatten, Compare Two Versions, Repair
+- Links, forms and bookmarks stay when pages are joined or moved
+
+### Sign and send
+- Sign PDF, Fill & Sign, Fill PDF Form, My Signatures
+- Send for Signature: several files and people, signing order, approvers, copies, access codes, reminders, end dates, send later, in-person signing, questions, passing on, correcting a sent request, preview as the signer sees it
+- Signing Templates, open links with a QR code, sending to many from Excel
+- Seal a PDF, Check a Signed File
+- Forms with answers, and notifications when someone signs or declines
+
+### Convert
+- PDF or scan to Word, Excel, PowerPoint, photos, PNG, text, Markdown and PDF/A
+- Word, Excel, PowerPoint, CSV and text to PDF on the device
+- Receipts to Excel, Web Page to PDF, Make a PDF Searchable
+
+### Change a PDF
+- Edit PDF: real words in the file's own letters, paragraphs that flow again, pictures moved, resized, replaced or saved
+- Comments, stamps, drawing, Review Comments, Measure a Drawing
+- Find and Replace, Add Links, About a PDF, Bookmarks, Extract images, Translate PDF
+- Make a Form, Form Answers to Excel, Fill Forms from Excel
+
+### Protect
+- Lock PDF, Remove Password (for a file whose password is known), Redact, Remove Hidden Info
+
+### Ask
+- Tell It What to Do, Slides from a Document, Listen to a Document, Solve a Problem, Ask a PDF, Summarize, Quiz, Ask your documents
+
+### Vault, files and settings
+- My Vault for IDs and warranties with expiry reminders
+- Shared Links with password and expiry, Open in Drive
+- Files: folders, starred, recent, search with filters, Recently deleted
+- My documents: older documents and spreadsheets, ready to leave as Word, Excel or PDF
+- Dark mode, every screen size and sideways, offline work, backup of unfinished work, signed-in devices, notifications, Undo
+
+---
+
+## 3. Rules and decisions, with the reason
+
+| Rule | Reason |
+|---|---|
+| Documents only: scan, PDF, sign, convert. Design, slides, video, audio, photo editor, gallery, notes, and the Docs and Sheets editors were taken out in Round 76 | Better to be very good at one thing. It also made the app about a third of its size |
+| Never remove a working feature unless the owner asks | Each round adds and polishes |
+| Everything stays free | It is a personal app |
+| The owner's saved work is never deleted, also not work from tools that were taken out | It is his work |
+| One owner account | Nobody else needs to sign in |
+| Claude is the main developer: it finds the faults and missing tools itself, decides, and gives clear instructions instead of questions | The owner wants results, not a list of choices |
+| Each round is a big step, in one go | Small steps were not felt |
+| Claude makes its own test files | Collecting files is a burden for the owner |
+| One reported fault is looked for in the whole app | The same fault is often in other places |
+| Measure before and after, on files not used for tuning, and report honestly what got worse | Otherwise a round can look better than it is |
+| Copy what other apps can do, never their logo, artwork or wording | It must stay Scaviar's own |
+| Plain words, sentence case, no long dashes; "device", not "phone" | Easy to read, and true on a computer too |
+| One look: shared colours, corner sizes and text sizes; buttons at least 44 px | Calm and easy to tap |
+| Work on the device first. Nothing is sent away to scan or read a page | Private, free, and works offline |
+| No passwords, keys or user photos in this repo; test pictures stay out as well | The repo is public |
+| What is blacked out, drawn on or erased is always read from the finished page | Hidden words must stay hidden |
+| Reading repairs never touch codes or phone numbers | A wrong number is worse than an unread one |
+| A network that redraws blurry letters was tried and left out (Round 100) | It was read worse, was slower, and could invent letters |
+| `index.html` stays under 1,650 KB; heavy parts load only when needed | Fast start |
+
+---
+
+## 4. Bugs fixed and how, so they don't come back
+
+### Scanner
+| Fault | Cause and fix | Round |
+|---|---|---|
+| Big scans with broken colours or missing text | Image memory grew in the middle of a step and old views went stale. Steps are now run again when that happens (`scSafe`). **New steps that hold views of image data must run inside it** | 85 |
+| First very big photo was processed twice | Same cause. Memory is set aside first | 86 |
+| Blue and green areas turned cyan, black turned grey | Colours were judged without the light. Now judged against the paper | 85 |
+| Posters and dark screens ruined by Magic Color | They are recognised and keep their colours | 89 |
+| Auto-capture missed turned pages | It looked only at the outline. It now looks at what is on the page | 88 |
+| Pages wrongly turned upside down | Now only on clear evidence | 97 |
+| Black words turned blue in a shadow | Paper colour is measured in the shadow itself | 97 |
+| Leaving while a page was cleaned jumped back to the editor | Every step that opens a screen after a wait checks that you are still there | 98 |
+| Thin strokes lost: F read as I, e as c, missing dots | Light evening and sharpening clipped pale strokes. Strokes are now measured on the untouched page | 100 |
+| Reading mistakes caused by our own cleaning | Words are read from the flat page before cleaning | 100 |
+| Clear numbers and table lines on a grey row can be wiped | Found in Round 101: the crease remover trusts the print finder too much. Fix: clear ink is never wiped. **Not live yet** | 101 |
+
+### PDF
+| Fault | Cause and fix | Round |
+|---|---|---|
+| Scanned PDFs had no searchable words | Words are now added at every page rotation | 77 |
+| Joining dropped bookmarks, form boxes and links | Page tools were rebuilt to work on the real file | 81 |
+| Editing a fillable PDF removed its boxes | The form is carried over | 79 |
+| Redacting could miss sideways words | The finished file is read again to check | 79 |
+| ₱ and other letters could not be saved | A font that has the letter is added | 78 to 80 |
+| Lock garbled picture colours | Colour data is no longer changed | 82 |
+| Big books ran out of memory | Pages are handled one by one | 82 |
+| Blank pages in the viewer | Newest viewer engine, with the old one as a spare | 83 |
+| Coloured patch behind changed words; letters from added fonts came out blank | The words themselves are changed; fonts are added in full | 93 |
+| Excel put two columns in one cell | Columns are found from the gaps on the whole page | 95 |
+| PowerPoint files that would not open | Hidden codes are taken out | 95 |
+
+### Signing, app and updates
+| Fault | Cause and fix | Round |
+|---|---|---|
+| Finished copy waited for the sender to open the app | Any link of the request can finish it | 92 |
+| Next ticked a box for the signer | It only moves now | 92 |
+| A new version mixed with an older saved part | Each changed part has a new file name | 84 |
+| Search filter button did nothing | A test checks that every button has its tool | 83 |
+| A tap that opened a sheet also closed it | The first tap is ignored | 79 |
+| Recently deleted stayed on top of other screens | It closes when another screen opens | 77 |
+
+---
+
+## 5. Pending and planned
+
+### Now: Round 101
+- Safety rule: clear ink, rows of letters and table lines are never wiped
+- A fill finder: grey and coloured cells, bars and boxes in their true, even colour, with dark or white words on top
+
+### Known limits
+- Very blurred words stay unreadable; deep creases leave small kinks; badly crumpled paper is not read better yet
+- A page lit fully in one colour is treated as a poster
+- PDF to Word, Excel, PowerPoint: posters, hard drawings, Arabic and other scripts can come out wrong
+- Word, Excel, PowerPoint to PDF: old .doc, .ppt, .odt and .rtf still go through Google
+- Pages per Sheet loses links and form boxes
+- Was It Changed? shows signs, never proof
+- The seal is not from a paid certificate company
+- Not built: card payments, SMS, ID checks, team accounts, company-verified certificates, print-shop checks
+
+### Still to be tried by the owner
+- On the real iPhone: folded, curled and crumpled paper, and small print
+- A converted Word, Excel and PowerPoint file, opened in Microsoft Office
+- A real document sent to another person to sign
+
+### Ideas for later
+- Compare the same photos with CamScanner side by side
+- Posters and timetables to Word
+- Words below a longer paragraph move down in Edit PDF
+
+---
+
+## 6. Rounds
+
+| Round | Version | What |
+|---|---|---|
+| 1 to 75 | | The all-in-one app, its design system, speed, backup and safety |
+| 76 | | Scaviar becomes a document app |
+| 77 to 80 | | Tools of CamScanner, iLovePDF, Smallpdf, Acrobat and DocuSign |
+| 81 to 84 | 2.0 to 2.3 | Page tools rebuilt, 1,177 PDFs tested, new viewer, PDF to Word, Excel and PowerPoint |
+| 85 to 89 | 2.4 to 2.8 | Hard photos, wavy paper, books, live camera, new reader |
+| 90 to 92 | 2.9 to 3.1 | Names and search in scans, every screen size, signing start to finish |
+| 93 to 96 | 3.2 to 3.5 | Changing PDFs, page tools, converting both ways on the device |
+| 97 | 3.6 | Own page finder, shadows from the sun |
+| 98 | 3.7 | Print finder, creases cleaned |
+| 99 | 3.8 | Flatter pages |
+| 100 | 3.9 | Small print stays whole |
