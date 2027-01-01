@@ -1904,7 +1904,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.2';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1926,7 +1926,7 @@ const LIBS = {
   work: 'work102.js?v=102', // the heavy part beside the screen, many pages together
   read: 'read100.js?v=100', // reads print and handwriting
   cam: 'cam102.js?v=102', // the live camera
-  scan: 'scan102.js?v=102', // hard photos: bent paper, shadows, dark rooms
+  scan: 'scan103.js?v=103', // hard photos: bent paper, shadows, dark rooms
   office: 'office95.js?v=95', // PDF and scans to Excel and PowerPoint
   word: 'word95.js?v=95', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -3124,7 +3124,7 @@ function eraseMarks(src) { // clean document + remove pen/marker marks and highl
   return m;
 }
 const safeCV = (fn, keep) => typeof scSafe === 'function' ? scSafe(fn, keep) : fn(); // done again when the engine's memory had to grow in the middle
-function applyFilter(src, f) { return safeCV(() => applyFilter1(src, f)); }
+function applyFilter(src, f) { if (typeof scRoom === 'function') scRoom(src.cols * src.rows); return safeCV(() => { const t = /^(magic|gray|bw|nomarks|deep)$/.test(f) && typeof scTint === 'function' ? scTint(src) : null; if (!t) return applyFilter1(src, f); try { return applyFilter1(t, f); } finally { t.delete(); } }); }
 function applyFilter1(src, f) { // src: RGB 8UC3 → new Mat (RGB or gray)
   const cv = window.cv, out = new cv.Mat();
   const flat3 = () => { const mv = new cv.MatVector(); cv.split(src, mv); const rv = new cv.MatVector();
