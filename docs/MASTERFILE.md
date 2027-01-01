@@ -167,7 +167,6 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | The same photo could give a different scan, with gaps in lines | OpenCV leaves old memory in a new picture, and the fold cleaner filled only a part of it. Every new picture now starts black (`scZero` in `scan102.js`, also in the helpers beside the screen since 102). **Never count on a new `cv.Mat` being empty elsewhere** | 101 |
 | Cells and bars came out white, patchy or in the wrong colour | The light was evened across them. They are now found first and drawn in their own colour (`flMap`, `scFills`) | 101 |
 | Half a folded sheet in the shade taken for a grey cell | A fill must end with a clear step on its sides; a shade does not | 101 |
-
 | Pale table lines vanished: only 32% of them were left on 60 real photos | The cleaning took them for creases or shade. They are now found on the flat page and drawn where they are missing (`scRules`). A line must be thin, even, and have others like it. **Places with words never count as a line**, or words get struck through | 102 |
 | A page that was too far away was photographed before "Move closer" could show | The warning now holds the photo back at once, also before it is shown (`cam102.js`) | 102 |
 | A new function took the name of an older one, and flattening of wavy paper got worse without an error (caught before release) | In one file the last function with a name wins. A test now checks that no name is used twice. **Look for the name before adding a function** | 102 |
