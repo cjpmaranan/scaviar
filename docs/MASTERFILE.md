@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Live version | 4.2 (Round 103, 1 January 2027) |
-| In progress | Nothing. Next is Round 104 |
+| Live version | 4.3 (Round 104, 2 January 2027) |
+| In progress | Nothing. Next is Round 105 |
 | Live app | https://cjpmaranan.github.io/scaviar/ |
 | Last update of this file | 1 January 2027 |
 
@@ -22,7 +22,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Part | What it is |
 |---|---|
 | `index.html` | The app: screens, scan clean-up, PDF tools, settings |
-| `scan103.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
+| `scan104.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
 | `cam102.js` | Live camera, auto-capture, warnings before a bad photo |
 | `work102.js` | Heavy scanning work beside the screen |
 | `read100.js` and `models/` | Text reader for print and handwriting, on the device |
@@ -48,7 +48,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 1. Read this file. Look at the error reports the app has saved.
 2. Measure how it is now, on test files that were not used for tuning.
 3. Build, then run all permanent tests. They are kept outside this repo, because they hold test pictures and files.
-4. A changed part gets a new file name and number (`scan102.js` became `scan103.js`). The one before stays for one round, older ones are deleted.
+4. A changed part gets a new file name and number (`scan103.js` became `scan104.js`). The one before stays for one round, older ones are deleted.
 5. Push, compare the published files with the local ones, and test the published version.
 6. Update this file.
 
@@ -69,6 +69,8 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - Shadows, coloured light, creases and stains removed; thin and pale letters kept whole
 - Table cells, coloured bars and boxes keep their own even colour, with dark, white or coloured words on them, also dark words on a dark bar
 - Strong coloured light (blue, green, orange, purple) is taken out of a page: white paper, black words
+- On crumpled paper a dark bar is shown as it was photographed, every word of it, only with even light and its own colour
+- Smudges left by creases are looked at once more, piece by piece, and wiped when they are surely no print. Pen marks, signatures, letters, digits and dots stay
 - Ruled lines of tables and forms stay whole from end to end, also pale ones
 - Warnings before the photo: too dark, glare, blurry, too far. Labels for empty, repeated and blurry pages
 - Crop by hand, rotate, reorder, page editor, erase, collage, watermark and timestamp
@@ -177,6 +179,10 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Half of a dark bar vanished under a shine on crumpled paper (caught before release) | Where both finders are sure of a bar and it is darker than the paper, it is kept whole | 103 |
 | Shaded creases were kept as if they were dark bars (caught before release) | Only a place shaped like a printed bar or box is kept this way (`flBars`): equally high all along, or square to its corners | 103 |
 | The first scan did its cleaning twice and took twice as long (caught before release) | The memory grew in the middle of the work. Room is now made first (`scRoom`), and full-size pictures leave that memory at once, because it never shrinks | 103 |
+| On crumpled paper a shine on a dark bar became a white smear, letters of a word went missing, and a black amount vanished | Word or no word cannot be decided there. Such a bar (weak words, uneven ground, or a crumpled page, `scCrumple`) is drawn from the photo itself, divided by its own ground (`flNat`, `flReal`). All pieces of one bar follow one rule | 104 |
+| On crumpled paper a shade was taken for a grey box and covered the words under it | A grey piece that the fill finder does not see as a straight bar or box is no fill there (`flDrop`) | 104 |
+| A wiped smudge took the 1 and the 3 of 13.65, and the foot of an E, with it (caught before release) | **Nothing that stands beside a letter or a digit is ever wiped**, and the white rim around a wiped piece never covers other dark strokes (`slWipe`) | 104 |
+| A network that wipes smudges dot by dot was tried and left out | It found more dirt, but also took an arrow, a pen line and a letter at the edge of the page | 104 |
 
 ### PDF
 | Fault | Cause and fix | Round |
@@ -207,10 +213,10 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 
 ## 5. Pending and planned
 
-### Next: Round 104
-- Badly crumpled paper: grey marks left behind, and words across a crease
-- Very blurred words on coloured bars, which can turn into a smudge
-- Win back the half second that cleaning now takes longer
+### Next: Round 105
+- Words across a crease on badly crumpled paper: the letters themselves are bent and shaded
+- Coloured tables on crumpled paper: pale cells with patches
+- Make cleaning faster (it takes most of the time of a scan)
 
 ### Known limits
 - Very blurred words stay unreadable; deep creases leave small kinks; badly crumpled paper is not read better yet
@@ -218,7 +224,8 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - Light cells under strong coloured light can keep a little of that light
 - A cell under the edge of a hard shadow can show a patch; very pale tints can turn white in a dark room
 - About a tenth of the table lines on folded and crumpled paper is still missing
-- Very blurred dark words on a dark bar stay unclear or become a smudge
+- Very blurred dark words on a dark bar stay unclear, as in the photo
+- On badly crumpled paper grey smudges are left, above all those that touch a word
 - PDF to Word, Excel, PowerPoint: posters, hard drawings, Arabic and other scripts can come out wrong
 - Word, Excel, PowerPoint to PDF: old .doc, .ppt, .odt and .rtf still go through Google
 - Pages per Sheet loses links and form boxes
@@ -256,3 +263,4 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | 101 | 4.0 | Tables keep their colours, no number is wiped, the same photo always gives the same scan |
 | 102 | 4.1 | Table lines whole, scans about 40% faster, "Move closer" works every time |
 | 103 | 4.2 | Coloured light taken out, dark words on dark bars readable, table lines more whole |
+| 104 | 4.3 | Dark bars on crumpled paper readable, smudges of creases wiped safely |
