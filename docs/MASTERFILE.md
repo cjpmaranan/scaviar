@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Live version | 3.9 (Round 100, 1 January 2027) |
-| In progress | Round 101: cells, bars and white words kept as they are on paper |
+| Live version | 4.0 (Round 101, 1 January 2027) |
+| In progress | Nothing. Next is Round 102 |
 | Live app | https://cjpmaranan.github.io/scaviar/ |
 | Last update of this file | 1 January 2027 |
 
@@ -22,7 +22,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Part | What it is |
 |---|---|
 | `index.html` | The app: screens, scan clean-up, PDF tools, settings |
-| `scan100.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole. Holds three small networks made for Scaviar |
+| `scan101.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills) |
 | `cam88.js` | Live camera, auto-capture, warnings before a bad photo |
 | `work89.js` | Heavy scanning work beside the screen |
 | `read100.js` and `models/` | Text reader for print and handwriting, on the device |
@@ -48,7 +48,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 1. Read this file. Look at the error reports the app has saved.
 2. Measure how it is now, on test files that were not used for tuning.
 3. Build, then run all permanent tests. They are kept outside this repo, because they hold test pictures and files.
-4. A changed part gets a new file name and number (`scan99.js` becomes `scan100.js`). The one before stays for one round, older ones are deleted.
+4. A changed part gets a new file name and number (`scan100.js` became `scan101.js`). The one before stays for one round, older ones are deleted.
 5. Push, compare the published files with the local ones, and test the published version.
 6. Update this file.
 
@@ -67,6 +67,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - Filters: Original, Magic Color, No Shadow, Lighten, Grayscale, B&W, Whiteboard, Erase Marks, Deep Clean, Slide
 - Flattening of bent, folded, curled and crumpled paper, rows and columns
 - Shadows, coloured light, creases and stains removed; thin and pale letters kept whole
+- Table cells, coloured bars and boxes keep their own even colour, with dark, white or coloured words on them
 - Warnings before the photo: too dark, glare, blurry, too far. Labels for empty, repeated and blurry pages
 - Crop by hand, rotate, reorder, page editor, erase, collage, watermark and timestamp
 - Unfinished scans are kept if the app closes
@@ -161,7 +162,10 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Leaving while a page was cleaned jumped back to the editor | Every step that opens a screen after a wait checks that you are still there | 98 |
 | Thin strokes lost: F read as I, e as c, missing dots | Light evening and sharpening clipped pale strokes. Strokes are now measured on the untouched page | 100 |
 | Reading mistakes caused by our own cleaning | Words are read from the flat page before cleaning | 100 |
-| Clear numbers and table lines on a grey row can be wiped | Found in Round 101: the crease remover trusts the print finder too much. Fix: clear ink is never wiped. **Not live yet** | 101 |
+| Clear numbers and table lines on a grey row were wiped (live in 3.7 to 3.9) | The crease remover trusted the print finder too much. Clear ink, rows of letters and ruled lines are now never wiped, and a word is never half wiped (`prKeep`) | 101 |
+| The same photo could give a different scan, with gaps in lines | OpenCV leaves old memory in a new picture, and the fold cleaner filled only a part of it. Every new picture now starts black (top of `scan101.js`). **Never count on a new `cv.Mat` being empty elsewhere** | 101 |
+| Cells and bars came out white, patchy or in the wrong colour | The light was evened across them. They are now found first and drawn in their own colour (`flMap`, `scFills`) | 101 |
+| Half a folded sheet in the shade taken for a grey cell | A fill must end with a clear step on its sides; a shade does not | 101 |
 
 ### PDF
 | Fault | Cause and fix | Round |
@@ -192,13 +196,16 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 
 ## 5. Pending and planned
 
-### Now: Round 101
-- Safety rule: clear ink, rows of letters and table lines are never wiped
-- A fill finder: grey and coloured cells, bars and boxes in their true, even colour, with dark or white words on top
+### Next: Round 102
+- Faster cleaning: pages with coloured cells take longer since Round 101
+- Pale table lines kept whole from edge to edge
+- Live camera: a page that is too far away is sometimes taken, or called blurry, in place of "move closer" (seen in tests of 3.9 and 4.0, not every time)
 
 ### Known limits
 - Very blurred words stay unreadable; deep creases leave small kinks; badly crumpled paper is not read better yet
-- A page lit fully in one colour is treated as a poster
+- A page lit fully in one colour is treated as a poster, and its coloured cells can be half filled
+- A cell under the edge of a hard shadow can show a patch; very pale tints can turn white in a dark room
+- A page with coloured cells takes about 3 to 4 seconds more on the test computer
 - PDF to Word, Excel, PowerPoint: posters, hard drawings, Arabic and other scripts can come out wrong
 - Word, Excel, PowerPoint to PDF: old .doc, .ppt, .odt and .rtf still go through Google
 - Pages per Sheet loses links and form boxes
@@ -207,7 +214,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - Not built: card payments, SMS, ID checks, team accounts, company-verified certificates, print-shop checks
 
 ### Still to be tried by the owner
-- On the real iPhone: folded, curled and crumpled paper, and small print
+- On the real iPhone: folded, curled and crumpled paper, small print, and tables with grey or coloured rows
 - A converted Word, Excel and PowerPoint file, opened in Microsoft Office
 - A real document sent to another person to sign
 
@@ -233,3 +240,4 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | 98 | 3.7 | Print finder, creases cleaned |
 | 99 | 3.8 | Flatter pages |
 | 100 | 3.9 | Small print stays whole |
+| 101 | 4.0 | Tables keep their colours, no number is wiped, the same photo always gives the same scan |
