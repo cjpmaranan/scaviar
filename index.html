@@ -1904,7 +1904,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1923,10 +1923,10 @@ const LIBS = {
   sign: 'sign92.js?v=92', // getting documents signed
   esign: 'esign.js?v=92',
   find: 'find91.js?v=91', // names and words inside scans
-  work: 'work89.js?v=89', // the heavy part beside the screen, many pages together
+  work: 'work102.js?v=102', // the heavy part beside the screen, many pages together
   read: 'read100.js?v=100', // reads print and handwriting
-  cam: 'cam88.js?v=88', // the live camera
-  scan: 'scan101.js?v=101', // hard photos: bent paper, shadows, dark rooms
+  cam: 'cam102.js?v=102', // the live camera
+  scan: 'scan102.js?v=102', // hard photos: bent paper, shadows, dark rooms
   office: 'office95.js?v=95', // PDF and scans to Excel and PowerPoint
   word: 'word95.js?v=95', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -2309,7 +2309,7 @@ function cvWarmLater() {
   setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => camUp().catch(() => {}), {timeout: 6000}), 6000);
 }
 function needCV() {
-  if (window.cv && window.cv.Mat && (!cvP || typeof scWarp === 'function')) return Promise.resolve(true);
+  if (window.cv && window.cv.Mat && !cvP) return Promise.resolve(true);
   try { localStorage.setItem('scvCV', Date.now()); } catch (e) {}
   if (cvP) return cvP;
   cvP = loadScript(LIBS.cv).then(() => new Promise((res, rej) => {
@@ -2321,7 +2321,7 @@ function needCV() {
       if (++n > 400) { rej(new Error('Scanner engine did not start. Reload the app.')); return; }
       setTimeout(chk, 100);
     })();
-  })).then(() => loadScript(LIBS.scan).then(() => true, () => true)).catch(e => { cvP = null; throw e; });
+  })).then(() => loadScript(LIBS.scan).then(() => window.scUp && window.scUp()).then(() => true, () => true)).catch(e => { cvP = null; throw e; });
   return cvP;
 }
 
@@ -3095,6 +3095,7 @@ function crispDoc1(src, color, o) { // studio-grade document look: pure white pa
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
   } else { if (ST.cleanEdges !== false && !window.SCQ) { cleanEdges(Lc, null, null, Lpre); foldClean(Lc, Lpre, A, B); } out = Lc.clone(); }
   if (PM && !o.white && !o.nofill && typeof scFills === 'function') try { scSafe(() => scFills(src, out, PM)); } catch (e) { console.warn('fills', e); } // cells, bars and boxes in their own colour
+  if (PM && !o.white && !o.nofill && typeof scRules === 'function') try { scSafe(() => scRules(src, out)); } catch (e) { console.warn('lines', e); } // ruled lines, whole
   Lpre.delete();
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
