@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Live version | 4.3 (Round 104, 2 January 2027) |
-| In progress | Nothing. Next is Round 105 |
+| Live version | 4.4 (Round 105, 2 January 2027) |
+| In progress | Nothing. Next is Round 106 |
 | Live app | https://cjpmaranan.github.io/scaviar/ |
 | Last update of this file | 1 January 2027 |
 
@@ -22,7 +22,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Part | What it is |
 |---|---|
 | `index.html` | The app: screens, scan clean-up, PDF tools, settings |
-| `scan104.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
+| `scan105.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
 | `cam102.js` | Live camera, auto-capture, warnings before a bad photo |
 | `work102.js` | Heavy scanning work beside the screen |
 | `read100.js` and `models/` | Text reader for print and handwriting, on the device |
@@ -48,7 +48,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 1. Read this file. Look at the error reports the app has saved.
 2. Measure how it is now, on test files that were not used for tuning.
 3. Build, then run all permanent tests. They are kept outside this repo, because they hold test pictures and files.
-4. A changed part gets a new file name and number (`scan103.js` became `scan104.js`). The one before stays for one round, older ones are deleted.
+4. A changed part gets a new file name and number (`scan104.js` became `scan105.js`). The one before stays for one round, older ones are deleted.
 5. Push, compare the published files with the local ones, and test the published version.
 6. Update this file.
 
@@ -70,6 +70,8 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - Table cells, coloured bars and boxes keep their own even colour, with dark, white or coloured words on them, also dark words on a dark bar
 - Strong coloured light (blue, green, orange, purple) is taken out of a page: white paper, black words
 - On crumpled paper a dark bar is shown as it was photographed, every word of it, only with even light and its own colour
+- On crumpled paper a pale table row or cell is followed by its colour until it really ends, so it is coloured whole
+- Resizing, grey, mixing, large medians, finding pieces and drawing the page flat run in Scaviar's own fast part, with the same numbers as OpenCV
 - Smudges left by creases are looked at once more, piece by piece, and wiped when they are surely no print. Pen marks, signatures, letters, digits and dots stay
 - Ruled lines of tables and forms stay whole from end to end, also pale ones
 - Warnings before the photo: too dark, glare, blurry, too far. Labels for empty, repeated and blurry pages
@@ -182,6 +184,13 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | On crumpled paper a shine on a dark bar became a white smear, letters of a word went missing, and a black amount vanished | Word or no word cannot be decided there. Such a bar (weak words, uneven ground, or a crumpled page, `scCrumple`) is drawn from the photo itself, divided by its own ground (`flNat`, `flReal`). All pieces of one bar follow one rule | 104 |
 | On crumpled paper a shade was taken for a grey box and covered the words under it | A grey piece that the fill finder does not see as a straight bar or box is no fill there (`flDrop`) | 104 |
 | A wiped smudge took the 1 and the 3 of 13.65, and the foot of an E, with it (caught before release) | **Nothing that stands beside a letter or a digit is ever wiped**, and the white rim around a wiped piece never covers other dark strokes (`slWipe`) | 104 |
+| A page with many coloured bars was cleaned twice (18 seconds) and took 536 MB | The bar step kept every temporary picture until its end. Each block now gives its memory back at once, so the work runs one time within 268 MB. **Delete temporary pictures at the end of the block, not of the function** | 105 |
+| All words on a dark bar could vanish when a strip of white paper lay along its edge | The strip counted as strong words. Only what lies inside the bar counts now, and marks without one trusted word mean: show the bar as photographed (`flTrust`, `flNat`) | 105 |
+| A pale cell was coloured only halfway, pale rows broke off in a shadow (crumpled paper) | `flStretch` holds the colour against the paper right above and below, in the same light | 105 |
+| A crumpled page under green light stayed all green | A full table left too little bare paper for the rule that knows coloured light. On crumpled paper with one colour all over, half is enough, and the page is made from the one channel that saw the paper best (`scTint`, `scPlain`) | 105 |
+| On devices without the fast part, dark bars on a folded page came out washed white (the same fault could appear anywhere by chance since the bars were added) | The last step of the bars read two pictures whose memory had already been given back. They now stay until the end. **A `.data` view is worth nothing after `delete()`**; test r265 overwrites every freed picture at once, so a late reader shows up | 105 |
+| A faster way to resize, off by 1 in 0.05% of dots, moved a page corner and cut a word | The fast steps must give the same numbers as OpenCV, dot for dot; test r264 compares 50 of them | 105 |
+| A result made while the memory grew could be remembered although it was wrong | Maps, edges and bends are remembered only if the memory did not grow while they were made | 105 |
 | A network that wipes smudges dot by dot was tried and left out | It found more dirt, but also took an arrow, a pen line and a letter at the edge of the page | 104 |
 
 ### PDF
@@ -213,10 +222,10 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 
 ## 5. Pending and planned
 
-### Next: Round 105
-- Words across a crease on badly crumpled paper: the letters themselves are bent and shaded
-- Coloured tables on crumpled paper: pale cells with patches
-- Make cleaning faster (it takes most of the time of a scan)
+### Next: Round 106
+- Large dark shadows of deep creases that stay on badly crumpled paper
+- Pale rows in a very dark room, which turn white
+- More speed: the networks and the bar step take most of what is left
 
 ### Known limits
 - Very blurred words stay unreadable; deep creases leave small kinks; badly crumpled paper is not read better yet
@@ -264,3 +273,4 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | 102 | 4.1 | Table lines whole, scans about 40% faster, "Move closer" works every time |
 | 103 | 4.2 | Coloured light taken out, dark words on dark bars readable, table lines more whole |
 | 104 | 4.3 | Dark bars on crumpled paper readable, smudges of creases wiped safely |
+| 105 | 4.4 | Faster scans, half the memory on full pages, pale rows whole on crumpled paper |
