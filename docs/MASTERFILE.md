@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Live version | 4.5 (Round 106, 2 January 2027) |
-| In progress | Nothing. Next is Round 107 |
+| Live version | 4.6 (Round 107, 2 January 2027) |
+| In progress | Nothing. Next is Round 108 |
 | Live app | https://cjpmaranan.github.io/scaviar/ |
 | Last update of this file | 2 January 2027 |
 
@@ -22,9 +22,9 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Part | What it is |
 |---|---|
 | `index.html` | The app: screens, scan clean-up, PDF tools, settings |
-| `scan106.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
+| `scan107.js` | Scanner for hard photos: finds the page, flattens it, evens the light, tells print from creases, draws letters whole, keeps cells and bars in their colour. Holds four small networks made for Scaviar (page, print, bends, fills), and a small fast engine written for it (WebAssembly with 128-bit steps). Devices that cannot run that engine use OpenCV, with the same result |
 | `cam102.js` | Live camera, auto-capture, warnings before a bad photo |
-| `work102.js` | Heavy scanning work beside the screen |
+| `work107.js` | Heavy scanning work beside the screen, by one helper or by two on the same page |
 | `read100.js` and `models/` | Text reader for print and handwriting, on the device |
 | `find91.js` | Names for scans, and finding words inside scans |
 | `sign92.js`, `esign.js` | Signing and the seal |
@@ -48,7 +48,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 1. Read this file. Look at the error reports the app has saved.
 2. Measure how it is now, on test files that were not used for tuning.
 3. Build, then run all permanent tests. They are kept outside this repo, because they hold test pictures and files.
-4. A changed part gets a new file name and number (`scan105.js` became `scan106.js`). The one before stays for one round, older ones are deleted.
+4. A changed part gets a new file name and number (`scan106.js` became `scan107.js`). The one before stays for one round, older ones are deleted.
 5. Push, compare the published files with the local ones, and test the published version.
 6. Update this file.
 
@@ -72,6 +72,8 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 - On crumpled paper a dark bar is shown as it was photographed, every word of it, only with even light and its own colour
 - On crumpled paper a pale table row or cell is followed by its colour until it really ends, so it is coloured whole
 - Much of the broad shade of a deep crease is wiped on crumpled paper (remains stay near print). Thin strokes in it, letters, lines, fills and logos stay
+- Two helpers work on one page at the same time, where the device has 4 or more cores and enough memory: one cleans, the other finds coloured cells and ruled lines. The picture is the same as with one, dot for dot
+- A pale coloured row that is cut by a hard shadow is followed to its end, on every kind of page
 - Pale rows in a dark room and light grey boxes in the shade of a fold keep their own colour, with straight edges
 - Resizing, grey, mixing, large medians, finding pieces, straightening and drawing the page flat run in Scaviar's own fast part, with the same numbers as OpenCV
 - Smudges left by creases are looked at once more, piece by piece, and wiped when they are surely no print. Pen marks, signatures, letters, digits and dots stay
@@ -145,6 +147,7 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Measure before and after, on files not used for tuning, and report honestly what got worse | Otherwise a round can look better than it is |
 | Copy what other apps can do, never their logo, artwork or wording | It must stay Scaviar's own |
 | Plain words, sentence case, no long dashes; "device", not "phone" | Easy to read, and true on a computer too |
+| Two helpers only as a help: when the second is missing, fails or is too slow, the first does all of it. After the app died twice in the middle on one day, the second stays off until the next day | A scan must always come out, also on a small phone |
 | One look: shared colours, corner sizes and text sizes; buttons at least 44 px | Calm and easy to tap |
 | Work on the device first. Nothing is sent away to scan or read a page | Private, free, and works offline |
 | No passwords, keys or user photos in this repo; test pictures stay out as well | The repo is public |
@@ -198,6 +201,8 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | Very pale rows turned white in a dark room, grey boxes turned white in the shade of a fold | Each dot of an edge was judged alone and lost in the grain, or the whole shaded area was taken for one fill. What is left over is now held against the paper above and below, and each side is judged by its average (`flSave`) | 106 |
 | The helper beside the screen stopped working and the screen froze for 5 seconds (caught before release) | It loads the scanner file whole, but only listed functions of the main page. **A new function that cleaning needs belongs in the scanner file** (`scHold`), and is asked for with `typeof` | 106 |
 | A piece of a dark bar was taken for a pale box and its word vanished; on crumpled paper a pale row was cut short (caught before release) | `flSave` takes only pale boxes (lighter than 80%), and stays out of crumpled pages, where `flStretch` follows the rows | 106 |
+| Pale rows broke off at the edge of a hard shadow | Light changes in a shadow, colour does not. The row-following of crumpled pages (`flStretch`) now runs on every page | 107 |
+| While building it: strips of colour beside neighbouring cells, and a header that lost its colour behind a dark crease (caught before release) | A row steps across another cell of its own colour and paints nothing beside it. A fill above or below is no paper to compare with, unless both sides together still tell | 107 |
 | A network that wipes smudges dot by dot was tried and left out | It found more dirt, but also took an arrow, a pen line and a letter at the edge of the page | 104 |
 
 ### PDF
@@ -229,16 +234,16 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 
 ## 5. Pending and planned
 
-### Next: Round 107
+### Next: Round 108
 - What is left of crease shade on badly crumpled paper: narrow dark streaks, and remains beside print
-- Rows cut by the edge of a hard shadow
-- Speed: single steps are close to their limit. The networks, and work side by side on two threads, are what is left
+- Grey boxes (without colour) cut by a hard shadow
+- More work for the second helper: the page finder and the networks still run one after another
 
 ### Known limits
 - Very blurred words stay unreadable; deep creases leave small kinks; badly crumpled paper is not read better yet
 - A coloured sheet of paper in uneven light can turn white (the Original filter keeps its colour)
 - Light cells under strong coloured light can keep a little of that light
-- A cell under the edge of a hard shadow can show a patch; a few very pale rows cut by a hard shadow still turn white
+- A cell under the edge of a hard shadow can show a patch; light grey boxes cut by a hard shadow can turn white
 - About a tenth of the table lines on folded and crumpled paper is still missing
 - Very blurred dark words on a dark bar stay unclear, as in the photo
 - On badly crumpled paper grey smudges are left, above all those that touch a word
@@ -282,3 +287,4 @@ Scaviar is a free, personal document app: scan paper, work on PDFs, sign and sen
 | 104 | 4.3 | Dark bars on crumpled paper readable, smudges of creases wiped safely |
 | 105 | 4.4 | Faster scans, half the memory on full pages, pale rows whole on crumpled paper |
 | 106 | 4.5 | Broad crease shade wiped, pale rows in dark rooms and boxes in shade keep their colour |
+| 107 | 4.6 | Two helpers on one page: scans about a fifth faster. Pale rows whole under a hard shadow |

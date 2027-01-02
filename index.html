@@ -1904,7 +1904,7 @@ window.__scvBoot=0;window.__scvStep='loading';window.__scvErr=[];window.addEvent
 window.__scvStep = 'reading app code';
 'use strict';
 /* ================= config ================= */
-const APP_VERSION = '4.5';
+const APP_VERSION = '4.6';
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbzRu8-OD2qi5LCxnWpj9KPV12v9Mvl1bXxmQe6ROYXTZ51gNrSPBuCzPOKbLUQZfuRM/exec';
 const LIBS = {
   cv:   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -1923,10 +1923,10 @@ const LIBS = {
   sign: 'sign92.js?v=92', // getting documents signed
   esign: 'esign.js?v=92',
   find: 'find91.js?v=91', // names and words inside scans
-  work: 'work102.js?v=102', // the heavy part beside the screen, many pages together
+  work: 'work107.js?v=107', // the heavy part beside the screen, many pages together
   read: 'read100.js?v=100', // reads print and handwriting
   cam: 'cam102.js?v=102', // the live camera
-  scan: 'scan106.js?v=106', // hard photos: bent paper, shadows, dark rooms
+  scan: 'scan107.js?v=107', // hard photos: bent paper, shadows, dark rooms
   office: 'office95.js?v=95', // PDF and scans to Excel and PowerPoint
   word: 'word95.js?v=95', // PDF to Word with pictures and layout
   forge: 'https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', // the seal (digital signature)
@@ -3094,8 +3094,7 @@ function crispDoc1(src, color, o) { // studio-grade document look: pure white pa
     const nv = new cv.MatVector(); nv.push_back(Lc); nv.push_back(A); nv.push_back(B);
     cv.merge(nv, lab); nv.delete(); out = new cv.Mat(); cv.cvtColor(lab, out, cv.COLOR_Lab2RGB);
   } else { if (ST.cleanEdges !== false && !window.SCQ) { cleanEdges(Lc, null, null, Lpre); foldClean(Lc, Lpre, A, B); } out = Lc.clone(); }
-  if (PM && !o.white && !o.nofill && typeof scFills === 'function') try { scSafe(() => scFills(src, out, PM)); } catch (e) { console.warn('fills', e); } // cells, bars and boxes in their own colour
-  if (PM && !o.white && !o.nofill && typeof scRules === 'function') try { scSafe(() => scRules(src, out)); } catch (e) { console.warn('lines', e); } // ruled lines, whole
+  if (PM && !o.white && !o.nofill && typeof scLast === 'function') scLast(src, out, PM); // coloured cells, leftovers, ruled lines
   Lpre.delete();
   [lab, ch, Lc, A, B].forEach(x => x.delete());
   return out;
@@ -3296,7 +3295,7 @@ async function _getWarp(p) {
 const rKey = p => JSON.stringify([p.filter, p.rot, p.bright, p.contrast, p.corners, p.redact || null]);
 async function pageCore(p) { // the finished page
   const w = await _getWarp(p); await breathe();
-  const m = applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast); const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
+  const m = typeof scPair === 'function' && await scPair(w, p.filter) || applyFilter(w, p.filter); adjustMat(m, p.bright, p.contrast); const c = document.createElement('canvas'); window.cv.imshow(c, m); m.delete(); const r = rotateCanvas(c, p.rot);
   if (p.redact && p.redact.length) { const x = r.getContext('2d'); x.fillStyle = '#000'; for (const [bx, by, bw, bh] of p.redact) x.fillRect(Math.floor(bx * r.width), Math.floor(by * r.height), Math.ceil(bw * r.width) + 1, Math.ceil(bh * r.height) + 1); } // permanent black-out
   return {b: await canvasToBlob(r, p.filter === 'bw' ? 'image/png' : 'image/jpeg', .96), pw: r.width, ph: r.height};
 }
